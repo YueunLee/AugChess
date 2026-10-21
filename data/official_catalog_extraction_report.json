@@ -1,0 +1,86 @@
+{
+  "source_file": "main-LYmsSOQ5(1).js",
+  "source_bytes": 23537302,
+  "source_sha256": "ab30934de0ae28caa5988dea17f29088f1ddda2cf961458db9b022aee5a8a47d",
+  "source_catalog_version": "beta-public-cards-v19",
+  "source_catalog_hash": "i6t9UEbZXEOqgN8Tlj1dVKw_NccyKIvHZsGfInK5T_E",
+  "extracted_card_count": 275,
+  "unique_id_count": 275,
+  "enabled_count": 271,
+  "disabled_count": 4,
+  "activation_counts": {
+    "ACTIVE": 189,
+    "PASSIVE": 86
+  },
+  "category_counts": {
+    "RULE": 27,
+    "MIDDLE": 97,
+    "PIECE": 43,
+    "OPENING": 44,
+    "END": 64
+  },
+  "image_asset_keys": {
+    "svg": 146,
+    "webp": 179,
+    "unique": 325
+  },
+  "cards_with_resource_match": 262,
+  "cards_without_resource_match": [
+    "charge",
+    "chess-344200",
+    "eagle",
+    "judgment",
+    "pegasus",
+    "portal-gun",
+    "prophecy",
+    "reformation",
+    "sacrifice",
+    "chess-n-pow-30",
+    "bishop-infiltration",
+    "medium",
+    "ice-king"
+  ],
+  "requested_count_272_matches_source": false,
+  "catalog_assertion": "The supplied source builds CARDS$1 and checks that it contains 275 unique IDs; extracted array matched that assertion.",
+  "limitations": [
+    "Catalog extraction verifies source metadata, not the exact behavior of every card in every state.",
+    "Resolved deployment URLs for image imports are not available from main.js alone; source asset keys are retained.",
+    "The source-bundle simulation runtime is a separate layer from the prior custom Python implementation."
+  ],
+  "source_assertion_card_count": 275,
+  "source_assertion": "Supplied bundle builds CARDS$1 and asserts 275 unique IDs; extracted catalog matches this assertion.",
+  "source_runtime_smoke": {
+    "enabled_cards": 271,
+    "disabled_cards": 4,
+    "enabled_passed": 248,
+    "enabled_unresolved": 23,
+    "statuses": {
+      "source-transition-smoke-passed": 248,
+      "no-candidate-in-standard-position": 13,
+      "disabled-by-source-catalog": 4,
+      "all-candidates-rejected-in-standard-position": 10
+    },
+    "test_type": "single-card, standard-start-position runtime transition smoke test via source bundle adapter",
+    "meaning": "Per-card smoke coverage only: standard starting position, card owned by White, at most one successful candidate per card. Failures may be caused by prerequisites, setup history, or selection context. Passing is not proof of exhaustive semantics or official-browser differential equivalence."
+  },
+  "v19_selection_contract_validation": {
+    "contracts_found": 275,
+    "unique_id_count": 275,
+    "statuses": {
+      "active-action-contract-validated": 189,
+      "acquisition-only-not-player-action": 82,
+      "disabled-acquisition-only": 3,
+      "disabled-action-contract-validated": 1
+    },
+    "failures": [],
+    "caveat": "This is an exhaustive V19 selection/action-shape contract check against the pinned bundle. It does not execute card effects, build authoritative states, validate board transitions, or prove win/loss and interaction semantics."
+  },
+  "python_ported_cards": 275,
+  "python_port_rate": 1.0,
+  "v19_authority_tier_counts": {
+    "authoritative": 272,
+    "pilot": 3
+  },
+  "python_implemented_count": 275,
+  "python_implementation_rate": 1.0
+}

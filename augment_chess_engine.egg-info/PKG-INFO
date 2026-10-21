@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: augment-chess-engine
+Version: 0.6.0
+Summary: Single-state Augment Chess analyzer with custom Python and pinned source-bundle runtimes
+Requires-Python: >=3.10

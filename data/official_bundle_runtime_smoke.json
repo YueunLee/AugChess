@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "source_file": "main-LYmsSOQ5(1).js",
+  "source_sha256": "ab30934de0ae28caa5988dea17f29088f1ddda2cf961458db9b022aee5a8a47d",
+  "catalog_count": 275,
+  "unique_card_ids": 275,
+  "checks": {
+    "catalog_unique": true,
+    "initial_position_20_moves": true,
+    "generated_move_transition": true,
+    "generated_active_card_transition_barricade": true,
+    "passive_initialization_retreat": true,
+    "targeted_card_candidates_expanded": true,
+    "own_target_card_transition": true,
+    "enemy_target_card_transition": true,
+    "source_search_returns_generated_action": true
+  },
+  "source_search": {
+    "action": {
+      "type": "move",
+      "color": "white",
+      "from": {
+        "row": 6,
+        "col": 4
+      },
+      "move": {
+        "row": 4,
+        "col": 4,
+        "standardPawnDoubleStep": true
+      }
+    },
+    "completed_depth": 0,
+    "opening_heuristic": true
+  },
+  "caveat": "These are source-runtime integration smoke tests, not exhaustive per-card correctness or official browser-client differential tests."
+}

@@ -1,0 +1,5353 @@
+{
+  "source_sha256": "ab30934de0ae28caa5988dea17f29088f1ddda2cf961458db9b022aee5a8a47d",
+  "catalog_count": 275,
+  "unique_id_count": 275,
+  "contracts_found": 275,
+  "statuses": {
+    "active-action-contract-validated": 189,
+    "acquisition-only-not-player-action": 82,
+    "disabled-acquisition-only": 3,
+    "disabled-action-contract-validated": 1
+  },
+  "active_contracts_validated": 189,
+  "disabled_action_contracts_validated": 1,
+  "acquisition_only": 82,
+  "disabled_acquisition_only": 3,
+  "failures": [],
+  "caveat": "This is an exhaustive V19 selection/action-shape contract check against the pinned bundle. It does not execute card effects, build authoritative states, validate board transitions, or prove win/loss and interaction semantics.",
+  "cards": [
+    {
+      "id": "acceleration",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "alekhine-machine-gun",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "amazon",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "apprentice-knights",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "armistice",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "assassin",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "baby-bear",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "backward-knight",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "barricade",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares_and_choice",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": true,
+        "allowedChoices": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "basic-training",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "big-rook",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "bina-mate",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "black-box",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "black-hole",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "blue-jeans",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "breakthrough-order",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "bribe",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "calling-card",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "camouflage-color",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "canceling",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "castling",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chain",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chameleon-mutation",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 3,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "charge",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "checker",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "chess-344200",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chess-960",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chimera",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "cleanup-sacrifice",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "clone",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "collapse",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "conscription",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "constitutional-monarchy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "conversion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "conveyor",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "cool-guy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "corner-kick",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "coronation",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "crown",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "death-squad",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "democracy",
+      "enabled": false,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "disabled-acquisition-only",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "desperado",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "diagonal-chess",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "dice",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "disarm",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "dragon",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "dutch",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "eagle",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "early-promotion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "eastern-policy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "elephant-escape",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "emergency-evacuation",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 3,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "en-passant-bang",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "encouragement",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "evasion",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "exhaustion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "exile",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "fanatical-ritual",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "fast-growth",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "feudal-contract",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "fianchetto",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "file-surge",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "final-weapon",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "football",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "freeze",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "frenzy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "gale",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ghost",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "grasshopper",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "guard",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "hallucination",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "herald",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "high-ground",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "highway",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "holdout",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "homecoming",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "hook",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "horde",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "horse-riding",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "icbm",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ice-sheet",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "idol",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "imperial-studies",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "inertia",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "initiative",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "injury",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "insight",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "iron-monarch",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "jester",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "joker",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "choice",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": true,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "judgment",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "knightmaster",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "knightmate",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "last-resistance",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "last-stand",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "leap",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "lobster",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "local-conscription",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "log",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "london-system",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "macho-chess",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "mad-horse",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "martyrdom",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "merchant-guild",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "missionary",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "mistake",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "mistake-card",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "mongolian-gambit",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "monochrome-chess",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "monster",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "moving",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "necromancy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ordination",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "othello",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "otherworld",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "overwhelm",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "palace",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "panic",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "pawn-conversion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "pawn-storm",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 64,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "pegasus",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "periodic-collapse",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "poisoned-pawn",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "portal",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "portal-gun",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "premove",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 6,
+        "squareStep": 2,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "promotion-rush",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "prophecy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "quantum-mechanics",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "queen-afterimage",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "queen-cavalry",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "queens-gambit",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "qxe1",
+      "enabled": false,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "disabled-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "racing-king",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "radical-charge",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "random-roulette",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "reaper",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "recycling",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "reformation",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "religious-victory",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "reposition",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "retreat",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "revelation",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "reverse-pawns",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "rook-lift",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "royal-command",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "royal-shield",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "rule-bombs",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "rule-ticket",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "choice",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": true,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "sacrifice",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "saturation",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "scarecrow",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "schrodinger-pawns",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "severance",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "snipe",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "socialism",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "sprint",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "spy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "stake",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "standard-bearer",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "stealth",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "submerge",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "substitution",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "suicide-bomber",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "summon-colossus",
+      "enabled": false,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "disabled-acquisition-only",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "switcheroo",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "taunt",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "traitor",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "transcendence",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "trojan-horse",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "trolley",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "twins",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ultimatum",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "underground-bunker",
+      "enabled": false,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "disabled-acquisition-only",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "underpromotion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "vanish",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "vip",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "vortex",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "white-box",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "windmill",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "winter-kingdom",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "witch-trial",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "wizard",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "zugzwang",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "king-of-the-hill",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "loyalist",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "black-magic",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "parry",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "fleeting-dream",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "empty-lunchbox",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "geneva-convention",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "platform",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "cleanup",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 3,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "relay",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "field-promotion",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "frontline-response",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "hypocrisy",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 4,
+        "maxSquares": 4,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "siege-ram",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "suspicious-potion",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "berserker",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "magic-girl",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "replay",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "slime",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "siren",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "trickster",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "gomoku",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "undead",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "majesty",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "infiltration",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "killer-king",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "campfire",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "outpost",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "hedgehog",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "nullification",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "recurrence",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "princess",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "resolve",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "vanguard",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "reversal",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "miracle",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "big-bishop",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "overtake",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "capture-the-flag",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "highlander",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "thief",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "disassembly",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "false-start",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "proficiency",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "locust-swarm",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "long-en-passant",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "extinction",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "symmetry",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "brutus",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "clockwork",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "mutation",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "parrot",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "paladin",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "octopus",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "metal",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chess-n-pow-30",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "d4",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "e4",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "bishop-infiltration",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "greek-gift",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "solidarity",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "grappler",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "revolving-door",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "don-quixote",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "taboo",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "brainwash",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "wanted",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "synchronization",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "assembly",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "vigilance",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "medium",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "roller",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "chancellor",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "archbishop",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "grudge",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "man",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "hope",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "file-conveyor",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "blockade",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "rocket",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "iqp",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "pawn-chain",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "counterattack",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ice-king",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "penta-check",
+      "enabled": true,
+      "activation": "PASSIVE",
+      "contract": {
+        "kind": "on_acquire",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "acquisition-only-not-player-action",
+      "valid_selection_accepted": null,
+      "invalid_selection_rejected": null,
+      "action_schema_accepted": null,
+      "message": null
+    },
+    {
+      "id": "killer",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "beacon",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "ascension",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 2,
+        "maxSquares": 2,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "seal",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "transmission-tower",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    },
+    {
+      "id": "barrier",
+      "enabled": true,
+      "activation": "ACTIVE",
+      "contract": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "squareStep": 1,
+        "choiceRequired": false,
+        "allowedChoices": null
+      },
+      "status": "active-action-contract-validated",
+      "valid_selection_accepted": true,
+      "invalid_selection_rejected": true,
+      "action_schema_accepted": true,
+      "message": null,
+      "valid_contract_accepted": true,
+      "invalid_selection_schema_valid": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "source_file": "main-LYmsSOQ5.js",
+  "source_bytes": 23537302,
+  "source_sha256": "ab30934de0ae28caa5988dea17f29088f1ddda2cf961458db9b022aee5a8a47d",
+  "catalog_version": "beta-public-cards-v19",
+  "catalog_hash": "i6t9UEbZXEOqgN8Tlj1dVKw_NccyKIvHZsGfInK5T_E",
+  "card_count": 275,
+  "unique_id_count": 275,
+  "requested_count": 272,
+  "requested_count_matches_source": false,
+  "active_cards": 189,
+  "passive_cards": 86,
+  "enabled_cards": 271,
+  "disabled_cards": 4,
+  "unique_effect_ids": 275,
+  "applyCardEffect_case_labels": 227,
+  "all_source_case_labels": 478,
+  "source_handler_evidence_classes": {
+    "explicit-dispatch-evidence": 227,
+    "indirect-reference-evidence": 24,
+    "no-static-handler-evidence": 24
+  },
+  "python_ported_cards": 275,
+  "python_unit_tested_cards": 275,
+  "python_port_rate": 1.0,
+  "python_port_and_test_rate": 1.0,
+  "official_differentially_tested_cards": 0,
+  "cards_missing_id_or_effect": [],
+  "source_runtime_adapter": "scripts/official_bundle_engine.cjs delegates actions, transitions, evaluation, and search to the pinned source bundle; representative smoke tests only",
+  "source_runtime_representative_smoke_cards": [
+    "barricade",
+    "retreat"
+  ],
+  "scope_note": "All 275 canonical IDs are registered with a Python handler/dispatch path or explicit source-disabled behavior and a local unit-test target. This count measures local handler/test-target coverage, not semantic parity. Official browser/client differential tests remain at zero; complex RNG, lifecycle and interactions still require differential validation."
+}

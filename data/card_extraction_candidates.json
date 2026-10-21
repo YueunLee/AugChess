@@ -1,0 +1,17 @@
+{
+  "generated_from": "data/official_bundle_snapshot/main-LYmsSOQ5.js",
+  "status": "superseded-by-exact-catalog-extraction",
+  "scanned_js_and_map_sources": 1,
+  "candidate_object_count": 275,
+  "unique_card_count": 275,
+  "source_sha256": "ab30934de0ae28caa5988dea17f29088f1ddda2cf961458db9b022aee5a8a47d",
+  "source_catalog_version": "beta-public-cards-v19",
+  "note": "This file formerly recorded a failed remote bundle download and zero candidates. The user-provided main bundle is now available, and the complete metadata array is in data/cards.json. This summary is retained for compatibility; do not interpret candidate_object_count as effect-implementation coverage.",
+  "is_complete_card_database": false,
+  "is_complete_effect_implementation": false,
+  "cards_json": "data/cards.json",
+  "handler_audit": "data/card_handler_audit.json",
+  "cards_with_python_handlers_and_local_tests": 13,
+  "official_client_differential_tests": 0,
+  "candidates": []
+}
