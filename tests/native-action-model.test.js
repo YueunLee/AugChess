@@ -84,7 +84,7 @@ test('choice-required card selection chooses a direction before exposing board t
     { action: 'card_action:barricade:x:c5:choice=vertical', squares: ['c5'], choice: 'vertical' },
   ];
   const prompt = cardSelectionProjection(candidates, [], null);
-  assert.deepEqual(prompt.nextTargets.sort(), ['c4', 'd4', 'c4', 'c5'].sort());
+  assert.deepEqual(prompt.nextTargets.sort(), ['c4', 'c5', 'd4']);
 
   const horizontal = cardSelectionProjection(candidates, [], 'horizontal');
   assert.deepEqual(horizontal.nextTargets.sort(), ['c4', 'd4']);
