@@ -209,6 +209,11 @@ $SmokeFile = Join-Path $WorkRoot "smoke_native_windows.py"
 Set-Content -Path $SmokeFile -Value $Smoke -Encoding utf8
 Invoke-Checked -Command $Python -CmdArgs @($SmokeFile)
 
+# Run integration and V19 movement-oracle tests against the exact Windows pyspiel.pyd
+# that will be bundled. This catches backend regressions before PyInstaller hides the runtime.
+Invoke-Checked -Command $Python -CmdArgs @((Join-Path $RepoRoot "tools\test_native_gui.py"))
+Invoke-Checked -Command $Python -CmdArgs @((Join-Path $NativeCpp "test_native_variant_pieces.py"))
+
 Write-Host "[6/7] Freezing the Python backend and GUI resources..."
 if (Test-Path $BackendDist) { Remove-Item -Recurse -Force $BackendDist }
 New-Item -ItemType Directory -Force -Path $BackendDist | Out-Null
@@ -266,7 +271,79 @@ try {
     if ($Page.StatusCode -ne 200 -or $Page.Content -notmatch "native-app") { throw "Frozen GUI index page did not load correctly." }
     $Meta = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/meta" -TimeoutSec 10
     if (-not $Meta.cards -or $Meta.cards.Count -lt 1) { throw "Frozen card catalog was not loaded." }
-    Write-Host "Frozen backend HTTP smoke: PASS (health, index, catalog)" -ForegroundColor Green
+
+    # Exercise a real card effect through the frozen API. A generated ci1_ source
+    # ID is checked by the Native lifecycle validator when Bombardment inserts
+    # pending-bombardment into the authoritative global-effect scope.
+    $CardSetupJson = @'
+{
+  "board": [
+    [null, null, null, null, {"color":"black","type":"king","moved":false,"effects":[]}, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, {"color":"white","type":"king","moved":false,"effects":[]}, null, null, null]
+  ],
+  "gameStyle": "normal",
+  "ruleId": null,
+  "ruleApplicationDisabled": false,
+  "ruleObjects": [],
+  "decks": {"white":["bombardment"],"black":[]},
+  "details": {"turn":"white","enPassantTargets":[]}
+}
+'@
+    $CardSetup = $CardSetupJson | ConvertFrom-Json -AsHashtable
+    $CardSessionBody = @{ setup = $CardSetup } | ConvertTo-Json -Depth 30 -Compress
+    $CardSession = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/session" -Method Post -ContentType "application/json" -Body $CardSessionBody -TimeoutSec 20
+    $BombardmentCard = $CardSession.cards | Where-Object { $_.cardId -eq "bombardment" } | Select-Object -First 1
+    if (-not $BombardmentCard) { throw "Frozen API did not expose the selected Bombardment inventory card." }
+    $CardInstanceId = [string]$BombardmentCard.cardInstanceId
+    if ($CardInstanceId -notmatch '^ci1_[A-Za-z0-9_-]{43}
+} finally {
+    if ($BackendProcess -and -not $BackendProcess.HasExited) { Stop-Process -Id $BackendProcess.Id -Force }
+}
+
+Write-Host "[7/7] Building the single-file Electron portable application..."
+$Shell = Join-Path $PSScriptRoot "desktop-shell"
+Push-Location $Shell
+try {
+    Invoke-Checked -Command npm -CmdArgs @("install", "--no-audit", "--no-fund")
+    Invoke-Checked -Command npm -CmdArgs @("run", "dist:win")
+} finally {
+    Pop-Location
+}
+
+$PortableExe = Join-Path $RepoRoot "release\AugmentChess-Native-Portable.exe"
+if (-not (Test-Path $PortableExe)) {
+    $PortableExe = Get-ChildItem (Join-Path $RepoRoot "release") -Filter "*.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $PortableExe -or -not (Test-Path $PortableExe)) { throw "Portable executable was not generated." }
+Write-Host ""
+Write-Host "SUCCESS: $PortableExe" -ForegroundColor Green
+) {
+        throw "Native card instance ID does not satisfy the ci1_ opaque ID contract: $CardInstanceId"
+    }
+    $BombardmentAction = $CardSession.actionOptions | Where-Object {
+        $_.kind -eq "card" -and $_.cardId -eq "bombardment" -and $_.cardInstanceId -eq $CardInstanceId
+    } | Select-Object -First 1
+    if (-not $BombardmentAction) { throw "Frozen API did not expose a legal Bombardment target action." }
+    $BombardmentBody = @{
+        sessionId = $CardSession.sessionId
+        action = $BombardmentAction.action
+    } | ConvertTo-Json -Depth 10 -Compress
+    $CardAfter = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/action" -Method Post -ContentType "application/json" -Body $BombardmentBody -TimeoutSec 20
+    $PendingBombardment = @($CardAfter.globalEffects | Where-Object { $_ -like "pending-bombardment:*" })
+    if ($PendingBombardment.Count -ne 1) {
+        throw "Bombardment action did not create exactly one pending-bombardment global effect."
+    }
+    if ($PendingBombardment[0] -notlike "*source=$CardInstanceId*") {
+        throw "Bombardment global effect lost its valid source card instance ID."
+    }
+    Write-Host "Frozen backend Bombardment effect smoke: PASS (ci1_ identity, lifecycle validation, global effect)" -ForegroundColor Green
+    Write-Host "Frozen backend HTTP smoke: PASS (health, index, catalog, card effect)" -ForegroundColor Green
 } finally {
     if ($BackendProcess -and -not $BackendProcess.HasExited) { Stop-Process -Id $BackendProcess.Id -Force }
 }
