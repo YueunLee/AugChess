@@ -38,7 +38,7 @@ The backend is frozen with PyInstaller. Electron packages that backend, local GU
 The first Windows Actions attempt failed during OpenSpiel checkout because a deeply nested integration-test path exceeded the traditional Windows path limit. This was before CMake configuration or compilation.
 
 The build script now:
-- places OpenSpiel under `%RUNNER_TEMP%\acw-native-portable\os` on GitHub Actions, or the current user's temporary directory for local builds;
+- places OpenSpiel under `%RUNNER_TEMP%`'s parent plus `\_acw\os` on GitHub Actions (typically `D:\a\_acw\os`), or `%USERPROFILE%\.acw\os` for local builds;
 - passes `core.longpaths=true` to Git clone and submodule operations;
 - checks for the required `open_spiel/python/CMakeLists.txt` in addition to `.git`, so an incomplete clone is discarded and retried instead of being mistaken for a valid checkout;
 - removes both the new temp workspace and the former project-local build workspace when invoked with `-Clean`.
