@@ -31,11 +31,13 @@ From the repository root, run in PowerShell:
 ./windows/build_windows_portable.ps1 -Clean
 ```
 
-The script creates:
+The script keeps OpenSpiel and intermediate build files in a short temporary path to avoid Windows `MAX_PATH` failures:
 
-- `.build-windows-portable/` — OpenSpiel source and intermediate CMake/PyInstaller build files
+- `%RUNNER_TEMP%\acw-native-portable\` on GitHub Actions, or the current user's temporary directory for local builds — OpenSpiel source and intermediate CMake/PyInstaller files
 - `dist/backend/AugmentChessNativeBackend.exe` — frozen Python/Native backend
 - `release/AugmentChess-Native-Portable.exe` — final portable desktop executable
+
+The OpenSpiel clone and submodule commands explicitly enable Git for Windows `core.longpaths`. The script also verifies that the required OpenSpiel CMake file exists instead of trusting the presence of `.git`; this detects and replaces partial checkouts left behind by a failed clone. Use `-Clean` to remove both the new temporary workspace and the previous project-local `.build-windows-portable` directory.
 
 Alternatively, place this project in a GitHub repository and run the **Build Windows Portable GUI** workflow. The workflow uploads `AugmentChess-Native-Windows-x64`, containing the portable executable.
 
