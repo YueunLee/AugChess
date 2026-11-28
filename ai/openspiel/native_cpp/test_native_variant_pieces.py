@@ -281,7 +281,7 @@ def test_assassin_royal_line_capture():
     return {"assassin": "knight movement plus unobstructed enemy-king ray capture", "result": "PASS"}
 
 def main():
-    data = json.loads(FIXTURE.read_text())
+    data = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
     all_fixtures = {x["cardId"]: x for x in data["fixtures"]}
     selected = ["amazon", "chancellor", "windmill", "reformation", "princess", "herald", "queen-cavalry", "elephant-escape", "mongolian-gambit"]
     results = [test_fixture_subset(all_fixtures[key]) for key in selected]
@@ -298,7 +298,7 @@ def main():
     results.append({"base_initial_position": "20 legal actions", "clone": "PASS", "result": "PASS"})
     payload = {"schema_version": 1, "source": "uploaded V19 variant-piece movement fixtures", "results": results}
     out = HERE / "native_variant_piece_targeted_results.json"
-    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2, ensure_ascii=False))
 
 
