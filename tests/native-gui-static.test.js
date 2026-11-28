@@ -62,6 +62,8 @@ test('Native GUI uses V19-style board clicks for card target sequences and move 
   const css = read('src/native-gui.css');
 
   assert.match(app, /beginCardSelection\(card\)/);
+  assert.match(app, /catalogCard\?\.selection\?\.choiceRequired/);
+  assert.match(app, /chooseCardTargetChoice\(choice\)/);
   assert.match(app, /selectCardTargetSquare\(square\)/);
   assert.match(app, /moveOptionCoversSquare\(item, square\)/);
   assert.match(app, /cardNextTargets\(\)/);
