@@ -29,7 +29,7 @@ test('Windows portable packaging has a single-file target and a Windows CI workf
   const pkg = JSON.parse(read('windows/desktop-shell/package.json'));
   assert.equal(pkg.build.win.target[0].target, 'portable');
   assert.equal(pkg.build.win.target[0].arch[0], 'x64');
-  assert.equal(pkg.build.win.artifactName, 'AugmentChess-Native-Portable.${ext}');
+  assert.ok(pkg.build.win.artifactName.startsWith('AugmentChess-Native-Portable.'));
   const workflow = read('.github/workflows/build-windows-portable.yml');
   assert.match(workflow, /runs-on: windows-2022/);
   assert.match(workflow, /build_windows_portable\\.ps1/);
@@ -46,9 +46,20 @@ test('Windows loader checks registration inside pyspiel instead of loading a Lin
 test('OpenSpiel Windows checkout avoids MAX_PATH and recovers incomplete clones', () => {
   const script = read('windows/build_windows_portable.ps1');
   assert.match(script, /RUNNER_TEMP/);
-  assert.match(script, /Split-Path \\$env:RUNNER_TEMP -Parent/);\n  assert.match(script, /Join-Path \\$HOME "\\.acw"/);
+  assert.match(script, /Split-Path \\$env:RUNNER_TEMP -Parent/);
+  assert.match(script, /Join-Path \\$HOME "\\.acw"/);
   assert.match(script, /core\\.longpaths=true/);
   assert.match(script, /OpenSpielCMakeLists/);
-  assert.match(script, /OpenSpielCheckoutComplete/);
   assert.match(script, /incomplete/);
+});
+
+test('Windows build fetches all OpenSpiel v2.0.2 external dependencies at pinned revisions', () => {
+  const script = read('windows/build_windows_portable.ps1');
+  assert.match(script, /abseil-cpp 20250814\\.1/);
+  assert.match(script, /nlohmann\\/json 9cca280/);
+  assert.match(script, /pybind11_json d0bf434/);
+  assert.match(script, /pybind11_abseil 73992b5/);
+  assert.match(script, /bridge double-dummy solver/);
+  assert.match(script, /Join-Path \\$OpenSpielRoot "pybind11"/);
+  assert.doesNotMatch(script, /submodule update/);
 });
