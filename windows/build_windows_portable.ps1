@@ -57,49 +57,98 @@ if ($PyVersion -ne "3.13") { throw "CPython 3.13 is required; found $PyVersion" 
 Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pip-version-check", "--upgrade", "pip")
 Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot "requirements-portable.txt"))
 
-Write-Host "[2/7] Fetching the pinned OpenSpiel source and submodules..."
+Write-Host "[2/7] Fetching pinned OpenSpiel source and separately managed dependencies..."
 Write-Host "Using short temporary build root: $WorkRoot"
 Write-Host "OpenSpiel checkout path length: $($OpenSpielRoot.Length) characters"
 if ($OpenSpielRoot.Length -gt 40) {
     Write-Warning "OpenSpiel root is longer than expected; deeply nested upstream paths may still approach the Windows path limit."
 }
 
-# A failed Windows checkout may leave a .git directory behind. Treat the
-# checkout as valid only when the CMake source file needed below is present.
-$OpenSpielCheckoutComplete = (Test-Path (Join-Path $OpenSpielRoot ".git")) -and
-    (Test-Path $OpenSpielCMakeLists)
-if (-not $OpenSpielCheckoutComplete) {
-    if (Test-Path $OpenSpielRoot) {
-        Remove-Item -Recurse -Force $OpenSpielRoot
+function Ensure-GitCheckout {
+    param(
+        [Parameter(Mandatory=$true)][string]$Name,
+        [Parameter(Mandatory=$true)][string]$Url,
+        [Parameter(Mandatory=$true)][string]$TargetPath,
+        [Parameter(Mandatory=$true)][string]$RequiredRelativePath,
+        [string]$Branch,
+        [string]$Commit
+    )
+
+    $RequiredPath = Join-Path $TargetPath $RequiredRelativePath
+    $CheckoutComplete = (Test-Path (Join-Path $TargetPath ".git")) -and (Test-Path $RequiredPath)
+
+    if ($CheckoutComplete -and $Commit) {
+        $Head = (& git -C $TargetPath rev-parse HEAD 2>$null)
+        $CheckoutComplete = ($LASTEXITCODE -eq 0) -and ($Head.Trim() -eq $Commit)
     }
-    New-Item -ItemType Directory -Force -Path (Split-Path $OpenSpielRoot -Parent) | Out-Null
 
-    # core.longpaths enables Git for Windows to use extended-length paths.
-    # The short temp root keeps paths compatible with tools that still use
-    # the traditional MAX_PATH limit and is especially important for submodules.
-    Invoke-Checked -Command git -CmdArgs @(
-        "-c", "core.longpaths=true", "clone",
-        "--branch", $OpenSpielRef, "--depth", "1",
-        "https://github.com/google-deepmind/open_spiel.git", $OpenSpielRoot
-    )
+    if (-not $CheckoutComplete) {
+        if (Test-Path $TargetPath) {
+            Remove-Item -Recurse -Force $TargetPath
+        }
+        New-Item -ItemType Directory -Force -Path (Split-Path $TargetPath -Parent) | Out-Null
+
+        if ($Commit) {
+            Invoke-Checked -Command git -CmdArgs @(
+                "-c", "core.longpaths=true", "clone",
+                "--filter=blob:none", "--no-checkout", $Url, $TargetPath
+            )
+            Invoke-Checked -Command git -CmdArgs @(
+                "-C", $TargetPath, "-c", "core.longpaths=true",
+                "fetch", "--depth", "1", "origin", $Commit
+            )
+            Invoke-Checked -Command git -CmdArgs @(
+                "-C", $TargetPath, "checkout", "--detach", "FETCH_HEAD"
+            )
+        } else {
+            if ([string]::IsNullOrWhiteSpace($Branch)) {
+                throw "Ensure-GitCheckout requires either Branch or Commit for $Name."
+            }
+            Invoke-Checked -Command git -CmdArgs @(
+                "-c", "core.longpaths=true", "clone",
+                "--branch", $Branch, "--single-branch", "--depth", "1",
+                $Url, $TargetPath
+            )
+        }
+    }
+
+    if (-not (Test-Path $RequiredPath)) {
+        throw "$Name checkout is incomplete: required path not found: $RequiredPath"
+    }
+
+    if ($Commit) {
+        $ActualHead = (& git -C $TargetPath rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $ActualHead -ne $Commit) {
+            throw "$Name checkout revision mismatch: expected $Commit, got $ActualHead"
+        }
+    }
+
+    Write-Host "  Ready: $Name"
 }
 
-if (-not (Test-Path $OpenSpielCMakeLists)) {
-    throw "OpenSpiel checkout is incomplete: missing $OpenSpielCMakeLists. Re-run with -Clean to discard the partial checkout."
-}
-Invoke-Checked -Command git -CmdArgs @(
-    "-C", $OpenSpielRoot, "-c", "core.longpaths=true",
-    "submodule", "update", "--init", "--recursive", "--depth", "1"
-)
+# OpenSpiel v2.0.2 does not use Git submodules for these dependencies.
+# Its own install.sh clones them separately at the versions pinned below.
+Ensure-GitCheckout -Name "OpenSpiel" -Url "https://github.com/google-deepmind/open_spiel.git" -TargetPath $OpenSpielRoot -RequiredRelativePath "open_spiel/python/CMakeLists.txt" -Branch $OpenSpielRef
 
-$PybindRoot = Join-Path $OpenSpielSource "pybind11"
-if (-not (Test-Path (Join-Path $PybindRoot "include\pybind11\pybind11.h"))) {
-    if (Test-Path $PybindRoot) { Remove-Item -Recurse -Force $PybindRoot }
-    Invoke-Checked -Command git -CmdArgs @(
-        "-c", "core.longpaths=true", "clone", "--branch", "v2.13.6",
-        "--depth", "1", "https://github.com/pybind/pybind11.git", $PybindRoot
-    )
-}
+# OpenSpiel CMake includes ../pybind11/include from the open_spiel directory.
+$PybindRoot = Join-Path $OpenSpielRoot "pybind11"
+Ensure-GitCheckout -Name "pybind11 v2.13.6" -Url "https://github.com/pybind/pybind11.git" -TargetPath $PybindRoot -RequiredRelativePath "include/pybind11/pybind11.h" -Branch "v2.13.6"
+
+$AbseilRoot = Join-Path $OpenSpielSource "abseil-cpp"
+Ensure-GitCheckout -Name "abseil-cpp 20250814.1" -Url "https://github.com/abseil/abseil-cpp.git" -TargetPath $AbseilRoot -RequiredRelativePath "CMakeLists.txt" -Branch "20250814.1"
+
+$JsonRoot = Join-Path $OpenSpielSource "json"
+Ensure-GitCheckout -Name "nlohmann/json 9cca280" -Url "https://github.com/nlohmann/json.git" -TargetPath $JsonRoot -RequiredRelativePath "CMakeLists.txt" -Commit "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03"
+
+$PybindJsonRoot = Join-Path $OpenSpielSource "pybind11_json"
+Ensure-GitCheckout -Name "pybind11_json d0bf434" -Url "https://github.com/pybind/pybind11_json.git" -TargetPath $PybindJsonRoot -RequiredRelativePath "include/pybind11_json/pybind11_json.hpp" -Commit "d0bf434be9d287d73a963ff28745542daf02c08f"
+
+$PybindAbseilRoot = Join-Path $OpenSpielSource "pybind11_abseil"
+Ensure-GitCheckout -Name "pybind11_abseil 73992b5" -Url "https://github.com/pybind/pybind11_abseil.git" -TargetPath $PybindAbseilRoot -RequiredRelativePath "pybind11_abseil/absl_casters.h" -Commit "73992b5"
+
+# The bridge solver is part of OpenSpiel's default C++ object set.
+$DdsRoot = Join-Path $OpenSpielSource "games/bridge/double_dummy_solver"
+Ensure-GitCheckout -Name "bridge double-dummy solver" -Url "https://github.com/jblespiau/dds.git" -TargetPath $DdsRoot -RequiredRelativePath "src/dds.h" -Branch "develop"
 
 Write-Host "[3/7] Adding the Native game source to the same pyspiel module..."
 $PythonCMake = Join-Path $OpenSpielSource "python\CMakeLists.txt"
