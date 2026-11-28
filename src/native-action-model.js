@@ -3,9 +3,13 @@ const MOVE_ACTION_RE = /^([a-h][1-8])([a-h][1-8])([qrbn])?(?:=([a-z0-9-]+))?(?::
 export function parseNativeAction(action) {
   if (typeof action !== 'string') return { kind: 'other' };
   if (action.startsWith('card_action:')) {
-    const parts = action.split(':', 4);
-    if (parts.length !== 4) return { kind: 'other' };
-    let remainder = parts[3];
+    const parts = action.split(':');
+    if (parts.length < 4 || parts[0] !== 'card_action') return { kind: 'other' };
+    const cardId = parts[1];
+    const cardInstanceId = parts[2];
+    // Preserve the complete suffix: Array#split with a limit silently drops
+    // fields beyond the limit, including the trailing :choice=... field.
+    let remainder = parts.slice(3).join(':');
     let choice = null;
     const marker = ':choice=';
     const markerIndex = remainder.lastIndexOf(marker);
@@ -15,8 +19,8 @@ export function parseNativeAction(action) {
     }
     return {
       kind: 'card',
-      cardId: parts[1],
-      cardInstanceId: parts[2],
+      cardId,
+      cardInstanceId,
       squares: remainder.split(',').filter(square => /^[a-h][1-8]$/.test(square)),
       choice,
     };
@@ -57,8 +61,9 @@ export function moveOptionCoversSquare(option, square) {
   return targets.includes(square);
 }
 
-export function cardSelectionProjection(candidates, selectedSquares = []) {
+export function cardSelectionProjection(candidates, selectedSquares = [], selectedChoice = null) {
   const viable = (Array.isArray(candidates) ? candidates : []).filter(option =>
+    (selectedChoice === null || option.choice === selectedChoice) &&
     selectedSquares.every((square, index) => option.squares?.[index] === square));
   const nextTargets = [...new Set(viable
     .filter(option => option.squares.length > selectedSquares.length)
