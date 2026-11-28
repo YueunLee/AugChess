@@ -342,19 +342,3 @@ if (-not (Test-Path $PortableExe)) {
 if (-not $PortableExe -or -not (Test-Path $PortableExe)) { throw "Portable executable was not generated." }
 Write-Host ""
 Write-Host "SUCCESS: $PortableExe" -ForegroundColor Green
-$Shell = Join-Path $PSScriptRoot "desktop-shell"
-Push-Location $Shell
-try {
-    Invoke-Checked -Command npm -CmdArgs @("install", "--no-audit", "--no-fund")
-    Invoke-Checked -Command npm -CmdArgs @("run", "dist:win")
-} finally {
-    Pop-Location
-}
-
-$PortableExe = Join-Path $RepoRoot "release\AugmentChess-Native-Portable.exe"
-if (-not (Test-Path $PortableExe)) {
-    $PortableExe = Get-ChildItem (Join-Path $RepoRoot "release") -Filter "*.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
-}
-if (-not $PortableExe -or -not (Test-Path $PortableExe)) { throw "Portable executable was not generated." }
-Write-Host ""
-Write-Host "SUCCESS: $PortableExe" -ForegroundColor Green
