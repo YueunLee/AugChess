@@ -2,6 +2,7 @@ import { createBoardEditor, createDefaultEditorSetup } from './native-board-edit
 import { getCardImageUrl, getPieceImageUrl } from './asset-resolver.js';
 import { largeBodyClipPath } from './large-piece-geometry.js';
 import { findNativeLargePieceAt, nativeLargePieceDescriptor, parseNativeSquare } from './native-board-geometry.js';
+import { actionData, cardSelectionProjection, moveOptionCoversSquare, moveOptionsFromOrigin, parseNativeAction } from './native-action-model.js';
 
 const $ = (id) => document.getElementById(id);
 const boardNode = $('native-board');
@@ -73,70 +74,31 @@ function spriteType(type) { return CANONICAL_TO_EDITOR[type] || type; }
 
 function squareFromIndex(row, col) { return `${'abcdefgh'[col]}${8-row}`; }
 
-function parseNativeAction(action) {
-  if (typeof action !== 'string') return { kind: 'other' };
-  if (action.startsWith('card_action:')) {
-    const parts = action.split(':', 4);
-    if (parts.length !== 4) return { kind: 'other' };
-    let remainder = parts[3], choice = null;
-    const marker = ':choice=';
-    const markerIndex = remainder.lastIndexOf(marker);
-    if (markerIndex >= 0) {
-      choice = remainder.slice(markerIndex + marker.length);
-      remainder = remainder.slice(0, markerIndex);
-    }
-    return {
-      kind: 'card', cardId: parts[1], cardInstanceId: parts[2],
-      squares: remainder.split(',').filter(square => /^[a-h][1-8]$/.test(square)),
-      choice,
-    };
-  }
-  const match = action.match(/^([a-h][1-8])([a-h][1-8])([qrbn])?(?:=([a-z0-9-]+))?(?::(.+))?$/);
-  if (match) {
-    const special = match[5] ? match[5].split(':') : [];
-    return {
-      kind: 'move', from: match[1], to: match[2], promotion: match[3] || null,
-      promotionType: match[4] || null, special,
-      selectable: !special.includes('protection-hit'),
-      targetSquares: [match[2]],
-    };
-  }
-  if (action.startsWith('chance:')) return { kind: 'chance' };
-  return { kind: 'other' };
-}
-
-function actionData(option) {
-  return option.kind ? option : { ...parseNativeAction(option.action), ...option };
-}
-
 function moveActions() {
   return (state.snapshot?.actionOptions || []).map(actionData)
     .filter(item => item.kind === 'move' && item.selectable !== false);
 }
 
 function selectedMoves() {
-  if (!state.selectedSquare) return [];
-  return moveActions().filter(item => item.from === state.selectedSquare);
+  return moveOptionsFromOrigin(state.snapshot?.actionOptions || [], state.selectedSquare);
+}
+
+function cardSelectionState(selection = state.cardSelection) {
+  return selection
+    ? cardSelectionProjection(selection.candidates, selection.squares)
+    : { viable: [], nextTargets: [], complete: [] };
 }
 
 function viableCardActions(selection = state.cardSelection) {
-  if (!selection) return [];
-  return selection.candidates.filter(option =>
-    selection.squares.every((square, index) => option.squares[index] === square));
+  return cardSelectionState(selection).viable;
 }
 
 function cardNextTargets(selection = state.cardSelection) {
-  const next = new Set();
-  for (const option of viableCardActions(selection)) {
-    if (option.squares.length > selection.squares.length) {
-      next.add(option.squares[selection.squares.length]);
-    }
-  }
-  return [...next];
+  return cardSelectionState(selection).nextTargets;
 }
 
 function cardCompleteActions(selection = state.cardSelection) {
-  return viableCardActions(selection).filter(option => option.squares.length === selection.squares.length);
+  return cardSelectionState(selection).complete;
 }
 
 function beginCardSelection(card) {
@@ -346,8 +308,7 @@ async function onSquareClick(square) {
   }
 
   if (state.selectedSquare) {
-    const candidates = selectedMoves().filter(item =>
-      (item.targetSquares || [item.to]).includes(square));
+    const candidates = selectedMoves().filter(item => moveOptionCoversSquare(item, square));
     if (candidates.length === 1) return applyAction(candidates[0].action);
     if (candidates.length > 1) return showActionChoices(candidates, '이동 결과 선택');
   }
