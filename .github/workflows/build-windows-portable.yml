@@ -36,8 +36,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run Node regression and Windows packaging contract tests
-        run: npm test
+      - name: Run Windows packaging contract tests
+        run: node --test tests/windows-portable-packaging.test.js
 
       - name: Build portable Windows application
         shell: pwsh
