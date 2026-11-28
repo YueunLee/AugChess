@@ -10,6 +10,8 @@ on:
       - 'assets/**'
       - 'index.html'
       - 'windows/**'
+      - 'tests/**'
+      - 'package.json'
       - '.github/workflows/build-windows-portable.yml'
 
 permissions:
@@ -33,6 +35,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Run Node regression and Windows packaging contract tests
+        run: npm test
 
       - name: Build portable Windows application
         shell: pwsh
