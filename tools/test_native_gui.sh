@@ -15,6 +15,8 @@ fi
 cd "$ROOT"
 "$PYTHON" -m py_compile tools/native_gui_server.py
 node --check src/native-app.js
+node --check src/native-action-model.js
 node --check src/native-board-geometry.js
 node --check src/native-board-editor.js
 "$PYTHON" tools/test_native_gui.py
+"$PYTHON" ai/openspiel/native_cpp/test_native_variant_pieces.py
