@@ -358,24 +358,55 @@ _LARGE_PIECE_SPANS = {
 
 def _large_move_target_squares(move_from: str, move_to: str,
                                board: list[list[dict[str, Any] | None]]) -> list[str]:
-    """Return every visible cell in a Native large-piece landing footprint."""
-    row = 8 - int(move_from[1])
-    col = ord(move_from[0]) - ord("a")
-    piece = board[row][col] if 0 <= row < 8 and 0 <= col < 8 else None
+    """Project a Native large-piece landing footprint onto the destination anchor."""
+    source_row = 8 - int(move_from[1])
+    source_col = ord(move_from[0]) - ord("a")
+    piece = board[source_row][source_col] if 0 <= source_row < 8 and 0 <= source_col < 8 else None
     if not piece:
         return [move_to]
+
+    attrs = piece.get("attributes") or {}
+    target_row = 8 - int(move_to[1])
+    target_col = ord(move_to[0]) - ord("a")
+
+    # InformationStateString exposes the exact non-missing footprint and the
+    # geometric anchor separately from the board's identity storage square.
+    # Projecting those offsets is more faithful than guessing from piece type:
+    # a large body can have a missing HP cell or a non-default storage cell.
+    footprint_raw = attrs.get("footprint", attrs.get("largeFootprint", ""))
+    if isinstance(footprint_raw, list):
+        footprint_squares = [str(value) for value in footprint_raw]
+    else:
+        footprint_squares = [value for value in str(footprint_raw).split(",") if value]
+    anchor_raw = attrs.get("largeAnchor")
+    if footprint_squares and isinstance(anchor_raw, str) and re.fullmatch(r"[a-h][1-8]", anchor_raw):
+        anchor_row = 8 - int(anchor_raw[1])
+        anchor_col = ord(anchor_raw[0]) - ord("a")
+        offsets = []
+        for value in footprint_squares:
+            if not re.fullmatch(r"[a-h][1-8]", value):
+                continue
+            row = 8 - int(value[1])
+            col = ord(value[0]) - ord("a")
+            offsets.append((row - anchor_row, col - anchor_col))
+        projected = [
+            chr(ord("a") + target_col + dc) + str(8 - (target_row + dr))
+            for dr, dc in offsets
+            if 0 <= target_row + dr < 8 and 0 <= target_col + dc < 8
+        ]
+        return projected or [move_to]
+
+    # Compatibility fallback for states that only expose the legacy missing
+    # index list. Modern state snapshots always provide footprint + anchor.
     span = _LARGE_PIECE_SPANS.get(str(piece.get("type", "")), 1)
     if span == 1:
         return [move_to]
-    attrs = piece.get("attributes") or {}
     missing_raw = attrs.get("missing", attrs.get("largeMissingCells", ""))
     if isinstance(missing_raw, list):
         missing = {int(x) for x in missing_raw if str(x).lstrip("-").isdigit()}
     else:
         missing = {int(x) for x in str(missing_raw).split(",")
                    if x.strip().lstrip("-").isdigit()}
-    target_row = 8 - int(move_to[1])
-    target_col = ord(move_to[0]) - ord("a")
     squares = []
     for dr in range(span):
         for dc in range(span):
