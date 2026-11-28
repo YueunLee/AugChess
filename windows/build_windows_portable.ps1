@@ -132,7 +132,7 @@ Ensure-GitCheckout -Name "OpenSpiel" -Url "https://github.com/google-deepmind/op
 
 # OpenSpiel CMake includes ../pybind11/include from the open_spiel directory.
 $PybindRoot = Join-Path $OpenSpielRoot "pybind11"
-Ensure-GitCheckout -Name "pybind11 v2.13.6" -Url "https://github.com/pybind/pybind11.git" -TargetPath $PybindRoot -RequiredRelativePath "include/pybind11/pybind11.h" -Branch "v2.13.6"
+Ensure-GitCheckout -Name "pybind11 v3.1.0" -Url "https://github.com/pybind/pybind11.git" -TargetPath $PybindRoot -RequiredRelativePath "include/pybind11/trampoline_self_life_support.h" -Commit "97bf890db679505a14dfe547a5e77bb2bd05dc90"
 
 $AbseilRoot = Join-Path $OpenSpielSource "abseil-cpp"
 Ensure-GitCheckout -Name "abseil-cpp 20250814.1" -Url "https://github.com/abseil/abseil-cpp.git" -TargetPath $AbseilRoot -RequiredRelativePath "CMakeLists.txt" -Branch "20250814.1"
