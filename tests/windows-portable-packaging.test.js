@@ -67,6 +67,17 @@ test('Windows build fetches all OpenSpiel v2.0.2 external dependencies at pinned
   assert.doesNotMatch(script, /pybind11 v2\.13\.6/);
   assert.doesNotMatch(script, /submodule update/);
 });
+
+test('Windows build runs Native movement regressions and exercises Bombardment in the frozen backend', () => {
+  const script = read('windows/build_windows_portable.ps1');
+  assert.match(script, /test_native_gui\.py/);
+  assert.match(script, /test_native_variant_pieces\.py/);
+  assert.match(script, /ConvertFrom-Json -AsHashtable/);
+  assert.match(script, /ci1_\[A-Za-z0-9_-\]\{43\}/);
+  assert.match(script, /pending-bombardment/);
+  assert.match(script, /Frozen backend Bombardment effect smoke: PASS/);
+});
+
 test('frozen backend resolves bundled GUI and catalog resources from PyInstaller extraction root', () => {
   const server = read('tools/native_gui_server.py');
   assert.match(server, /getattr\(sys, "frozen", False\)/);
