@@ -20,15 +20,15 @@ function Invoke-Checked {
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
-# Keep upstream OpenSpiel's deeply nested paths out of the project checkout.
-# GitHub-hosted runners expose RUNNER_TEMP (for example D:\a\_temp); for a
-# local Windows build, use the current user's temporary directory instead.
-$TempRoot = if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
-    $env:RUNNER_TEMP
+# Keep upstream OpenSpiel's deeply nested paths under a very short root.
+# On GitHub-hosted runners RUNNER_TEMP is typically D:\a\_temp; use its
+# parent (D:\a) rather than nesting another directory beneath _temp.
+# Locally, use a short directory directly under the current user's profile.
+$WorkRoot = if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
+    Join-Path (Split-Path $env:RUNNER_TEMP -Parent) "_acw"
 } else {
-    [System.IO.Path]::GetTempPath()
+    Join-Path $HOME ".acw"
 }
-$WorkRoot = Join-Path $TempRoot "acw-native-portable"
 $LegacyWorkRoot = Join-Path $RepoRoot ".build-windows-portable"
 $OpenSpielRoot = Join-Path $WorkRoot "os"
 $OpenSpielSource = Join-Path $OpenSpielRoot "open_spiel"
@@ -60,6 +60,9 @@ Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pi
 Write-Host "[2/7] Fetching the pinned OpenSpiel source and submodules..."
 Write-Host "Using short temporary build root: $WorkRoot"
 Write-Host "OpenSpiel checkout path length: $($OpenSpielRoot.Length) characters"
+if ($OpenSpielRoot.Length -gt 40) {
+    Write-Warning "OpenSpiel root is longer than expected; deeply nested upstream paths may still approach the Windows path limit."
+}
 
 # A failed Windows checkout may leave a .git directory behind. Treat the
 # checkout as valid only when the CMake source file needed below is present.
