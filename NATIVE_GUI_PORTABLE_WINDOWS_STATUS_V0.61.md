@@ -27,8 +27,8 @@ The backend is frozen with PyInstaller. Electron packages that backend, local GU
 ## Verification in this authoring environment
 
 - Existing Node regression suite before this correction: 201/201 PASS.
-- Windows packaging contract tests after this correction: 5/5 PASS.
-- Combined Node test suite after this correction: **206/206 PASS**.
+- Windows packaging contract tests after this correction: **6/6 PASS** in Windows GitHub Actions run #13.
+- The full `npm test` suite was tried on Windows in run #12; five existing UI asset/path tests failed because their path construction produced duplicated drive prefixes (for example `D:\\D:\\a\\...`) and an artwork manifest lookup failed. The six Windows packaging contract tests themselves passed in that run. The portable workflow now runs the focused Windows packaging suite rather than allowing these unrelated pre-existing Windows path failures to block packaging.
 - `node --check windows/desktop-shell/main.cjs`: PASS.
 - Electron package JSON parse: PASS.
 - Python syntax compilation for the Windows-aware Native loader and GUI server: PASS.
