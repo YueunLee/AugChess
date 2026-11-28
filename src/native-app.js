@@ -5,7 +5,7 @@ import { findNativeLargePieceAt, nativeLargePieceDescriptor, parseNativeSquare }
 
 const $ = (id) => document.getElementById(id);
 const boardNode = $('native-board');
-const state = { meta: null, editor: null, snapshot: null, selectedSquare: null, flipped: false, busy: false };
+const state = { meta: null, editor: null, snapshot: null, selectedSquare: null, cardSelection: null, flipped: false, busy: false };
 
 const CANONICAL_TO_EDITOR = {
   'big-rook':'bigRook','big-bishop':'bigBishop','omega-chesstron':'omegaChesstron','prime-minister':'primeMinister',
@@ -16,7 +16,6 @@ const CANONICAL_TO_EDITOR = {
 const PIECE_SYMBOL = {
   king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',monster:'♟',
 };
-const MOVE_PATTERN = /^[a-h][1-8][a-h][1-8](?:[qrbn]|:[a-z0-9-]+)?$/;
 
 async function api(path, body = undefined) {
   const response = await fetch(path, {
@@ -74,13 +73,120 @@ function spriteType(type) { return CANONICAL_TO_EDITOR[type] || type; }
 
 function squareFromIndex(row, col) { return `${'abcdefgh'[col]}${8-row}`; }
 
+function parseNativeAction(action) {
+  if (typeof action !== 'string') return { kind: 'other' };
+  if (action.startsWith('card_action:')) {
+    const parts = action.split(':', 4);
+    if (parts.length !== 4) return { kind: 'other' };
+    let remainder = parts[3], choice = null;
+    const marker = ':choice=';
+    const markerIndex = remainder.lastIndexOf(marker);
+    if (markerIndex >= 0) {
+      choice = remainder.slice(markerIndex + marker.length);
+      remainder = remainder.slice(0, markerIndex);
+    }
+    return {
+      kind: 'card', cardId: parts[1], cardInstanceId: parts[2],
+      squares: remainder.split(',').filter(square => /^[a-h][1-8]$/.test(square)),
+      choice,
+    };
+  }
+  const match = action.match(/^([a-h][1-8])([a-h][1-8])([qrbn])?(?:=([a-z0-9-]+))?(?::(.+))?$/);
+  if (match) {
+    const special = match[5] ? match[5].split(':') : [];
+    return {
+      kind: 'move', from: match[1], to: match[2], promotion: match[3] || null,
+      promotionType: match[4] || null, special,
+      selectable: !special.includes('protection-hit'),
+      targetSquares: [match[2]],
+    };
+  }
+  if (action.startsWith('chance:')) return { kind: 'chance' };
+  return { kind: 'other' };
+}
+
+function actionData(option) {
+  return option.kind ? option : { ...parseNativeAction(option.action), ...option };
+}
+
 function moveActions() {
-  return (state.snapshot?.actionOptions || []).filter(item => MOVE_PATTERN.test(item.action));
+  return (state.snapshot?.actionOptions || []).map(actionData)
+    .filter(item => item.kind === 'move' && item.selectable !== false);
 }
 
 function selectedMoves() {
   if (!state.selectedSquare) return [];
-  return moveActions().filter(item => item.action.slice(0,2) === state.selectedSquare);
+  return moveActions().filter(item => item.from === state.selectedSquare);
+}
+
+function viableCardActions(selection = state.cardSelection) {
+  if (!selection) return [];
+  return selection.candidates.filter(option =>
+    selection.squares.every((square, index) => option.squares[index] === square));
+}
+
+function cardNextTargets(selection = state.cardSelection) {
+  const next = new Set();
+  for (const option of viableCardActions(selection)) {
+    if (option.squares.length > selection.squares.length) {
+      next.add(option.squares[selection.squares.length]);
+    }
+  }
+  return [...next];
+}
+
+function cardCompleteActions(selection = state.cardSelection) {
+  return viableCardActions(selection).filter(option => option.squares.length === selection.squares.length);
+}
+
+function beginCardSelection(card) {
+  if (state.busy || !state.snapshot || state.snapshot.terminal || state.snapshot.isChance) return;
+  if (card.color !== (state.snapshot.currentPlayer === 0 ? 'white' : 'black')) return;
+  const candidates = (state.snapshot.actionOptions || []).map(actionData).filter(option =>
+    option.kind === 'card' && option.cardInstanceId === card.cardInstanceId);
+  if (!candidates.length) {
+    setStatus(card.name + ': 현재 Native State에서 사용할 수 있는 카드 행동이 없습니다.');
+    return;
+  }
+  state.selectedSquare = null;
+  state.cardSelection = { card, candidates, squares: [] };
+  renderBoard();
+  renderSelectedPieceInfo();
+  renderActionPanel();
+  renderInventory();
+}
+
+function selectCardTargetSquare(square) {
+  const selection = state.cardSelection;
+  if (!selection || !cardNextTargets(selection).includes(square)) return;
+  selection.squares.push(square);
+  renderBoard();
+  renderActionPanel();
+  renderInventory();
+}
+
+function undoCardTarget() {
+  if (!state.cardSelection?.squares.length) return;
+  state.cardSelection.squares.pop();
+  renderBoard();
+  renderActionPanel();
+  renderInventory();
+}
+
+function cancelCardSelection() {
+  state.cardSelection = null;
+  renderBoard();
+  renderActionPanel();
+  renderInventory();
+}
+
+function finishCardSelection(option = null) {
+  const selection = state.cardSelection;
+  if (!selection) return;
+  const complete = cardCompleteActions(selection);
+  const chosen = option || (complete.length === 1 ? complete[0] : null);
+  if (!chosen || !complete.some(item => item.action === chosen.action)) return;
+  applyAction(chosen.action);
 }
 
 function renderBoard() {
@@ -90,13 +196,19 @@ function renderBoard() {
   const selected = state.selectedSquare;
   const moves = selectedMoves();
   const targets = new Map();
-  for (const option of moves) {
-    const target = option.action.slice(2,4);
-    targets.set(target, targets.has(target) || Boolean(snapshot.board[8-Number(target[1])]?.['abcdefgh'.indexOf(target[0])] || findNativeLargePieceAt(snapshot, target)) );
+  const targetSquares = state.cardSelection ? cardNextTargets() :
+    moves.flatMap(option => option.targetSquares || [option.to]);
+  for (const target of targetSquares) {
+    const occupied = Boolean(
+      snapshot.board[8-Number(target[1])]?.['abcdefgh'.indexOf(target[0])] ||
+      findNativeLargePieceAt(snapshot, target)
+    );
+    targets.set(target, targets.get(target) || occupied);
   }
   const lastAction = snapshot.history?.at(-1) || '';
-  const lastFrom = MOVE_PATTERN.test(lastAction) ? lastAction.slice(0,2) : '';
-  const lastTo = MOVE_PATTERN.test(lastAction) ? lastAction.slice(2,4) : '';
+  const lastActionData = parseNativeAction(lastAction);
+  const lastFrom = lastActionData.kind === 'move' ? lastActionData.from : '';
+  const lastTo = lastActionData.kind === 'move' ? lastActionData.to : '';
   const largePieces = [];
   for (let visualRow = 0; visualRow < 8; visualRow++) {
     for (let visualCol = 0; visualCol < 8; visualCol++) {
@@ -214,11 +326,16 @@ function appendPieceFallback(cell,piece) {
 
 async function onSquareClick(square) {
   if (state.busy || !state.snapshot || state.snapshot.terminal || state.snapshot.isChance) return;
+  if (state.cardSelection) {
+    selectCardTargetSquare(square);
+    return;
+  }
+
   const snapshot = state.snapshot;
   const playerColor = snapshot.currentPlayer === 0 ? 'white' : 'black';
   const r = 8-Number(square[1]), c = 'abcdefgh'.indexOf(square[0]);
   let pieceSquare = square;
-  let piece = snapshot.board[r][c];
+  let piece = snapshot.board[r]?.[c] ?? null;
   if (!piece) {
     const large = findNativeLargePieceAt(snapshot, square);
     if (large) {
@@ -227,20 +344,24 @@ async function onSquareClick(square) {
       piece = storage ? snapshot.board[storage.row]?.[storage.col] : null;
     }
   }
+
   if (state.selectedSquare) {
-    const candidates = selectedMoves().filter(item => item.action.slice(2,4) === square);
+    const candidates = selectedMoves().filter(item =>
+      (item.targetSquares || [item.to]).includes(square));
     if (candidates.length === 1) return applyAction(candidates[0].action);
-    if (candidates.length > 1) return showActionChoices(candidates, '승격 또는 이동 결과 선택');
+    if (candidates.length > 1) return showActionChoices(candidates, '이동 결과 선택');
   }
+
   if (piece && piece.color === playerColor) {
     state.selectedSquare = pieceSquare;
     const moves = selectedMoves();
-    $('native-selection-hint').textContent = `${pieceSquare} · ${piece.type} · Native legal move ${moves.length}개`;
+    $('native-selection-hint').textContent = pieceSquare + ' · ' + piece.type + ' · Native legal move ' + moves.length + '개';
   } else {
     state.selectedSquare = null;
     $('native-selection-hint').textContent = '기물을 선택하세요.';
   }
-  renderBoard(); renderSelectedPieceInfo();
+  renderBoard();
+  renderSelectedPieceInfo();
 }
 
 function showActionChoices(options, title) {
@@ -261,73 +382,149 @@ function makeActionButton(option) {
   return button;
 }
 
-function groupCardActions(options) {
-  const groups = new Map();
-  for (const option of options) {
-    const parts = option.action.split(':');
-    const cardId = parts[1] || 'other';
-    if (!groups.has(cardId)) groups.set(cardId, []);
-    groups.get(cardId).push(option);
-  }
-  return groups;
-}
-
 function renderActionPanel() {
   const snapshot = state.snapshot;
   const host = $('native-card-actions'); host.replaceChildren();
   $('native-action-count').textContent = String(snapshot.actionOptions.length);
-  $('native-actions-count').textContent = `Legal actions ${snapshot.legalActionCount}`;
-  const nonMoves = snapshot.actionOptions.filter(option => !MOVE_PATTERN.test(option.action));
+  $('native-actions-count').textContent = 'Legal actions ' + snapshot.legalActionCount;
+
   if (snapshot.isChance) {
-    $('native-selection-hint').textContent = 'Chance Node: 실제 Native 확률 분포에 따른 결과를 선택하거나 무작위로 진행하세요.';
+    $('native-selection-hint').textContent = 'Chance Node: Native 확률 결과를 선택하거나 확률에 따라 무작위로 진행하세요.';
+  } else if (state.cardSelection) {
+    const selection = state.cardSelection;
+    const complete = cardCompleteActions(selection);
+    const nextTargets = cardNextTargets(selection);
+    $('native-selection-hint').textContent =
+      selection.card.name + ' 대상 선택 · ' + selection.squares.length + '칸 선택';
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = nextTargets.length
+      ? '보드에서 강조된 다음 대상 칸을 클릭하세요.'
+      : complete.length ? '대상 선택이 완료되었습니다.' : '현재 선택에서 가능한 다음 대상이 없습니다.';
+    host.append(hint);
+
+    if (selection.squares.length) {
+      const summary = document.createElement('p');
+      summary.className = 'native-selection-summary';
+      summary.textContent = '선택한 대상: ' + selection.squares.join(' → ');
+      host.append(summary);
+      const undoButton = document.createElement('button');
+      undoButton.type = 'button';
+      undoButton.className = 'native-action-option';
+      undoButton.textContent = '마지막 대상 선택 취소';
+      undoButton.addEventListener('click', undoCardTarget);
+      host.append(undoButton);
+    }
+
+    if (complete.length) {
+      const completeTitle = document.createElement('p');
+      completeTitle.className = 'hint';
+      completeTitle.textContent = complete.length > 1
+        ? '같은 대상에 대한 선택지가 여러 개입니다. 원하는 결과를 선택하세요.'
+        : '선택을 완료하고 카드를 발동할 수 있습니다.';
+      host.append(completeTitle);
+      if (complete.length === 1) {
+        const finish = document.createElement('button');
+        finish.type = 'button';
+        finish.className = 'native-action-option';
+        finish.textContent = '선택 완료 및 발동';
+        finish.addEventListener('click', () => finishCardSelection(complete[0]));
+        host.append(finish);
+      } else {
+        for (const option of complete) host.append(makeActionButton(option));
+      }
+    }
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'native-action-option';
+    cancel.textContent = '카드 대상 선택 취소';
+    cancel.addEventListener('click', cancelCardSelection);
+    host.append(cancel);
   } else {
     $('native-selection-hint').textContent = state.selectedSquare
-      ? `${state.selectedSquare}에서 이동 가능한 수 ${selectedMoves().length}개`
-      : '기물을 선택하세요. 카드 행동은 아래에 표시됩니다.';
+      ? state.selectedSquare + '에서 가능한 이동 ' + selectedMoves().length + '개'
+      : '기물을 선택하거나 현재 차례의 인벤토리에서 카드를 선택하세요.';
+    const otherActions = snapshot.actionOptions.map(actionData).filter(option => option.kind === 'other');
+    if (!otherActions.length) {
+      const note = document.createElement('p');
+      note.className = 'hint';
+      note.textContent = '이 패널에는 별도의 선택 행동이 없습니다. ACTIVE 카드는 인벤토리에서 선택하세요.';
+      host.append(note);
+    } else {
+      for (const option of otherActions) host.append(makeActionButton(option));
+    }
   }
-  if (!nonMoves.length && !snapshot.isChance) {
-    const note = document.createElement('p'); note.className = 'hint'; note.textContent = '현재 별도의 카드/선택 행동이 없습니다.'; host.append(note);
-  }
-  for (const [cardId, options] of groupCardActions(nonMoves)) {
-    const group = document.createElement('details'); group.className = 'native-action-group';
-    const summary = document.createElement('summary');
-    const title = state.meta.cards.find(card => card.id === cardId)?.name || cardId;
-    const count = document.createElement('small'); count.textContent = `${options.length}개`;
-    summary.textContent = `카드 행동 · ${title}`; summary.append(count); group.append(summary);
-    const list = document.createElement('div'); list.className = 'native-action-options';
-    for (const option of options) list.append(makeActionButton(option));
-    group.append(list); host.append(group);
-  }
-  const chanceHost = $('native-chance-actions'); chanceHost.hidden = !snapshot.isChance;
+
+  const chanceHost = $('native-chance-actions');
+  chanceHost.hidden = !snapshot.isChance;
   chanceHost.replaceChildren();
   if (snapshot.isChance) {
-    const text = document.createElement('p'); text.textContent = '확률 분기는 Native State의 chance_outcomes() 결과입니다. 무작위 선택은 표기된 확률에 비례해 수행합니다.';
+    const text = document.createElement('p');
+    text.textContent = '확률 분기는 Native State의 chance_outcomes() 결과입니다. 무작위 선택은 표기된 확률에 비례해 수행합니다.';
     chanceHost.append(text);
-    const randomButton = document.createElement('button'); randomButton.type = 'button'; randomButton.textContent = '확률에 따라 무작위 결과 진행';
-    randomButton.addEventListener('click', applyRandomChance); chanceHost.append(randomButton);
-    const outcomes = document.createElement('div'); outcomes.className = 'native-chance-options';
+    const randomButton = document.createElement('button');
+    randomButton.type = 'button';
+    randomButton.textContent = '확률에 따라 무작위 결과 진행';
+    randomButton.addEventListener('click', applyRandomChance);
+    chanceHost.append(randomButton);
+    const outcomes = document.createElement('div');
+    outcomes.className = 'native-chance-options';
     for (const outcome of snapshot.chanceOptions) {
-      const button = document.createElement('button'); button.type = 'button';
-      const label = document.createElement('span'); label.textContent = outcome.action.replace(/^chance:/,'');
-      const probability = document.createElement('strong'); probability.textContent = outcome.probability == null ? '확률 미제공' : `${(outcome.probability*100).toFixed(2)}%`;
-      button.append(label,probability); button.addEventListener('click',()=>applyAction(outcome.action)); outcomes.append(button);
+      const button = document.createElement('button');
+      button.type = 'button';
+      const label = document.createElement('span');
+      label.textContent = outcome.action.replace(/^chance:/,'');
+      const probability = document.createElement('strong');
+      probability.textContent = outcome.probability == null
+        ? '확률 미제공' : (outcome.probability*100).toFixed(2) + '%';
+      button.append(label, probability);
+      button.addEventListener('click', () => applyAction(outcome.action));
+      outcomes.append(button);
     }
     chanceHost.append(outcomes);
   }
 }
 
 function renderInventory() {
+  const currentColor = state.snapshot.currentPlayer === 0 ? 'white' : 'black';
+  const availableActions = state.snapshot.actionOptions.map(actionData)
+    .filter(option => option.kind === 'card');
   for (const color of ['white','black']) {
-    const host = $(`native-${color}-cards`); host.replaceChildren();
+    const host = $('native-' + color + '-cards');
+    host.replaceChildren();
     const cards = state.snapshot.cards.filter(card => card.color === color);
-    if (!cards.length) { const empty = document.createElement('span'); empty.className='hint'; empty.textContent='보유 카드 없음'; host.append(empty); continue; }
+    if (!cards.length) {
+      const empty = document.createElement('span');
+      empty.className = 'hint';
+      empty.textContent = '보유 카드 없음';
+      host.append(empty);
+      continue;
+    }
     for (const card of cards) {
-      const item = document.createElement('article'); item.className = 'native-inventory-card';
-      const image = document.createElement('img'); image.src = getCardImageUrl(card.cardId) || ''; image.alt = '';
-      const copy = document.createElement('div');
-      const name = document.createElement('strong'); name.textContent = card.name;
-      const detail = document.createElement('small'); detail.textContent = `${card.status} · uses ${card.uses === '-1' ? '∞' : card.uses}`;
-      copy.append(name,detail); item.append(image,copy); host.append(item);
+      const hasLegalAction = availableActions.some(option => option.cardInstanceId === card.cardInstanceId);
+      const selectable = color === currentColor && card.status === 'AVAILABLE' && hasLegalAction && !state.snapshot.isChance;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'native-inventory-card' +
+        (state.cardSelection?.card.cardInstanceId === card.cardInstanceId ? ' selected' : '');
+      item.disabled = !selectable || state.busy;
+      item.setAttribute('aria-pressed', String(state.cardSelection?.card.cardInstanceId === card.cardInstanceId));
+      item.title = selectable
+        ? '카드를 선택한 뒤 보드에서 강조된 대상 칸을 클릭하세요.'
+        : card.status !== 'AVAILABLE' ? card.status : '현재 차례에 사용할 수 있는 행동이 없습니다.';
+      const image = document.createElement('img');
+      image.src = getCardImageUrl(card.cardId) || '';
+      image.alt = '';
+      const copy = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = card.name;
+      const detail = document.createElement('small');
+      detail.textContent = card.status + ' · uses ' + (card.uses === '-1' ? '∞' : card.uses);
+      copy.append(name, detail);
+      item.append(image, copy);
+      item.addEventListener('click', () => beginCardSelection(card));
+      host.append(item);
     }
   }
 }
@@ -335,14 +532,27 @@ function renderInventory() {
 function renderHistory() {
   const history = state.snapshot.history || [];
   $('native-history-count').textContent = String(history.length);
-  const list = $('native-history'); list.replaceChildren();
+  const list = $('native-history');
+  list.replaceChildren();
   history.forEach((action,index) => {
     const item = document.createElement('li');
-    if (MOVE_PATTERN.test(action)) {
-      const promotion = action.match(/^[a-h][1-8][a-h][1-8]([qrbn])$/)?.[1];
-      const specialType = action.match(/:([a-z0-9-]+)$/)?.[1];
-      item.textContent = `${Math.floor(index/2)+1}. ${action.slice(0,2)} → ${action.slice(2,4)}${promotion ? ` =${promotion}` : specialType ? ` · ${specialType}` : ''}`;
-    } else item.textContent = action;
+    const parsed = parseNativeAction(action);
+    if (parsed.kind === 'move') {
+      const suffix = [
+        parsed.promotion ? '승격 ' + parsed.promotion : '',
+        parsed.promotionType ? '승격 유형 ' + parsed.promotionType : '',
+        ...(parsed.special || []),
+      ].filter(Boolean).join(' · ');
+      item.textContent = (Math.floor(index/2)+1) + '. ' + parsed.from + ' → ' + parsed.to +
+        (suffix ? ' (' + suffix + ')' : '');
+    } else if (parsed.kind === 'card') {
+      const title = state.meta.cards.find(card => card.id === parsed.cardId)?.name || parsed.cardId;
+      item.textContent = (Math.floor(index/2)+1) + '. 카드 사용 · ' + title +
+        (parsed.squares.length ? ' · ' + parsed.squares.join(', ') : '') +
+        (parsed.choice ? ' · ' + parsed.choice : '');
+    } else {
+      item.textContent = action;
+    }
     list.append(item);
   });
   list.scrollTop = list.scrollHeight;
@@ -360,6 +570,7 @@ function renderSnapshotDiagnostics() {
 function applySnapshot(snapshot) {
   state.snapshot = snapshot;
   state.selectedSquare = null;
+  state.cardSelection = null;
   const current = snapshot.currentPlayer;
   $('native-white-strip').classList.toggle('active', current === 0);
   $('native-black-strip').classList.toggle('active', current === 1);
