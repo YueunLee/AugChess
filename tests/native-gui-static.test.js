@@ -46,7 +46,7 @@ test('Native GUI renders complete large-piece footprints and resolves body click
   assert.match(app, /largeBodyClipPath/);
   assert.match(app, /native-large-piece-overlay/);
   assert.match(app, /findNativeLargePieceAt/);
-  assert.match(app, /a-z0-9-/);
+  assert.match(read('src/native-action-model.js'), /a-z0-9-/);
   assert.match(app, /findNativeLargePieceAt\(snapshot, target\)/);
   assert.match(app, /pieceSquare = large\.storageSquare/);
   assert.match(css, /\.native-large-piece-overlay/);
