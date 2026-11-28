@@ -61,5 +61,9 @@ test('Windows build fetches all OpenSpiel v2.0.2 external dependencies at pinned
   assert.match(script, /pybind11_abseil 73992b5/);
   assert.match(script, /bridge double-dummy solver/);
   assert.match(script, /Join-Path \\$OpenSpielRoot "pybind11"/);
+  assert.match(script, /pybind11 v3\\.1\\.0/);
+  assert.match(script, /97bf890db679505a14dfe547a5e77bb2bd05dc90/);
+  assert.match(script, /trampoline_self_life_support\\.h/);
+  assert.doesNotMatch(script, /pybind11 v2\\.13\\.6/);
   assert.doesNotMatch(script, /submodule update/);
 });
