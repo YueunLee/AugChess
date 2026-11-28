@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import secrets
 import sys
 import threading
 import uuid
@@ -296,7 +297,8 @@ def editor_to_native(setup: dict[str, Any]):
             activation = definition.get("activation")
             if activation not in ("ACTIVE", "PASSIVE"):
                 raise ValueError(f"카드 '{card_id}'의 activation 유형을 확인할 수 없습니다.")
-            instance = f"gui_card_{uuid.uuid4().hex}"
+            # NativeLifecycleV1 requires ci1_ + 43 base64url characters for card source IDs.
+            instance = "ci1_" + secrets.token_urlsafe(32)
             inventories[color].append({
                 "cardId": card_id, "cardInstanceId": instance,
                 "status": "AVAILABLE" if activation == "ACTIVE" else "APPLIED",
@@ -344,16 +346,105 @@ def parse_bool_fields(token: str):
     return result
 
 
-def friendly_action(action: str, cards_by_id: dict[str, str]):
-    if re.fullmatch(r"[a-h][1-8][a-h][1-8](?:[qrbn]|:[a-z0-9-]+)?", action):
-        promotion = re.fullmatch(r"[a-h][1-8][a-h][1-8]([qrbn])", action)
-        special = re.search(r":([a-z0-9-]+)$", action)
-        suffix = f" (승격 {promotion.group(1)})" if promotion else (f" ({special.group(1)})" if special else "")
-        return f"이동 {action[:2]} → {action[2:4]}" + suffix
+_MOVE_ACTION_RE = re.compile(
+    r"^(?P<from>[a-h][1-8])(?P<to>[a-h][1-8])"
+    r"(?P<promotion>[qrbn])?(?:=(?P<promotion_type>[a-z0-9-]+))?"
+    r"(?:\:(?P<suffixes>.+))?$"
+)
+_LARGE_PIECE_SPANS = {
+    "big-rook": 2, "big-bishop": 2, "colossus": 2, "omega-chesstron": 3,
+}
+
+
+def _large_move_target_squares(move_from: str, move_to: str,
+                               board: list[list[dict[str, Any] | None]]) -> list[str]:
+    """Return every visible cell in a Native large-piece landing footprint."""
+    row = 8 - int(move_from[1])
+    col = ord(move_from[0]) - ord("a")
+    piece = board[row][col] if 0 <= row < 8 and 0 <= col < 8 else None
+    if not piece:
+        return [move_to]
+    span = _LARGE_PIECE_SPANS.get(str(piece.get("type", "")), 1)
+    if span == 1:
+        return [move_to]
+    attrs = piece.get("attributes") or {}
+    missing_raw = attrs.get("missing", attrs.get("largeMissingCells", ""))
+    if isinstance(missing_raw, list):
+        missing = {int(x) for x in missing_raw if str(x).lstrip("-").isdigit()}
+    else:
+        missing = {int(x) for x in str(missing_raw).split(",")
+                   if x.strip().lstrip("-").isdigit()}
+    target_row = 8 - int(move_to[1])
+    target_col = ord(move_to[0]) - ord("a")
+    squares = []
+    for dr in range(span):
+        for dc in range(span):
+            index = dr * span + dc
+            rr, cc = target_row + dr, target_col + dc
+            if index not in missing and 0 <= rr < 8 and 0 <= cc < 8:
+                squares.append(chr(ord("a") + cc) + str(8 - rr))
+    return squares or [move_to]
+
+
+def describe_native_action(action: str,
+                           board: list[list[dict[str, Any] | None]] | None = None) -> dict[str, Any]:
+    """Decode a public Native action string for board-driven GUI interaction.
+
+    The raw action remains the sole key sent back to State.child(). This is a
+    read-only projection and does not construct, filter or modify legal actions.
+    """
     if action.startswith("card_action:"):
-        parts = action.split(":")
-        card_id = parts[1] if len(parts) > 1 else "카드"
-        detail = ":".join(parts[3:]) if len(parts) > 3 else ""
+        parts = action.split(":", 3)
+        if len(parts) != 4:
+            return {"kind": "other"}
+        card_id, instance_id, remainder = parts[1], parts[2], parts[3]
+        choice = None
+        marker = ":choice="
+        if marker in remainder:
+            remainder, choice = remainder.rsplit(marker, 1)
+        squares = [value for value in remainder.split(",")
+                   if re.fullmatch(r"[a-h][1-8]", value)]
+        return {
+            "kind": "card", "cardId": card_id,
+            "cardInstanceId": instance_id, "squares": squares,
+            "choice": choice,
+        }
+
+    match = _MOVE_ACTION_RE.fullmatch(action)
+    if match:
+        suffixes = match.group("suffixes").split(":") if match.group("suffixes") else []
+        move_from, move_to = match.group("from"), match.group("to")
+        return {
+            "kind": "move", "from": move_from, "to": move_to,
+            "promotion": match.group("promotion"),
+            "promotionType": match.group("promotion_type"),
+            "special": suffixes,
+            "selectable": "protection-hit" not in suffixes,
+            "targetSquares": _large_move_target_squares(move_from, move_to, board)
+            if board is not None else [move_to],
+        }
+
+    if action.startswith("chance:"):
+        return {"kind": "chance"}
+    return {"kind": "other"}
+
+
+def friendly_action(action: str, cards_by_id: dict[str, str]):
+    description = describe_native_action(action)
+    if description["kind"] == "move":
+        detail = []
+        if description.get("promotion"):
+            detail.append(f"승격 {description['promotion']}")
+        if description.get("promotionType"):
+            detail.append(f"승격 유형 {description['promotionType']}")
+        detail.extend(description.get("special", []))
+        suffix = f" ({', '.join(detail)})" if detail else ""
+        return f"이동 {description['from']} → {description['to']}" + suffix
+    if description["kind"] == "card":
+        detail = ", ".join(description["squares"])
+        if description.get("choice"):
+            detail = f"{detail} · {description['choice']}" if detail else description["choice"]
+        card_id = description["cardId"]
         return f"카드 사용 · {cards_by_id.get(card_id, card_id)}" + (f" · {detail}" if detail else "")
     if action.startswith("chance:"):
         return "확률 결과 · " + action[7:]
@@ -436,7 +527,11 @@ class GameSession:
         action_options = []
         for action_id in legal:
             label = self.state.action_to_string(int(action_id))
-            action_options.append({"action": label, "label": friendly_action(label, {k:v["name"] for k,v in CATALOG_BY_ID.items()})})
+            action_options.append({
+                "action": label,
+                "label": friendly_action(label, {k:v["name"] for k,v in CATALOG_BY_ID.items()}),
+                **describe_native_action(label, board),
+            })
         chance_options = []
         is_chance = current == -1
         if is_chance:
