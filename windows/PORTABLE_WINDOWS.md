@@ -31,9 +31,11 @@ From the repository root, run in PowerShell:
 ./windows/build_windows_portable.ps1 -Clean
 ```
 
-The script keeps OpenSpiel and intermediate build files in a short temporary path to avoid Windows `MAX_PATH` failures:
+The script keeps OpenSpiel and intermediate build files under a deliberately short path to avoid Windows `MAX_PATH` failures:
 
-- `%RUNNER_TEMP%\acw-native-portable\` on GitHub Actions, or the current user's temporary directory for local builds — OpenSpiel source and intermediate CMake/PyInstaller files
+- `%RUNNER_TEMP%`'s parent plus `\_acw\` on GitHub Actions (typically `D:\a\_acw\`)
+- `%USERPROFILE%\.acw\` for local builds
+- OpenSpiel source and intermediate CMake/PyInstaller files are placed under that short root
 - `dist/backend/AugmentChessNativeBackend.exe` — frozen Python/Native backend
 - `release/AugmentChess-Native-Portable.exe` — final portable desktop executable
 
