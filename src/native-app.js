@@ -85,7 +85,7 @@ function selectedMoves() {
 
 function cardSelectionState(selection = state.cardSelection) {
   return selection
-    ? cardSelectionProjection(selection.candidates, selection.squares)
+    ? cardSelectionProjection(selection.candidates, selection.squares, selection.choice)
     : { viable: [], nextTargets: [], complete: [] };
 }
 
@@ -94,11 +94,22 @@ function viableCardActions(selection = state.cardSelection) {
 }
 
 function cardNextTargets(selection = state.cardSelection) {
+  if (selection?.choiceRequired && !selection.choice) return [];
   return cardSelectionState(selection).nextTargets;
 }
 
 function cardCompleteActions(selection = state.cardSelection) {
+  if (selection?.choiceRequired && !selection.choice) return [];
   return cardSelectionState(selection).complete;
+}
+
+function chooseCardTargetChoice(choice) {
+  const selection = state.cardSelection;
+  if (!selection?.choiceRequired || !selection.choiceOptions.includes(choice)) return;
+  selection.choice = choice;
+  renderBoard();
+  renderActionPanel();
+  renderInventory();
 }
 
 function beginCardSelection(card) {
@@ -110,8 +121,17 @@ function beginCardSelection(card) {
     setStatus(card.name + ': 현재 Native State에서 사용할 수 있는 카드 행동이 없습니다.');
     return;
   }
+  const catalogCard = state.meta.cards.find(item => item.id === card.cardId);
+  const choiceRequired = Boolean(catalogCard?.selection?.choiceRequired);
+  const choiceOptions = [...new Set(candidates.map(option => option.choice).filter(Boolean))];
+  if (choiceRequired && choiceOptions.length === 0) {
+    setStatus(card.name + ': 원본 카드 메타데이터는 방향 선택을 요구하지만 Native legal action에 선택지가 없습니다.');
+    return;
+  }
   state.selectedSquare = null;
-  state.cardSelection = { card, candidates, squares: [] };
+  state.cardSelection = {
+    card, candidates, squares: [], choiceRequired, choiceOptions, choice: null,
+  };
   renderBoard();
   renderSelectedPieceInfo();
   renderActionPanel();
@@ -353,6 +373,28 @@ function renderActionPanel() {
     $('native-selection-hint').textContent = 'Chance Node: Native 확률 결과를 선택하거나 확률에 따라 무작위로 진행하세요.';
   } else if (state.cardSelection) {
     const selection = state.cardSelection;
+    $('native-selection-hint').textContent = selection.card.name + ' 카드 선택';
+    if (selection.choiceRequired && !selection.choice) {
+      const prompt = document.createElement('p');
+      prompt.className = 'hint';
+      prompt.textContent = '보드에서 대상을 고르기 전에 방향을 선택하세요.';
+      host.append(prompt);
+      const labels = { horizontal: '가로', vertical: '세로' };
+      for (const choice of selection.choiceOptions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'native-action-option';
+        button.textContent = labels[choice] || choice;
+        button.addEventListener('click', () => chooseCardTargetChoice(choice));
+        host.append(button);
+      }
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'native-action-option';
+      cancel.textContent = '카드 대상 선택 취소';
+      cancel.addEventListener('click', cancelCardSelection);
+      host.append(cancel);
+    } else {
     const complete = cardCompleteActions(selection);
     const nextTargets = cardNextTargets(selection);
     $('native-selection-hint').textContent =
@@ -402,6 +444,7 @@ function renderActionPanel() {
     cancel.textContent = '카드 대상 선택 취소';
     cancel.addEventListener('click', cancelCardSelection);
     host.append(cancel);
+    }
   } else {
     $('native-selection-hint').textContent = state.selectedSquare
       ? state.selectedSquare + '에서 가능한 이동 ' + selectedMoves().length + '개'
