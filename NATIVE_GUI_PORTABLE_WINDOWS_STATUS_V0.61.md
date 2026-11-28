@@ -45,6 +45,21 @@ The build script now:
 
 A regression test asserts the short-temp-root, long-path configuration and incomplete-checkout guard are present.
 
+## OpenSpiel dependency bootstrap correction
+
+The first Windows CMake configure reached upstream `open_spiel/CMakeLists.txt` but failed because `open_spiel/abseil-cpp` and `open_spiel/json` did not exist. This was not a Git submodule checkout failure: the pinned OpenSpiel v2.0.2 `open_spiel/scripts/install.sh` explicitly states that it does not use Git submodules for these external dependencies and clones them separately.
+
+The Windows build script now reproduces the required v2.0.2 dependency setup:
+
+- `pybind11` v2.13.6 at the repository root, beside `open_spiel/` as expected by upstream CMake;
+- `abseil-cpp` branch `20250814.1`;
+- `nlohmann/json` commit `9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03`;
+- `pybind11_json` commit `d0bf434be9d287d73a963ff28745542daf02c08f`;
+- `pybind11_abseil` commit `73992b54e7d40dfada5e5cd998cad60917f0b3d1`;
+- Bridge double-dummy solver branch `develop`.
+
+Each checkout verifies the expected source/header path; commit-pinned dependencies also verify the checked-out SHA. The prior long-path safeguards and Git `core.longpaths=true` remain active. The previous submodule-update-only step was removed.
+
 ## Not yet verified / artifact status
 
 **This source checkpoint does not contain the final Windows `.exe`.** The available authoring host is Linux and has no Windows kernel, MSVC toolchain, or Windows runtime. The following steps have not yet run here:
