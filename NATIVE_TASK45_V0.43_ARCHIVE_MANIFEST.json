@@ -1,0 +1,132 @@
+{
+  "revision": "v0.43",
+  "task": "Task45 / NATIVE-PASSIVE-IMPLEMENTATION-02",
+  "base_checkpoint": "v0.42 / Task44",
+  "source_of_truth": {
+    "engine_file": "src/engine-v19-source.js",
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "target_cards": [
+    "queen-cavalry",
+    "queens-gambit",
+    "radical-charge",
+    "rook-lift",
+    "underpromotion",
+    "white-box",
+    "king-of-the-hill",
+    "siren",
+    "undead",
+    "killer-king"
+  ],
+  "completed_cards": [
+    "queen-cavalry",
+    "queens-gambit",
+    "radical-charge",
+    "rook-lift",
+    "underpromotion",
+    "king-of-the-hill",
+    "siren",
+    "undead",
+    "killer-king"
+  ],
+  "deferred_cards": [
+    "white-box"
+  ],
+  "white_box_candidate_support": {
+    "v19_candidates": 90,
+    "native_supported_candidates": 76,
+    "unsupported_candidate_ids": [
+      "princess",
+      "resolve",
+      "vanguard",
+      "thief",
+      "proficiency",
+      "long-en-passant",
+      "wanted",
+      "synchronization",
+      "vigilance",
+      "offering",
+      "wanderer",
+      "pawn-chain",
+      "penta-check",
+      "killer"
+    ],
+    "policy": "FAIL_CLOSED; no candidate is silently removed and no probabilities are renormalized"
+  },
+  "changed_or_task_outputs": {
+    "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc": "ec66ad7125a0192059b9ff3568a6c91c3507006253c675ee92a916055addf7a8",
+    "ai/openspiel/native_cpp/test_native_passive_acquisition_batch06.py": "2b29f24a296d904ae1449d0914983a563036ba17b2999109d58840c214df7949",
+    "ai/openspiel/native_cpp/native_passive_acquisition_batch06_results_v0.43.json": "42f4d423eba7fecd52f917d75f556eea06e1730ec9d2a2a398fdf86c60279401",
+    "ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so": "366a4d49354d86a22103df0aeac0c32a5caece702ec763d4277958f2c1ed8857",
+    "ai/openspiel/NATIVE_PORT_TASKS.json": "7753371d7013b8fc7d5c8f9949e67c4dffe7d4f047f6d1cc1f8944b86b8c38c3",
+    "NATIVE_TASK45_PASSIVE_IMPLEMENTATION_BATCH02_REPORT_V0.43.md": "5060b1bee1725db5042b57d8065567f748c40ed3f61786be03a8813cabd38776",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_WHITE_BOX_AUDIT_V0.43.md": "bc84806809b5c98fa248f2daedb5b504ee2733d40270bc862b1bd7265d664016",
+    "NATIVE_OPEN_SPIEL_REVISION.txt": "232702dfd18f30da4b74f6fb1c68cebd19ebaba6eeebdfd219aef17533152538",
+    "NATIVE_OPEN_SPIEL_REVISION_v0.43.txt": "f427f1efd765e6b57e250ed95fa6dad5dc8b91b2f339b193182822410dcaf300",
+    "NATIVE_OPEN_SPIEL_REWORK_STATUS_V0.43.md": "a527c4fd1bbc9375c507339a701a57b4c1a9b2fd0ae0271869297c1334a2c770",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_BUILD_V0.43.txt": "a08b24677757f61ad6b1475f819a38aa9e0051bb16f57bcaef2bca80c65a9263",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_FOCUSED_TESTS_V0.43.txt": "ac87e1d114bc5da7dd44f223cf00c22a045e85083baebcbc249b1b2718004f94",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_COMBINED_REGRESSION_V0.43.txt": "b4ade5f19222eb0dd9285e0548b1016febf258864eef23cfe3ea834b7a5087dc",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_STANDALONE_REGRESSIONS_V0.43.txt": "715928c25c3444da2cf04cfc039102abe2874c763eefbb41c6e6aa37a8cbec95",
+    "TASK45_NATIVE_PASSIVE_IMPLEMENTATION_BATCH02_BUILD_AND_REGRESSION_V0.43.txt": "87e348f6485e934b43a5283dc8b3e2d8b4f1b3649472a0c445d33ad9d9eb7539"
+  },
+  "runtime": {
+    "clang_17_cxx20_o0_build": "PASS_ZERO_ERRORS_TWO_PREEXISTING_TASK27_WARNINGS",
+    "task45_focused_tests": "PASS_18_TESTS",
+    "task38_to_task45_acquisition_tests": "PASS_98_TESTS",
+    "passive_95_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_batch": "PASS",
+    "task31_to_task34_smokes": "PASS"
+  },
+  "passive_status": {
+    "enabled": 95,
+    "implemented": 79,
+    "remaining": 16,
+    "legacy_hook_reviews_complete": "20/20",
+    "remaining_ids": [
+      "princess",
+      "resolve",
+      "vanguard",
+      "thief",
+      "proficiency",
+      "long-en-passant",
+      "wanted",
+      "synchronization",
+      "vigilance",
+      "offering",
+      "wanderer",
+      "pawn-chain",
+      "penta-check",
+      "killer",
+      "omega-chesstron",
+      "white-box"
+    ],
+    "active_implementation": "PAUSED_UNTIL_ALL_95_PASSIVES_COMPLETE"
+  },
+  "next_task": {
+    "task": "Task46 / NATIVE-PASSIVE-IMPLEMENTATION-03",
+    "card_ids": [
+      "princess",
+      "resolve",
+      "vanguard",
+      "thief",
+      "proficiency",
+      "long-en-passant",
+      "wanted",
+      "synchronization",
+      "vigilance",
+      "offering"
+    ]
+  },
+  "validation_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream replay remains intentionally out of scope.",
+    "Focused tests do not exhaust every topology, ruleset, cross-card combination, or event ordering.",
+    "White Box remains incomplete until all 90 source-defined candidates are supported."
+  ]
+}

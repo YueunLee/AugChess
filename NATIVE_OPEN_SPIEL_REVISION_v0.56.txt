@@ -1,0 +1,4 @@
+Native OpenSpiel checkpoint v0.56 — Task58 / ACTIVE batch 11.
+Based on v0.55. Adds full focused implementation paths and regression coverage for Suicide Bomber, Traitor, Transcendence, Trojan Horse, Trolley, Twins, Ultimatum, Vanish, Vortex and Winter Kingdom.
+Validation: Task58 12/12; grouped pytest 308/308 (98 + 62 + 148); direct Native runners 8/8; Clang 17/C++20 build and environment preflight PASS; wheelhouse SHA-256 3/3.
+The monolithic shell runner exceeds the combined execution limit; completed test groups/chunks were run independently.

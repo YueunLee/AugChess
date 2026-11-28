@@ -1,0 +1,58 @@
+Task52 / v0.50 build and regression record
+==========================================
+Pinned V19 source SHA-256:
+  a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned catalog SHA-256:
+  2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+
+Environment:
+  CPython 3.13.5 / pytest 9.0.2 / NumPy base environment
+  OpenSpiel 2.0.2 wheel / dm-tree 0.1.10 / ml_collections 1.1.0
+  Clang 17 / C++20 / -O0
+  Environment preflight: PASS
+  Offline wheelhouse SHA-256: 3/3 PASS
+
+Build:
+  cd ai/openspiel/native_cpp
+  PYTHON=.venv-native/bin/python CXX=clang++ AUGCHESS_CXXFLAGS=-O0 \
+    bash ./build_native_large_effects_dev.sh
+  Result: PASS; produced libaugment_chess_v19_native_large_effects_dev.so
+  Compiler diagnostics: two pre-existing dangling-else warnings in Task27
+  Reversal/Solidarity cleanup; no compile errors.
+
+Task52 focused suite:
+  test_native_active_cards_task52.py
+  Result: 14 passed.
+
+Existing + Task52 pytest regression (18 modules), run as three groups:
+  Group 1 — six passive acquisition batches: 98 passed.
+  Group 2 — Task46/47 source contract and passive suites: 62 passed.
+  Group 3 — ACTIVE batch37 and Task48/49/50/51/52: 75 passed.
+  Total: 235 passed, zero failed.
+  Existing PytestReturnNotNoneWarning count: 32 (test-code style warnings).
+
+Independent direct regression runners:
+  test_native_knight_transform_cards.py: PASS
+  test_native_grouped_piece_cards.py: PASS
+  test_native_active_transformations_completion.py: PASS
+  smoke_task31_evasion.py: PASS
+  smoke_task32_dynamic_movement.py: PASS
+  smoke_task33_resurrection_promotion.py: PASS
+  smoke_task34_multiposition.py: PASS
+  smoke_task35_chance_semantics.py: PASS
+  Total: 8/8 PASS (executed individually).
+
+Important implementation-specific regression coverage:
+  - Judgment: target's historical totalCaptures field does not substitute for
+    capturesMade; due return after 17 half-turns; an occupied original square
+    is cleared through the common removal-event path before identity restore.
+  - Lobster: delayed summon after two half-turns, Pawn identity + Lobster type
+    override, duplicate pending-square reservation and blocked destination.
+  - Log: structured logDir, stationary direction action, next-owner-turn roll.
+  - Reverse Pawns: opposing Pawn requirement and both-player inventory conflict.
+  - Ice Sheet: Magic Girl override target and one-square enemy Rook movement.
+  - Ordination: selected Bishop promoted; first other Bishop is sacrificed.
+
+Regression suites are deliberately split because the combined shell wrapper
+can reach the execution time limit; every listed pytest group and direct runner
+was completed separately and returned success.

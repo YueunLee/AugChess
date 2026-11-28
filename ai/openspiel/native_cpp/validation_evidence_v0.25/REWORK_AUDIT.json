@@ -1,0 +1,166 @@
+{
+  "revision": "v0.25-current-rework-snapshot",
+  "base_revision": "v0.24",
+  "catalog": {
+    "total_cards": 281,
+    "enabled_cards": 272,
+    "disabled_cards": 9,
+    "eligible_after_ai_exclusions": 266,
+    "eligible_active_cards": 171,
+    "eligible_passive_cards": 95,
+    "excluded_ai_cards": [
+      "cleanup",
+      "emergency-evacuation",
+      "hypocrisy",
+      "pawn-storm",
+      "portal-gun",
+      "premove"
+    ]
+  },
+  "active_registry": {
+    "registered_handlers": 171,
+    "eligible_active_ids": 171,
+    "missing_handlers": [],
+    "extra_registry_ids": [],
+    "note": "Handler registration is not a feature-completeness claim."
+  },
+  "passive_validation": {
+    "initial_move_oracle": {
+      "passed": 95,
+      "total": 95,
+      "checks": [
+        "native import",
+        "source move legality",
+        "post-move FEN",
+        "terminal/turn",
+        "next legal actions",
+        "information-state string",
+        "information-state tensor"
+      ]
+    },
+    "four_ply_sequence": {
+      "passed": 95,
+      "total": 95,
+      "steps_per_card": 4,
+      "chance_nodes": 0,
+      "checks": [
+        "FEN",
+        "terminal status",
+        "turn/player",
+        "legal action set",
+        "information-state string",
+        "information-state tensor"
+      ],
+      "scope_limit": "One deterministic baseline sequence per card. It does not prove all effect triggers, timers, captures, conversions, automatic actions, or victory conditions.",
+      "rerun_against_final_source": true
+    }
+  },
+  "active_validation_sample": {
+    "eligible_active_cards": 171,
+    "sampled_distinct_cards": 60,
+    "status_counts": {
+      "PASS": 49,
+      "SOURCE_NOT_OK": 2,
+      "DIFF": 2,
+      "CHANCE_PENDING": 6,
+      "NO_NATIVE_ACTION": 1
+    },
+    "untested_active_cards": 111,
+    "unresolved": {
+      "CHANCE_PENDING": [
+        "dice",
+        "eagle",
+        "evasion",
+        "fanatical-ritual",
+        "football",
+        "freeze"
+      ],
+      "SOURCE_NOT_OK": [
+        "canceling",
+        "judgment"
+      ],
+      "DIFF": [
+        "chess-344200",
+        "chess-960"
+      ],
+      "NO_NATIVE_ACTION": [
+        "exile"
+      ]
+    },
+    "caution": "PASS means the sampled source action was matched in the current Native path and the recorded post-action FEN agreed in that fixture. It is not comprehensive effect parity. CHANCE_PENDING means chance node detected but this sample was not resolved to completion."
+  },
+  "runtime": {
+    "cxx_build": "PASS",
+    "standard": "C++20",
+    "optimization": "-O0 development build",
+    "open_spiel": "2.0.2",
+    "python": "3.13.5",
+    "game_registration": "PASS",
+    "initial_legal_actions": 20,
+    "observation_tensor_size": 36309,
+    "information_state_tensor_size": 36309,
+    "lifecycle_import_test": "PASS",
+    "variant_piece_targeted_suite": "PASS (15 reported result rows)",
+    "replay_v19_state_import_and_apply": "PASS",
+    "replay_native_generated_history_and_apply": "PASS",
+    "targeted_suites": {
+      "native_amazon_card": {
+        "status": "PASS",
+        "test_cases": 6
+      },
+      "native_basic_training": {
+        "status": "PASS",
+        "test_cases": 6
+      },
+      "native_card_actions": {
+        "status": "PASS",
+        "test_cases": 10
+      },
+      "native_grouped_piece_cards": {
+        "status": "PASS",
+        "test_cases": 4
+      },
+      "native_knight_transform_cards": {
+        "status": "PASS",
+        "test_cases": 4
+      },
+      "native_large_effects": {
+        "status": "PASS",
+        "test_cases": 10
+      },
+      "native_variant_pieces": {
+        "status": "PASS",
+        "test_cases": 15
+      },
+      "native_lifecycle_import": {
+        "status": "PASS"
+      },
+      "native_open_spiel_runtime_smoke": {
+        "status": "PASS",
+        "initial_legal_actions": 20,
+        "observation_tensor_size": 36309,
+        "information_state_tensor_size": 36309
+      },
+      "native_replay_v19_import_and_apply": {
+        "status": "PASS"
+      },
+      "native_replay_generated_history_and_apply": {
+        "status": "PASS"
+      }
+    },
+    "native_large_effects_suite": "PASS"
+  },
+  "not_completed": [
+    "Complete ACTIVE V19 parity for all 171 cards; only 60 distinct cards have sampled action-oracle evidence.",
+    "Resolve six sampled ACTIVE chance-pending paths to their completed outcomes and compare the resulting states.",
+    "Fix or rebuild the sampled ACTIVE differences: chess-344200 and chess-960.",
+    "Provide satisfying source preconditions for canceling and judgment; current samples are SOURCE_NOT_OK.",
+    "Investigate the Exile sample with no Native action; a separate Exile fixture passed.",
+    "Force and test every Passive-specific trigger, timer, capture, conversion, automatic action, and victory condition; baseline four-ply fixtures do not cover all card-specific conditions.",
+    "Run the complete project JavaScript regression suite and full-game end-to-end tests.",
+    "Build and verify an optimized release binary; only the C++20 -O0 development shared-library build is confirmed.",
+    "Run Deep CFR training after the remaining behavior and full-regression work is completed."
+  ],
+  "source_sha256": "ea8601803cfac9d1b356fe13da7f24b60c479061fc03e94ab0e274587d394a7d",
+  "ledger_source_sha256": "b27ac96e5fc251f9eaeea7ba8840b014913223d9cd6d133b0d4c0c9c7bc780d1"
+}

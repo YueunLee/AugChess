@@ -1,0 +1,10 @@
+{
+  "game": "augment_chess_v19_native_large_effects_dev",
+  "initial_legal_actions": 20,
+  "observation_tensor_size": 36309,
+  "information_state_tensor_size": 36309,
+  "runtime": "OpenSpiel 2.0.2 pyspiel, CPython 3.13.5",
+  "cxx_build": "g++ -std=c++20 -O0 -fPIC -shared",
+  "cxx_build_status": "PASS",
+  "note": "Development build; optimized release build not confirmed."
+}

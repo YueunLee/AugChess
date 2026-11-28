@@ -1,0 +1,7 @@
+Revision v0.35 — Task38, first enabled PASSIVE implementation batch
+Base: v0.34 Task37
+Priority: complete all 95 enabled PASSIVE cards before any further ACTIVE work.
+Task38 cards: antichess, apprentice-knights, assembly, backward-knight, barrier, berserker, big-bishop, big-rook, bina-mate, brutus.
+Build: Clang C++20 -O0 PASS. Task38 focused smoke: 13 groups PASS. Existing passive compatibility: 7 groups PASS. Task36/37 regression suites: PASS.
+No V19 differential comparison or RNG stream replay was performed.
+Next batch: calling-card, chameleon-mutation, checker, citadel, clone, conversion, corner-kick, coronation, d4, dutch.

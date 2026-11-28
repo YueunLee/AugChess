@@ -1,0 +1,105 @@
+{
+  "revision": "v0.40",
+  "base_revision": "v0.39",
+  "task_id": "NATIVE-PASSIVE-LEGACY-REVIEW-01",
+  "source_authority": {
+    "file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_file_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "changed_core": {
+    "file": "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc",
+    "sha256": "105a8509834043036de43c72a107e116a32ad1a513e57d685149045edd10b1c6"
+  },
+  "focused_test_file": {
+    "file": "ai/openspiel/native_cpp/test_native_passive_completeness_batch01.py",
+    "sha256": "4b62f68e4b83e48df29257bb33e2806d00245d63631a16a873e58cc801ac069f",
+    "tests": 12,
+    "status": "PASS"
+  },
+  "cards": [
+    {
+      "id": "geneva-convention",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Queen capture restriction against pinned V19 Pawn-family targets; non-family control."
+    },
+    {
+      "id": "majesty",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Exact V19 November major set: Grappler and Revolving Door included; Big Bishop, Crown, Recruiter, Wizard, Clockwork, Parrot and Trickster excluded; King-role adjacency and regencyHeir exception."
+    },
+    {
+      "id": "retreat",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Reverse Pawn-family movement; Fanatic reverse ray; Berolina reverse diagonal and vertical capture."
+    },
+    {
+      "id": "sprint",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Three-square first move; primary and extra En Passant target metadata; opponent-side extended capture and victim removal."
+    },
+    {
+      "id": "leap",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Ordinary Pawn jump over opposing non-Pawn and Berolina diagonal jump over opposing blocker."
+    },
+    {
+      "id": "early-promotion",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Two-rank promotion reach via shared promotion and action-generation contract."
+    },
+    {
+      "id": "fast-growth",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Three-rank promotion reach; non-final promotion restricted to Bishop/Knight."
+    },
+    {
+      "id": "final-weapon",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Suppresses intermediate promotion extensions and keeps final-rank Amazon choice."
+    },
+    {
+      "id": "field-promotion",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Second-capture promotion in legality and candidate generation without Recycling."
+    },
+    {
+      "id": "mutation",
+      "status": "SOURCE_PATH_REVIEW_CLOSED",
+      "coverage": "Monster promotion followed by Native twin-summon chance transition."
+    }
+  ],
+  "runtime": {
+    "clang_cxx20_o0_build": "PASS_ZERO_ERRORS_TWO_PREEXISTING_TASK27_WARNINGS",
+    "task42_focused_tests": "PASS_12_OF_12",
+    "task38_to_task42_combined_tests": "PASS_75_OF_75",
+    "existing_passive_95_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_transformation": "PASS",
+    "task37_active_batch": "PASS"
+  },
+  "known_boundaries": [
+    "No full V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream replay is intentionally out of scope.",
+    "Focused tests do not exhaust every topology, ruleset, cross-card combination, or environmental event ordering."
+  ],
+  "remaining_enabled_passive_cards": 45,
+  "remaining_legacy_hook_reviews": 10,
+  "remaining_formerly_hookless_implementations": 35,
+  "next_task": "NATIVE-PASSIVE-LEGACY-REVIEW-02 / Task43",
+  "next_task_card_ids": [
+    "racing-king",
+    "religious-victory",
+    "gomoku",
+    "highlander",
+    "hope",
+    "moving",
+    "mad-horse",
+    "rocket",
+    "locust-swarm",
+    "summon-colossus"
+  ],
+  "additional_majesty_boundary_regression": "Grappler-in/Crown-out boundary tested through actual legal action generation."
+}

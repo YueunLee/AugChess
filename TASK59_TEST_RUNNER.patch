@@ -1,0 +1,51 @@
+--- a/tools/run_native_tests.sh
++++ b/tools/run_native_tests.sh
+@@ -61,19 +61,24 @@
+   test_native_passive_completeness_batch01.py
+   test_native_passive_completeness_batch02.py
+ )
+-ACTIVE_SUITES=(
+-  test_native_active_cards_batch37.py
++ACTIVE_BASE_SUITES=(test_native_active_cards_batch37.py)
++ACTIVE_EARLY_SUITES=(
+   test_native_active_cards_task48.py
+   test_native_active_cards_task49.py
+   test_native_active_cards_task50.py
+   test_native_active_cards_task51.py
+   test_native_active_cards_task52.py
++)
++ACTIVE_MIDDLE_SUITES=(
+   test_native_active_cards_task53.py
+   test_native_active_cards_task54.py
+   test_native_active_cards_task55.py
+   test_native_active_cards_task56.py
++)
++ACTIVE_RECENT_SUITES=(
+   test_native_active_cards_task57.py
+   test_native_active_cards_task58.py
++  test_native_active_cards_task59.py
+ )
+ run_pytest_group() {
+   local label="$1"
+@@ -82,13 +87,16 @@
+   "$TEST_PYTHON" -m pytest -q "$@"
+   echo "===== pytest Native regression: ${label}: PASS ====="
+ }
+-# Keep the three suites in separate pytest processes. The passive legacy tests
+-# retain return-value warnings and can accumulate interpreter/plugin state;
+-# process isolation keeps the full regression workflow deterministic and
+-# prevents one suite from affecting collection/execution of another.
++# Keep PASSIVE suites and ACTIVE batches in separate pytest processes. Some
++# historical ACTIVE modules accumulate interpreter/plugin state when run as a
++# monolith; these bounded chunks complete deterministically while preserving
++# full coverage. The passive legacy tests also retain return-value warnings.
+ run_pytest_group "PASSIVE acquisition" "${PASSIVE_CORE_SUITES[@]}"
+ run_pytest_group "PASSIVE source/completeness" "${PASSIVE_SOURCE_SUITES[@]}"
+-run_pytest_group "ACTIVE cards" "${ACTIVE_SUITES[@]}"
++run_pytest_group "ACTIVE baseline batch37" "${ACTIVE_BASE_SUITES[@]}"
++run_pytest_group "ACTIVE Task48-52" "${ACTIVE_EARLY_SUITES[@]}"
++run_pytest_group "ACTIVE Task53-56" "${ACTIVE_MIDDLE_SUITES[@]}"
++run_pytest_group "ACTIVE Task57-59" "${ACTIVE_RECENT_SUITES[@]}"
+ # These files are executable aggregate runners, not pytest fixtures. Running
+ # them via `pytest` incorrectly asks for nonexistent fixtures named `cards`.
+ for runner in \

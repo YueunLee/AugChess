@@ -1,0 +1,60 @@
+{
+  "revision": "v0.9.1",
+  "verified_at_local": "2026-11-24",
+  "python": "3.13.5",
+  "platform": "Linux x86_64",
+  "open_spiel": "2.0.2",
+  "pyspiel_import": "PASS",
+  "pyspiel_module": "/opt/pyvenv/lib/python3.13/site-packages/pyspiel.so",
+  "registered_open_spiel_games": 126,
+  "open_spiel_cpp_header": "/opt/pyvenv/lib/python3.13/site-packages/open_spiel/spiel.h",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "supporting_wheels": [
+    {
+      "distribution": "open-spiel",
+      "version": "2.0.2",
+      "uploaded_wheel": "open_spiel-2.0.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "installed": "true"
+    },
+    {
+      "distribution": "ml-collections",
+      "version": "1.1.0",
+      "uploaded_wheel": "ml_collections-1.1.0-py3-none-any(1).whl",
+      "installed": "true"
+    },
+    {
+      "distribution": "dm-tree",
+      "version": "0.1.10",
+      "uploaded_wheel": "dm_tree-0.1.10-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64(1).whl",
+      "installed": "true"
+    }
+  ],
+  "wheel_filename_note": "Two uploaded filenames ended in (1), which pip rejects as wheel filenames. Their bytes were copied unchanged to canonical wheel filenames before offline installation.",
+  "install_method": "python -m pip install --no-deps <three canonical wheel paths>",
+  "other_dependencies": "numpy, scipy, absl-py, attrs, PyYAML and wrapt were already available in this runtime.",
+  "additional_system_packages_required": false,
+  "native_targeted_suite": "PASS",
+  "native_targeted_suite_script": "ai/openspiel/native_cpp/run_native_targeted_suite_v09.sh",
+  "native_targeted_suite_components": [
+    "v19_grouped_piece_source_oracle",
+    "native_plugin_build",
+    "cpp_transition_pipeline",
+    "state_transition_integration",
+    "lifecycle_core",
+    "large_piece_and_board_effects",
+    "variant_piece_and_authority_schema",
+    "base_board_oracle",
+    "death_squad_card",
+    "amazon_card",
+    "knight_transform_cards",
+    "grouped_piece_cards"
+  ],
+  "grouped_piece_card_source_oracle_transitions": 9,
+  "grouped_piece_card_native_test": "PASS",
+  "grouped_piece_card_native_candidate_count": 9,
+  "grouped_piece_card_test_fixture_ordinary_legal_actions": 52,
+  "test_correction": "Corrected an obsolete hard-coded expectation from 11 to 52 ordinary legal actions for the seven fixed V19 test fixtures; C++ card implementation was not changed in this correction.",
+  "original_javascript_full_test_suite": "NOT_RUN_BY_USER_REQUEST",
+  "full_game_parity": "NOT_ESTABLISHED",
+  "full_game_deep_cfr_training": "BLOCKED"
+}

@@ -1,0 +1,10 @@
+Native Augment Chess OpenSpiel checkpoint v0.44 — Task46.
+Base checkpoint: v0.43 / Task45.
+V19 source: src/engine-v19-source.js (SHA-256 a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61).
+V19 catalog: src/data/card-catalog-v19.json (SHA-256 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f).
+Task46 implemented: Princess, Resolve, Vanguard, Thief, Proficiency, Long En Passant, Wanted, Synchronization, Vigilance, Offering.
+PASSIVE: 89/95 fully implemented; remaining white-box, omega-chesstron, wanderer, pawn-chain, penta-check, killer.
+White Box fixed candidate support: 90 source candidates; 86 native-supported; 4 unsupported; resolver fails closed without shrinking/renormalizing.
+Static Task46 source-contract tests: 8/8 PASS.
+Native build/runtime tests: BLOCKED / NOT RUN because pyspiel.so and OpenSpiel C++ headers are unavailable in the current environment.
+Next: Task47 remaining four White Box candidates plus Omega Chesstron, then full White Box completion.

@@ -1,0 +1,51 @@
+Task 33 v0.29 — final build and focused smoke rerun
+Date: 2026-11-26 (Asia/Seoul)
+Compiler: clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Python: 3.13.5
+OpenSpiel: 2.0.2 (/opt/pyvenv/lib/python3.13/site-packages)
+Build mode: C++20 -O0 shared library
+
+Build command:
+clang++ -std=c++20 -O0 -fPIC -shared -I/opt/pyvenv/lib/python3.13/site-packages -I/opt/pyvenv/lib/python3.13/site-packages/open_spiel -I/opt/pyvenv/lib/python3.13/site-packages/open_spiel/abseil-cpp -I/opt/pyvenv/lib/python3.13/site-packages/open_spiel/json/include /mnt/data/task33_work/AugmentChess_Local/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc -Wl,--no-as-needed /opt/pyvenv/lib/python3.13/site-packages/pyspiel.so -Wl,-rpath,/opt/pyvenv/lib/python3.13/site-packages -o /mnt/data/task33_work/AugmentChess_Local/ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so
+
+Build result: PASS
+Compiler output:
+/mnt/data/task33_work/AugmentChess_Local/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc:2467:96: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 2467 |   if(auto* rev=Task27FindRule(p,"reversal"))if(rev->attributes.value("expiresAtPly",now)>now){}else p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(),p.schema.global_effects.end(),[](const auto&e){return e.kind=="task27-rule"&&e.attributes.value("cardId",std::string())=="reversal";}),p.schema.global_effects.end());
+      |                                                                                                ^
+/mnt/data/task33_work/AugmentChess_Local/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc:2468:98: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ 2468 |   if(auto* sol=Task27FindRule(p,"solidarity"))if(sol->attributes.value("expiresAtPly",now)>now){}else p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(),p.schema.global_effects.end(),[](const auto&e){return e.kind=="task27-rule"&&e.attributes.value("cardId",std::string())=="solidarity";}),p.schema.global_effects.end());
+      |                                                                                                  ^
+2 warnings generated.
+
+$ /opt/pyvenv/bin/python smoke_task33_resurrection_promotion.py
+{'Recurrence': 'captured Amazon-derived Rook identity returned on first available home-rank row with metadata retained'}
+{'Recurrence placement': 'blocked home rank falls forward to next row; captured 2x2 Big Rook identity/footprint is restored intact'}
+{'Recycling': 'eligible captured variants retain V19 baseType mappings; excluded categories stay unavailable; Amazon/Missionary, Assassin, and 2x2 Big Bishop transitions preserve identity semantics'}
+{'Recycling capture history': 'direct captures are preserved with victim identity/type even before the Recycling card is acquired'}
+{'Final Weapon / Field Promotion': 'Amazon promotion is available off the Recycling path; Field Promotion activates after second capture and marks its one-time use'}
+{'Mutation': 'Monster promotion suspends at 3 adjacent-cell chance outcomes and spawns a second allied Monster with a distinct identity'}
+Task 33 focused transition smoke: PASS
+
+$ /opt/pyvenv/bin/python smoke_task32_dynamic_movement.py
+{'Grappler': "queen transformed to Grappler; distant enemy pulled to adjacent cell; binding blocks Grappler's next move"}
+{'Trickster': 'explicit initial ability chance with 59 outcomes; selected Queen movement is active'}
+{'Parrot': "copies the side's stored movement; allied moves update the memory; no arbitrary fallback"}
+{'Trickster ability inheritance': 'Grappler pull and Don Quixote automatic turn-start/rampage reroll are active'}
+{'Don Quixote': 'turn-start Knight chance plus one- and two-Windmill Rampage/removal execute'}
+{'Parry': '10 equiprobable outcomes; 4/10 preserve defender at attacker landing square (including En passant), 6/10 resume capture'}
+Task 32 focused transition smoke: PASS
+
+$ /opt/pyvenv/bin/python smoke_task31_evasion.py
+Task 31 Evasion chance/relocation/resumed-capture smoke: PASS
+chance outcomes: 7 x 1/7
+Bishop pi_white_b4: b4 -> a3; Evasion consumed; Pawn c5 -> b4
+
+$ OpenSpiel runtime smoke (plugin loaded through load_native_large_effects_dev.load_game)
+{'initial_legal_actions': 20, 'observation_tensor_size': 36309, 'information_tensor_size': 36309, 'clone': 'PASS'}
+
+Full project regression: NOT RUN BY REQUEST / PROJECT PLAN.
+Exhaustive V19 card differential: DEFERRED.
+Optimized Release build: NOT RUN.
+Deep CFR training: NOT RUN.
+Environment-specific shared library: generated for this runtime and intentionally excluded from the release ZIP.

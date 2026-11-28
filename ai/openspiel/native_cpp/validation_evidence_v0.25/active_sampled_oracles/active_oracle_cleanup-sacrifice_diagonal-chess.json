@@ -1,0 +1,6139 @@
+{
+  "source": "src/engine-v19-source.js",
+  "generatedAt": "2026-11-25T07:32:46.373Z",
+  "results": {
+    "cleanup-sacrifice": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k",
+      "selection": {
+        "kind": "squares",
+        "squares": [
+          "a2"
+        ],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "a3c33bc3-2163-4940-a6be-f7998ff2c071",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_5Tq1BgNj3dcajz_hLkmtRm_o7Wkp64-RVp7Z3qrg0_4",
+              "pi1_GEbgC_l7KSy73yOEJpqSKdSJDAR9yE2FtyZKYxWdAd8",
+              "pi1_QXvAT_yR_x4NvHO3dsp9bZrrqTnCCedC0Kto9vmxE_w",
+              "pi1_Kfz1EiJEv-0uGKjJZRk8re1iJ5ejv3caXcf1VuZ4lqc",
+              "pi1_Am3MaeqCn7ZF54dNlE2xq-m5gihpNYRCvdy_AOHERw4",
+              "pi1_ZdLy732qQXbda13_MP-emhwthcRZRr0u3MhQZmdUefM",
+              "pi1_v_gqv5eQz7MRSp6eImnFSsaSf2-RnmIAQWr33RglHR4",
+              "pi1_Ls9JvQREPsjGpTR4jVo30-z7KSVbPVMxE3LOXex07f4"
+            ],
+            [
+              "pi1_Xv_ki_LInRD7vofXHYdqiVbgWzxMukZQAI3unN6CAuQ",
+              "pi1_q6t1qPwPEo9UFSkXmxD4lm2Uid2JZ1J7QtZuXTFrmOs",
+              "pi1_bgeg4ydXIaSHym1_1RKJiNXnofDQdMRZY7Lw-pbcCSM",
+              "pi1_n6_hI2nU_RvAHD3zfRNrTB7k0QmtIJT4uRrpmaY9HA8",
+              "pi1_8ktdKNnDcPtB5vCArV3-esMkFZN4zk6pOFMxCOAZJl0",
+              "pi1_hlSHmnqTxfW3iLL1hmXYg-uUvqJ0plflYMqPWw7TL5E",
+              "pi1_KTlKNCsQezO70-r4mS4rwEk_JDvyTGq04M9t--Ef1CQ",
+              "pi1_J0tHmUh0RtHS1Tr8iQhRGVw4JtOOZ1u4XX0FUhThxSs"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_hNsDwUMOVPz2x7hcGCByC-twN76wSBsHMFYnlyTwpdQ",
+              "pi1_UL4r5UuQspkrpgUWjTVP4Sdj1lATrlYU0Yqh9zTAfvA",
+              "pi1_hAYIpapDaVlnn0jYzh3Uugwktr1S5ni4kwp2BhW4iLQ",
+              "pi1_Suqj68FqiQIWo5OlaYHlY8iiNoBPQ-gjux1ibO3_8kk",
+              "pi1_QJaQDxmvAoCZT-y4ehqqI2ww2DEW219tiDXQyC-ob2Y",
+              "pi1_Iy5o_JvqrRpuKVWtRzschu6SBQvkr0n68ixEt3POkqs",
+              "pi1_2dVElD6JrqMMWh0_azVHyFXZH3Y9zm1hAOGuod5-Mmo",
+              "pi1_sbir7qMg-Ca7YxcAvqTH7Ms3HDmM7f89bVjxGCyvvPo"
+            ],
+            [
+              "pi1_Wz7JRxF2dTH1FtbpPWRqQ_FXZ_SMRoKwqIvSN7xEWvw",
+              "pi1_7N6tDc0z46OKwkph55vEf-VrfnRMMSCCVOBBP5DsgiM",
+              "pi1_wicegbcgx8Y9HyNWsW8FCsBoXZypu9K0iUO8g-oZIds",
+              "pi1_GwXaoBEqOzD_RzJMuxvusDchwLAlnjt4vqUk9oIdAZk",
+              "pi1_rbYkpd4-zKoCTYCpnqQG9v10k_hfPzXFGLrfo2qXd1o",
+              "pi1_iW-FRZcGezLpx0Row2vWoqJ7v90EumSazH0vWt-LNmA",
+              "pi1_oOglVOJufym_Fo2xM_bMYs9U-quULJmgj-GJusswu10",
+              "pi1_KFUE5DHAeYj0n0JSwLEHJYH4SVfje2on9zvl02FNK5E"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_2dVElD6JrqMMWh0_azVHyFXZH3Y9zm1hAOGuod5-Mmo": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_5Tq1BgNj3dcajz_hLkmtRm_o7Wkp64-RVp7Z3qrg0_4": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_7N6tDc0z46OKwkph55vEf-VrfnRMMSCCVOBBP5DsgiM": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_8ktdKNnDcPtB5vCArV3-esMkFZN4zk6pOFMxCOAZJl0": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_Am3MaeqCn7ZF54dNlE2xq-m5gihpNYRCvdy_AOHERw4": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_GEbgC_l7KSy73yOEJpqSKdSJDAR9yE2FtyZKYxWdAd8": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_GwXaoBEqOzD_RzJMuxvusDchwLAlnjt4vqUk9oIdAZk": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_Iy5o_JvqrRpuKVWtRzschu6SBQvkr0n68ixEt3POkqs": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_J0tHmUh0RtHS1Tr8iQhRGVw4JtOOZ1u4XX0FUhThxSs": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_KFUE5DHAeYj0n0JSwLEHJYH4SVfje2on9zvl02FNK5E": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_KTlKNCsQezO70-r4mS4rwEk_JDvyTGq04M9t--Ef1CQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_Kfz1EiJEv-0uGKjJZRk8re1iJ5ejv3caXcf1VuZ4lqc": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_Ls9JvQREPsjGpTR4jVo30-z7KSVbPVMxE3LOXex07f4": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_QJaQDxmvAoCZT-y4ehqqI2ww2DEW219tiDXQyC-ob2Y": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_QXvAT_yR_x4NvHO3dsp9bZrrqTnCCedC0Kto9vmxE_w": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_Suqj68FqiQIWo5OlaYHlY8iiNoBPQ-gjux1ibO3_8kk": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_UL4r5UuQspkrpgUWjTVP4Sdj1lATrlYU0Yqh9zTAfvA": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_Wz7JRxF2dTH1FtbpPWRqQ_FXZ_SMRoKwqIvSN7xEWvw": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_Xv_ki_LInRD7vofXHYdqiVbgWzxMukZQAI3unN6CAuQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_ZdLy732qQXbda13_MP-emhwthcRZRr0u3MhQZmdUefM": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_bgeg4ydXIaSHym1_1RKJiNXnofDQdMRZY7Lw-pbcCSM": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_hAYIpapDaVlnn0jYzh3Uugwktr1S5ni4kwp2BhW4iLQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_hNsDwUMOVPz2x7hcGCByC-twN76wSBsHMFYnlyTwpdQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_hlSHmnqTxfW3iLL1hmXYg-uUvqJ0plflYMqPWw7TL5E": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_iW-FRZcGezLpx0Row2vWoqJ7v90EumSazH0vWt-LNmA": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_n6_hI2nU_RvAHD3zfRNrTB7k0QmtIJT4uRrpmaY9HA8": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_oOglVOJufym_Fo2xM_bMYs9U-quULJmgj-GJusswu10": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_q6t1qPwPEo9UFSkXmxD4lm2Uid2JZ1J7QtZuXTFrmOs": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_rbYkpd4-zKoCTYCpnqQG9v10k_hfPzXFGLrfo2qXd1o": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_sbir7qMg-Ca7YxcAvqTH7Ms3HDmM7f89bVjxGCyvvPo": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_v_gqv5eQz7MRSp6eImnFSsaSf2-RnmIAQWr33RglHR4": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_wicegbcgx8Y9HyNWsW8FCsBoXZypu9K0iUO8g-oZIds": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "cleanup-sacrifice",
+              "cardInstanceId": "ci1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "END",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "a3c33bc3-2163-4940-a6be-f7998ff2c071",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "25N1bTcCQBJyPwbzlsggnbiK3_NQ4kuJP0zBP_8irpY",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 216707447215908,
+          "endgameSalt": 108355904992167
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "cleanup-sacrifice",
+        "cardInstanceId": "ci1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "END",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k",
+            "kind": "pending-end-turn-card",
+            "sourceCardInstanceId": "ci1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k",
+            "stacks": 1,
+            "attributes": {
+              "by": "white",
+              "cardId": "cleanup-sacrifice",
+              "pieceIds": [
+                "pi1_hNsDwUMOVPz2x7hcGCByC-twN76wSBsHMFYnlyTwpdQ"
+              ],
+              "rngSeed": 2124950771
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "collapse": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "bb7ec190-7326-4c49-9666-49b28b6189f6",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_5lwI2pgScm_AeBEDGGenaTnGfunmqIWbs5oeWQHl5vc",
+              "pi1_q9PwbsLpSkeHd03jkImLp_e54_TLFNaBR25vikMvWw8",
+              "pi1_vRP3JHzZdsYYl1F1CY2b4oprvA7TPoskvw_D3ji8vfo",
+              "pi1_mqh9UMfDpVTHdUlEh7uN360cvx-3e3EZlzfRiNKgZwU",
+              "pi1_58MzgPQzJyUphGH0G_AKrBtk3WffoyyYLm5qAl7uf2M",
+              "pi1_6ZnyHcXsgncc5-pCKp5ou1ib0vgaP2ibbqkW-oazERQ",
+              "pi1_RvjdI9XhNskl_Gtu1PgMhFcrjaOyTyomhcQf8ZY5xQs",
+              "pi1_c_9tyuLqFSXJOyvJYsj5B4z1pcSsKe3BeK9uUcy5UN8"
+            ],
+            [
+              "pi1_FEbyi2BXgH9FAK6jHUzQQKAvu9A3pjpl77k2gIJwYWU",
+              "pi1_syWg5ZUGZoL_Qc3Mbku7lk-kp6JBjNxWZKxIb6SqkCQ",
+              "pi1_yuz19iTI18WJHsy5AEFJGi4x9Oy0C2nbzj4FTPHiJeQ",
+              "pi1_H1s_OsdePyUx6H5uFtMoKmkIlRi2WMsX6l7I8HCMSkE",
+              "pi1_SQhYsfmvC5r2JYXp0eubV2s2TLeuX1WNwhblg9xABDA",
+              "pi1_8Ec01jEnVow9CCdML4IufTPsfAWvBKVy65CZwdLNjjY",
+              "pi1_w_peFN-LEud_7i6OVAoyJLI9qN7KSCVBpZ37H23JqbM",
+              "pi1_dNJuLiifAQkf_QzPIrrlmCB7raoIyDkrnJ_Oytir7gE"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_gwQ3vRECCTqka1vJge76ToEXevzsByWpaYCm4sZdBtM",
+              "pi1_dYvcXI4YV_FSz5MjFruRvveFhCPokCNFH_Ffun5olVw",
+              "pi1_NqJKs2tVrIXbaslc1Rb0oRWUbop7LlrV_k41tTexYeI",
+              "pi1_F__Zf4Jrrvb_0JosdoILqJIm2jM6jwG_o06Tbu8DJSM",
+              "pi1_WTdvuikLl3NV24tufE4Bg32IGPOL8UGGi42AubTvQps",
+              "pi1_EWd4Y2BZwF4XTq7hnH4un98hdzNmBD3n0XnrkAHhrH0",
+              "pi1_Ei8JHUr83T3WqYcZaW1nrFLYLzp4xa-IGm0q_2VNHlQ",
+              "pi1_hjNtjeiW7Xfsx0cq5MoPcnA0u9jUjvVYUmdCLe_vwQE"
+            ],
+            [
+              "pi1_-Vv954z6lrAzoLAlPwSJUCOd_L_90cLVawHcpOHbDIU",
+              "pi1_io3R3Kk5JuogyJ6K6b2t4HNVj4vXdW_Ryt-WE9yZ-H0",
+              "pi1_W6xXMzKbk_xgpBsm8LR4CVBHcrJR7oKMRnP1C2dUEK8",
+              "pi1_i3LNQN56Ytjw2HsHNw9VONf8e8uKFYAJuRuab_JrOb4",
+              "pi1_xe0i_k4fUgckRi_ijnNmScR-MTTyWW6wPgGJ8-s4nvc",
+              "pi1_3ao6N2ii4RzSGG6DdBxF40G7oG7xk2thrFFGHvq5qqk",
+              "pi1_4Txm416DaZZ6y16Wxe-uc2719T8w0Gkuj32v8YTkaX4",
+              "pi1_u00XmnW8xdOIudHgawOgFyy7CU3XDplIJM-b8plZe78"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-Vv954z6lrAzoLAlPwSJUCOd_L_90cLVawHcpOHbDIU": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_3ao6N2ii4RzSGG6DdBxF40G7oG7xk2thrFFGHvq5qqk": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_4Txm416DaZZ6y16Wxe-uc2719T8w0Gkuj32v8YTkaX4": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_58MzgPQzJyUphGH0G_AKrBtk3WffoyyYLm5qAl7uf2M": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_5lwI2pgScm_AeBEDGGenaTnGfunmqIWbs5oeWQHl5vc": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_6ZnyHcXsgncc5-pCKp5ou1ib0vgaP2ibbqkW-oazERQ": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_8Ec01jEnVow9CCdML4IufTPsfAWvBKVy65CZwdLNjjY": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_EWd4Y2BZwF4XTq7hnH4un98hdzNmBD3n0XnrkAHhrH0": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_Ei8JHUr83T3WqYcZaW1nrFLYLzp4xa-IGm0q_2VNHlQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_FEbyi2BXgH9FAK6jHUzQQKAvu9A3pjpl77k2gIJwYWU": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_F__Zf4Jrrvb_0JosdoILqJIm2jM6jwG_o06Tbu8DJSM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_H1s_OsdePyUx6H5uFtMoKmkIlRi2WMsX6l7I8HCMSkE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_NqJKs2tVrIXbaslc1Rb0oRWUbop7LlrV_k41tTexYeI": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_RvjdI9XhNskl_Gtu1PgMhFcrjaOyTyomhcQf8ZY5xQs": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_SQhYsfmvC5r2JYXp0eubV2s2TLeuX1WNwhblg9xABDA": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_W6xXMzKbk_xgpBsm8LR4CVBHcrJR7oKMRnP1C2dUEK8": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_WTdvuikLl3NV24tufE4Bg32IGPOL8UGGi42AubTvQps": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_c_9tyuLqFSXJOyvJYsj5B4z1pcSsKe3BeK9uUcy5UN8": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_dNJuLiifAQkf_QzPIrrlmCB7raoIyDkrnJ_Oytir7gE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_dYvcXI4YV_FSz5MjFruRvveFhCPokCNFH_Ffun5olVw": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_gwQ3vRECCTqka1vJge76ToEXevzsByWpaYCm4sZdBtM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_hjNtjeiW7Xfsx0cq5MoPcnA0u9jUjvVYUmdCLe_vwQE": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_i3LNQN56Ytjw2HsHNw9VONf8e8uKFYAJuRuab_JrOb4": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_io3R3Kk5JuogyJ6K6b2t4HNVj4vXdW_Ryt-WE9yZ-H0": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_mqh9UMfDpVTHdUlEh7uN360cvx-3e3EZlzfRiNKgZwU": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_q9PwbsLpSkeHd03jkImLp_e54_TLFNaBR25vikMvWw8": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_syWg5ZUGZoL_Qc3Mbku7lk-kp6JBjNxWZKxIb6SqkCQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_u00XmnW8xdOIudHgawOgFyy7CU3XDplIJM-b8plZe78": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_vRP3JHzZdsYYl1F1CY2b4oprvA7TPoskvw_D3ji8vfo": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_w_peFN-LEud_7i6OVAoyJLI9qN7KSCVBpZ37H23JqbM": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_xe0i_k4fUgckRi_ijnNmScR-MTTyWW6wPgGJ8-s4nvc": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_yuz19iTI18WJHsy5AEFJGi4x9Oy0C2nbzj4FTPHiJeQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "collapse",
+              "cardInstanceId": "ci1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "END",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "bb7ec190-7326-4c49-9666-49b28b6189f6",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "aIyaY_dIEha_-yywWwhSv6ykU8QonTfL02FioNTRb7A",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 281181394112386,
+          "endgameSalt": 266265226121696
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "collapse",
+        "cardInstanceId": "ci1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "END",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA",
+            "kind": "pending-collapse",
+            "sourceCardInstanceId": "ci1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA",
+            "stacks": 1,
+            "attributes": {
+              "by": "white",
+              "duePly": 2
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "conscription": {
+      "status": "SOURCE_REJECTED",
+      "code": "CARD_REQUIREMENT_NOT_MET",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      }
+    },
+    "constitutional-monarchy": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_GOCmOh3Rs8IvsIvMlJaitrpIOu3fP17OeaKtQReb-MU",
+      "selection": {
+        "kind": "squares",
+        "squares": [
+          "d1"
+        ],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "4a511446-683e-4d5a-ab6e-9747bf0386e2",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_7E_heXiFob-DIVTSV65T0N2UzpMpmQkhet9BPEC3UDM",
+              "pi1_nYjuzZxsdzFchUO5A9BdCXnaxzauwgh04459NWlmxS0",
+              "pi1_Ifr3l1rcPZDjpTJvSVrOYyOnxq_jX4X6HdamLxTPHdY",
+              "pi1_l8D_Ya24yThWTKs644fusywbxGAbDX5UqtNXw9k7zoc",
+              "pi1__Xi6VOP1mv4mcFrgUey5OOU4lzZHQDwdofnlvXZrT04",
+              "pi1_Qeruxt2G1zUzqSJTTiW5Au4PobpS34RQ0JvvebailpY",
+              "pi1_uNPKbaQ-Wr4DNkp7VxNSaaty0gWPVrRQ1QSbxF4coeg",
+              "pi1_DSTRz3H4ipx6reNDP-EUfK6JYh4pUwqFNHo7ukLBFN0"
+            ],
+            [
+              "pi1_o3EXu8UWMclwZNo5xpoNxMaWo5bodKav_BTcvSNPuqI",
+              "pi1_agUKeLxUkFw9-xwBllzRsOvQKNzwPTCCoM4uX0YnoNU",
+              "pi1_-ZOG2t-yhge80N8JQwMD8LdiIDHxvVyYdmLkUYYokyc",
+              "pi1_iMofRd6eziZO1pmqvx0bRw27RtAsZ-SnXlBU1xeOm3s",
+              "pi1_ZG-6iyvrfEjqZqK4rd7ZkerVyaj1OuhAgAOvz8cWa3g",
+              "pi1_D6UJUS293Qf77uESm3boA9rbmsTX6xGpkT3fd0_Mhwc",
+              "pi1_KSrfIHN2ZeM-vfDMxOPR7pYBf4Fv-03BXvA_JzPNfuE",
+              "pi1_o9FI_26PKxEvzANJiLOyHoRXZPt8KyBElS9AA76bPiw"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_tIKT9qi0901XrchabNylOZ2bZIgHtmWXzCJHT9Ak01E",
+              "pi1_hKSGaLiBtibLTpsS_55lOmfxx9TIBPKLOWQQkPYzIyM",
+              "pi1_G4zJF8excAUF42csaKSWbwSta6jDtJR5wxaYF86bqrY",
+              "pi1_jzbuurnbipbAwkHYXNbphIPsmj8TEQALOSOv8dmP3AI",
+              "pi1_TTjnrhqnvjYua1Fj7z-Idu25S1_XgXDiQdiAJeMRSAM",
+              "pi1_m6nRaeMAALdojV8kxQ7RIqqmBP4XZTZJmJ5Mqh0ybQI",
+              "pi1_0z2WDQavwkmGAO68TGxrB2TVu9mFp9-cLwG_UvI5kyw",
+              "pi1_JlSMSqXmTWe9rn8_TOUbpWfgSl6c7Cr26JW6SXUdWMs"
+            ],
+            [
+              "pi1_duBSmOE3Jm8iah01zRzPclGrxB5Y1g1xEyv30F2vs8E",
+              "pi1_6XO8avsWaJVv_Y82RcblUXUBi50k21lDEIkn7n-knsc",
+              "pi1_sLC95kZb27W6_nXDE-njPpl0qU5L9wSvpK-ICMliZtQ",
+              "pi1_mckeaHBaoEZw2maZrVPKAC-xYAgJ9oLc1Q8NRdh5SDY",
+              "pi1_xHoZ2_iVciaJa_oSelsVBI18OLYeJUEYwKZFsz1Y-B0",
+              "pi1_fdJ7gZpd-grYwW-ioHa5y_f-fyXO5pcjq0wVI5X2les",
+              "pi1_p6UvW78aRTP2EskiQ0l9h7OlDgpTlNpQOk1MshagHoU",
+              "pi1_Sfwsi7YnGVkVszTI-1R3_0OPRql5OPY7tMkTDyXxIz8"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-ZOG2t-yhge80N8JQwMD8LdiIDHxvVyYdmLkUYYokyc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_0z2WDQavwkmGAO68TGxrB2TVu9mFp9-cLwG_UvI5kyw": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_6XO8avsWaJVv_Y82RcblUXUBi50k21lDEIkn7n-knsc": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_7E_heXiFob-DIVTSV65T0N2UzpMpmQkhet9BPEC3UDM": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_D6UJUS293Qf77uESm3boA9rbmsTX6xGpkT3fd0_Mhwc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_DSTRz3H4ipx6reNDP-EUfK6JYh4pUwqFNHo7ukLBFN0": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_G4zJF8excAUF42csaKSWbwSta6jDtJR5wxaYF86bqrY": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_Ifr3l1rcPZDjpTJvSVrOYyOnxq_jX4X6HdamLxTPHdY": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_JlSMSqXmTWe9rn8_TOUbpWfgSl6c7Cr26JW6SXUdWMs": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_KSrfIHN2ZeM-vfDMxOPR7pYBf4Fv-03BXvA_JzPNfuE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_Qeruxt2G1zUzqSJTTiW5Au4PobpS34RQ0JvvebailpY": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_Sfwsi7YnGVkVszTI-1R3_0OPRql5OPY7tMkTDyXxIz8": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_TTjnrhqnvjYua1Fj7z-Idu25S1_XgXDiQdiAJeMRSAM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_ZG-6iyvrfEjqZqK4rd7ZkerVyaj1OuhAgAOvz8cWa3g": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1__Xi6VOP1mv4mcFrgUey5OOU4lzZHQDwdofnlvXZrT04": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_agUKeLxUkFw9-xwBllzRsOvQKNzwPTCCoM4uX0YnoNU": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_duBSmOE3Jm8iah01zRzPclGrxB5Y1g1xEyv30F2vs8E": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_fdJ7gZpd-grYwW-ioHa5y_f-fyXO5pcjq0wVI5X2les": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_hKSGaLiBtibLTpsS_55lOmfxx9TIBPKLOWQQkPYzIyM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_iMofRd6eziZO1pmqvx0bRw27RtAsZ-SnXlBU1xeOm3s": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_jzbuurnbipbAwkHYXNbphIPsmj8TEQALOSOv8dmP3AI": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_l8D_Ya24yThWTKs644fusywbxGAbDX5UqtNXw9k7zoc": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_m6nRaeMAALdojV8kxQ7RIqqmBP4XZTZJmJ5Mqh0ybQI": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_mckeaHBaoEZw2maZrVPKAC-xYAgJ9oLc1Q8NRdh5SDY": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_nYjuzZxsdzFchUO5A9BdCXnaxzauwgh04459NWlmxS0": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_o3EXu8UWMclwZNo5xpoNxMaWo5bodKav_BTcvSNPuqI": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_o9FI_26PKxEvzANJiLOyHoRXZPt8KyBElS9AA76bPiw": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_p6UvW78aRTP2EskiQ0l9h7OlDgpTlNpQOk1MshagHoU": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_sLC95kZb27W6_nXDE-njPpl0qU5L9wSvpK-ICMliZtQ": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_tIKT9qi0901XrchabNylOZ2bZIgHtmWXzCJHT9Ak01E": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_uNPKbaQ-Wr4DNkp7VxNSaaty0gWPVrRQ1QSbxF4coeg": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_xHoZ2_iVciaJa_oSelsVBI18OLYeJUEYwKZFsz1Y-B0": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "constitutional-monarchy",
+              "cardInstanceId": "ci1_GOCmOh3Rs8IvsIvMlJaitrpIOu3fP17OeaKtQReb-MU",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "MIDDLE",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "4a511446-683e-4d5a-ab6e-9747bf0386e2",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "o2iGO5AFiaRQv_rid7PL8WqOuuwnDkp_kDPNyghPUmY",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 37409646612354,
+          "endgameSalt": 58465586671889
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "constitutional-monarchy",
+        "cardInstanceId": "ci1_GOCmOh3Rs8IvsIvMlJaitrpIOu3fP17OeaKtQReb-MU",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "MIDDLE",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "conveyor": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "59a4231d-f51f-4801-9624-7af2474233bd",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_VdyD2jr-6ze5wtMImqH8z-GcJeViIc_9MBDSrPsbRt0",
+              "pi1_6iS1ATv21WgSHHO71HpigMxpaSKi5s_K4qn-hsjmGAs",
+              "pi1_QJrK9qFUmDN7dfdVY6HOktZgC5KLNmdo43gCP1uWquc",
+              "pi1_Vd06Q87mz2L4qQ7L9rzibsun4aFsEaje3xdM8OsDaUE",
+              "pi1_lIkGiXTTpa_tqzbLXnDOxzAVYXuOfa3NVzLMUrfS-dI",
+              "pi1_NVNCJm3qev_VqUfXCDFBIERIkAFjh_P8OEMjjoLW0D8",
+              "pi1_Pka4Pn82NkfaWNSzlfviiLZM3axW218OuF4tjXZKBbc",
+              "pi1_OIE71Znk_p1Tz_Mze0XhH2qbyHOzK7SecUOTi4kNotE"
+            ],
+            [
+              "pi1_e8855xaUnuDeSp9Kio4TlEZgigBXvqAnNeMkrP0IoGk",
+              "pi1_dqG4ZPQg5KbrIVkXnvMnLtxdJfTAkQXor6L3h3V9puc",
+              "pi1_8aMdSpFdapiJ5NxF1-Y4hxFWxQNfr9zWWrmQVWvPPuE",
+              "pi1_zQe8uR06JvpunN8u4ItS_sxvgyDakuT_7xw2cbQzZkk",
+              "pi1_zSSRqyHLSbf8hiVZ3kZNhJS9EILMeEsgm9oXoXXj8jE",
+              "pi1_fSvwex3d0dX-JrnsFZuKL02u6KdG81Hmvqte0TlN7vc",
+              "pi1_lp8oRSrTJWcFwb1FRoYTQKrGvWbWlbg5y7COAJEvjB8",
+              "pi1_GdHXzRDCYmQAlDKQ0s5L3TMLV4T5oo_hz53LKaGSVlE"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_-ZF4jQyWm7b1SHUhjVI6eN03lz30WiTjwA2hf9HtFcE",
+              "pi1_ZVtoWDl47g34j2KjIfdv1xRijeSdyvVzMBTQcUmk9Fg",
+              "pi1_XzMHR4UkFTlCgl15iFacU-mHlGudb2FORj7sUcuTjT0",
+              "pi1_GR0oR9zgNW0tuWr0O3-8bxCxBClhTa2hB-msd5lN1uQ",
+              "pi1_JPTDyDPH4Sq9tooFWmmSQ406KlKRegNO7Wfa0i2n87s",
+              "pi1_Qqj5FAUYfrpetCdF0ZHK1PVdFrq2XrHsC6xu-sfWQKg",
+              "pi1_hmE93VqgaF5bIO4tbJpM8M5GJ7gwi-hfVKzg5Oe2Zk4",
+              "pi1_PE2QGoXF6TkYFSzSQYKLm-1uY1bHT1D4bcmHwq6qL8Q"
+            ],
+            [
+              "pi1_9O-Gy2DXQeVuXQ-sFD-6BQxToNt-gZkwkqJKmGNyi34",
+              "pi1_T7BtQK4aBKAzHlWkHQSxfFeDWHB2O_Aot6PSu7MupMU",
+              "pi1_Xil7ZQfFjhbXqwU31HZJE5YLXTMjjumZ1ZV0UKpg50M",
+              "pi1_rtT7N36qW2ImwKloqzk67Cgn7uLesJqRpvKgXj40ScE",
+              "pi1_JOt5nqgL8QZ3S48I77yOencj9lGXfk1tMTHOTUzkifk",
+              "pi1_v7Z_fU91MFJ9CTPrU4_x6rdsyRwZKma15ZeQbC1eimM",
+              "pi1_m7mmS-RyT30i5ugm5Emy8L4O860LiGVVdFEfxri3PMo",
+              "pi1_ZzGeD1Uu1CxjK3Duq07dhClaSfTym0o62ZChsil1-GQ"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-ZF4jQyWm7b1SHUhjVI6eN03lz30WiTjwA2hf9HtFcE": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_6iS1ATv21WgSHHO71HpigMxpaSKi5s_K4qn-hsjmGAs": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_8aMdSpFdapiJ5NxF1-Y4hxFWxQNfr9zWWrmQVWvPPuE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_9O-Gy2DXQeVuXQ-sFD-6BQxToNt-gZkwkqJKmGNyi34": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_GR0oR9zgNW0tuWr0O3-8bxCxBClhTa2hB-msd5lN1uQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_GdHXzRDCYmQAlDKQ0s5L3TMLV4T5oo_hz53LKaGSVlE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_JOt5nqgL8QZ3S48I77yOencj9lGXfk1tMTHOTUzkifk": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_JPTDyDPH4Sq9tooFWmmSQ406KlKRegNO7Wfa0i2n87s": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_NVNCJm3qev_VqUfXCDFBIERIkAFjh_P8OEMjjoLW0D8": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_OIE71Znk_p1Tz_Mze0XhH2qbyHOzK7SecUOTi4kNotE": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_PE2QGoXF6TkYFSzSQYKLm-1uY1bHT1D4bcmHwq6qL8Q": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_Pka4Pn82NkfaWNSzlfviiLZM3axW218OuF4tjXZKBbc": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_QJrK9qFUmDN7dfdVY6HOktZgC5KLNmdo43gCP1uWquc": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_Qqj5FAUYfrpetCdF0ZHK1PVdFrq2XrHsC6xu-sfWQKg": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_T7BtQK4aBKAzHlWkHQSxfFeDWHB2O_Aot6PSu7MupMU": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_Vd06Q87mz2L4qQ7L9rzibsun4aFsEaje3xdM8OsDaUE": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_VdyD2jr-6ze5wtMImqH8z-GcJeViIc_9MBDSrPsbRt0": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_Xil7ZQfFjhbXqwU31HZJE5YLXTMjjumZ1ZV0UKpg50M": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_XzMHR4UkFTlCgl15iFacU-mHlGudb2FORj7sUcuTjT0": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_ZVtoWDl47g34j2KjIfdv1xRijeSdyvVzMBTQcUmk9Fg": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_ZzGeD1Uu1CxjK3Duq07dhClaSfTym0o62ZChsil1-GQ": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_dqG4ZPQg5KbrIVkXnvMnLtxdJfTAkQXor6L3h3V9puc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_e8855xaUnuDeSp9Kio4TlEZgigBXvqAnNeMkrP0IoGk": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_fSvwex3d0dX-JrnsFZuKL02u6KdG81Hmvqte0TlN7vc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_hmE93VqgaF5bIO4tbJpM8M5GJ7gwi-hfVKzg5Oe2Zk4": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_lIkGiXTTpa_tqzbLXnDOxzAVYXuOfa3NVzLMUrfS-dI": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_lp8oRSrTJWcFwb1FRoYTQKrGvWbWlbg5y7COAJEvjB8": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_m7mmS-RyT30i5ugm5Emy8L4O860LiGVVdFEfxri3PMo": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_rtT7N36qW2ImwKloqzk67Cgn7uLesJqRpvKgXj40ScE": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_v7Z_fU91MFJ9CTPrU4_x6rdsyRwZKma15ZeQbC1eimM": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_zQe8uR06JvpunN8u4ItS_sxvgyDakuT_7xw2cbQzZkk": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_zSSRqyHLSbf8hiVZ3kZNhJS9EILMeEsgm9oXoXXj8jE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "conveyor",
+              "cardInstanceId": "ci1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "OPENING",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "59a4231d-f51f-4801-9624-7af2474233bd",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "8VLelCSyh6l7BRfGeyKnvfxZvCSM4FGR5FMzZxJvP7k",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 205927762413591,
+          "endgameSalt": 4520067655531
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "conveyor",
+        "cardInstanceId": "ci1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "OPENING",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ",
+            "kind": "conveyor-rule",
+            "sourceCardInstanceId": "ci1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ",
+            "stacks": 1,
+            "attributes": {
+              "active": true
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "cool-guy": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "5cb8cade-378d-4411-ae00-5737ca2ed14f",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_MJriOzL5vzm_hDdM344SOEVM2EiqqzEzwtTjdlOg61Y",
+              "pi1_pIVWpm1Ef6rCaM_u1r2ExijBh7SDL64SfP-VYdJLuJ0",
+              "pi1_nPEDi7H_MYgGXRdqsK7VjTFZSlkvSXpGgdkiZ4mZ8xQ",
+              "pi1_hwHd2I02KjEFgXJTGtgNwgvEG2KcljqezMTbJGf8-zE",
+              "pi1_RN018BNsD-eRE8bhnS8e1bIukkkHza0P9ipapQ03UXw",
+              "pi1_MO0xWo1JfgN9Z5unDs_V0VJ49_rDgIeLWwyJ5umR5bo",
+              "pi1_p_M-OztcNAXG36wOg311HMD82iC86uysaYdzU-y46-o",
+              "pi1_zfBi4dkMs5_tsvWIR0Msp8qYFkHuSdshK4GfphdgYj8"
+            ],
+            [
+              "pi1_ASBCp2Nw_IqNsngD8JZQztPLBWJe7KD113i3RG-FrhU",
+              "pi1_wATcERFTwrJvigW8CTIgb6cglx7Pqyx8HaxieVliUXo",
+              "pi1__WHvIJLQQ5-kXsIjRqv2CrEsHgGKNAqdlhAutLpQJiw",
+              "pi1_vec8xGZVSlE23cmuaz0sPgSUg6XOMYCRgf1mjGwXsQY",
+              "pi1_zSH5DXCQ-G7VJj-AH4Y7I2PzCaRpLDN6vgMrJ1nl9Ak",
+              "pi1_VbDTcv2BcUerea6ksqQ5irC2iHOo8EZT9tVSQeoWybQ",
+              "pi1_1xmmUaagV12n6B0pEcXxSaM2sYMc8K4OYxitpB9QrIA",
+              "pi1_7T-gaIK-Uj5cvzNNgYnChYvoYKInGfgJmfZG7BjnYv0"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_WTkJfotb3aBUcpQ7FzfQGTee7oh7z-tJvmsZaUuz1Ew",
+              "pi1_hI_up96AYlmwpeACx4TxZweiCOT59CEF3QIPk_TuDcM",
+              "pi1_SjFvPaNHaJ8MgbfmBCUPTKmqEQjjhFmbAsAlosq0Brc",
+              "pi1_ZAJfzObik0GxP8eODYbz539lEa6uUeNUwkomlQP_yHI",
+              "pi1_scyVmwjBpoixcvXyqs9Gg_D-DmnevzNLqffWn5dA2hQ",
+              "pi1_v6Ne75OweKBa3Q_1jBqTrUCxSRS62CpGStJ_DIzZj-8",
+              "pi1_nFbQP-H_5znyvGybJI9eXBPIBX4l0b_J78Z1wMK1zrQ",
+              "pi1_GlDJs-efj4dklZgBKunIsmDDH485ifIV7J0djO467Ww"
+            ],
+            [
+              "pi1_SLFiX4NVJK3nyEwj6058-HJj6dpMYxQSiJmWHbNA7rM",
+              "pi1_zNf-6pcnJX37uifBTOfOXNZrCWjaa5ZNi-DEJTt-52I",
+              "pi1_HCKGaZa5D4te8H2eMJbowrwYjBAEqPB1j3vsHKiPvpc",
+              "pi1_u5i65ovhTmFhZcPSMjzxoqCzcOPV5nu169XYGllR9DU",
+              "pi1_9qeVpb-q1_ECoSvQoe1ai0hKdg0bxAfymB_VKC2MVVg",
+              "pi1_WFXvMINy8fyS_H541_32zCFMAyNvXByoRdWmg5u4TJM",
+              "pi1_F8AcmUn4BHGpn6eRzhcjsQ1kdD3TiinVpLFmftyz0E8",
+              "pi1_u6n3w_EOgiBATuQLRbYx1JHLnskAmzh9GOtMJJK8ojQ"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_1xmmUaagV12n6B0pEcXxSaM2sYMc8K4OYxitpB9QrIA": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_7T-gaIK-Uj5cvzNNgYnChYvoYKInGfgJmfZG7BjnYv0": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_9qeVpb-q1_ECoSvQoe1ai0hKdg0bxAfymB_VKC2MVVg": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_ASBCp2Nw_IqNsngD8JZQztPLBWJe7KD113i3RG-FrhU": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_F8AcmUn4BHGpn6eRzhcjsQ1kdD3TiinVpLFmftyz0E8": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_GlDJs-efj4dklZgBKunIsmDDH485ifIV7J0djO467Ww": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_HCKGaZa5D4te8H2eMJbowrwYjBAEqPB1j3vsHKiPvpc": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_MJriOzL5vzm_hDdM344SOEVM2EiqqzEzwtTjdlOg61Y": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_MO0xWo1JfgN9Z5unDs_V0VJ49_rDgIeLWwyJ5umR5bo": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_RN018BNsD-eRE8bhnS8e1bIukkkHza0P9ipapQ03UXw": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_SLFiX4NVJK3nyEwj6058-HJj6dpMYxQSiJmWHbNA7rM": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_SjFvPaNHaJ8MgbfmBCUPTKmqEQjjhFmbAsAlosq0Brc": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_VbDTcv2BcUerea6ksqQ5irC2iHOo8EZT9tVSQeoWybQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_WFXvMINy8fyS_H541_32zCFMAyNvXByoRdWmg5u4TJM": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_WTkJfotb3aBUcpQ7FzfQGTee7oh7z-tJvmsZaUuz1Ew": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_ZAJfzObik0GxP8eODYbz539lEa6uUeNUwkomlQP_yHI": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1__WHvIJLQQ5-kXsIjRqv2CrEsHgGKNAqdlhAutLpQJiw": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_hI_up96AYlmwpeACx4TxZweiCOT59CEF3QIPk_TuDcM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_hwHd2I02KjEFgXJTGtgNwgvEG2KcljqezMTbJGf8-zE": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_nFbQP-H_5znyvGybJI9eXBPIBX4l0b_J78Z1wMK1zrQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_nPEDi7H_MYgGXRdqsK7VjTFZSlkvSXpGgdkiZ4mZ8xQ": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_pIVWpm1Ef6rCaM_u1r2ExijBh7SDL64SfP-VYdJLuJ0": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_p_M-OztcNAXG36wOg311HMD82iC86uysaYdzU-y46-o": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_scyVmwjBpoixcvXyqs9Gg_D-DmnevzNLqffWn5dA2hQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_u5i65ovhTmFhZcPSMjzxoqCzcOPV5nu169XYGllR9DU": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_u6n3w_EOgiBATuQLRbYx1JHLnskAmzh9GOtMJJK8ojQ": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_v6Ne75OweKBa3Q_1jBqTrUCxSRS62CpGStJ_DIzZj-8": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_vec8xGZVSlE23cmuaz0sPgSUg6XOMYCRgf1mjGwXsQY": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_wATcERFTwrJvigW8CTIgb6cglx7Pqyx8HaxieVliUXo": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_zNf-6pcnJX37uifBTOfOXNZrCWjaa5ZNi-DEJTt-52I": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_zSH5DXCQ-G7VJj-AH4Y7I2PzCaRpLDN6vgMrJ1nl9Ak": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_zfBi4dkMs5_tsvWIR0Msp8qYFkHuSdshK4GfphdgYj8": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "cool-guy",
+              "cardInstanceId": "ci1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "OPENING",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "5cb8cade-378d-4411-ae00-5737ca2ed14f",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "Pu59_n_hwdT-Li4TAUT0_8g8wszD-XgGu62aHFM-yyo",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 249413303793451,
+          "endgameSalt": 35496637593244
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "cool-guy",
+        "cardInstanceId": "ci1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "OPENING",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY",
+            "kind": "cool-guy",
+            "sourceCardInstanceId": "ci1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY",
+            "stacks": 1,
+            "attributes": {
+              "by": "white"
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "crown": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "9d446449-83c3-44ab-ac1e-d883f218d29c",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_RFLvTIHFZ-7sxFhUpKtlgdJiyJObI-nLnarpgDoGsD4",
+              "pi1_s7O3UUlFfjQM2ui9MUqL3euEXQkj3C33XMvPupUVODA",
+              "pi1_ihmEd4LTpMo2tkTmjOFGv4PNJnaq4445DJ6j20VgO2I",
+              "pi1_5n1bp9XQUiX-kegRMO74pkrQXkJYppzxlDp3QxRQ640",
+              "pi1_MDwsPkYKybtDsGkBqJNqPuDBjfVIh_wG5z6DxVa1KDY",
+              "pi1_-9olx0zil6aI-M2gsEsztJ2Ak1dXFmoiP4D5vrAX3wc",
+              "pi1__8gqPVBEj7dQ_nDMszQdpdShTz3jNZersiFTVSZX68A",
+              "pi1_Iwz9TfDQu4LpEfMyKdHBSkD-E8Cta3qJY4Bp2SgK_Ms"
+            ],
+            [
+              "pi1_erdeSStWmFnAFFO6sVsUkLQz3F_nqgDsn7yhNv5hRcI",
+              "pi1_p6oXPdpHUALWKE_i0VBqIMOJ92BBH_tZfLh4KRx6Q70",
+              "pi1_hZ9AIDQb7GcbnURm83lWJmFhz3PNuG6dSDnmY2E9GMs",
+              "pi1_I7mnGPnXdLrhZrvY33eklcjHLJ8TETMCUkucdDZHhpI",
+              "pi1_J9lAd--F6swxqWv9s4s1YNBDPlZsumkrBAIoII0dRJI",
+              "pi1_W0NqIpwtgL26Ov9fMUMYnIcVIa7Q2-ur-gXA_miFPcw",
+              "pi1_y8VNjaK0PobC-c8c7fvmu9C20t7xwK0LHp3_p9g9zec",
+              "pi1_pSSKp-Zlrl8MViccNic2Gcyx8P6XXr_MXUbEpUjwcf8"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_wnRFXfnWyos9Vi1Wec7Jle_jKaI7nA3bogS0aOXGr80",
+              "pi1_L7BqBWDdWVr-sq5uhqEba8bjJ8U3ILC-vmgXCHD-FPM",
+              "pi1_39fFalJ_U95fsQhTosQr-HT0gRLnC7DvIu2DwBQAV6k",
+              "pi1_vYbd8X2fsKAtU-7NBq0Eu_NwD28cUQE0mOWxKU_5H90",
+              "pi1_W8kw4KbVsImcHHAP4tkMBVKIDzJSown3gO9_8xjtfqk",
+              "pi1_a0lwfSEPXxzoosRCkrYq2isFrWICfoiLx_MxQKtsEgs",
+              "pi1_W0HUa24JT7xaOjjhzt4k5JD8a7Awae1Bv3ofOgUMkH4",
+              "pi1_F8J5hnvEIKAMtPQvXCgZmftl4cusJk-acO0Pl2NyUzU"
+            ],
+            [
+              "pi1_ep2kGIkKSD2v4N1JXtctOosIYCbK8kRr3v2xRZkX2q0",
+              "pi1_UnNdiozRMUGmYfT_Y-OT_iDmvp16jZfFB3D9cO_GhsU",
+              "pi1_5L5WX7EwiktCk34sGRC_G7HFXiwOlKSML-Ur6a4dhxo",
+              "pi1_KPQdTBkTwDLXaTYyrWVqFhNHAnkYg1cfIb_2ws8y1vw",
+              "pi1_FI2ImSygPz68HW5ZXoksuTJnw-1fNQ6ey17pT-oAxos",
+              "pi1_bx7fhAHIwGu7E-m4dT8kw5Vwn_7YwIG52xfNmh6oN1c",
+              "pi1_IB5yb3vItcn-3s-zpRUTjFitQmkbZSIl135C0PAvfKQ",
+              "pi1_Pq4J8dhP3wcuM-eeoZV40bNmAbqEPmNcpiYr53uOlsQ"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-9olx0zil6aI-M2gsEsztJ2Ak1dXFmoiP4D5vrAX3wc": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_39fFalJ_U95fsQhTosQr-HT0gRLnC7DvIu2DwBQAV6k": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_5L5WX7EwiktCk34sGRC_G7HFXiwOlKSML-Ur6a4dhxo": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_5n1bp9XQUiX-kegRMO74pkrQXkJYppzxlDp3QxRQ640": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_F8J5hnvEIKAMtPQvXCgZmftl4cusJk-acO0Pl2NyUzU": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_FI2ImSygPz68HW5ZXoksuTJnw-1fNQ6ey17pT-oAxos": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_I7mnGPnXdLrhZrvY33eklcjHLJ8TETMCUkucdDZHhpI": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_IB5yb3vItcn-3s-zpRUTjFitQmkbZSIl135C0PAvfKQ": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_Iwz9TfDQu4LpEfMyKdHBSkD-E8Cta3qJY4Bp2SgK_Ms": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_J9lAd--F6swxqWv9s4s1YNBDPlZsumkrBAIoII0dRJI": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_KPQdTBkTwDLXaTYyrWVqFhNHAnkYg1cfIb_2ws8y1vw": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_L7BqBWDdWVr-sq5uhqEba8bjJ8U3ILC-vmgXCHD-FPM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_MDwsPkYKybtDsGkBqJNqPuDBjfVIh_wG5z6DxVa1KDY": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_Pq4J8dhP3wcuM-eeoZV40bNmAbqEPmNcpiYr53uOlsQ": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_RFLvTIHFZ-7sxFhUpKtlgdJiyJObI-nLnarpgDoGsD4": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_UnNdiozRMUGmYfT_Y-OT_iDmvp16jZfFB3D9cO_GhsU": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_W0HUa24JT7xaOjjhzt4k5JD8a7Awae1Bv3ofOgUMkH4": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_W0NqIpwtgL26Ov9fMUMYnIcVIa7Q2-ur-gXA_miFPcw": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_W8kw4KbVsImcHHAP4tkMBVKIDzJSown3gO9_8xjtfqk": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1__8gqPVBEj7dQ_nDMszQdpdShTz3jNZersiFTVSZX68A": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_a0lwfSEPXxzoosRCkrYq2isFrWICfoiLx_MxQKtsEgs": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_bx7fhAHIwGu7E-m4dT8kw5Vwn_7YwIG52xfNmh6oN1c": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_ep2kGIkKSD2v4N1JXtctOosIYCbK8kRr3v2xRZkX2q0": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_erdeSStWmFnAFFO6sVsUkLQz3F_nqgDsn7yhNv5hRcI": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_hZ9AIDQb7GcbnURm83lWJmFhz3PNuG6dSDnmY2E9GMs": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_ihmEd4LTpMo2tkTmjOFGv4PNJnaq4445DJ6j20VgO2I": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_p6oXPdpHUALWKE_i0VBqIMOJ92BBH_tZfLh4KRx6Q70": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_pSSKp-Zlrl8MViccNic2Gcyx8P6XXr_MXUbEpUjwcf8": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_s7O3UUlFfjQM2ui9MUqL3euEXQkj3C33XMvPupUVODA": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_vYbd8X2fsKAtU-7NBq0Eu_NwD28cUQE0mOWxKU_5H90": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_wnRFXfnWyos9Vi1Wec7Jle_jKaI7nA3bogS0aOXGr80": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_y8VNjaK0PobC-c8c7fvmu9C20t7xwK0LHp3_p9g9zec": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "crown",
+              "cardInstanceId": "ci1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "OPENING",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "9d446449-83c3-44ab-ac1e-d883f218d29c",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "pTBMTBp2PhOggQzHTl2-3yhDcpYfbMVYwGDl0G_OL3U",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 154359773604732,
+          "endgameSalt": 277574217496282
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "crown",
+        "cardInstanceId": "ci1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "OPENING",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs",
+            "kind": "crown-rule",
+            "sourceCardInstanceId": "ci1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs",
+            "stacks": 1,
+            "attributes": {
+              "blackHeldMoves": 0,
+              "ground": "e5",
+              "holderId": "",
+              "holdingColor": "",
+              "lastCountedFullmove": 0,
+              "whiteHeldMoves": 0
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "death-squad": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_kr_eec8FxDaMPycmZZ1RKLZOV6XjddO4D_WwXvTRbTU",
+      "selection": {
+        "kind": "squares",
+        "squares": [
+          "a2"
+        ],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 3,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "327fa45e-34bb-4baf-823c-7185e58ac960",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_62knXzlwwEjj-mZ3OK0Y1VtYDOGosuyc9ff6ztb8_KI",
+              "pi1_A7DeCeDnN4awO--TWPBIvOp4FhzuBOPGzqFREXl4GE0",
+              "pi1_VtaRStFTzrOst2NOdfePjfOs-0AsfV8_-Nu1s_kcuzg",
+              "pi1_4D7WkWHyRrx7y96S7d1tDohwx4tv02_FkCJFPiqUZs4",
+              "pi1_ug7KKvRRckKc8LDGyJPmgwV8uUCm6IhN94vsg4k2Sck",
+              "pi1_IvCILoulbeG5-bsKLya6L2ZDC1u-A5pbreg8U9UdzrA",
+              "pi1_h3LM-dp16KQw5tPupUyHm7cjqxGTknq6jb0ilHxrF-8",
+              "pi1_SSCxAwRHYwtGCleIzvU4sDeb8VjYnepqVNT3vamWDxw"
+            ],
+            [
+              "pi1_GP0PlUDAUFFSGFipAfJSp0iVeC2A7U4U16Az3sPjM44",
+              "pi1_h5iYtg7bRGdwhtSjFxMET8JCEdM8GL566F2s_ghkJrU",
+              "pi1_LXGc27KPrHAIJLOd-MfxDytiqaQGyVjMfw1zFzt_7hY",
+              "pi1_9wGpuR45TV618gQx8qOEQpEeQDL2e4UZCDZXZKfVjl0",
+              "pi1_5Q9ytSbgXyW2G6WxTjyZQKZ4mgy5unZUMq6bokvzma4",
+              "pi1_IGer826T-Rc0vtTUUbJB9ttK0oq44XyZwo0pHSDXCYg",
+              "pi1_2OXC9ckwUKjT8odL7HBOnl_pwpdUC-kHbp1HmE8f72k",
+              "pi1_TFIm5WrXHkGrlSS6B5l5KDRYts8YMwncUzFQqjQ4aa4"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_z21o_oKxUjD3BxbqfsDerEtIsQcHrbucnnVU_s12P3s",
+              "pi1_oxABCtai2izQ99xkKGIGkkJXAvtPXCTYV4CdZxjE98U",
+              "pi1_vWsn7Vs5x8K4UgyEmxakThrZ74LegowmuvcfCth9Rl4",
+              "pi1_AO35KKseAlj8dRTTx5eceBcgeIdEgJcmHIoPuxfLFZg",
+              "pi1_H0REmhCny_Zqc4HEXzXzPdxqh_ETZSeKlLyhl7DJZK4",
+              "pi1_GF9g1jCJRkYYUF3IWXmsxfXvelj53w5tlLPq0-3mwzY",
+              "pi1_ts9uAoCVU-hXwe2qQOtGURCWIK8xaXIQ4DIyGbdWdmU",
+              "pi1_gmMkVBwZkj1BaAdEJz-ZEfFdilkx2yhKRYC6bdAmWFE"
+            ],
+            [
+              "pi1_dUEH8NbQmPLsJk7g6tPZT_vZttl2XFoej2Hj5l_xhSY",
+              "pi1_a1lKaCcaO5Ql8q52E6cfqKbGRi4DZMFLhmoV1W1Qwcw",
+              "pi1_MrwMAeCK22tKG9-2Jj6krrPntCN-RnoO0gPD-meQ23w",
+              "pi1_X3FNjalik6abpnrzWS3ls59Y__yFwcF7ew1UEjANuSE",
+              "pi1_kOQBHWKXplAD30Xdy8pLTFUHsyZUVMk9-TntRYvSWQU",
+              "pi1_VSN75pcZto9GMnqYH33kEdT67yrQ3bVIF6JWmVfoq0A",
+              "pi1_nj8w-xguwbs6PFALbrhbZQqYNA7_AQt8AxHXP4HCP-k",
+              "pi1_bRyKGiYdhLWuUHh-UsTTmxFqt0Vw3i4zYrHboneHUw8"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_2OXC9ckwUKjT8odL7HBOnl_pwpdUC-kHbp1HmE8f72k": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_4D7WkWHyRrx7y96S7d1tDohwx4tv02_FkCJFPiqUZs4": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_5Q9ytSbgXyW2G6WxTjyZQKZ4mgy5unZUMq6bokvzma4": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_62knXzlwwEjj-mZ3OK0Y1VtYDOGosuyc9ff6ztb8_KI": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_9wGpuR45TV618gQx8qOEQpEeQDL2e4UZCDZXZKfVjl0": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_A7DeCeDnN4awO--TWPBIvOp4FhzuBOPGzqFREXl4GE0": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_AO35KKseAlj8dRTTx5eceBcgeIdEgJcmHIoPuxfLFZg": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_GF9g1jCJRkYYUF3IWXmsxfXvelj53w5tlLPq0-3mwzY": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_GP0PlUDAUFFSGFipAfJSp0iVeC2A7U4U16Az3sPjM44": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_H0REmhCny_Zqc4HEXzXzPdxqh_ETZSeKlLyhl7DJZK4": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_IGer826T-Rc0vtTUUbJB9ttK0oq44XyZwo0pHSDXCYg": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_IvCILoulbeG5-bsKLya6L2ZDC1u-A5pbreg8U9UdzrA": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_LXGc27KPrHAIJLOd-MfxDytiqaQGyVjMfw1zFzt_7hY": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_MrwMAeCK22tKG9-2Jj6krrPntCN-RnoO0gPD-meQ23w": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_SSCxAwRHYwtGCleIzvU4sDeb8VjYnepqVNT3vamWDxw": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_TFIm5WrXHkGrlSS6B5l5KDRYts8YMwncUzFQqjQ4aa4": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_VSN75pcZto9GMnqYH33kEdT67yrQ3bVIF6JWmVfoq0A": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_VtaRStFTzrOst2NOdfePjfOs-0AsfV8_-Nu1s_kcuzg": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_X3FNjalik6abpnrzWS3ls59Y__yFwcF7ew1UEjANuSE": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_a1lKaCcaO5Ql8q52E6cfqKbGRi4DZMFLhmoV1W1Qwcw": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_bRyKGiYdhLWuUHh-UsTTmxFqt0Vw3i4zYrHboneHUw8": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_dUEH8NbQmPLsJk7g6tPZT_vZttl2XFoej2Hj5l_xhSY": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_gmMkVBwZkj1BaAdEJz-ZEfFdilkx2yhKRYC6bdAmWFE": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_h3LM-dp16KQw5tPupUyHm7cjqxGTknq6jb0ilHxrF-8": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_h5iYtg7bRGdwhtSjFxMET8JCEdM8GL566F2s_ghkJrU": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_kOQBHWKXplAD30Xdy8pLTFUHsyZUVMk9-TntRYvSWQU": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_nj8w-xguwbs6PFALbrhbZQqYNA7_AQt8AxHXP4HCP-k": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_oxABCtai2izQ99xkKGIGkkJXAvtPXCTYV4CdZxjE98U": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_ts9uAoCVU-hXwe2qQOtGURCWIK8xaXIQ4DIyGbdWdmU": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_ug7KKvRRckKc8LDGyJPmgwV8uUCm6IhN94vsg4k2Sck": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_vWsn7Vs5x8K4UgyEmxakThrZ74LegowmuvcfCth9Rl4": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_z21o_oKxUjD3BxbqfsDerEtIsQcHrbucnnVU_s12P3s": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "death-squad",
+              "cardInstanceId": "ci1_kr_eec8FxDaMPycmZZ1RKLZOV6XjddO4D_WwXvTRbTU",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "END",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "327fa45e-34bb-4baf-823c-7185e58ac960",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "bWbOPAAF_MnU4dTWHDHBVNLn1FX-9IGLSuSS48BKpGU",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 236173082154699,
+          "endgameSalt": 179389628333828
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "death-squad",
+        "cardInstanceId": "ci1_kr_eec8FxDaMPycmZZ1RKLZOV6XjddO4D_WwXvTRbTU",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "END",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "desperado": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_GM40oTwiYpjU316tmk-IHwMq8SLMA_f1anlzefDa-w0",
+      "selection": {
+        "kind": "squares",
+        "squares": [
+          "a2"
+        ],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "squares",
+        "minSquares": 1,
+        "maxSquares": 1,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "674555b0-b906-4cd4-932c-e29bcfc16886",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_2aPOWCZ2PUjYHJxGt6F9J_gdUPzVo7msf4peHhJPTWU",
+              "pi1_rivOfY-isAcATOPfc4RC_5NZMcj0nb3vCVoAvxIDuNo",
+              "pi1_SUgKGioS0Xt1Dp7NZSHK173RIi96VJ2pbrFR8oQlCvs",
+              "pi1_jVnF_8g6_KJ9tbr9um9pC88CWokJXkGvNi_GStbN7Ls",
+              "pi1_tyuZtMwSsISVa8cvup3qYlFtN6104-H9Su5aBuWpHUI",
+              "pi1_ngCaFa0PIFT0SqMjfSKHaCKrRtfDoJrPe8sin3NAs94",
+              "pi1_ogyxgmcfdx2-kf31dTsjvViz7142WgdMXk5CDIxE_1g",
+              "pi1_scfXV5iHnFx586KlluNAPbmwxEP8wQLYlVmcDNsdDO8"
+            ],
+            [
+              "pi1_hl_kDpftyr3ymf3nNK3ysz6F4YZen4Hsbb6CVrSif8w",
+              "pi1_qQY1jB-OFP07JUNLHWRTCBUCjgd343Njngh2I0US-EM",
+              "pi1_0_QtxDqcZ9f_pWiooNV5xKEbw33kR-89tHiwckPwTRo",
+              "pi1_-4izLo8BOBgkRyHoeNXISiyASL7WhrN9KhrKzktK2do",
+              "pi1_OiLBBxJR_bbT1gcK58vFnRACu8YyfTKUQ8hGHXl2qIc",
+              "pi1_TnJG3DMDFhzHR8ih_nlDkd1Wg6J1Xki3JXvXWTTrpoQ",
+              "pi1_1Fxjez05-D2WXXtEPt1oiLxWlESweEBbCNW4h4k31O8",
+              "pi1_HSpk_FHvJ82-E_ZqNgDim_Tq1gZAKNszOAfbjKb5HLc"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_YGDn6JhtBTnJU2dMBnBbE3MLsstJquckuw-5rnErFXk",
+              "pi1_jy6MUyj0HIr3_wuEXGofkb0Hg79A_DssxukZiXrUWzU",
+              "pi1_7gxnDrY1dvYjTKmwK7zL-uGGuWA5JLaErsc92Qaq3KM",
+              "pi1_cCWxSX8jTro0CEUcI4xlqmT9QsZmqAIZa931C46Od9E",
+              "pi1_6Pu1IVlnRECaqewDtwo-PFnkIMguQbSQs1sj3GnPcLY",
+              "pi1_eS5Pydl0LP4HzzhIk3dj99MRQ4tZK736_0h4wPeScd8",
+              "pi1_reJstl1oQ7FYQuRC63PhR3Dtjkg7TNJUPDqSNSBIvkY",
+              "pi1_eYi9FEksDqbd1gDKJKD2B-7oo6yyTvyjOvagWvpIIfk"
+            ],
+            [
+              "pi1_eVL-Q728TMxRFkOvBqatRvrnfEdkyBdmYyjYmxq9dig",
+              "pi1_GKWqEGUlF9cM6SULx3q7Hdblx7REP3HxZEb0j43kBgs",
+              "pi1_zMo5qzSS-XcEW1cQSqo9bliRsUvHzkbzCLJPsw2-UJw",
+              "pi1_HTw4MOMAPBj01s6MMswI1Y9QdumgawtN4oKzPVTx3w8",
+              "pi1_W7AT5PJKcvdpIuXjhJOUOwNhlKQcGHZH9GhhlpfWZ5I",
+              "pi1_YEn4pfnrFWnqoGoUzZ4P55Uo1O3k6dZGNvuw_FZUWFU",
+              "pi1_NpyAG6CEp0xXnWM6xfe96A5UJxCZ7dvccgEV_3YJFYY",
+              "pi1_9blMXrAJNMIOEikJVHGXrLidZyXSuyKdeYGZa41rHBU"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-4izLo8BOBgkRyHoeNXISiyASL7WhrN9KhrKzktK2do": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_0_QtxDqcZ9f_pWiooNV5xKEbw33kR-89tHiwckPwTRo": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_1Fxjez05-D2WXXtEPt1oiLxWlESweEBbCNW4h4k31O8": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_2aPOWCZ2PUjYHJxGt6F9J_gdUPzVo7msf4peHhJPTWU": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_6Pu1IVlnRECaqewDtwo-PFnkIMguQbSQs1sj3GnPcLY": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_7gxnDrY1dvYjTKmwK7zL-uGGuWA5JLaErsc92Qaq3KM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_9blMXrAJNMIOEikJVHGXrLidZyXSuyKdeYGZa41rHBU": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_GKWqEGUlF9cM6SULx3q7Hdblx7REP3HxZEb0j43kBgs": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_HSpk_FHvJ82-E_ZqNgDim_Tq1gZAKNszOAfbjKb5HLc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_HTw4MOMAPBj01s6MMswI1Y9QdumgawtN4oKzPVTx3w8": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_NpyAG6CEp0xXnWM6xfe96A5UJxCZ7dvccgEV_3YJFYY": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_OiLBBxJR_bbT1gcK58vFnRACu8YyfTKUQ8hGHXl2qIc": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          },
+          "pi1_SUgKGioS0Xt1Dp7NZSHK173RIi96VJ2pbrFR8oQlCvs": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_TnJG3DMDFhzHR8ih_nlDkd1Wg6J1Xki3JXvXWTTrpoQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_W7AT5PJKcvdpIuXjhJOUOwNhlKQcGHZH9GhhlpfWZ5I": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_YEn4pfnrFWnqoGoUzZ4P55Uo1O3k6dZGNvuw_FZUWFU": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_YGDn6JhtBTnJU2dMBnBbE3MLsstJquckuw-5rnErFXk": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_cCWxSX8jTro0CEUcI4xlqmT9QsZmqAIZa931C46Od9E": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_eS5Pydl0LP4HzzhIk3dj99MRQ4tZK736_0h4wPeScd8": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_eVL-Q728TMxRFkOvBqatRvrnfEdkyBdmYyjYmxq9dig": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_eYi9FEksDqbd1gDKJKD2B-7oo6yyTvyjOvagWvpIIfk": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_hl_kDpftyr3ymf3nNK3ysz6F4YZen4Hsbb6CVrSif8w": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_jVnF_8g6_KJ9tbr9um9pC88CWokJXkGvNi_GStbN7Ls": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_jy6MUyj0HIr3_wuEXGofkb0Hg79A_DssxukZiXrUWzU": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_ngCaFa0PIFT0SqMjfSKHaCKrRtfDoJrPe8sin3NAs94": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_ogyxgmcfdx2-kf31dTsjvViz7142WgdMXk5CDIxE_1g": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_qQY1jB-OFP07JUNLHWRTCBUCjgd343Njngh2I0US-EM": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_reJstl1oQ7FYQuRC63PhR3Dtjkg7TNJUPDqSNSBIvkY": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_rivOfY-isAcATOPfc4RC_5NZMcj0nb3vCVoAvxIDuNo": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_scfXV5iHnFx586KlluNAPbmwxEP8wQLYlVmcDNsdDO8": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_tyuZtMwSsISVa8cvup3qYlFtN6104-H9Su5aBuWpHUI": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_zMo5qzSS-XcEW1cQSqo9bliRsUvHzkbzCLJPsw2-UJw": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "desperado",
+              "cardInstanceId": "ci1_GM40oTwiYpjU316tmk-IHwMq8SLMA_f1anlzefDa-w0",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "END",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "674555b0-b906-4cd4-932c-e29bcfc16886",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "gPzDmQFr3PrrNPbsbOVhWGtPmfkolIXavySf9Yfd5OA",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 185999361391788,
+          "endgameSalt": 98894727844713
+        }
+      },
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "desperado",
+        "cardInstanceId": "ci1_GM40oTwiYpjU316tmk-IHwMq8SLMA_f1anlzefDa-w0",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "END",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    },
+    "diagonal-chess": {
+      "status": "SOURCE_OK",
+      "cardInstanceId": "ci1_zkudZS4BVjeJebprtvEz8Ns26O4FOSNz31p-bBBt7vs",
+      "selection": {
+        "kind": "none",
+        "squares": [],
+        "choice": null
+      },
+      "selectionSpec": {
+        "kind": "none",
+        "minSquares": 0,
+        "maxSquares": 0,
+        "choiceRequired": false
+      },
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "authority": {
+        "schemaVersion": 2,
+        "gameId": "22b964ad-9091-4870-b15f-da859d09a50e",
+        "profile": {
+          "engineVersion": "augment-card-authority-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogHash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+        },
+        "board": {
+          "schemaVersion": 1,
+          "pieceIds": [
+            [
+              "pi1_dnCNM3T6G8lsUZTS-smTg3P8AlVvj2gVDI_b6UPMMb8",
+              "pi1_ga3BMpdgiTe8Jr5BxTuqMndbR9VKiV7bCpDNICoAzfg",
+              "pi1_oWqmUmtimDYDOKv_axWH8iMb-4DdnGATBF3wp6-GVWE",
+              "pi1_wraJ6nrt6oZKdzBtCL0htMPg-RttasmZbYD0qLWgIxw",
+              "pi1_GWlZCLvEEbyArRQZDq9RT49dIcEeDvSlQACInsqhkpI",
+              "pi1_LrzIzOXanAaG_BVY7LnXYippD-YUekf1RhfHbifBXzU",
+              "pi1_koSZ_mbrYwRNc_V3QpIJpj_nGPKZe2VCy1-F2VIBQzE",
+              "pi1_LiwMapVY8WFF2Dl7gDlYEpsM-BJxWq0LGpnf98APcPU"
+            ],
+            [
+              "pi1_Fw6F-9neGbZnELkagny5_CW4VaYjd6ITGc3Z7IDFlB0",
+              "pi1_Ys8WYQmzWFQOEtgOQhiNmffj_vfQ2L7ajouEr1HXMf0",
+              "pi1_olW8YMxcJAwbavB_LI9xMijx6YwVV2g_o1b2d21x4lQ",
+              "pi1_hfO5BtM7kTfP5Hzn4prUeyb6kufoUKCGrYTxUPILmhE",
+              "pi1_y8vLRQA7XINoy1dBEejTruRCgMnBEFCzwLXrMwPdBsM",
+              "pi1_J-OG5U0fS6Fj5gk3l5Zd_7eNvdz3GuEesdoJD08EDmo",
+              "pi1_9e3vWYHx0QCmOIZll58e_HJ8GFbs6PcnytE-o5FFk5Q",
+              "pi1_0_SEX0T1z_7jy0s1-n6gXE2XIUKdg8vbXTyR15NbdQg"
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pi1_peD_X0V__rK-NgVFxjGo1J5kEaqwiXtDbdxLhQxZwwU",
+              "pi1_obaH_ARTaMfmICjiDB4daLTfPrYOGQrRtjZJ-ltdyvc",
+              "pi1_Km_G_swwnz0xUcIksPLwhaizdePBMrXHk2letHhQfgQ",
+              "pi1_7dOVPRE0CZ5K1gZ8JsqBC6ST6fEh5tcZE_cPPnk1sU0",
+              "pi1_fG8HTPn3EdoWwTTyUIGGIvqvaf7tvrkpLTkLI73uBQM",
+              "pi1_2CHDmszN9e1rtZXjYLTm6FF40aDJjtdicisShuqfC1g",
+              "pi1_gh4BZnk7QRDrwAKqqeSyCxEg42QRxXiRHa5k7mk2afg",
+              "pi1_vw7GzHW-VbtsOE5loU7addFaelEt9cJnoKOP_ZwnHaY"
+            ],
+            [
+              "pi1_rOffSRZTWnpAP7Awa9RshOW7EeXTsR5XcGMqMaYZCas",
+              "pi1_-zwq6_R0NLRhwh2hk4NBSmr1MJ133rruNrDskr8CWSo",
+              "pi1_ggmrZsqsoGGL-EiW_Y_k9a-BaIWK2Hs2Y9xdJxGNWyA",
+              "pi1_XHOQMoVVeE4k7leObRJ2yHr1lYHGohRMOa2V_26bfcw",
+              "pi1_qFG2y1OyjmzT-dczhH5FkyK8jzzBN7jWsL2X2dxjKcg",
+              "pi1_B30K4lKPr27UAKCjx8v5EMqhght5mr73geo8a20-BE8",
+              "pi1_wnYPTj7KNJI90id-4IJiWxHZ7K7Uz5t79e5RRsFfYAs",
+              "pi1_3l_r9Hl8eijpR3uDeWLnIPSFcCIDNPAasLvLOtr2WQE"
+            ]
+          ],
+          "installations": [
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "terrain": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "pieces": {
+          "pi1_-zwq6_R0NLRhwh2hk4NBSmr1MJ133rruNrDskr8CWSo": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b1"
+            }
+          },
+          "pi1_0_SEX0T1z_7jy0s1-n6gXE2XIUKdg8vbXTyR15NbdQg": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h7"
+            }
+          },
+          "pi1_2CHDmszN9e1rtZXjYLTm6FF40aDJjtdicisShuqfC1g": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f2"
+            }
+          },
+          "pi1_3l_r9Hl8eijpR3uDeWLnIPSFcCIDNPAasLvLOtr2WQE": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h1"
+            }
+          },
+          "pi1_7dOVPRE0CZ5K1gZ8JsqBC6ST6fEh5tcZE_cPPnk1sU0": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d2"
+            }
+          },
+          "pi1_9e3vWYHx0QCmOIZll58e_HJ8GFbs6PcnytE-o5FFk5Q": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g7"
+            }
+          },
+          "pi1_B30K4lKPr27UAKCjx8v5EMqhght5mr73geo8a20-BE8": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f1"
+            }
+          },
+          "pi1_Fw6F-9neGbZnELkagny5_CW4VaYjd6ITGc3Z7IDFlB0": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a7"
+            }
+          },
+          "pi1_GWlZCLvEEbyArRQZDq9RT49dIcEeDvSlQACInsqhkpI": {
+            "color": "black",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e8"
+            }
+          },
+          "pi1_J-OG5U0fS6Fj5gk3l5Zd_7eNvdz3GuEesdoJD08EDmo": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f7"
+            }
+          },
+          "pi1_Km_G_swwnz0xUcIksPLwhaizdePBMrXHk2letHhQfgQ": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c2"
+            }
+          },
+          "pi1_LiwMapVY8WFF2Dl7gDlYEpsM-BJxWq0LGpnf98APcPU": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h8"
+            }
+          },
+          "pi1_LrzIzOXanAaG_BVY7LnXYippD-YUekf1RhfHbifBXzU": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "f8"
+            }
+          },
+          "pi1_XHOQMoVVeE4k7leObRJ2yHr1lYHGohRMOa2V_26bfcw": {
+            "color": "white",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d1"
+            }
+          },
+          "pi1_Ys8WYQmzWFQOEtgOQhiNmffj_vfQ2L7ajouEr1HXMf0": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b7"
+            }
+          },
+          "pi1_dnCNM3T6G8lsUZTS-smTg3P8AlVvj2gVDI_b6UPMMb8": {
+            "color": "black",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a8"
+            }
+          },
+          "pi1_fG8HTPn3EdoWwTTyUIGGIvqvaf7tvrkpLTkLI73uBQM": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e2"
+            }
+          },
+          "pi1_ga3BMpdgiTe8Jr5BxTuqMndbR9VKiV7bCpDNICoAzfg": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b8"
+            }
+          },
+          "pi1_ggmrZsqsoGGL-EiW_Y_k9a-BaIWK2Hs2Y9xdJxGNWyA": {
+            "color": "white",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c1"
+            }
+          },
+          "pi1_gh4BZnk7QRDrwAKqqeSyCxEg42QRxXiRHa5k7mk2afg": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g2"
+            }
+          },
+          "pi1_hfO5BtM7kTfP5Hzn4prUeyb6kufoUKCGrYTxUPILmhE": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d7"
+            }
+          },
+          "pi1_koSZ_mbrYwRNc_V3QpIJpj_nGPKZe2VCy1-F2VIBQzE": {
+            "color": "black",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g8"
+            }
+          },
+          "pi1_oWqmUmtimDYDOKv_axWH8iMb-4DdnGATBF3wp6-GVWE": {
+            "color": "black",
+            "baseType": "bishop",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c8"
+            }
+          },
+          "pi1_obaH_ARTaMfmICjiDB4daLTfPrYOGQrRtjZJ-ltdyvc": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "b2"
+            }
+          },
+          "pi1_olW8YMxcJAwbavB_LI9xMijx6YwVV2g_o1b2d21x4lQ": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "c7"
+            }
+          },
+          "pi1_peD_X0V__rK-NgVFxjGo1J5kEaqwiXtDbdxLhQxZwwU": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a2"
+            }
+          },
+          "pi1_qFG2y1OyjmzT-dczhH5FkyK8jzzBN7jWsL2X2dxjKcg": {
+            "color": "white",
+            "baseType": "king",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e1"
+            }
+          },
+          "pi1_rOffSRZTWnpAP7Awa9RshOW7EeXTsR5XcGMqMaYZCas": {
+            "color": "white",
+            "baseType": "rook",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "a1"
+            }
+          },
+          "pi1_vw7GzHW-VbtsOE5loU7addFaelEt9cJnoKOP_ZwnHaY": {
+            "color": "white",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "h2"
+            }
+          },
+          "pi1_wnYPTj7KNJI90id-4IJiWxHZ7K7Uz5t79e5RRsFfYAs": {
+            "color": "white",
+            "baseType": "knight",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "g1"
+            }
+          },
+          "pi1_wraJ6nrt6oZKdzBtCL0htMPg-RttasmZbYD0qLWgIxw": {
+            "color": "black",
+            "baseType": "queen",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "d8"
+            }
+          },
+          "pi1_y8vLRQA7XINoy1dBEejTruRCgMnBEFCzwLXrMwPdBsM": {
+            "color": "black",
+            "baseType": "pawn",
+            "typeOverride": null,
+            "statuses": [],
+            "attributes": {
+              "moved": false,
+              "origin": "e7"
+            }
+          }
+        },
+        "inventories": {
+          "white": [
+            {
+              "cardId": "diagonal-chess",
+              "cardInstanceId": "ci1_zkudZS4BVjeJebprtvEz8Ns26O4FOSNz31p-bBBt7vs",
+              "status": "AVAILABLE",
+              "usesRemaining": 1,
+              "acquiredPhase": "OPENING",
+              "attributes": {
+                "developerGranted": true
+              }
+            }
+          ],
+          "black": []
+        },
+        "draft": {
+          "schemaVersion": 2,
+          "version": 7,
+          "phase": "COMPLETE",
+          "status": "COMPLETE",
+          "pickIndex": 6,
+          "pickingColor": null,
+          "offer": null
+        },
+        "effects": {
+          "global": [],
+          "colors": {
+            "white": [],
+            "black": []
+          },
+          "pieces": {},
+          "timed": []
+        },
+        "pending": {
+          "triggers": [],
+          "actionWindows": []
+        },
+        "rng": {
+          "schemaVersion": 1,
+          "algorithm": "hmac-sha256-word-v1",
+          "gameId": "22b964ad-9091-4870-b15f-da859d09a50e",
+          "rulesetVersion": "augment-authoritative-cards-v19",
+          "catalogVersion": "beta-public-cards-v19",
+          "commitment": "ziZVp8wZmigCVrz9HIoeiPpsB9SxyN5dA2RfKgdT6BI",
+          "wordCursor": 3
+        },
+        "salts": {
+          "visibilitySalt": 69625612426927,
+          "endgameSalt": 62737106573624
+        }
+      },
+      "sourceFen": "3prbqp/4pnpk/5pnb/P5pr/RP5p/BNP5/QPNP4/PKBRP3 w - - 0 1",
+      "sourceStatus": "active",
+      "sourceTurn": "white",
+      "sourceCard": {
+        "cardId": "diagonal-chess",
+        "cardInstanceId": "ci1_zkudZS4BVjeJebprtvEz8Ns26O4FOSNz31p-bBBt7vs",
+        "status": "CONSUMED",
+        "usesRemaining": 0,
+        "acquiredPhase": "OPENING",
+        "attributes": {
+          "developerGranted": true,
+          "draftNextUseRulesVersion": 1,
+          "usedAtPly": 0
+        }
+      },
+      "sourceEffects": {
+        "global": [
+          {
+            "effectId": "fx1_zkudZS4BVjeJebprtvEz8Ns26O4FOSNz31p-bBBt7vs",
+            "kind": "diagonal-chess",
+            "sourceCardInstanceId": "ci1_zkudZS4BVjeJebprtvEz8Ns26O4FOSNz31p-bBBt7vs",
+            "stacks": 1,
+            "attributes": {
+              "active": true
+            }
+          }
+        ],
+        "colors": {
+          "white": [],
+          "black": []
+        },
+        "pieces": {},
+        "timed": []
+      }
+    }
+  }
+}

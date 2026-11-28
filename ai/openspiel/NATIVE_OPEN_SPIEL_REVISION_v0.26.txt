@@ -1,0 +1,11 @@
+AugmentChess Native OpenSpiel Task 31 implementation checkpoint v0.26
+Base revision: v0.25 current rework snapshot
+Task: NATIVE-CARDS-31 — Capture / Removal Pipeline
+Eligible Catalog: 266 (171 ACTIVE + 95 PASSIVE)
+ACTIVE handlers registered: 171 / 171 (registration only; not full V19 parity)
+Task31 cards integrated: Mistake, Poisoned Pawn, Suicide Bomber, Transcendence, Trojan Horse, High Ground, Evasion, Counterattack, Gale, Periodic Collapse
+C++: Clang C++20 -O0 developer shared-library build PASS
+OpenSpiel runtime smoke: PASS (20 initial actions; observation/information tensor 36309; clone PASS)
+Known boundaries: generalized Evasion contracts; seeded chance parity; generic capture reactions; Quantum/collapse interaction; environmental terminal parity
+Full per-card oracle / regression / Deep CFR: NOT RUN (deferred)
+Next: close remaining Task31 boundaries before Task32

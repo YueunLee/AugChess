@@ -1,0 +1,12 @@
+Revision v0.38 — Task40 / NATIVE-PASSIVE-03
+Base: v0.37 Task39 Native-owned PASSIVE acquisition and Clone virtual grants
+Pinned V19 source SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned catalog hash: Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+Task40 cards: elephant-escape, encouragement, exhaustion, false-start, fianchetto, file-surge, frontline-response, ghost, grudge, guard.
+Native acquisition: pre-acquisition board + APPLIED inventory; no post-acquisition V19 board snapshot or resolved target outcomes. No draft action.
+Key implementation: Alfil summoning, King-neighbor capture protection, Exhaustion identity streak, atomic False Start columns and large footprints, Fianchetto pawn-family diagonal rule, File Surge chance-chain continuation, Frontline Response Rook protection, dynamic Ghost transparency, Grudge movement-mask transfer, Guard King-role-file transforms.
+Build: Clang C++20 -O0 PASS; zero errors; two pre-existing Task27 dangling-else warnings.
+Tests: Task40 19/19; Task38-40 combined acquisition suites 47/47; Task38 compatibility 13 groups; Knight transform, grouped piece, Task36, Task37 regressions PASS.
+Full V19-vs-Native differential and exact V19 RNG word-stream replay not performed by user scope.
+PASSIVE progress: 30/95 new 10-card batches completed; 65 remain (20 older hook completeness reviews + 45 formerly hookless implementations). ACTIVE work remains paused.
+Next: Task41 — hedgehog, herald, holdout, hook, horde, imperial-studies, infiltration, initiative, injury, iqp.

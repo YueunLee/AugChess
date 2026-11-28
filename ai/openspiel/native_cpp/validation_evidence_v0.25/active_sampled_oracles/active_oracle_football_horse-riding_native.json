@@ -1,0 +1,119 @@
+{
+  "source": "/mnt/data/native_rework/active_oracle_football_horse-riding.json",
+  "summary": {
+    "CHANCE_PENDING": 2,
+    "PASS": 7,
+    "SOURCE_NOT_OK": 1
+  },
+  "results": {
+    "football": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:football:ci1_uGyU1dmbGT1cL5OZUD3ReMDU-FyOWngNZYCZusK1ZuE:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 4,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "freeze": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:freeze:ci1_weAj2wL_Dkc84tjvOCoyageGC8OKCYYBXAXxr1-WNek:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 15,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "frenzy": {
+      "status": "PASS",
+      "wanted": "card_action:frenzy:ci1_jvT8EbmzwwzpzYAHnFa9DJxlGsD7bGR2Vywo7N0hf8Y:a2",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "gale": {
+      "status": "PASS",
+      "wanted": "card_action:gale:ci1_qm8fcBwSxdzrkYcyZctk8bvAE4HG6pYaJL7ygC4OSiw:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "grasshopper": {
+      "status": "PASS",
+      "wanted": "card_action:grasshopper:ci1_lEO7C5T3p-xxgX75vl-Hx8pEw1NxeN-_AQaqawGMNS4:b1",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "hallucination": {
+      "status": "PASS",
+      "wanted": "card_action:hallucination:ci1_03JclCbe2Ljw3cG4XDLC0KXbXG_Qv3UNkNrfNJJRw4o:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "high-ground": {
+      "status": "PASS",
+      "wanted": "card_action:high-ground:ci1_5VDOyOI8ODv5d94Ar4wUGQUJYF6BZ0FAXavXk_Se9Ao:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "highway": {
+      "status": "PASS",
+      "wanted": "card_action:highway:ci1_soPt5LMU8FpUaynV-1DdWQdc5Wnnk24VWzcfMEq1LJg:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "homecoming": {
+      "status": "SOURCE_NOT_OK",
+      "detail": {
+        "status": "NO_SOURCE_ACTION",
+        "reason": "NO_COMPLETE_SELECTION",
+        "query": {
+          "ok": true,
+          "scope": "target-geometry",
+          "requiredSquares": 1,
+          "squares": [],
+          "revision": 1,
+          "actor": "white",
+          "cardId": "homecoming",
+          "gameId": "1d348dd3-20cd-4648-b2b9-ea85148851be",
+          "cardInstanceId": "ci1_-4AiCZDN3dcKQZOmnuY2DWFoHgg6-ZyEiP1e_Z1a98M"
+        },
+        "selection": {
+          "kind": "squares",
+          "minSquares": 1,
+          "maxSquares": 1,
+          "choiceRequired": false
+        }
+      }
+    },
+    "horse-riding": {
+      "status": "PASS",
+      "wanted": "card_action:horse-riding:ci1_ijf0_cl_huOICKr9edc_pPHaJlLNqlVxtRibqCQa45Q:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "source": {
+    "file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "cards": [
+      "assassin",
+      "knightmaster",
+      "paladin"
+    ]
+  },
+  "tests": {
+    "source_candidates_and_candidate_features": {
+      "status": "PASS",
+      "per_card": {
+        "assassin": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:b1",
+              "token": 3.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:g1",
+              "token": 3.0,
+              "square": "g1"
+            }
+          ]
+        },
+        "knightmaster": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:b1",
+              "token": 4.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:g1",
+              "token": 4.0,
+              "square": "g1"
+            }
+          ]
+        },
+        "paladin": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:b1",
+              "token": 5.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:g1",
+              "token": 5.0,
+              "square": "g1"
+            }
+          ]
+        }
+      },
+      "total_actions_each": 13
+    },
+    "all_source_transitions": {
+      "status": "PASS",
+      "transitions": {
+        "assassin": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_VGQB7KewzoZGVIXHjKKrYJjIbxxYVM1M4k2e966766U",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_RgdYIbNeMCfkFk1M6pbMm6v3I3pqm1tbGzn8ZPvHCwo",
+            "result": "PASS"
+          }
+        ],
+        "knightmaster": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_br6z-JxyJ8xh6tzGNeyLaPpsRH9VyWRWXleAVhpIbjE",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_4ZtKj7TBRivwkWVuDHLMaVb3k_u6pyLt1UsHbb67-y0",
+            "result": "PASS"
+          }
+        ],
+        "paladin": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_y5aAx8wEk1jsr_Ydw4vxLvIuzYEvvZRN8Ql1UL-xszQ",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_YE72MoizphqmB4JhHmPCRRSOmaVJB7DRx7TWGDiBP8c",
+            "result": "PASS"
+          }
+        ]
+      }
+    },
+    "mixed_instances_slots_and_clone": {
+      "status": "PASS",
+      "card_instances": 4,
+      "card_actions": 8,
+      "tokens_and_inventory_slots": "PASS",
+      "clone_local_mapping": "PASS"
+    },
+    "fail_closed_catalog_exclusions_and_unknown": {
+      "status": "PASS",
+      "unsupported_catalog_blocked": true,
+      "six_exclusions_blocked": [
+        "pawn-storm",
+        "hypocrisy",
+        "emergency-evacuation",
+        "cleanup",
+        "portal-gun",
+        "premove"
+      ],
+      "unknown_card_blocked": true
+    }
+  },
+  "overall": "PASS"
+}

@@ -1,3 +1,0 @@
-[console_scripts]
-augment-chess = augment_chess.cli:main
-augment-chess-gui = augment_chess.gui:main

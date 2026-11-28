@@ -1,0 +1,10 @@
+AugmentChess Native OpenSpiel implementation revision v0.24
+Task: NATIVE-CARDS-30
+Base: v0.23 / NATIVE-CARDS-29
+Cards: don-quixote, taboo, medium, roller, file-conveyor, ice-king, seal, transmission-tower
+Registered active card handlers: 171 / 171
+Unique action feature tokens: 172
+Active eligible IDs without handler: 0
+Source-derived tensor size: 35157
+Next: NATIVE-CARDS-CONSOLIDATED-CLOSEOUT
+Validation: static source/package checks only; no build/runtime/oracle/differential/regression/Deep CFR.

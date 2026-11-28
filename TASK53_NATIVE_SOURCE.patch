@@ -1,0 +1,913 @@
+--- a/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
++++ b/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+@@ -9405,6 +9405,253 @@
+          !IsLargePieceId(p, PieceIdAt(p, square));
+ }
+ 
++bool Task21HiddenFromViewer(const Position& p, int viewer, int square) {
++  return IsTask26HiddenForViewer(p, viewer, square) ||
++         IsCamouflagedForViewer(p, viewer, square);
++}
++
++std::string Task21PhysicalOccupantAt(const Position& p, int square) {
++  if (square < 0 || square >= 64) return {};
++  const std::string& direct = p.schema.piece_ids[square];
++  if (!direct.empty()) return direct;
++  const std::string name = Square(square);
++  for (const auto& [id, piece] : p.schema.pieces) {
++    if (!piece.attributes.is_object()) continue;
++    const int storage = AnchorSquareForId(p, id);
++    if (storage < 0) continue;
++    const auto footprint = piece.attributes.find("largeFootprint");
++    if (footprint != piece.attributes.end() && footprint->is_array() &&
++        footprint->size() > 1 && std::any_of(footprint->begin(), footprint->end(),
++            [&](const NativeJson& cell) { return cell.is_string() && cell.get<std::string>() == name; }))
++      return id;
++    if (IsLargePieceId(p, id)) {
++      const auto cells = LargeFootprint(p, storage);
++      if (std::find(cells.begin(), cells.end(), square) != cells.end()) return id;
++    }
++  }
++  return {};
++}
++
++bool Task21IsLargeLayoutPiece(const Position& p, const std::string& id) {
++  const int storage = AnchorSquareForId(p, id);
++  if (storage < 0) return false;
++  return IsLargePieceId(p, id) || LargeFootprint(p, storage).size() > 1;
++}
++
++bool Task21V8Royal(const Position& p, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.') return false;
++  const std::string type = EffectiveType(p, square);
++  if (type == "crown") return PieceAttributeBool(p, square, "crownRoyal");
++  static const std::set<std::string> royal_types = {
++      "king", "royal-knight", "royalKnight", "shotgun-king", "shotgunKing", "vip"};
++  return royal_types.count(type) != 0 || type == "merchant" ||
++      PieceAttributeBool(p, square, "regencyHeir");
++}
++
++bool Task21Is344200Royal(const Position& p, const std::string& id, int anchor) {
++  return p.schema.pieces.count(id) != 0 && Task21V8Royal(p, anchor);
++}
++
++bool Task21GroundCrownAt(const Position& p, int square) {
++  return std::any_of(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++      [&](const auto& effect) {
++        return effect.kind == "crown-rule" &&
++            effect.attributes.value("ground", std::string()) == Square(square);
++      });
++}
++
++bool Task21PendingSpawnAt(const Position& p, int square) {
++  for (const auto& trigger : p.schema.pending_triggers) {
++    if (trigger.kind != "scarecrow-installation" && trigger.kind != "lobster-summon") continue;
++    if (!trigger.payload.is_object() || trigger.payload.contains("pieceId")) continue;
++    if (trigger.payload.value("square", std::string()) == Square(square)) return true;
++  }
++  return false;
++}
++
++bool Task21BarricadeBlocked(const Position& p, int square) {
++  if (Task21PendingSpawnAt(p, square)) return true;
++  static const std::set<std::string> blocking = {"wall", "scarecrow", "football", "monster"};
++  return std::any_of(p.schema.installations[square].begin(), p.schema.installations[square].end(),
++      [&](const auto& installation) { return blocking.count(installation.kind) != 0; });
++}
++
++bool Task21V9BlockingOrBlackHoleAt(const Position& p, int square) {
++  if (HasBlackHoleInstallationAt(p, square)) return true;
++  static const std::set<std::string> blocking = {"wall", "scarecrow", "football", "monster"};
++  return std::any_of(p.schema.installations[square].begin(), p.schema.installations[square].end(),
++      [&](const auto& installation) { return blocking.count(installation.kind) != 0; });
++}
++
++bool Task21PortalReservedAt(const Position& p, int square) {
++  for (const auto& trigger : p.schema.pending_triggers) {
++    if (trigger.kind != "portal-installation" || !trigger.payload.is_object()) continue;
++    const auto cells = trigger.payload.find("cells");
++    if (cells != trigger.payload.end() && cells->is_array() &&
++        std::find(cells->begin(), cells->end(), Square(square)) != cells->end()) return true;
++  }
++  return false;
++}
++
++bool Task21InstallationSquareOpen(const Position& p, int actor, int square) {
++  if (square < 0 || square >= 64 || Task21GroundCrownAt(p, square) ||
++      Task26QuantumSquareReserved(p, square)) return false;
++  if (PieceIdAt(p, square).empty()) return true;
++  return Side(p.board[square]) != actor && Task21HiddenFromViewer(p, actor, square);
++}
++
++bool Task21CleanupSacrificeExcluded(const Position& p, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.') return true;
++  const std::string type = EffectiveType(p, square);
++  return Task21V8Royal(p, square) || type == "wall" || type == "football" ||
++         type == "black-hole";
++}
++
++std::vector<int> Task21CrownCandidates(const Position& p, int actor) {
++  const std::vector<int> center = {27, 28, 35, 36};
++  std::vector<int> open;
++  for (const int square : center) {
++    if (Task21GroundCrownAt(p, square) || Task26QuantumSquareReserved(p, square)) continue;
++    if (PieceIdAt(p, square).empty() ||
++        (Side(p.board[square]) != actor && Task21HiddenFromViewer(p, actor, square)))
++      open.push_back(square);
++  }
++  // V19 deliberately falls back to the four central cells when no directly
++  // placeable cell remains; the reducer then crushes concealed occupants.
++  return open.empty() ? center : open;
++}
++
++bool Task21IsV19ChimeraTarget(const Position& p, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.' ||
++      Side(p.board[square]) < 0 || Task21V8Royal(p, square)) return false;
++  static const std::set<std::string> current_v19_major_types = {
++      "octopus", "grappler", "hedgehog", "princess", "queen", "rook",
++      "revolving-door", "amazon", "man", "big-rook", "herald", "jester",
++      "hook", "prime-minister", "assassin", "windmill", "bear", "magic-girl",
++      "berserker", "siren", "reaper", "undead", "cardinal", "chancellor",
++      "archbishop", "killer"};
++  return current_v19_major_types.count(EffectiveType(p, square)) != 0;
++}
++
++const std::vector<std::string>& Task21BlackBoxCatalogCandidates() {
++  // Enabled V19 ACTIVE cards with non-RULE draft categories, after the V19
++  // Black Box exclusions and this project's explicit AI-development policy.
++  static const std::vector<std::string> ids = {
++      "alekhine-machine-gun", "amazon", "armistice", "assassin", "baby-bear",
++      "barricade", "basic-training", "breakthrough-order", "bribe", "canceling",
++      "castling", "chain", "charge", "chimera", "cleanup-sacrifice", "collapse",
++      "conscription", "constitutional-monarchy", "death-squad", "desperado", "dice",
++      "disarm", "dragon", "eagle", "eastern-policy", "en-passant-bang", "evasion",
++      "exile", "fanatical-ritual", "feudal-contract", "freeze", "frenzy", "gale",
++      "grasshopper", "hallucination", "homecoming", "horse-riding", "icbm", "ice-sheet",
++      "idol", "inertia", "insight", "jester", "judgment", "knightmaster", "last-resistance",
++      "lobster", "local-conscription", "log", "missionary", "mistake-card", "necromancy",
++      "ordination", "othello", "palace", "panic", "pegasus", "poisoned-pawn",
++      "promotion-rush", "prophecy", "quantum-mechanics", "random-roulette", "reaper",
++      "reformation", "reposition", "reverse-pawns", "royal-command", "scarecrow",
++      "schrodinger-pawns", "severance", "snipe", "socialism", "spy", "stake",
++      "standard-bearer", "stealth", "submerge", "substitution", "suicide-bomber",
++      "switcheroo", "taunt", "traitor", "trojan-horse", "trolley", "twins", "ultimatum",
++      "vanish", "vip", "vortex", "windmill", "witch-trial", "wizard", "zugzwang",
++      "loyalist", "black-magic", "parry", "fleeting-dream", "empty-lunchbox", "relay",
++      "siege-ram", "suspicious-potion", "magic-girl", "replay", "slime", "trickster",
++      "campfire", "outpost", "nullification", "recurrence", "reversal", "miracle",
++      "overtake", "disassembly", "extinction", "symmetry", "clockwork", "parrot",
++      "paladin", "octopus", "metal", "e4", "bishop-infiltration", "greek-gift",
++      "solidarity", "grappler", "revolving-door", "don-quixote", "taboo", "brainwash",
++      "medium", "roller", "chancellor", "archbishop", "bombardment", "man", "file-conveyor",
++      "blockade", "counterattack", "ice-king", "ascension", "seal", "transmission-tower"};
++  return ids;
++}
++
++bool Task21BlackBoxCardsConflict(const std::string& left, const std::string& right) {
++  if (left == right) return true;
++  static const std::vector<std::vector<std::string>> groups = {
++      {"big-rook", "london-system", "horde"},
++      {"pawn-conversion", "en-passant-bang"},
++      {"democracy", "mongolian-gambit"},
++      {"democracy", "last-stand"},
++      {"democracy", "queens-gambit"},
++      {"merchant-guild", "iron-monarch"},
++      {"merchant-guild", "horse-riding"},
++      {"merchant-guild", "racing-king"},
++      {"merchant-guild", "switcheroo"},
++      {"merchant-guild", "imperial-studies"},
++      {"merchant-guild", "underground-bunker"},
++      {"merchant-guild", "last-resistance"},
++      {"merchant-guild", "knightmate"},
++      {"merchant-guild", "qxe1"},
++      {"merchant-guild", "castling"},
++      {"merchant-guild", "encouragement"},
++      {"democracy", "black-magic"},
++      {"merchant-guild", "king-of-the-hill"},
++      {"merchant-guild", "black-magic"}};
++  for (const auto& group : groups)
++    if (std::find(group.begin(), group.end(), left) != group.end() &&
++        std::find(group.begin(), group.end(), right) != group.end()) return true;
++  return false;
++}
++
++std::vector<std::string> Task21BlackBoxOwnedIds(const Position& p, int actor,
++                                                 bool all_players) {
++  std::set<std::string> ids;
++  for (int owner = 0; owner < 2; ++owner) {
++    if (!all_players && owner != actor) continue;
++    for (const auto& card : p.schema.inventories[owner]) ids.insert(card.card_id);
++    for (const auto& effect : p.schema.color_effects[owner]) {
++      if (effect.kind != "clone-passives" && effect.kind != "white-box-passive") continue;
++      if (!effect.attributes.contains("grantedCardIds") || !effect.attributes["grantedCardIds"].is_array()) continue;
++      for (const auto& granted : effect.attributes["grantedCardIds"])
++        if (granted.is_string()) ids.insert(granted.get<std::string>());
++    }
++  }
++  return {ids.begin(), ids.end()};
++}
++
++std::vector<CardAction> Task21BlackBoxCandidateActions(
++    const Position& p, int actor, const std::string& candidate,
++    const std::string& source_card_instance_id, int inventory_slot) {
++  std::vector<CardAction> actions;
++  const auto definition = NativeCardRegistry().find(candidate);
++  if (definition == NativeCardRegistry().end() || !definition->second.enumerate || !definition->second.apply) return actions;
++  augment_chess_v19_native_schema::CardInstance virtual_card;
++  virtual_card.card_id = candidate;
++  virtual_card.card_instance_id = source_card_instance_id;
++  virtual_card.status = "AVAILABLE";
++  virtual_card.uses_remaining = 1;
++  CardSelectionList selections;
++  try { selections = definition->second.enumerate(p, actor, virtual_card); }
++  catch (...) { return actions; }
++  for (const auto& squares : selections) {
++    CardAction nested;
++    nested.card_id = candidate;
++    nested.card_instance_id = source_card_instance_id;
++    nested.inventory_slot = inventory_slot;
++    nested.selection_kind = squares.empty() ? "none" :
++        (candidate == "barricade" ? "squares_and_choice" : "squares");
++    nested.squares = squares;
++    if (candidate == "barricade") nested.choice = "horizontal";
++    actions.push_back(std::move(nested));
++  }
++  return actions;
++}
++
++std::vector<std::string> Task21BlackBoxCandidates(const Position& p, int actor) {
++  const auto all_owned = Task21BlackBoxOwnedIds(p, actor, true);
++  const auto own_owned = Task21BlackBoxOwnedIds(p, actor, false);
++  std::vector<std::string> candidates;
++  for (const auto& candidate : Task21BlackBoxCatalogCandidates()) {
++    if (std::find(all_owned.begin(), all_owned.end(), candidate) != all_owned.end()) continue;
++    bool conflicts = false;
++    for (const auto& owned : own_owned)
++      if (Task21BlackBoxCardsConflict(candidate, owned)) { conflicts = true; break; }
++    if (conflicts) continue;
++    if (!Task21BlackBoxCandidateActions(p, actor, candidate, "black-box-probe", -1).empty())
++      candidates.push_back(candidate);
++  }
++  return candidates;
++}
++
+ std::vector<int> Task21BarricadeFootprint(int center) {
+   if (center < 0 || center >= 64) return {};
+   const int row = center / 8, col = center % 8;
+@@ -9434,51 +9681,14 @@
+       if (cells.empty()) continue;
+       bool open = true;
+       for (int sq : cells) {
+-        if (p.board[sq] != '.' || HasBlockingInstallation(p, sq) || IsCollapsedCell(p, sq) ||
+-            p.schema.installations[sq].size() >= 8) { open = false; break; }
++        if (!Task21InstallationSquareOpen(p, actor, sq) || Task21BarricadeBlocked(p, sq)) {
++          open = false; break;
++        }
+       }
+       if (open) out.push_back({center});
+     }
+   } else if (id == "black-box") {
+-    // The Black Box candidate pool is generated below from registered,
+-    // unowned MIDDLE/END ACTIVE handlers. This check avoids offering an empty
+-    // random choice when no supported action exists.
+-    static const std::vector<std::string> pool = {
+-      "amazon", "assassin", "knightmaster", "paladin", "local-conscription",
+-      "wizard", "octopus", "reformation", "windmill", "chancellor", "archbishop",
+-      "basic-training", "death-squad", "man", "reaper", "eagle", "vip", "bribe",
+-      "promotion-rush", "breakthrough-order", "en-passant-bang", "disarm",
+-      "last-resistance", "outpost", "inertia", "stake", "homecoming", "chain",
+-      "nullification", "extinction", "greek-gift", "bombardment", "blockade", "metal",
+-      "bishop-infiltration", "snipe", "overtake", "canceling", "symmetry", "relay",
+-      "switcheroo", "e4", "charge", "alekhine-machine-gun", "armistice", "baby-bear",
+-      "conscription", "constitutional-monarchy", "desperado", "dragon", "eastern-policy",
+-      "exile", "feudal-contract", "frenzy", "grasshopper", "jester", "judgment",
+-      "lobster", "log", "ordination", "pegasus", "standard-bearer", "taunt",
+-      "castling", "ice-sheet", "reverse-pawns", "severance", "chimera", "cleanup-sacrifice", "barricade"
+-    };
+-    std::set<std::string> owned_ids;
+-    for (const auto& inventory : p.schema.inventories)
+-      for (const auto& card : inventory) owned_ids.insert(card.card_id);
+-    bool found = false;
+-    for (const auto& candidate : pool) {
+-      if (owned_ids.count(candidate) || !NativeCardRegistry().count(candidate)) continue;
+-      const auto& definition = NativeCardRegistry().at(candidate);
+-      if (!definition.enumerate) continue;
+-      augment_chess_v19_native_schema::CardInstance virtual_card;
+-      virtual_card.card_id = candidate;
+-      virtual_card.card_instance_id = owned.card_instance_id;
+-      virtual_card.status = "AVAILABLE";
+-      virtual_card.uses_remaining = 1;
+-      try {
+-        const auto selections = definition.enumerate(p, actor, virtual_card);
+-        if (!selections.empty()) { found = true; break; }
+-      } catch (...) {
+-        // Unsupported candidate contracts are not silently converted to a
+-        // random action; they are absent from this implementation's pool.
+-      }
+-    }
+-    if (found) none();
++    if (!Task21BlackBoxCandidates(p, actor).empty()) none();
+   } else if (id == "camouflage-color") {
+     if (available_global("camouflage-color")) none();
+   } else if (id == "chess-960") {
+@@ -9503,39 +9713,35 @@
+     if (available_global("chess-344200")) {
+       bool valid = true;
+       for (int side = 0; side < 2; ++side) {
+-        int count = 0;
+-        for (int row : (side == 0 ? std::vector<int>{6,7} : std::vector<int>{0,1}))
+-          for (int col = 0; col < 8; ++col) {
+-            const int sq = row * 8 + col;
+-            if (p.board[sq] == '.') continue;
+-            const std::string pid = PieceIdAt(p, sq);
+-            if (IsLargePieceId(p, pid) || HasBlockingInstallation(p, sq) || IsCollapsedCell(p, sq)) valid = false;
+-            ++count;
++        std::set<std::string> entries;
++        const std::vector<int> rows = side == 0 ? std::vector<int>{6,7} : std::vector<int>{0,1};
++        for (const int row : rows) for (int col = 0; col < 8; ++col) {
++          const int sq = row * 8 + col;
++          const std::string pid = Task21PhysicalOccupantAt(p, sq);
++          if (!pid.empty()) {
++            const int storage = AnchorSquareForId(p, pid);
++            if (storage >= 0 && Side(p.board[storage]) == side) entries.insert(pid);
+           }
+-        if (count < 2) valid = false;
++        }
++        if (entries.size() < 2) valid = false;
+       }
+       if (valid) none();
+     }
+   } else if (id == "chimera") {
+-    static const std::set<std::string> chimera_target_types = {
+-      "queen", "rook", "bishop", "amazon", "chancellor", "archbishop",
+-      "reaper", "octopus", "princess", "man", "herald", "jester",
+-      "prime-minister", "assassin", "windmill", "bear", "cardinal"};
+     for (int sq = 0; sq < 64; ++sq)
+-      if (own(sq) && IsTask21MajorTarget(p, sq) && chimera_target_types.count(EffectiveType(p, sq)) &&
++      if (own(sq) && Task21IsV19ChimeraTarget(p, sq) &&
+           !PieceAttributeBool(p, sq, "chimera")) out.push_back({sq});
+   } else if (id == "cleanup-sacrifice") {
+-    static const std::set<std::string> excluded = {"wall", "football", "black-hole"};
+     for (int sq = 0; sq < 64; ++sq) {
+       const std::string selected_id = PieceIdAt(p, sq);
+       if (!own(sq) || selected_id.empty() || AnchorSquareForId(p, selected_id) != sq ||
+-          CardIsRoyal(p, sq) || excluded.count(EffectiveType(p, sq))) continue;
++          Task21CleanupSacrificeExcluded(p, sq)) continue;
+       const std::string type = EffectiveType(p, sq);
+       bool has_victim = false;
+       for (int target = 0; target < 64; ++target) {
+         const std::string victim_id = PieceIdAt(p, target);
+         if (enemy(target) && !victim_id.empty() && AnchorSquareForId(p, victim_id) == target &&
+-            !CardIsRoyal(p, target) && !excluded.count(EffectiveType(p, target)) &&
++            !Task21CleanupSacrificeExcluded(p, target) &&
+             EffectiveType(p, target) == type) {
+           has_victim = true;
+           break;
+@@ -9546,7 +9752,7 @@
+   } else if (id == "conveyor") {
+     if (available_global("conveyor-rule")) none();
+   } else if (id == "crown") {
+-    if (available_global("crown-rule")) none();
++    if (available_global("crown-rule") && !Task21CrownCandidates(p, actor).empty()) none();
+   } else {
+     throw std::runtime_error("TASK21_ENUMERATOR_MISSING: " + id);
+   }
+@@ -9608,13 +9814,24 @@
+     add_global("acceleration", {{"activeAfterPly", active_after_black_turns * 2 + 1},
+                                   {"turnActor", nullptr}, {"remaining", 2}});
+   } else if (action.card_id == "barricade") {
+-    const int center = one();
++    if ((action.selection_kind != "squares" && action.selection_kind != "squares_and_choice") ||
++        action.squares.size() != 1 || !action.choice || *action.choice != "horizontal")
++      throw std::runtime_error("INVALID_BARRICADE_SELECTION_CONTRACT");
++    const int center = action.squares.front();
+     const auto cells = Task21BarricadeFootprint(center);
+     if (cells.size() != 3) throw std::runtime_error("INVALID_BARRICADE_CENTER");
+     for (int sq : cells)
+-      if (p.board[sq] != '.' || HasBlockingInstallation(p, sq) || IsCollapsedCell(p, sq) ||
+-          p.schema.installations[sq].size() >= 8)
++      if (!Task21InstallationSquareOpen(p, actor, sq) || Task21BarricadeBlocked(p, sq))
+         throw std::runtime_error("INVALID_BARRICADE_FOOTPRINT");
++    // V19 crushes concealed occupants before installing the wall. Use the
++    // common identity-removal path so dependent piece state is cleaned too.
++    std::set<std::string> concealed;
++    for (int sq : cells) {
++      const std::string occupant = PieceIdAt(p, sq);
++      if (!occupant.empty() && Side(p.board[sq]) != actor &&
++          Task21HiddenFromViewer(p, actor, sq)) concealed.insert(occupant);
++    }
++    for (const auto& victim : concealed) RemovePieceById(p, victim);
+     for (int index = 0; index < 3; ++index) {
+       const int sq = cells[index];
+       augment_chess_v19_native_schema::BoardInstallation wall;
+@@ -9629,52 +9846,13 @@
+     }
+   } else if (action.card_id == "black-box") {
+     require_none();
+-    static const std::vector<std::string> pool = {
+-      "amazon", "assassin", "knightmaster", "paladin", "local-conscription",
+-      "wizard", "octopus", "reformation", "windmill", "chancellor", "archbishop",
+-      "basic-training", "death-squad", "man", "reaper", "eagle", "vip", "bribe",
+-      "promotion-rush", "breakthrough-order", "en-passant-bang", "disarm",
+-      "last-resistance", "outpost", "inertia", "stake", "homecoming", "chain",
+-      "nullification", "extinction", "greek-gift", "bombardment", "blockade", "metal",
+-      "bishop-infiltration", "snipe", "overtake", "canceling", "symmetry", "relay",
+-      "switcheroo", "e4", "charge", "alekhine-machine-gun", "armistice", "baby-bear",
+-      "conscription", "constitutional-monarchy", "desperado", "dragon", "eastern-policy",
+-      "exile", "feudal-contract", "frenzy", "grasshopper", "jester", "judgment",
+-      "lobster", "log", "ordination", "pegasus", "standard-bearer", "taunt",
+-      "castling", "ice-sheet", "reverse-pawns", "severance", "chimera", "cleanup-sacrifice", "barricade"
+-    };
+-    std::set<std::string> owned_ids;
+-    for (const auto& inventory : p.schema.inventories)
+-      for (const auto& card : inventory) owned_ids.insert(card.card_id);
++    const auto candidates = Task21BlackBoxCandidates(p, actor);
+     PendingChance chance;
+-    chance.kind = "black-box-action";
++    chance.kind = "black-box-card";
+     chance.actor = actor;
+     chance.card_instance_id = owned.card_instance_id;
+-    for (const auto& candidate : pool) {
+-      if (owned_ids.count(candidate)) continue;
+-      auto definition = NativeCardRegistry().find(candidate);
+-      if (definition == NativeCardRegistry().end() || !definition->second.enumerate || !definition->second.apply) continue;
+-      augment_chess_v19_native_schema::CardInstance virtual_card;
+-      virtual_card.card_id = candidate;
+-      virtual_card.card_instance_id = owned.card_instance_id;
+-      virtual_card.status = "AVAILABLE";
+-      virtual_card.uses_remaining = 1;
+-      CardSelectionList selections;
+-      try { selections = definition->second.enumerate(p, actor, virtual_card); }
+-      catch (...) { continue; }
+-      if (!selections.empty()) {
+-        const auto& squares = selections.front();
+-        CardAction nested;
+-        nested.card_id = candidate;
+-        nested.card_instance_id = owned.card_instance_id;
+-        nested.inventory_slot = action.inventory_slot;
+-        nested.selection_kind = squares.empty() ? "none" : "squares";
+-        nested.squares = squares;
+-        if (candidate == "barricade") nested.choice = "horizontal";
+-        chance.card_actions.push_back(std::move(nested));
+-      }
+-    }
+-    for (int i = 0; i < static_cast<int>(chance.card_actions.size()); ++i) chance.outcomes.push_back(i);
++    chance.type_outcomes = candidates;
++    for (int i = 0; i < static_cast<int>(candidates.size()); ++i) chance.outcomes.push_back(i);
+     if (chance.outcomes.empty()) throw std::runtime_error("BLACK_BOX_NO_SUPPORTED_RANDOM_CARD_ACTION");
+     SetPendingChance(p, std::move(chance));
+   } else if (action.card_id == "camouflage-color") {
+@@ -9698,19 +9876,22 @@
+       for (int row : {home, other}) for (int col = 0; col < 8; ++col) pending.all_cells.push_back(row * 8 + col);
+       std::set<std::string> seen;
+       for (int sq : pending.all_cells) {
+-        const std::string piece_id = PieceIdAt(p, sq);
++        const std::string piece_id = Task21PhysicalOccupantAt(p, sq);
+         if (piece_id.empty() || !seen.insert(piece_id).second) continue;
+-        if (IsLargePieceId(p, piece_id)) throw std::runtime_error("CHESS_344200_LARGE_PIECE_LAYOUT_NOT_SUPPORTED");
+-        const std::string type = EffectiveType(p, sq);
+-        if (type == "king" || type == "merchant") {
++        const int storage = AnchorSquareForId(p, piece_id);
++        if (storage < 0 || Side(p.board[storage]) != side) continue;
++        const int anchor = LargeAnchorSquare(p, storage);
++        const char code = p.board[storage] != '.' ? p.board[storage] : p.board[anchor];
++        if (code == '.') throw std::runtime_error("CHESS_344200_PIECE_CODE_MISSING");
++        if (Task21Is344200Royal(p, piece_id, anchor)) {
+           pending.royal_ids.push_back(piece_id);
+-          pending.royal_codes.push_back(p.board[sq]);
++          pending.royal_codes.push_back(code);
+         } else {
+           pending.ordinary_ids.push_back(piece_id);
+-          pending.ordinary_codes.push_back(p.board[sq]);
++          pending.ordinary_codes.push_back(code);
+         }
+       }
+-      if (pending.royal_ids.empty() || pending.royal_ids.size() > pending.home_cells.size() ||
++      if (pending.royal_ids.size() > pending.home_cells.size() ||
+           pending.ordinary_ids.size() > pending.all_cells.size() - pending.royal_ids.size())
+         throw std::runtime_error("CHESS_344200_INVALID_HOME_RANK_PIECE_COUNT");
+       p.pending_shuffle_sides.push_back(std::move(pending));
+@@ -9721,7 +9902,7 @@
+     PrepareChess344200Chance(p, owned.card_instance_id);
+   } else if (action.card_id == "chimera") {
+     const int sq = one();
+-    if (!IsTask21MajorTarget(p, sq) || PieceAttributeBool(p, sq, "chimera"))
++    if (!own(sq) || !Task21IsV19ChimeraTarget(p, sq) || PieceAttributeBool(p, sq, "chimera"))
+       throw std::runtime_error("INVALID_CHIMERA_TARGET");
+     auto& attrs = p.schema.pieces.at(PieceIdAt(p, sq)).attributes;
+     attrs["chimera"] = true;
+@@ -9729,15 +9910,14 @@
+     const int sq = one();
+     const std::string selected_id = PieceIdAt(p, sq);
+     const std::string type = EffectiveType(p, sq);
+-    if (!own(sq) || selected_id.empty() || AnchorSquareForId(p, selected_id) != sq || CardIsRoyal(p, sq) ||
+-        type == "wall" || type == "football" || type == "black-hole")
++    if (!own(sq) || selected_id.empty() || AnchorSquareForId(p, selected_id) != sq ||
++        Task21CleanupSacrificeExcluded(p, sq))
+       throw std::runtime_error("INVALID_CLEANUP_SACRIFICE_TARGET");
+     bool has_enemy = false;
+     for (int target = 0; target < 64; ++target)
+       if (enemy(target) && !PieceIdAt(p, target).empty() &&
+-          AnchorSquareForId(p, PieceIdAt(p, target)) == target && !CardIsRoyal(p, target) &&
+-          EffectiveType(p, target) == type && EffectiveType(p, target) != "wall" &&
+-          EffectiveType(p, target) != "football" && EffectiveType(p, target) != "black-hole") has_enemy = true;
++          AnchorSquareForId(p, PieceIdAt(p, target)) == target &&
++          !Task21CleanupSacrificeExcluded(p, target) && EffectiveType(p, target) == type) has_enemy = true;
+     if (!has_enemy) throw std::runtime_error("CLEANUP_SACRIFICE_NO_ENEMY_MATCH");
+     add_global("cleanup-sacrifice-pending", {{"by", ColorName(actor)}, {"pieceId", selected_id}, {"type", type}});
+   } else if (action.card_id == "conveyor") {
+@@ -9747,12 +9927,7 @@
+     require_none();
+     PendingChance chance;
+     chance.kind = "crown"; chance.actor = actor; chance.card_instance_id = owned.card_instance_id;
+-    for (int sq : {27, 28, 35, 36}) {
+-      if (!HasBlockingInstallation(p, sq) && !IsCollapsedCell(p, sq))
+-        chance.outcomes.push_back(sq);
+-    }
+-    if (chance.outcomes.empty())
+-      for (int sq : {27, 28, 35, 36}) chance.outcomes.push_back(sq);
++    chance.outcomes = Task21CrownCandidates(p, actor);
+     SetPendingChance(p, std::move(chance));
+   } else {
+     throw std::runtime_error("TASK21_APPLY_MISSING: " + action.card_id);
+@@ -11157,19 +11332,165 @@
+ }
+ 
+ void FinishChess344200(Position& p) {
++  struct LayoutEntity {
++    std::string id;
++    char code = '.';
++    bool royal = false;
++    bool large = false;
++    int storage_square = -1;
++    int source_anchor = -1;
++    int storage_offset = 0;
++    std::vector<std::pair<int, int>> offsets;
++    std::vector<int> source_footprint;
++    int source_order = 0;
++  };
++
+   for (const auto& side : p.pending_shuffle_sides) {
+-    for (int sq : side.all_cells) { p.board[sq] = '.'; p.schema.piece_ids[sq].clear(); }
+-    for (std::size_t i = 0; i < side.royal_ids.size(); ++i) {
+-      const int sq = side.royal_cells.at(i);
+-      const auto& id = side.royal_ids[i];
+-      p.board[sq] = side.royal_codes[i]; p.schema.piece_ids[sq] = id;
+-      p.schema.pieces.at(id).attributes["origin"] = Square(sq);
+-    }
+-    for (std::size_t i = 0; i < side.ordinary_ids.size(); ++i) {
+-      const int sq = side.ordinary_cells.at(i);
+-      const auto& id = side.ordinary_ids[i];
+-      p.board[sq] = side.ordinary_codes[i]; p.schema.piece_ids[sq] = id;
+-      p.schema.pieces.at(id).attributes["origin"] = Square(sq);
++    std::vector<std::string> ids = side.royal_ids;
++    ids.insert(ids.end(), side.ordinary_ids.begin(), side.ordinary_ids.end());
++    std::set<std::string> participants(ids.begin(), ids.end());
++    std::vector<LayoutEntity> entities;
++    int source_order = 0;
++    for (const auto& id : ids) {
++      const int storage = AnchorSquareForId(p, id);
++      if (storage < 0) throw std::runtime_error("CHESS344200_PARTICIPANT_STORAGE_MISSING");
++      const int anchor = LargeAnchorSquare(p, storage);
++      if (anchor < 0 || anchor >= 64) throw std::runtime_error("CHESS344200_PARTICIPANT_ANCHOR_INVALID");
++      const auto piece_it = p.schema.pieces.find(id);
++      if (piece_it == p.schema.pieces.end()) throw std::runtime_error("CHESS344200_PARTICIPANT_METADATA_MISSING");
++      const char code = p.board[storage] != '.' ? p.board[storage] : p.board[anchor];
++      if (code == '.') throw std::runtime_error("CHESS344200_PARTICIPANT_CODE_MISSING");
++
++      LayoutEntity entity;
++      entity.id = id;
++      entity.code = code;
++      entity.royal = Task21Is344200Royal(p, id, anchor);
++      entity.large = Task21IsLargeLayoutPiece(p, id);
++      entity.storage_square = storage;
++      entity.source_anchor = anchor;
++      entity.storage_offset = piece_it->second.attributes.value("largeStorageCell", 0);
++      entity.source_footprint = entity.large ? LargeFootprint(p, storage) : std::vector<int>{anchor};
++      if (entity.source_footprint.empty())
++        throw std::runtime_error("CHESS344200_LARGE_FOOTPRINT_EMPTY");
++      for (const int cell : entity.source_footprint) {
++        entity.offsets.push_back({cell / 8 - anchor / 8, cell % 8 - anchor % 8});
++      }
++      std::sort(entity.offsets.begin(), entity.offsets.end());
++      entity.source_order = source_order++;
++      entities.push_back(std::move(entity));
++    }
++
++    const int home_row = side.color == 0 ? 7 : 0;
++    const std::set<int> rows = side.color == 0 ? std::set<int>{6, 7} : std::set<int>{0, 1};
++    std::set<int> occupied;
++    for (const int cell : side.all_cells) {
++      const std::string occupant = Task21PhysicalOccupantAt(p, cell);
++      if ((!occupant.empty() && !participants.count(occupant)) ||
++          Task21V9BlockingOrBlackHoleAt(p, cell))
++        occupied.insert(cell);
++    }
++
++    const bool has_large = std::any_of(entities.begin(), entities.end(),
++        [](const LayoutEntity& entity) { return entity.large; });
++    std::map<std::string, int> placements;
++    if (!has_large) {
++      for (std::size_t i = 0; i < side.royal_ids.size(); ++i)
++        placements[side.royal_ids[i]] = side.royal_cells.at(i);
++      for (std::size_t i = 0; i < side.ordinary_ids.size(); ++i)
++        placements[side.ordinary_ids[i]] = side.ordinary_cells.at(i);
++    } else {
++      std::vector<LayoutEntity*> order;
++      for (auto& entity : entities) order.push_back(&entity);
++      std::stable_sort(order.begin(), order.end(), [](const LayoutEntity* a, const LayoutEntity* b) {
++        if (a->offsets.size() != b->offsets.size()) return a->offsets.size() > b->offsets.size();
++        if (a->royal != b->royal) return a->royal;
++        return a->source_order < b->source_order;
++      });
++      std::vector<int> ordinary_order = side.ordinary_cells;
++      ordinary_order.insert(ordinary_order.end(), side.royal_cells.begin(), side.royal_cells.end());
++      std::function<bool(std::size_t)> visit = [&](std::size_t index) {
++        if (index == order.size()) return true;
++        const LayoutEntity& entity = *order[index];
++        const std::vector<int>& candidate_order = entity.royal ? side.home_cells : ordinary_order;
++        for (const int anchor : candidate_order) {
++          std::vector<int> footprint;
++          bool allowed = true;
++          for (const auto& [dr, dc] : entity.offsets) {
++            const int row = anchor / 8 + dr;
++            const int col = anchor % 8 + dc;
++            if (row < 0 || row >= 8 || col < 0 || col >= 8 || !rows.count(row)) {
++              allowed = false; break;
++            }
++            const int cell = row * 8 + col;
++            if (occupied.count(cell)) { allowed = false; break; }
++            footprint.push_back(cell);
++          }
++          if (!allowed) continue;
++          for (const int cell : footprint) occupied.insert(cell);
++          placements[entity.id] = anchor;
++          if (visit(index + 1)) return true;
++          placements.erase(entity.id);
++          for (const int cell : footprint) occupied.erase(cell);
++        }
++        return false;
++      };
++      if (!visit(0)) throw std::runtime_error("CHESS344200_LARGE_HOME_RANK_LAYOUT_UNAVAILABLE");
++    }
++
++    // Remove every participant's previous stored cell and body occupancy,
++    // including body cells that crossed the edge of the two selected ranks.
++    for (int square = 0; square < 64; ++square) {
++      if (participants.count(p.schema.piece_ids[square])) {
++        p.board[square] = '.';
++        p.schema.piece_ids[square].clear();
++      }
++    }
++    for (const auto& entity : entities) {
++      for (const int cell : entity.source_footprint) {
++        if (cell < 0 || cell >= 64) continue;
++        if (p.schema.piece_ids[cell] == entity.id || p.schema.piece_ids[cell].empty()) {
++          // Body squares are virtual occupancy in the native representation.
++          if (p.schema.piece_ids[cell].empty() && p.board[cell] == '.') continue;
++          p.board[cell] = '.';
++          p.schema.piece_ids[cell].clear();
++        }
++      }
++    }
++
++    for (const auto& entity : entities) {
++      const int new_anchor = placements.at(entity.id);
++      auto& piece = p.schema.pieces.at(entity.id);
++      piece.attributes["origin"] = Square(new_anchor);
++      if (!entity.large) {
++        p.board[new_anchor] = entity.code;
++        p.schema.piece_ids[new_anchor] = entity.id;
++        continue;
++      }
++      NativeJson new_footprint = NativeJson::array();
++      std::vector<int> cells;
++      for (const auto& [dr, dc] : entity.offsets) {
++        const int cell = (new_anchor / 8 + dr) * 8 + new_anchor % 8 + dc;
++        cells.push_back(cell);
++        new_footprint.push_back(Square(cell));
++      }
++      std::sort(cells.begin(), cells.end());
++      new_footprint = NativeJson::array();
++      for (const int cell : cells) new_footprint.push_back(Square(cell));
++      piece.attributes["largeAnchor"] = Square(new_anchor);
++      piece.attributes["anchorRow"] = new_anchor / 8;
++      piece.attributes["anchorCol"] = new_anchor % 8;
++      piece.attributes["largeFootprint"] = std::move(new_footprint);
++      const int storage_size = Task34IsOmegaPiece(piece) ? 3 : 2;
++      int storage_index = entity.storage_offset;
++      if (storage_index < 0 || storage_index >= storage_size * storage_size) storage_index = 0;
++      const std::pair<int, int> storage_offset{storage_index / storage_size,
++                                                storage_index % storage_size};
++      const int storage_square = (new_anchor / 8 + storage_offset.first) * 8 +
++                                 new_anchor % 8 + storage_offset.second;
++      if (std::find(cells.begin(), cells.end(), storage_square) == cells.end())
++        throw std::runtime_error("CHESS344200_NEW_STORAGE_OUTSIDE_FOOTPRINT");
++      p.board[storage_square] = entity.code;
++      p.schema.piece_ids[storage_square] = entity.id;
+     }
+   }
+   p.pending_shuffle_sides.clear(); p.pending_shuffle_side = 0;
+@@ -11189,10 +11510,12 @@
+   const std::set<std::string> movable_installations = {"wall","scarecrow","football","monster"};
+   std::set<int> large_footprint_cells;
+   for (const auto& [piece_id, meta] : p.schema.pieces) {
+-    if (!IsLargePieceId(p, piece_id)) continue;
++    (void)meta;
+     const int anchor = AnchorSquareForId(p, piece_id);
+     if (anchor < 0) continue;
+-    for (int cell : LargeFootprint(p, anchor)) large_footprint_cells.insert(cell);
++    const auto footprint = LargeFootprint(p, anchor);
++    if (footprint.size() > 1)
++      for (int cell : footprint) large_footprint_cells.insert(cell);
+   }
+   std::string en_passant_pawn_id;
+   if (p.ep >= 0 && moving_actor >= 0 && moving_actor <= 1) {
+@@ -11208,16 +11531,24 @@
+   std::vector<char> codes(n, '.');
+   std::vector<std::vector<augment_chess_v19_native_schema::BoardInstallation>> installations(n);
+   std::vector<bool> occupied(n,false), fixed(n,false), can_move(n,false);
++  std::map<std::string, int> identity_counts;
+   for (int i=0; i<n; ++i) {
+     const int sq=ring[i]; ids[i]=PieceIdAt(p,sq); codes[i]=p.board[sq];
+     for (const auto& install : p.schema.installations[sq])
+       if (movable_installations.count(install.kind)) installations[i].push_back(install);
+     occupied[i]=!ids[i].empty() || !installations[i].empty();
+-    fixed[i]=IsCollapsedCell(p,sq) || HasBlackHoleInstallationAt(p,sq) || large_footprint_cells.count(sq)>0;
+-    for (const auto& install : p.schema.installations[sq])
+-      if (!movable_installations.count(install.kind)) fixed[i]=true;
++    if (!ids[i].empty()) ++identity_counts[ids[i]];
++  }
++  for (int i=0; i<n; ++i) {
++    const int sq=ring[i];
++    fixed[i]=IsCollapsedCell(p,sq) || large_footprint_cells.count(sq)>0;
++    if (!ids[i].empty()) {
++      fixed[i] = fixed[i] || Task32PieceAbilityType(p, sq) == "slime" ||
++          !Task39D4LandingAllowed(p, Side(codes[i]), sq, {ring[(i + 1) % n]}) ||
++          identity_counts[ids[i]] > 1 || LargeFootprint(p, AnchorSquareForId(p, ids[i])).size() > 1;
++      if (!installations[i].empty()) fixed[i] = true;
++    }
+     if (installations[i].size()>1) fixed[i]=true;
+-    if (!ids[i].empty() && IsLargePieceId(p,ids[i])) fixed[i]=true;
+   }
+   const bool any_fixed=std::any_of(fixed.begin(),fixed.end(),[](bool x){return x;});
+   if (!any_fixed) {
+@@ -11432,12 +11763,17 @@
+   chance.resume_turn=resume_turn; chance.resume_fullmove=resume_fullmove;
+   // Current V19 roulette pool intersected with movement identities implemented
+   // in this Native slice. Unsupported variants fail closed at the state boundary.
++  // V19's current October-27 profile defines Chimera's transform support as
++  // tricksterMovementTypes(state) intersected with the current major-type set.
+   const std::vector<std::string> types={
+-      "octopus", "princess", "queen", "rook", "amazon", "man", "herald",
+-      "jester", "prime-minister", "assassin", "windmill", "bear", "reaper",
+-      "cardinal", "chancellor", "archbishop"};
++      "octopus", "grappler", "hedgehog", "princess", "queen", "rook",
++      "revolving-door", "amazon", "man", "big-rook", "herald", "jester",
++      "hook", "prime-minister", "assassin", "windmill", "bear", "magic-girl",
++      "berserker", "siren", "reaper", "undead", "cardinal", "chancellor",
++      "archbishop", "killer"};
+   for(int i=0;i<static_cast<int>(types.size());++i) {
+-    if(EffectiveType(p,AnchorSquareForId(p,piece_id))==types[i]) continue;
++    if(EffectiveType(p,AnchorSquareForId(p,piece_id))==types[i] ||
++       VariantTypeChannel(types[i]) < 0) continue;
+     chance.outcomes.push_back(static_cast<int>(chance.type_outcomes.size()));
+     chance.type_outcomes.push_back(types[i]);
+   }
+@@ -18170,7 +18506,8 @@
+     const bool square_chance = chance.kind == "stake-evasion" || chance.kind == "capture-evasion" || chance.kind == "eagle-spawn" ||
+         chance.kind == "cleanup-sacrifice" || chance.kind == "crown";
+     const bool task21_chance = chance.kind == "chess960" || chance.kind == "chess344200-shuffle" ||
+-        chance.kind == "black-box-action" || chance.kind == "chimera-transform";
++        chance.kind == "black-box-card" || chance.kind == "black-box-action" ||
++        chance.kind == "chimera-transform";
+     const bool task22_chance = chance.kind == "dice-roll" || chance.kind == "capture-the-flag-roll" ||
+         chance.kind == "allied-monster-move";
+     const bool task23_chance = chance.kind == "evasion-roll" || chance.kind == "freeze-roll" ||
+@@ -18329,7 +18666,11 @@
+           p.pending_shuffle_side >= p.pending_shuffle_sides.size() ||
+           p.pending_shuffle_index < 1) return false;
+     } else if (chance.kind == "black-box-action") {
+-      if (chance.card_instance_id.empty() || chance.card_actions.size() != chance.outcomes.size()) return false;
++      if (chance.card_instance_id.empty() || chance.card_actions.size() != chance.outcomes.size() ||
++          chance.card_actions.empty()) return false;
++    } else if (chance.kind == "black-box-card") {
++      if (chance.card_instance_id.empty() || chance.type_outcomes.size() != chance.outcomes.size() ||
++          chance.type_outcomes.empty() || Task21BlackBoxCandidates(p, chance.actor) != chance.type_outcomes) return false;
+     } else if (chance.kind == "cleanup-sacrifice") {
+       if (chance.piece_id.empty() || chance.outcomes.empty()) return false;
+       for (int square : chance.outcomes) if (square < 0 || square >= 64) return false;
+@@ -19907,7 +20248,7 @@
+     for (int sq = 0; sq < 64; ++sq) {
+       const std::string candidate_id = PieceIdAt(p, sq);
+       if (p.board[sq] == '.' || candidate_id.empty() || AnchorSquareForId(p, candidate_id) != sq ||
+-          Side(p.board[sq]) != 1 - completed_actor || CardIsRoyal(p, sq) ||
++          Side(p.board[sq]) != 1 - completed_actor || Task21CleanupSacrificeExcluded(p, sq) ||
+           EffectiveType(p, sq) != type) continue;
+       chance.outcomes.push_back(sq);
+     }
+@@ -20767,6 +21108,8 @@
+       const int raw_outcome = chance.outcomes[static_cast<std::size_t>(a)];
+       if (chance.kind == "chess960" || chance.kind == "chess344200-shuffle")
+         return "chance:" + chance.kind + ":" + std::to_string(chance.outcomes[a]);
++      if (chance.kind == "black-box-card")
++        return "chance:black-box-card:" + chance.type_outcomes.at(a);
+       if (chance.kind == "black-box-action")
+         return "chance:black-box-action:" + chance.card_actions.at(a).ToString();
+       if (chance.kind == "chimera-transform")
+@@ -20837,7 +21180,9 @@
+       for (std::size_t i = 0; i < pos_.pending_chance->outcomes.size(); ++i) {
+         if (i) out << ",";
+         if (pos_.pending_chance->kind == "chess960" || pos_.pending_chance->kind == "chess344200-shuffle") out << pos_.pending_chance->outcomes[i];
+-        else if (pos_.pending_chance->kind == "chimera-transform" || pos_.pending_chance->kind == "trickster-initial" ||
++        else if (pos_.pending_chance->kind == "black-box-card" ||
++                 pos_.pending_chance->kind == "chimera-transform" ||
++                 pos_.pending_chance->kind == "trickster-initial" ||
+                  pos_.pending_chance->kind == "trickster-rampage-reroll") out << pos_.pending_chance->type_outcomes[i];
+         else if (pos_.pending_chance->kind == "black-box-action") out << pos_.pending_chance->card_actions[i].ToString();
+         else if (pos_.pending_chance->kind == "quantum-observation")
+@@ -21487,7 +21832,8 @@
+     for (const auto& cell : pos_.schema.installations) for (const auto& install : cell)
+       if (install.attributes.value("barricade", false)) ++barricades;
+     values[kMetaOffset+1081] = std::min(3, barricades) / 3.0f;
+-    values[kMetaOffset+1082] = pos_.pending_chance && pos_.pending_chance->kind == "black-box-action" ? 1.0f : 0.0f;
++    values[kMetaOffset+1082] = pos_.pending_chance &&
++        (pos_.pending_chance->kind == "black-box-card" || pos_.pending_chance->kind == "black-box-action") ? 1.0f : 0.0f;
+     values[kMetaOffset+1083] = HasGlobalCardEffect(pos_, "camouflage-color") ? 1.0f : 0.0f;
+     values[kMetaOffset+1084] = pos_.pending_chance && pos_.pending_chance->kind == "chess960" ? 1.0f : 0.0f;
+     values[kMetaOffset+1085] = pos_.pending_chance && pos_.pending_chance->kind == "chess344200-shuffle" ? 1.0f : 0.0f;
+@@ -21503,7 +21849,8 @@
+     const std::string holder_color = crown ? crown->attributes.value("holdingColor", std::string()) : std::string();
+     values[kMetaOffset+1094] = holder_color == "white" ? 0.0f : holder_color == "black" ? 1.0f : -1.0f;
+     values[kMetaOffset+1095] = pos_.pending_chance && (pos_.pending_chance->kind == "crown" ||
+-        pos_.pending_chance->kind == "black-box-action" || pos_.pending_chance->kind == "chimera-transform" ||
++        pos_.pending_chance->kind == "black-box-card" || pos_.pending_chance->kind == "black-box-action" ||
++        pos_.pending_chance->kind == "chimera-transform" ||
+         pos_.pending_chance->kind == "chess960" || pos_.pending_chance->kind == "chess344200-shuffle") ? 1.0f : 0.0f;
+     values[kMetaOffset+1096] = pos_.pending_chance ? std::min<std::size_t>(2000, pos_.pending_chance->outcomes.size()) / 2000.0f : 0.0f;
+     values[kMetaOffset+1097] = pos_.pending_chance ? static_cast<float>(pos_.pending_chance->actor) : -1.0f;
+@@ -22986,7 +23333,7 @@
+         const std::string victim_id = PieceIdAt(next, destination);
+         const int own_square = AnchorSquareForId(next, chance.piece_id);
+         if (own_square < 0 || victim_id.empty() || AnchorSquareForId(next, victim_id) != destination ||
+-            Side(next.board[destination]) == chance.actor || CardIsRoyal(next, destination))
++            Side(next.board[destination]) == chance.actor || Task21CleanupSacrificeExcluded(next, destination))
+           throw std::runtime_error("STALE_CLEANUP_SACRIFICE_OUTCOME");
+         const auto selected_it = next.schema.pieces.find(chance.piece_id);
+         const auto victim_it = next.schema.pieces.find(victim_id);
+@@ -22998,7 +23345,8 @@
+         next.pending_chance.reset();
+       } else if (chance.kind == "crown") {
+         const int destination = raw_outcome;
+-        if (HasBlockingInstallation(next, destination) || IsCollapsedCell(next, destination))
++        const auto current_candidates = Task21CrownCandidates(next, chance.actor);
++        if (std::find(current_candidates.begin(), current_candidates.end(), destination) == current_candidates.end())
+           throw std::runtime_error("STALE_CROWN_GROUND");
+         augment_chess_v19_native_schema::EffectInstance crown;
+         crown.effect_id = chance.card_instance_id + ":crown-rule";
+@@ -23010,7 +23358,12 @@
+                             {"lastCountedFullmove", std::max(0, next.fullmove - 1)}};
+         next.schema.global_effects.erase(std::remove_if(next.schema.global_effects.begin(), next.schema.global_effects.end(),
+             [](const auto& e) { return e.kind == "crown-rule"; }), next.schema.global_effects.end());
+-        const std::string occupant_id = PieceIdAt(next, destination);
++        std::string occupant_id = PieceIdAt(next, destination);
++        if (!occupant_id.empty() && Side(next.board[destination]) != chance.actor &&
++            Task21HiddenFromViewer(next, chance.actor, destination)) {
++          RemovePieceById(next, occupant_id);
++          occupant_id.clear();
++        }
+         if (!occupant_id.empty()) {
+           auto piece = next.schema.pieces.find(occupant_id);
+           if (piece != next.schema.pieces.end() && CrownCanBeInherited(next, destination)) {
+@@ -23075,6 +23428,22 @@
+           static const augment_chess_v19_native_lifecycle::TriggerHandlerRegistry<NativeMoveTransitionContext> chance_handlers;
+           chance_handlers.DispatchV12TurnStart(next.schema, chance_event, ColorName(next.turn), CurrentPly(next));
+         }
++      } else if (chance.kind == "black-box-card") {
++        const int index = static_cast<int>(action);
++        if (index < 0 || index >= static_cast<int>(chance.type_outcomes.size()))
++          throw std::runtime_error("INVALID_BLACK_BOX_CARD_OUTCOME");
++        const std::string selected_card = chance.type_outcomes[index];
++        auto nested_actions = Task21BlackBoxCandidateActions(
++            next, chance.actor, selected_card, chance.card_instance_id, 0);
++        if (nested_actions.empty()) throw std::runtime_error("BLACK_BOX_SELECTED_CARD_NO_LONGER_LEGAL");
++        PendingChance following;
++        following.kind = "black-box-action";
++        following.actor = chance.actor;
++        following.card_instance_id = chance.card_instance_id;
++        following.card_actions = std::move(nested_actions);
++        for (int i = 0; i < static_cast<int>(following.card_actions.size()); ++i)
++          following.outcomes.push_back(i);
++        SetPendingChance(next, std::move(following));
+       } else if (chance.kind == "black-box-action") {
+         const int index = raw_outcome;
+         if (index < 0 || index >= static_cast<int>(chance.card_actions.size()))
+@@ -23107,7 +23476,7 @@
+       } else {
+         throw std::runtime_error("UNKNOWN_PENDING_CHANCE_KIND");
+       }
+-      if (chance.kind != "passive-acquisition") {
++      if (chance.kind != "passive-acquisition" && !next.pending_chance) {
+         if (!next.terminal) PrepareNextTask22AlliedMonsterChance(next, chance.actor);
+         if (!next.terminal) PrepareTask24NeutralMonsterChance(next, chance.actor);
+       }

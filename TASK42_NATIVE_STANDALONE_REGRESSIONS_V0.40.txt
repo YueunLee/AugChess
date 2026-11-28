@@ -1,0 +1,604 @@
+===== test_native_passive_95_batch01.py =====
+{
+  "status": "PASS",
+  "test_groups": 13,
+  "results": [
+    {
+      "Antichess": "4 consecutive enemy capture turns trigger the card owner's victory"
+    },
+    {
+      "Antichess reset": "an intervening quiet enemy turn resets the consecutive-capture streak"
+    },
+    {
+      "Antichess + Reaper": "simultaneous Antichess/Reaper special victories resolve to a draw"
+    },
+    {
+      "Assembly": "Rook capturing enemy Bishop transforms the same identity into Queen"
+    },
+    {
+      "Barrier": "a living allied Barrier protects a royal identity at any distance"
+    },
+    {
+      "Berserker": "all three movement tiers are selected from unique living allied identity count"
+    },
+    {
+      "Brutus": "Brutus betrays its own royal identity at its owner's turn start"
+    },
+    {
+      "Brutus Portal": "the turn-start betrayal path can traverse the active c3/f6 Portal pair"
+    },
+    {
+      "Big Rook / Big Bishop": "both 2x2 identities move as full bodies and preserve large-footprint identity"
+    },
+    {
+      "Apprentice Knights": "acquired Squire identity has its special forward/diagonal movement"
+    },
+    {
+      "Backward Knight": "backward capture retains turn and continuation"
+    },
+    {
+      "Bina-Mate": "two allied identities attacking one royal trigger the passive victory"
+    },
+    {
+      "Assembly exclusion": "Rook non-Bishop capture does not trigger promotion"
+    }
+  ]
+}
+===== test_native_knight_transform_cards.py =====
+{
+  "source": {
+    "file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "cards": [
+      "assassin",
+      "knightmaster",
+      "paladin"
+    ]
+  },
+  "tests": {
+    "source_candidates_and_candidate_features": {
+      "status": "PASS",
+      "per_card": {
+        "assassin": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:b1",
+              "token": 3.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:g1",
+              "token": 3.0,
+              "square": "g1"
+            }
+          ]
+        },
+        "knightmaster": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:b1",
+              "token": 4.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:g1",
+              "token": 4.0,
+              "square": "g1"
+            }
+          ]
+        },
+        "paladin": {
+          "candidate_count": 2,
+          "rows": [
+            {
+              "action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:b1",
+              "token": 5.0,
+              "square": "b1"
+            },
+            {
+              "action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:g1",
+              "token": 5.0,
+              "square": "g1"
+            }
+          ]
+        }
+      },
+      "total_actions_each": 13
+    },
+    "all_source_transitions": {
+      "status": "PASS",
+      "transitions": {
+        "assassin": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_VGQB7KewzoZGVIXHjKKrYJjIbxxYVM1M4k2e966766U",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_RgdYIbNeMCfkFk1M6pbMm6v3I3pqm1tbGzn8ZPvHCwo",
+            "result": "PASS"
+          }
+        ],
+        "knightmaster": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_br6z-JxyJ8xh6tzGNeyLaPpsRH9VyWRWXleAVhpIbjE",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_4ZtKj7TBRivwkWVuDHLMaVb3k_u6pyLt1UsHbb67-y0",
+            "result": "PASS"
+          }
+        ],
+        "paladin": [
+          {
+            "selection": [
+              "b1"
+            ],
+            "piece_id": "pi1_y5aAx8wEk1jsr_Ydw4vxLvIuzYEvvZRN8Ql1UL-xszQ",
+            "result": "PASS"
+          },
+          {
+            "selection": [
+              "g1"
+            ],
+            "piece_id": "pi1_YE72MoizphqmB4JhHmPCRRSOmaVJB7DRx7TWGDiBP8c",
+            "result": "PASS"
+          }
+        ]
+      }
+    },
+    "mixed_instances_slots_and_clone": {
+      "status": "PASS",
+      "card_instances": 4,
+      "card_actions": 8,
+      "tokens_and_inventory_slots": "PASS",
+      "clone_local_mapping": "PASS"
+    },
+    "fail_closed_catalog_exclusions_and_unknown": {
+      "status": "PASS",
+      "unsupported_catalog_blocked": true,
+      "six_exclusions_blocked": [
+        "pawn-storm",
+        "hypocrisy",
+        "emergency-evacuation",
+        "cleanup",
+        "portal-gun",
+        "premove"
+      ],
+      "unknown_card_blocked": true
+    }
+  },
+  "overall": "PASS"
+}
+===== test_native_grouped_piece_cards.py =====
+{
+  "source": {
+    "source_file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "cards": [
+      "archbishop",
+      "chancellor",
+      "local-conscription",
+      "octopus",
+      "reformation",
+      "windmill",
+      "wizard"
+    ]
+  },
+  "tests": {
+    "source_candidates_and_candidate_features": {
+      "status": "PASS",
+      "candidate_counts": {
+        "local-conscription": 1,
+        "wizard": 1,
+        "octopus": 2,
+        "reformation": 1,
+        "windmill": 2,
+        "chancellor": 1,
+        "archbishop": 1
+      },
+      "total_candidates": 9,
+      "tensor_size": 36501
+    },
+    "all_source_transitions": {
+      "status": "PASS",
+      "transitions": [
+        {
+          "card": "local-conscription",
+          "selection": [
+            "d4"
+          ],
+          "changed": 1,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "wizard",
+          "selection": [
+            "d4"
+          ],
+          "changed": 1,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "octopus",
+          "selection": [
+            "b1"
+          ],
+          "changed": 1,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "octopus",
+          "selection": [
+            "c1"
+          ],
+          "changed": 1,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "reformation",
+          "selection": [],
+          "changed": 1,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "windmill",
+          "selection": [
+            "c1",
+            "h1"
+          ],
+          "changed": 2,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "windmill",
+          "selection": [
+            "h1",
+            "c1"
+          ],
+          "changed": 2,
+          "removed": 0,
+          "status": "PASS"
+        },
+        {
+          "card": "chancellor",
+          "selection": [
+            "b1",
+            "h1"
+          ],
+          "changed": 2,
+          "removed": 1,
+          "status": "PASS"
+        },
+        {
+          "card": "archbishop",
+          "selection": [
+            "b1",
+            "c1"
+          ],
+          "changed": 2,
+          "removed": 1,
+          "status": "PASS"
+        }
+      ],
+      "transition_count": 9
+    },
+    "clone_inventory_and_mixed_instances": {
+      "status": "PASS",
+      "clone_mapping": "PASS",
+      "mixed_instances": 2,
+      "inventory_slots": "PASS"
+    },
+    "fail_closed_catalog_contract_exclusions_and_unknown": {
+      "status": "PASS",
+      "unsupported_catalog_blocked": true,
+      "six_ai_exclusions_blocked": [
+        "pawn-storm",
+        "hypocrisy",
+        "emergency-evacuation",
+        "cleanup",
+        "portal-gun",
+        "premove"
+      ],
+      "unknown_card_blocked": true
+    }
+  },
+  "overall": "PASS"
+}
+===== test_native_active_transformations_completion.py =====
+{
+  "source": {
+    "v19_source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "active_cards": [
+      "archbishop",
+      "assassin",
+      "chancellor",
+      "knightmaster",
+      "local-conscription",
+      "octopus",
+      "paladin",
+      "reformation",
+      "windmill",
+      "wizard"
+    ]
+  },
+  "tests": {
+    "ten_transformations_status_and_followup_movement": {
+      "status": "PASS",
+      "cards": {
+        "assassin": {
+          "selection_action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 3,
+          "sample_followup": "b1a3"
+        },
+        "knightmaster": {
+          "selection_action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 2,
+          "sample_followup": "b1a2"
+        },
+        "paladin": {
+          "selection_action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 3,
+          "sample_followup": "b1a3"
+        },
+        "local-conscription": {
+          "selection_action": "card_action:local-conscription:ci1_6aEwOFIrrnGlqImE1I_V-mrSZk1Sw2pjJHqQrrBY8_4:d4",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 8,
+          "sample_followup": "d4c3"
+        },
+        "wizard": {
+          "selection_action": "card_action:wizard:ci1_35KleKKCSHmrxZDStXCa2ZwaDUxFKI98rku42srNDXE:d4",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 8,
+          "sample_followup": "d4c3"
+        },
+        "octopus": {
+          "selection_action": "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 4,
+          "sample_followup": "b1a1"
+        },
+        "reformation": {
+          "selection_action": "card_action:reformation:ci1_Rb4ymmKJXTKEydqW7pQ6KohCrBPtpHLRcAsVfGfbMDk:",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 5,
+          "sample_followup": "c1a3"
+        },
+        "windmill": {
+          "selection_action": "card_action:windmill:ci1_gJJ_QjToJga9pRY2mK0o8S2205I-YWFslXwVYOzayuo:c1,h1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 7,
+          "sample_followup": "c1a3"
+        },
+        "chancellor": {
+          "selection_action": "card_action:chancellor:ci1_ttbi12K9Z3IVikLo2KvgstLkdlNaw6TGt42w-HSUFDw:b1,h1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 11,
+          "sample_followup": "h1f1"
+        },
+        "archbishop": {
+          "selection_action": "card_action:archbishop:ci1_u-y7dPTekvpcjoMKj6HLJjrjJGnE42kFMMw1987XYoA:b1,c1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 11,
+          "sample_followup": "c1a2"
+        }
+      },
+      "card_count": 10
+    },
+    "octopus_full_minor_taxonomy_includes_thief": {
+      "status": "PASS",
+      "minor_type": "thief",
+      "candidate_actions": [
+        "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:b1",
+        "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:c1"
+      ]
+    },
+    "assassin_royal_identity_long_range": {
+      "status": "PASS",
+      "royal_identity": "royal-knight",
+      "attack": "b1b8",
+      "fresh_transform_lock_respected": true
+    },
+    "wizard_four_spell_contracts_and_costs": {
+      "status": "PASS",
+      "counts": {
+        "wizard-lightning": 59,
+        "wizard-meteor": 49,
+        "wizard-shield": 5,
+        "wizard-time-stop": 1
+      },
+      "transitions": {
+        "wizard-lightning": {
+          "action": "d4a1=wizard-lightning:wizard-spell",
+          "mana_after": 4,
+          "turn_after_spell": 1
+        },
+        "wizard-shield": {
+          "action": "d4b1=wizard-shield:wizard-spell",
+          "mana_after": 3,
+          "turn_after_spell": 1
+        },
+        "wizard-meteor": {
+          "action": "d4a2=wizard-meteor:wizard-spell",
+          "mana_after": 2,
+          "turn_after_spell": 1
+        },
+        "wizard-time-stop": {
+          "action": "d4d4=wizard-time-stop:wizard-spell",
+          "mana_after": 0,
+          "turn_after_spell": 0
+        }
+      }
+    },
+    "wizard_barrier_shield_immunity": {
+      "status": "PASS",
+      "excluded_target": "c1:barrier"
+    },
+    "wizard_shield_duration_countdown": {
+      "status": "PASS",
+      "counted_actor": "black",
+      "remaining_after_first_black_turn": 1,
+      "remaining_after_white_turn": 1,
+      "inactive_after_second_black_turn": true
+    },
+    "wizard_capture_mana_regeneration": {
+      "status": "PASS",
+      "capture": "d3b1",
+      "wizard_mana_after": 1
+    },
+    "wizard_lightning_delayed_resolution": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "delay_completed_plies": 2,
+      "victim_removed": true
+    },
+    "wizard_large_body_cell_damage": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "large_piece": "big-rook",
+      "struck_cell": "a1",
+      "remaining_footprint": [
+        "a2",
+        "b2",
+        "b1"
+      ],
+      "piece_identity_survived": true
+    },
+    "wizard_omega_interactions_immunity": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "omega_interactions": "version 6",
+      "omega_identity_survived": true,
+      "footprint_preserved": 9
+    },
+    "octopus_submerge_and_reemerge": {
+      "status": "PASS",
+      "submerge_after_own_turn": true,
+      "reemerge_when_enemy_adjacent": true,
+      "enemy_move": "d4c2"
+    }
+  },
+  "overall": "PASS"
+}
+===== test_native_active_cards_batch37.py =====
+{
+  "source": {
+    "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "batch": [
+      "death-squad",
+      "amazon",
+      "basic-training",
+      "man",
+      "reaper",
+      "eagle",
+      "vip",
+      "bribe",
+      "promotion-rush",
+      "breakthrough-order"
+    ]
+  },
+  "tests": {
+    "death_squad_status_preservation": {
+      "status": "PASS",
+      "transformed_identity": "pi1_eeMPhHxb2xmLu7TyJW0gMjjd1Sxrp_dgKPW9U2_RU9U",
+      "status_preserved": true,
+      "opponent_projection_hidden": true
+    },
+    "amazon_identity_and_status": {
+      "status": "PASS",
+      "queen_identity_preserved": true,
+      "queen_status_preserved": true,
+      "sacrificed_knight_removed": true
+    },
+    "basic_training_missionary": {
+      "status": "PASS",
+      "missionary_forward_quiet": "c3c4",
+      "unrelated_status_preserved": true,
+      "moves_from_piece": 5
+    },
+    "man_conversion_and_attribute_cleanup": {
+      "status": "PASS",
+      "converted": "wizard -> man",
+      "nullification_did_not_exclude": true,
+      "former_wizard_mana_cleared": true
+    },
+    "reaper_candidate_and_transform": {
+      "status": "PASS",
+      "nullification_did_not_exclude": true,
+      "reaper_counter_initialized": true
+    },
+    "reaper_pre_move_origin_execution": {
+      "status": "PASS",
+      "capture": "d1d2",
+      "pre_move_origin_used": true,
+      "terminal_winner": "white"
+    },
+    "eagle_uniform_chance": {
+      "status": "PASS",
+      "source_knights": 2,
+      "chance_nodes": 2,
+      "candidate_probability": "uniform 1/n",
+      "eagle_records_at_least": 4
+    },
+    "eagle_v19_black_hole_placement": {
+      "status": "PASS",
+      "black_hole_square": "a3",
+      "v19_placement_rule": "black-hole does not block Eagle placement",
+      "candidate_retained": true
+    },
+    "vip_existing_metadata": {
+      "status": "PASS",
+      "all_pawn_candidate_including_existing_vip": true,
+      "new_due_ply": 7,
+      "nullification_preserved": true
+    },
+    "bribe_nullification_and_timer": {
+      "status": "PASS",
+      "nullification_did_not_exclude": true,
+      "temporary_type": "amazon",
+      "restore_timer": 2,
+      "restored_type": "knight",
+      "restore_lifecycle": "PASS"
+    },
+    "promotion_rush_no_capture": {
+      "status": "PASS",
+      "quiet_queen_ray": "d4d6",
+      "capture_blocked": "d4e6",
+      "one_turn_rush_marker": true
+    },
+    "breakthrough_order_capture": {
+      "status": "PASS",
+      "forward_capture": "a2a3",
+      "captured_piece_removed_from_board": true,
+      "capture_history_preserved": true
+    }
+  },
+  "overall": "PASS"
+}

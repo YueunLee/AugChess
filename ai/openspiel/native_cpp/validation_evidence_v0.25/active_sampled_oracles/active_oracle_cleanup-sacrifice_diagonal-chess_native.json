@@ -1,0 +1,104 @@
+{
+  "source": "/mnt/data/native_rework/active_oracle_cleanup-sacrifice_diagonal-chess.json",
+  "summary": {
+    "PASS": 8,
+    "SOURCE_NOT_OK": 1,
+    "ERROR": 1
+  },
+  "results": {
+    "cleanup-sacrifice": {
+      "status": "PASS",
+      "wanted": "card_action:cleanup-sacrifice:ci1_q1NW1CKh9G2IMgq-J3Xb5Rffq-_iL5IMxfQmDcoP81k:a2",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "collapse": {
+      "status": "PASS",
+      "wanted": "card_action:collapse:ci1_eHqJ7vL1VCGjfuYCFVkJPFGicugozfrdEA8jmMYZNfA:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "conscription": {
+      "status": "SOURCE_NOT_OK",
+      "detail": {
+        "status": "SOURCE_REJECTED",
+        "code": "CARD_REQUIREMENT_NOT_MET",
+        "selection": {
+          "kind": "none",
+          "squares": [],
+          "choice": null
+        },
+        "selectionSpec": {
+          "kind": "none",
+          "minSquares": 0,
+          "maxSquares": 0,
+          "choiceRequired": false
+        }
+      }
+    },
+    "constitutional-monarchy": {
+      "status": "PASS",
+      "wanted": "card_action:constitutional-monarchy:ci1_GOCmOh3Rs8IvsIvMlJaitrpIOu3fP17OeaKtQReb-MU:d1",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "conveyor": {
+      "status": "PASS",
+      "wanted": "card_action:conveyor:ci1_7qiRwmWklAiuPBP2tQWli44X_UsDZkEDpKOAj_UZQNQ:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "cool-guy": {
+      "status": "PASS",
+      "wanted": "card_action:cool-guy:ci1_Tc7wMy13Uhd2D0LZEPqSRfbT8kbP0HMYpeYb77NhXQY:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "crown": {
+      "status": "PASS",
+      "wanted": "card_action:crown:ci1_ps8wziwy3DDk4KBc4Ofk3_y_wEhdLV1h5XKcjyJkocs:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "death-squad": {
+      "status": "PASS",
+      "wanted": "card_action:death-squad:ci1_kr_eec8FxDaMPycmZZ1RKLZOV6XjddO4D_WwXvTRbTU:a2",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "desperado": {
+      "status": "PASS",
+      "wanted": "card_action:desperado:ci1_GM40oTwiYpjU316tmk-IHwMq8SLMA_f1anlzefDa-w0:a2",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "diagonal-chess": {
+      "status": "ERROR",
+      "error": "DIAGONAL_CHESS_REQUIRED_PIECE_POOL_MISSING"
+    }
+  }
+}

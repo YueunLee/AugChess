@@ -1,0 +1,98 @@
+{
+  "source": {
+    "file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "card": "basic-training"
+  },
+  "tests": {
+    "source_candidates_and_features": {
+      "status": "PASS",
+      "candidates": [
+        "a3",
+        "c3",
+        "f3"
+      ],
+      "scenarios": {
+        "a3": {
+          "candidate_count": 3,
+          "native_legal_actions": 30
+        },
+        "c3": {
+          "candidate_count": 3,
+          "native_legal_actions": 30
+        },
+        "f3": {
+          "candidate_count": 3,
+          "native_legal_actions": 30
+        }
+      },
+      "tensor_size": 36309
+    },
+    "effect_and_full_granted_move_set": {
+      "status": "PASS",
+      "scenarios": {
+        "a3": {
+          "source_move_count": 9,
+          "native_move_count": 9,
+          "exact_move_set": "PASS",
+          "status_feature": "PASS",
+          "inventory_features": "PASS"
+        },
+        "c3": {
+          "source_move_count": 11,
+          "native_move_count": 11,
+          "exact_move_set": "PASS",
+          "status_feature": "PASS",
+          "inventory_features": "PASS"
+        },
+        "f3": {
+          "source_move_count": 7,
+          "native_move_count": 7,
+          "exact_move_set": "PASS",
+          "status_feature": "PASS",
+          "inventory_features": "PASS"
+        }
+      },
+      "source_native_moves_compared": 27
+    },
+    "black_direction_and_capture": {
+      "status": "PASS",
+      "source_move_count": 10,
+      "native_move_count": 10,
+      "exact_move_set": "PASS",
+      "black_forward_quiet": "c5",
+      "black_forward_capture": "d5"
+    },
+    "guard_target_capture_restriction": {
+      "status": "PASS",
+      "source_move_count": 10,
+      "native_move_count": 10,
+      "guard_capture_blocked": true,
+      "exact_move_set": "PASS"
+    },
+    "fresh_capture_lock": {
+      "status": "PASS",
+      "source_move_count": 8,
+      "native_move_count": 8,
+      "all_captures_blocked": true,
+      "exact_move_set": "PASS"
+    },
+    "multiple_instances_and_fail_closed": {
+      "status": "PASS",
+      "two_instances": 6,
+      "unsupported_catalog_blocked": true,
+      "unsupported_recruiter_blocked": true,
+      "unsupported_paladin_blocked": true,
+      "six_ai_exclusions_blocked": [
+        "pawn-storm",
+        "hypocrisy",
+        "emergency-evacuation",
+        "cleanup",
+        "portal-gun",
+        "premove"
+      ]
+    }
+  },
+  "overall": "PASS"
+}

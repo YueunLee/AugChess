@@ -1,0 +1,715 @@
+--- a/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
++++ b/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+@@ -380,6 +380,11 @@
+ bool IsCollapsedCell(const Position& p, int square);
+ bool HasColorCardEffect(const Position& p, int owner, const std::string& kind);
+ bool HasAppliedPassive(const Position& p, int owner, const std::string& card_id);
++bool Task46VanguardPawn(const Position& p, int actor, int square);
++bool Task46SynchronizationAllows(const Position& p, int actor, const std::vector<int>& landing_cells);
++std::vector<int> Task46OfferingRemovalCandidates(const Position& p, int owner);
++std::vector<int> Task46OfferingSpawnCandidates(const Position& p, int owner);
++void Task46PrepareOfferingChance(Position& p);
+ bool IsNativeImplementedPassive(const std::string& card_id);
+ bool IsV19PassiveCatalogCard(const std::string& card_id);
+ bool IsV19MajestyMajorType(const std::string& type);
+@@ -4073,6 +4078,7 @@
+                             const std::vector<int>& landing_cells) {
+   if (actor < 0 || actor > 1 || landing_cells.empty()) return false;
+   const int enemy = 1 - actor;
++  if (!Task46SynchronizationAllows(p, actor, landing_cells)) return false;
+   if (HasColorCardEffect(p, enemy, "d4")) {
+     const int forbidden_row = enemy == 0 ? 4 : 3;
+     const int forbidden = forbidden_row * 8 + 3;
+@@ -4101,7 +4107,8 @@
+       EffectiveType(p, from) != "pawn") return -1;
+   const int forward = actor == 0 ? -1 : 1;
+   const int fr = from / 8, fc = from % 8, tr = to / 8, tc = to % 8;
+-  if (tr - fr != forward || std::abs(tc - fc) != 1) return -1;
++  if (tr - fr != forward || tc == fc ||
++      (std::abs(tc - fc) != 1 && !HasAppliedPassive(p, actor, "long-en-passant"))) return -1;
+   const int moved_color = 1 - actor;
+   const int moved_direction = moved_color == 0 ? -1 : 1;
+   const int captured_row = p.ep / 8 + moved_direction;
+@@ -4432,6 +4439,21 @@
+     if (dc==0 && dr==2*dir && fr==start && !PieceAttributeBool(p,from,"moved") && target=='.' && PieceCharAt(p,(fr+dir)*8+fc)=='.' && IsCellEmptyForMovement(p,(fr+dir)*8+fc)) valid=true;
+     if (std::abs(dc)==1 && dr==dir && target!='.') valid=true;
+     if (std::abs(dc)==1 && dr==dir && target=='.' && p.ep==to && PieceCharAt(p,fr*8+tc)==(actor==0?'p':'P')) { valid=true; ep=true; }
++    if (!valid && type == "pawn" && HasAppliedPassive(p, actor, "long-en-passant") &&
++        dr == dir && dc != 0 && target == '.' && p.ep == to &&
++        PieceCharAt(p, fr * 8 + tc) == (actor == 0 ? 'p' : 'P')) { valid = true; ep = true; }
++    if (!valid && type == "pawn" && HasAppliedPassive(p, actor, "vanguard") &&
++        Task46VanguardPawn(p, actor, from) && dr == dir && std::abs(dc) == 1 && target == '.')
++      valid = true;
++    if (!valid && type == "pawn" && HasAppliedPassive(p, actor, "proficiency") &&
++        dr == dir && target != '.' && !friendly_target && !promotion) {
++      const bool berolina = EffectiveType(p, from) == "berolina-pawn" ||
++          HasColorCardEffect(p, actor, "pawn-conversion");
++      const bool within_two_promotion_ranks = actor == 0 ? (fr == 1 || fr == 2) : (fr == 5 || fr == 6);
++      const bool source_diagonal = berolina && std::abs(dc) == 1 &&
++          (p.schema.catalog_hash == "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY");
++      if (within_two_promotion_ranks && ((dc == 0) || source_diagonal)) valid = true;
++    }
+     // These ACTIVE-card rules must be part of the Pawn branch before its
+     // fail-closed return below. The later generic movement extensions are
+     // intentionally not reachable for a Pawn whose base geometry is invalid.
+@@ -4479,7 +4501,9 @@
+     const auto moving_meta = p.schema.pieces.find(moving_id);
+     const int captures_before = moving_meta == p.schema.pieces.end() ? 0 :
+         moving_meta->second.attributes.value("capturesMade", 0);
+-    const bool en_passant_capture = ep && target == '.' && adc == 1 && dr == dir;
++    const bool en_passant_capture = ep && target == '.' && dr == dir &&
++        (adc == 1 || (HasAppliedPassive(p, actor, "long-en-passant") && p.ep == to && dc != 0) ||
++         sprint_en_passant_capture_square >= 0);
+     const bool field_promotion_due =
+         HasAppliedPassive(p, actor, "field-promotion") && moving_meta != p.schema.pieces.end() &&
+         !moving_meta->second.attributes.value("specialPromotionUsed", false) &&
+@@ -5256,10 +5280,9 @@
+ 
+ namespace {
+ bool Task31HasAppliedCard(const Position& p, int owner, const std::string& card_id) {
+-  if (owner < 0 || owner > 1) return false;
+-  for (const auto& card : p.schema.inventories[owner])
+-    if (card.card_id == card_id && card.status == "APPLIED") return true;
+-  return false;
++  // Use the common passive resolver so virtual Clone/White Box grants receive
++  // the same event hooks as directly-owned APPLIED inventory entries.
++  return owner >= 0 && owner <= 1 && HasAppliedPassive(p, owner, card_id);
+ }
+ std::string Task31AppliedCardInstance(const Position& p, int owner, const std::string& card_id) {
+   if (owner < 0 || owner > 1) return {};
+@@ -5300,6 +5323,31 @@
+   // no source; card-owned reactions use the actual applied inventory instance.
+   const std::string resolve_source = Task31AppliedCardInstance(before, owner, "resolve");
+ 
++  // V19 records every identity removal attributed to the opposing actor,
++  // including captures caused by an automatic effect during that actor's
++  // action. It is not restricted to a direct board-move capture.
++  // Preserve the source-defined one-/two-half-turn summon deadline even when
++  // another capture-triggered chance node is already pending.
++  if (event.effective_type == "offering" && event.capturer == enemy) {
++    const bool already_scheduled = std::any_of(after.schema.global_effects.begin(),
++        after.schema.global_effects.end(), [&](const auto& effect) {
++          return (effect.kind == "offering-removal-pending" || effect.kind == "offering-summon") &&
++              effect.attributes.value("pieceId", std::string()) == event.piece_id;
++        });
++    if (!already_scheduled) {
++      augment_chess_v19_native_schema::EffectInstance pending;
++      pending.effect_id = V19DerivedOpaqueId("fx1_", event.piece_id,
++          CurrentPly(before) * 128 + 460);
++      pending.kind = "offering-removal-pending";
++      pending.stacks = 1;
++      pending.attributes = NativeJson{{"pieceId", event.piece_id},
++          {"color", event.owner},
++          {"duePly", static_cast<std::int64_t>(CurrentPly(before) +
++              (before.turn == owner ? 2 : 1))}};
++      after.schema.global_effects.push_back(std::move(pending));
++    }
++  }
++
+   // V19 grants temporary protection to every surviving royal identity of the
+   // captured piece's color. The counter is owned by the capturer's turn clock.
+   if (HasColorCardEffect(before, owner, "vigilance") || Task31HasAppliedCard(before, owner, "vigilance")) {
+@@ -5350,7 +5398,8 @@
+ 
+   // Resolve's source hook marks a Pawn capture ready. Consumption and extra
+   // move-credit lifecycle remain in the existing turn/action implementation.
+-  if (event.effective_type == "pawn" && Task31HasAppliedCard(before, owner, "resolve")) {
++  if (event.effective_type == "pawn" && Task31HasAppliedCard(before, owner, "resolve") &&
++      !HasColorCardEffect(before, owner, "resolve-spent")) {
+     Task31SetColorEffect(after, owner, "resolve-ready", resolve_source,
+                          NativeJson{{"active", true}, {"appliedPly", now}});
+   }
+@@ -5998,12 +6047,41 @@
+       effect.attributes["count"] = 0;
+   }
+   const std::string ending_color = ColorName(completed_actor);
++  // Wanted arrests run after the marked side has completed its turn. The
++  // target must already have surfaced (Task26RefreshSubmerged clears the
++  // status as soon as an enemy becomes adjacent). V19 excludes identities
++  // which were resurrected during this same move; preserve that guard for
++  // queued Undead restorations as well.
++  Position wanted_before = p;
++  wanted_before.turn = completed_actor;
++  if (completed_actor == 1) wanted_before.fullmove = std::max(1, p.fullmove - 1);
++  std::vector<NativeRemovalEvent> wanted_arrests;
++  for (const auto& [id, piece] : wanted_before.schema.pieces) {
++    if (piece.color != ending_color || !piece.attributes.contains("wanted") ||
++        AnchorSquareForId(wanted_before, id) < 0 ||
++        std::find(piece.statuses.begin(), piece.statuses.end(), "submerged") != piece.statuses.end()) continue;
++    const bool pending_undead_return = std::any_of(wanted_before.schema.global_effects.begin(),
++        wanted_before.schema.global_effects.end(), [&](const auto& effect) {
++          return effect.kind == "undead-resurrection" &&
++              effect.attributes.value("pieceId", std::string()) == id;
++        });
++    if (pending_undead_return) continue;
++    const int anchor = AnchorSquareForId(wanted_before, id);
++    NativeRemovalEvent event = Task31SnapshotRemoval(wanted_before, id, anchor,
++        NativeRemovalCause::kOtherAutomatic, false);
++    event.capturer = 1 - completed_actor;
++    RemovePieceById(p, id);
++    event.identity_removed = !p.schema.pieces.contains(id);
++    if (event.identity_removed) wanted_arrests.push_back(std::move(event));
++  }
++  if (!wanted_arrests.empty()) Task31DispatchRemovalEvents(p, wanted_before, wanted_arrests);
++
+   for (auto& [id, piece] : p.schema.pieces) {
+     (void)id;
+     auto& attrs = piece.attributes;
+     if (attrs.value("vigilanceProtectionBy", std::string()) != ending_color ||
+         !attrs.contains("vigilanceProtectionRemaining") ||
+-        attrs.value("vigilanceProtectionAppliedPly", std::int64_t{-1}) >= now) continue;
++        attrs.value("vigilanceProtectionAppliedPly", std::int64_t{-1}) > now) continue;
+     const int remaining = attrs.value("vigilanceProtectionRemaining", 0) - 1;
+     if (remaining <= 0) {
+       attrs.erase("vigilanceProtectionRemaining");
+@@ -6012,6 +6090,13 @@
+     } else attrs["vigilanceProtectionRemaining"] = remaining;
+   }
+ 
++  // Resolve's ready/spent window is scoped to the card owner's next turn.
++  // A quiet move with no Pawn consumes no credit, but still closes the window.
++  auto& resolve_effects = p.schema.color_effects[completed_actor];
++  resolve_effects.erase(std::remove_if(resolve_effects.begin(), resolve_effects.end(),
++      [](const auto& effect) { return effect.kind == "resolve-ready" || effect.kind == "resolve-spent" ||
++                                     effect.kind == "resolve-credit"; }), resolve_effects.end());
++
+   auto& surge_effects = p.schema.color_effects[completed_actor];
+   for (auto it = surge_effects.begin(); it != surge_effects.end();) {
+     if (it->kind != "magic-girl-surge") { ++it; continue; }
+@@ -6023,6 +6108,7 @@
+     }
+   }
+   Task33ResolvePendingRecurrences(p);
++  if (!p.terminal && !p.pending_chance) Task46PrepareOfferingChance(p);
+ }
+ 
+ void Task31DispatchCaptureEvents(Position& after, const Position& before, int actor,
+@@ -6208,6 +6294,7 @@
+   PassiveBatch01ResetAntichessAfterTurn(after, before, actor);
+   if (!after.terminal && !after.pending_chance && after.turn != actor)
+     PassiveBatch01ResolveBrutusAtTurnStart(after, after.turn);
++  if (!after.terminal && !after.pending_chance) Task46PrepareOfferingChance(after);
+ }
+ 
+ CardSelectionList EnumerateBasicTrainingSelections(
+@@ -7030,7 +7117,9 @@
+       "iron-monarch", "knightmate", "last-stand", "london-system", "merchant-guild",
+       "mongolian-gambit", "otherworld", "overwhelm", "pawn-conversion", "queen-afterimage",
+       "queen-cavalry", "queens-gambit", "radical-charge", "rook-lift", "underpromotion",
+-      "white-box", "king-of-the-hill", "siren", "undead", "killer-king"};
++      "white-box", "king-of-the-hill", "siren", "undead", "killer-king",
++      "princess", "resolve", "vanguard", "thief", "proficiency",
++      "long-en-passant", "wanted", "synchronization", "vigilance", "offering"};
+   return implemented.count(card_id) != 0;
+ }
+ 
+@@ -7057,11 +7146,11 @@
+   for (const auto& effect : p.schema.color_effects[owner]) {
+     if (effect.kind != kind || !effect.attributes.is_object()) continue;
+     if (effect.attributes.contains("appliedPly") &&
+-        effect.attributes["appliedPly"].is_number_unsigned() &&
+-        effect.attributes["appliedPly"].get<std::uint64_t>() == now) return true;
++        effect.attributes["appliedPly"].is_number_integer() &&
++        effect.attributes["appliedPly"].get<std::int64_t>() == static_cast<std::int64_t>(now)) return true;
+     if (effect.attributes.contains("duePly") &&
+-        effect.attributes["duePly"].is_number_unsigned() &&
+-        effect.attributes["duePly"].get<std::uint64_t>() > now) return true;
++        effect.attributes["duePly"].is_number_integer() &&
++        effect.attributes["duePly"].get<std::int64_t>() > static_cast<std::int64_t>(now)) return true;
+     if (!effect.attributes.contains("appliedPly") && !effect.attributes.contains("duePly")) return true;
+   }
+   return false;
+@@ -12497,10 +12586,25 @@
+       n.pending_chance = std::move(chance);
+     }
+   }
++  // Resolve: the first allied Pawn moved after a friendly Pawn was captured
++  // consumes the ready marker but retains the same actor's turn exactly once.
++  if (!n.terminal && !n.pending_chance && EffectiveType(p, m.from) == "pawn" &&
++      HasAppliedPassive(p, actor, "resolve") && HasColorCardEffect(p, actor, "resolve-ready")) {
++    auto& effects = n.schema.color_effects[actor];
++    effects.erase(std::remove_if(effects.begin(), effects.end(),
++        [](const auto& effect) { return effect.kind == "resolve-ready" || effect.kind == "resolve-credit"; }),
++        effects.end());
++    const std::string source = Task31AppliedCardInstance(p, actor, "resolve");
++    Task31SetColorEffect(n, actor, "resolve-spent", source,
++                         NativeJson{{"appliedPly", static_cast<std::int64_t>(CurrentPly(p))}});
++    n.turn = actor;
++    n.fullmove = p.fullmove;
++    n.ep = -1;
++  }
+   return n;
+ }
+ 
+-std::vector<Move> EnumerateLargePieceMoves(const Position& p, int actor, int from) {
++std::vector<Move> EnumerateGeometry(const Position& p, int actor, int from) {
+   std::vector<Move> moves;
+   const char moving = p.board[from];
+   const std::string id = p.schema.piece_ids[from];
+@@ -12748,7 +12852,9 @@
+       const bool direct_capture = target != '.' && Side(target) != actor;
+       const bool sprint_en_passant_capture = SprintExtendedEnPassantCaptureSquare(geometry, actor, from, to) >= 0;
+       const bool en_passant_capture = target == '.' &&
+-          ((geometry.ep == to && std::abs(to % 8 - from % 8) == 1) || sprint_en_passant_capture);
++          ((geometry.ep == to && (std::abs(to % 8 - from % 8) == 1 ||
++              (HasAppliedPassive(geometry, actor, "long-en-passant") && to % 8 != from % 8))) ||
++           sprint_en_passant_capture);
+       const bool field_promotion = promotion_piece &&
+           HasAppliedPassive(geometry, actor, "field-promotion") && moving_meta != geometry.schema.pieces.end() &&
+           !moving_meta->second.attributes.value("specialPromotionUsed", false) &&
+@@ -14067,7 +14173,9 @@
+   for (int square = 0; square < 64; ++square) {
+     if (p.board[square] == '.' || Side(p.board[square]) != actor ||
+         Task41CardIdentityType(p, square) != identity_type) continue;
+-    if (identity_type == "queen" && CardIsKingRole(p, square)) continue;
++    // V19 transform contracts reject royal identities for both rook- and
++    // queen-sourced transformations (including VIP and active Regency roles).
++    if (CardIsRoyal(p, square) || CardIsKingRole(p, square)) continue;
+     out.push_back(square);
+   }
+   return out;
+@@ -14085,6 +14193,176 @@
+   return out;
+ }
+ 
++std::vector<int> Task46WantedCandidates(const Position& p, int actor) {
++  std::vector<int> out;
++  for (int square = 0; square < 64; ++square) {
++    if (p.board[square] == '.' || Side(p.board[square]) != 1 - actor) continue;
++    const auto it = p.schema.pieces.find(PieceIdAt(p, square));
++    if (it == p.schema.pieces.end() || it->second.attributes.contains("wanted")) continue;
++    if (CardIsRanged(p, square)) out.push_back(square);
++  }
++  return out;
++}
++
++void Task46ApplyWanted(Position& p, const PendingPassiveAcquisition& request, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.' ||
++      Side(p.board[square]) != 1 - request.actor ||
++      !CardIsRanged(p, square))
++    throw std::runtime_error("TASK46_WANTED_TARGET_STALE");
++  auto it = p.schema.pieces.find(PieceIdAt(p, square));
++  if (it == p.schema.pieces.end() || it->second.attributes.contains("wanted"))
++    throw std::runtime_error("TASK46_WANTED_IDENTITY_MISSING_OR_ALREADY_MARKED");
++  auto& piece = it->second;
++  if (std::find(piece.statuses.begin(), piece.statuses.end(), "submerged") == piece.statuses.end())
++    piece.statuses.push_back("submerged");
++  std::sort(piece.statuses.begin(), piece.statuses.end());
++  piece.attributes["submergedBy"] = ColorName(request.actor);
++  if (!request.card_instance_id.empty())
++    piece.attributes["submergedSourceCardInstanceId"] = request.card_instance_id;
++  piece.attributes["wanted"] = NativeJson{{"by", ColorName(request.actor)}};
++}
++
++bool Task46VanguardPawn(const Position& p, int actor, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.' ||
++      Side(p.board[square]) != actor || EffectiveType(p, square) != "pawn") return false;
++  int frontmost = actor == 0 ? 8 : -1;
++  int count_on_front = 0;
++  for (int cell = 0; cell < 64; ++cell) {
++    if (p.board[cell] == '.' || Side(p.board[cell]) != actor || EffectiveType(p, cell) != "pawn") continue;
++    const int row = cell / 8;
++    if ((actor == 0 && row < frontmost) || (actor == 1 && row > frontmost)) {
++      frontmost = row;
++      count_on_front = 1;
++    } else if (row == frontmost) ++count_on_front;
++  }
++  // The V19 September balance requires the frontmost rank to contain exactly
++  // one allied Pawn; other Pawns may remain behind it.
++  return square / 8 == frontmost && count_on_front == 1;
++}
++
++bool Task46SynchronizationAllows(const Position& p, int actor,
++                                 const std::vector<int>& landing_cells) {
++  const int owner = 1 - actor;
++  if (!HasAppliedPassive(p, owner, "synchronization")) return true;
++  int synchronized_color = -1;
++  std::set<std::string> seen;
++  for (int square = 0; square < 64; ++square) {
++    if (p.board[square] == '.' || Side(p.board[square]) != owner) continue;
++    const std::string id = PieceIdAt(p, square);
++    if (id.empty() || !seen.insert(id).second) continue;
++    std::vector<int> cells = IsLargePieceId(p, id) ? LargeFootprint(p, square) : std::vector<int>{square};
++    if (cells.empty()) return true;
++    for (int cell : cells) {
++      const int parity = ((cell / 8) + (cell % 8)) & 1;
++      if (synchronized_color < 0) synchronized_color = parity;
++      else if (synchronized_color != parity) return true;
++    }
++  }
++  if (synchronized_color < 0) return true;
++  for (int cell : landing_cells) {
++    if (cell < 0 || cell >= 64 || (((cell / 8) + (cell % 8)) & 1) != synchronized_color)
++      return false;
++  }
++  return true;
++}
++
++std::vector<int> Task46OfferingRemovalCandidates(const Position& p, int owner) {
++  std::vector<std::pair<int, int>> eligible;
++  std::set<std::string> seen;
++  int best_value = std::numeric_limits<int>::min();
++  for (int square = 0; square < 64; ++square) {
++    if (p.board[square] == '.' || Side(p.board[square]) != 1 - owner) continue;
++    const std::string id = PieceIdAt(p, square);
++    if (id.empty() || !seen.insert(id).second || AnchorSquareForId(p, id) != square ||
++        CardIsRoyal(p, square) || CardIsKingRole(p, square)) continue;
++    const auto meta = p.schema.pieces.find(id);
++    int value = Task22MaterialValue(EffectiveType(p, square));
++    if (meta != p.schema.pieces.end() && meta->second.attributes.value("omegaChesstron", false))
++      value = 99;
++    if (value < 0) continue;
++    if (value > best_value) {
++      best_value = value;
++      eligible.clear();
++    }
++    if (value == best_value) eligible.push_back({square, value});
++  }
++  std::vector<int> out;
++  out.reserve(eligible.size());
++  for (const auto& item : eligible) out.push_back(item.first);
++  return out;
++}
++
++std::vector<int> Task46OfferingSpawnCandidates(const Position& p, int owner) {
++  std::vector<int> out;
++  if (owner < 0 || owner > 1) return out;
++  const int row = owner == 0 ? 7 : 0;
++  for (int col = 0; col < 8; ++col) {
++    const int square = row * 8 + col;
++    const int enemy_d4_row = owner == 0 ? 3 : 4;
++    const int enemy_d4_square = enemy_d4_row * 8 + 3;
++    if (p.board[square] != '.' || (HasColorCardEffect(p, 1 - owner, "d4") && square == enemy_d4_square) ||
++        Task22LargeBodyOccupies(p, square) || HasBlockingInstallation(p, square) || IsCollapsedCell(p, square) ||
++        HasBlackHoleInstallationAt(p, square) || Task40GroundCrownAt(p, square) ||
++        Task40PendingSpawnAt(p, square) || Task40PortalReservedAt(p, square) ||
++        Task26QuantumSquareReserved(p, square) ||
++        InstallationAt(p, square, "portal") || InstallationAt(p, square, "portal-entry") ||
++        InstallationAt(p, square, "portal-exit")) continue;
++    out.push_back(square);
++  }
++  return out;
++}
++
++void Task46PrepareOfferingChance(Position& p) {
++  if (p.terminal || p.pending_chance) return;
++  // Source order is removal selection first, then the due home-rank summons.
++  // The pending record carries the precomputed source deadline across every
++  // intervening chance/response node.
++  for (;;) {
++    auto pending = std::find_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++        [](const auto& effect) { return effect.kind == "offering-removal-pending"; });
++    if (pending == p.schema.global_effects.end()) break;
++    const std::string offering_id = pending->attributes.value("pieceId", std::string());
++    const std::string owner_name = pending->attributes.value("color", std::string());
++    const int owner = owner_name == "white" ? 0 : owner_name == "black" ? 1 : -1;
++    if (offering_id.empty() || owner < 0) throw std::runtime_error("TASK46_OFFERING_PENDING_STATE_INVALID");
++    const auto candidates = Task46OfferingRemovalCandidates(p, owner);
++    if (candidates.empty()) {
++      p.schema.global_effects.erase(pending);
++      continue;
++    }
++    PendingChance chance;
++    chance.kind = "offering-removal";
++    chance.actor = p.turn;
++    chance.piece_id = offering_id;
++    chance.outcomes = candidates;
++    p.pending_chance = std::move(chance);
++    return;
++  }
++  for (;;) {
++    auto due = std::find_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++        [&](const auto& effect) {
++          return effect.kind == "offering-summon" &&
++              effect.attributes.value("color", std::string()) == ColorName(p.turn) &&
++              effect.attributes.value("duePly", std::int64_t{std::numeric_limits<std::int64_t>::max()}) <=
++                  static_cast<std::int64_t>(CurrentPly(p));
++        });
++    if (due == p.schema.global_effects.end()) break;
++    const std::string offering_id = due->attributes.value("pieceId", std::string());
++    const auto candidates = Task46OfferingSpawnCandidates(p, p.turn);
++    if (candidates.empty()) {
++      p.schema.global_effects.erase(due);
++      continue;
++    }
++    PendingChance chance;
++    chance.kind = "offering-summon";
++    chance.actor = p.turn;
++    chance.piece_id = offering_id;
++    chance.outcomes = candidates;
++    p.pending_chance = std::move(chance);
++    return;
++  }
++}
++
+ void Task41ApplyTransform(Position& p, const PendingPassiveAcquisition& request,
+                           int square, const std::string& target_type) {
+   if (square < 0 || square >= 64 || p.board[square] == '.' ||
+@@ -14105,6 +14383,20 @@
+     piece->second.attributes["heraldJumpUnlocked"] = true;
+   } else if (target_type == "hedgehog") {
+     piece->second.attributes["bearRetaliationsRemaining"] = 2;
++  } else if (target_type == "thief") {
++    // V19's Thief transformation grants the hidden and Wanted marks at the
++    // same instant as the identity/type transformation.
++    auto& attrs = piece->second.attributes;
++    auto& statuses = piece->second.statuses;
++    if (std::find(statuses.begin(), statuses.end(), "submerged") == statuses.end())
++      statuses.push_back("submerged");
++    std::sort(statuses.begin(), statuses.end());
++    attrs["submergedBy"] = ColorName(request.actor);
++    if (!request.card_instance_id.empty())
++      attrs["submergedSourceCardInstanceId"] = request.card_instance_id;
++    attrs["wanted"] = NativeJson{{"by", ColorName(request.actor)}};
++    attrs["thiefVisited"] = NativeJson::array();
++    attrs.erase("thiefLastDirection");
+   }
+ }
+ 
+@@ -15162,6 +15454,59 @@
+       p.turn = request.actor;
+       p.pending_chance = std::move(chance);
+       return;
++    } else if (request.card_id == "princess" || request.card_id == "thief" ||
++               request.card_id == "offering") {
++      const std::string source_type = request.card_id == "thief" ? "queen" : "rook";
++      const auto candidates = Task41OwnIdentityCandidates(p, request.actor, source_type);
++      if (candidates.empty()) {
++        if (request.virtual_grant) {
++          Task39RecordCloneSkip(p, request);
++          p.pending_passive_acquisitions.erase(p.pending_passive_acquisitions.begin());
++        } else finish_request();
++        continue;
++      }
++      if (candidates.size() == 1) {
++        Task41ApplyTransform(p, request, candidates.front(), request.card_id);
++        finish_request();
++        continue;
++      }
++      PendingChance chance;
++      chance.kind = "passive-acquisition";
++      chance.actor = request.actor;
++      chance.card_instance_id = request.card_instance_id;
++      chance.outcomes = candidates;
++      p.turn = request.actor;
++      p.pending_chance = std::move(chance);
++      return;
++    } else if (request.card_id == "wanted") {
++      const auto candidates = Task46WantedCandidates(p, request.actor);
++      if (candidates.empty()) {
++        if (request.virtual_grant) {
++          Task39RecordCloneSkip(p, request);
++          p.pending_passive_acquisitions.erase(p.pending_passive_acquisitions.begin());
++        } else finish_request();
++        continue;
++      }
++      if (candidates.size() == 1) {
++        Task46ApplyWanted(p, request, candidates.front());
++        finish_request();
++        continue;
++      }
++      PendingChance chance;
++      chance.kind = "passive-acquisition";
++      chance.actor = request.actor;
++      chance.card_instance_id = request.card_instance_id;
++      chance.outcomes = candidates;
++      p.turn = request.actor;
++      p.pending_chance = std::move(chance);
++      return;
++    } else if (request.card_id == "resolve" || request.card_id == "vanguard" ||
++               request.card_id == "proficiency" || request.card_id == "long-en-passant" ||
++               request.card_id == "synchronization" || request.card_id == "vigilance") {
++      // These passives are live, state-derived movement/capture/turn rules.
++      // The APPLIED inventory/Clone ledger is their sole activation source.
++      finish_request();
++      continue;
+     } else if (request.card_id == "queen-cavalry") {
+       const auto candidates = Task45QueenCavalryCandidates(p, request.actor);
+       if (candidates.empty()) {
+@@ -15327,7 +15672,9 @@
+       "iron-monarch", "knightmate", "last-stand", "london-system", "merchant-guild",
+       "mongolian-gambit", "otherworld", "overwhelm", "pawn-conversion", "queen-afterimage",
+       "queen-cavalry", "queens-gambit", "radical-charge", "rook-lift", "underpromotion",
+-      "white-box", "king-of-the-hill", "siren", "undead", "killer-king"};
++      "white-box", "king-of-the-hill", "siren", "undead", "killer-king",
++      "princess", "resolve", "vanguard", "thief", "proficiency",
++      "long-en-passant", "wanted", "synchronization", "vigilance", "offering"};
+   if (!Task38SupportedAcquisitionProfile(p)) {
+     for (int owner = 0; owner < 2; ++owner)
+       for (const auto& card : p.schema.inventories[owner])
+@@ -16348,6 +16695,15 @@
+       for (const auto& cell : a["cells"])
+         if (!cell.is_number_integer() || cell.get<int>() < 0 || cell.get<int>() >= 64 ||
+             !unique_cells.insert(cell.get<int>()).second) return false;
++    } else if (effect.kind == "offering-removal-pending" || effect.kind == "offering-summon") {
++      const auto& a = effect.attributes;
++      if (a.size() != 3 || !a.contains("pieceId") || !a["pieceId"].is_string() ||
++          a["pieceId"].get<std::string>().empty() || !a.contains("color") ||
++          (a["color"] != "white" && a["color"] != "black") ||
++          !a.contains("duePly") || !a["duePly"].is_number_integer() ||
++          a["duePly"].get<std::int64_t>() < 0) return false;
++      const std::string offering_id = a["pieceId"].get<std::string>();
++      if (p.schema.pieces.contains(offering_id) || AnchorSquareForId(p, offering_id) >= 0) return false;
+     } else if (effect.kind == "pending-recurrence") {
+       if (effect.attributes.size() != 5 || !effect.attributes.contains("pieceId") ||
+           !effect.attributes["pieceId"].is_string() || effect.attributes["pieceId"].get<std::string>().empty() ||
+@@ -16479,7 +16835,7 @@
+       "king-of-the-hill", "geneva-convention", "d4", "synchronization",
+       "assembly", "vigilance", "coronation", "antichess", "iqp-pending", "penta-check",
+       "moving-progress", "exhaustion-progress", "internal-last-movement", "move-replay",
+-      "hallucination", "magic-girl-surge", "resolve-ready", "time-stop", "injury-cleared"};
++      "hallucination", "magic-girl-surge", "resolve-ready", "resolve-spent", "time-stop", "injury-cleared"};
+   for (int owner = 0; owner < 2; ++owner) {
+     if (p.schema.color_effects[owner].size() > 32) return false;
+     for (const auto& effect : p.schema.color_effects[owner]) {
+@@ -16606,6 +16962,8 @@
+       } else if (effect.kind == "resolve-ready") {
+         if (a.size() != 2 || !a.value("active", false) ||
+             !a.contains("appliedPly") || !a["appliedPly"].is_number_integer()) return false;
++      } else if (effect.kind == "resolve-spent") {
++        if (a.size() != 1 || !a.contains("appliedPly") || !a["appliedPly"].is_number_integer()) return false;
+       } else if (effect.kind == "initiative") {
+         // Validated above.
+       } else if (effect.kind == "royal-knight-king") {
+@@ -16655,7 +17013,8 @@
+     const bool task34_chance = chance.kind == "quantum-observation";
+     const bool task38_passive_acquisition = chance.kind == "passive-acquisition";
+     const bool task39_calling_card = chance.kind == "calling-card-followup";
+-    if ((!square_chance && !task21_chance && !task22_chance && !task23_chance && !task24_chance && !task25_chance && !task26_chance && !task27_chance && !task28_chance && !task29_chance && !task31_chance && !task32_chance && !task33_chance && !task34_chance && !task38_passive_acquisition && !task39_calling_card) ||
++    const bool task46_offering = chance.kind == "offering-removal" || chance.kind == "offering-summon";
++    if ((!square_chance && !task21_chance && !task22_chance && !task23_chance && !task24_chance && !task25_chance && !task26_chance && !task27_chance && !task28_chance && !task29_chance && !task31_chance && !task32_chance && !task33_chance && !task34_chance && !task38_passive_acquisition && !task39_calling_card && !task46_offering) ||
+         ((chance.kind != "cleanup-sacrifice" && chance.kind != "chimera-transform" &&
+           chance.kind != "allied-monster-move" && chance.kind != "neutral-monster-move" &&
+           chance.kind != "calling-card-followup") && chance.actor != p.turn) ||
+@@ -16701,6 +17060,12 @@
+       } else if (request.card_id == "siren" || request.card_id == "undead") {
+         const std::string source_type = request.card_id == "siren" ? "rook" : "queen";
+         if (Task41OwnIdentityCandidates(p, request.actor, source_type) != chance.outcomes) return false;
++      } else if (request.card_id == "princess" || request.card_id == "offering" ||
++                 request.card_id == "thief") {
++        const std::string source_type = request.card_id == "thief" ? "queen" : "rook";
++        if (Task41OwnIdentityCandidates(p, request.actor, source_type) != chance.outcomes) return false;
++      } else if (request.card_id == "wanted") {
++        if (Task46WantedCandidates(p, request.actor) != chance.outcomes) return false;
+       } else return false;
+     }
+     if (task39_calling_card) {
+@@ -16709,6 +17074,30 @@
+       if (PassiveBatch01CallingCardFollowupCandidates(p, chance.source_square, chance.piece_id,
+                                                        chance.card_instance_id) != chance.outcomes) return false;
+     }
++    if (task46_offering) {
++      // The Offering identity is intentionally absent after capture.
++      if (chance.actor < 0 || chance.actor > 1 || chance.actor != p.turn ||
++          chance.piece_id.empty() || chance.source_square != -1 ||
++          chance.resume_turn != -1 || chance.resume_fullmove != -1 ||
++          AnchorSquareForId(p, chance.piece_id) >= 0 || p.schema.pieces.contains(chance.piece_id)) return false;
++      const std::string expected_kind = chance.kind == "offering-removal"
++          ? "offering-removal-pending" : "offering-summon";
++      const auto effect = std::find_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++          [&](const auto& item) { return item.kind == expected_kind &&
++              item.attributes.value("pieceId", std::string()) == chance.piece_id; });
++      if (effect == p.schema.global_effects.end()) return false;
++      const std::string owner_name = effect->attributes.value("color", std::string());
++      const int owner = owner_name == "white" ? 0 : owner_name == "black" ? 1 : -1;
++      if (owner < 0) return false;
++      if (chance.kind == "offering-removal") {
++        if (Task46OfferingRemovalCandidates(p, owner) != chance.outcomes) return false;
++      } else {
++        if (owner != chance.actor ||
++            effect->attributes.value("duePly", std::int64_t{std::numeric_limits<std::int64_t>::max()}) >
++                static_cast<std::int64_t>(CurrentPly(p)) ||
++            Task46OfferingSpawnCandidates(p, owner) != chance.outcomes) return false;
++      }
++    }
+     if (!chance.outcome_probabilities.empty()) {
+       if (chance.outcome_probabilities.size() != chance.outcomes.size()) return false;
+       double total_probability = 0.0;
+@@ -19952,7 +20341,64 @@
+         if (raw_outcome < 0 || raw_outcome >= 64) throw std::runtime_error("STALE_SQUARE_CHANCE_OUTCOME");
+       }
+ 
+-      if (chance.kind == "passive-acquisition") {
++      if (chance.kind == "offering-removal") {
++        const auto pending = std::find_if(next.schema.global_effects.begin(), next.schema.global_effects.end(),
++            [&](const auto& effect) { return effect.kind == "offering-removal-pending" &&
++                effect.attributes.value("pieceId", std::string()) == chance.piece_id; });
++        if (pending == next.schema.global_effects.end() || raw_outcome < 0 || raw_outcome >= 64 ||
++            Task46OfferingRemovalCandidates(next, pending->attributes.value("color", std::string()) == "white" ? 0 : 1) != chance.outcomes ||
++            std::find(chance.outcomes.begin(), chance.outcomes.end(), raw_outcome) == chance.outcomes.end())
++          throw std::runtime_error("TASK46_OFFERING_REMOVAL_STALE");
++        const NativeJson scheduled_attributes = pending->attributes;
++        const std::string victim_id = PieceIdAt(next, raw_outcome);
++        if (victim_id.empty() || AnchorSquareForId(next, victim_id) != raw_outcome ||
++            CardIsRoyal(next, raw_outcome) || CardIsKingRole(next, raw_outcome))
++          throw std::runtime_error("TASK46_OFFERING_REMOVAL_TARGET_STALE");
++        // V19 resolves the Offering victim through the common identity-removal
++        // path. It is an automatic removal, not a direct capture, but other
++        // source-defined removal reactions (Resolve, Vigilance, another
++        // Offering, Recurrence, and similar hooks) must still observe it.
++        const Position before_victim_removal = next;
++        NativeRemovalEvent victim_event = Task31SnapshotRemoval(
++            before_victim_removal, victim_id, raw_outcome,
++            NativeRemovalCause::kOtherAutomatic, false);
++        RemovePieceById(next, victim_id);
++        victim_event.identity_removed = !next.schema.pieces.contains(victim_id);
++        victim_event.capturer = chance.actor;
++        if (victim_event.identity_removed)
++          Task31DispatchRemovalEvents(next, before_victim_removal,
++                                      std::vector<NativeRemovalEvent>{victim_event});
++        next.schema.global_effects.erase(std::remove_if(next.schema.global_effects.begin(), next.schema.global_effects.end(),
++            [&](const auto& effect) { return effect.kind == "offering-removal-pending" &&
++                effect.attributes.value("pieceId", std::string()) == chance.piece_id; }), next.schema.global_effects.end());
++        augment_chess_v19_native_schema::EffectInstance summon;
++        summon.effect_id = V19DerivedOpaqueId("fx1_", chance.piece_id,
++            CurrentPly(next) * 128 + 461);
++        summon.kind = "offering-summon";
++        summon.stacks = 1;
++        summon.attributes = scheduled_attributes;
++        next.schema.global_effects.push_back(std::move(summon));
++        next.pending_chance.reset();
++      } else if (chance.kind == "offering-summon") {
++        const auto due = std::find_if(next.schema.global_effects.begin(), next.schema.global_effects.end(),
++            [&](const auto& effect) { return effect.kind == "offering-summon" &&
++                effect.attributes.value("pieceId", std::string()) == chance.piece_id; });
++        if (due == next.schema.global_effects.end() || due->attributes.value("color", std::string()) != ColorName(chance.actor) ||
++            due->attributes.value("duePly", std::int64_t{std::numeric_limits<std::int64_t>::max()}) >
++                static_cast<std::int64_t>(CurrentPly(next)) ||
++            Task46OfferingSpawnCandidates(next, chance.actor) != chance.outcomes ||
++            std::find(chance.outcomes.begin(), chance.outcomes.end(), raw_outcome) == chance.outcomes.end())
++          throw std::runtime_error("TASK46_OFFERING_SUMMON_STALE");
++        const std::string offering_id = chance.piece_id;
++        next.schema.global_effects.erase(std::remove_if(next.schema.global_effects.begin(), next.schema.global_effects.end(),
++            [&](const auto& effect) { return effect.kind == "offering-summon" &&
++                effect.attributes.value("pieceId", std::string()) == offering_id; }), next.schema.global_effects.end());
++        std::uint64_t ordinal = CurrentPly(next) * 128 + 462;
++        Task38SpawnPiece(next, chance.actor, raw_outcome, "queen", std::string("amazon"), false,
++            offering_id, ordinal,
++            NativeJson{{"freshNoCaptureUntilPly", static_cast<std::int64_t>(CurrentPly(next) + 1)}});
++        next.pending_chance.reset();
++      } else if (chance.kind == "passive-acquisition") {
+         if (next.pending_passive_acquisitions.empty() || chance.actor < 0 || chance.actor > 1 ||
+             chance.outcomes.empty())
+           throw std::runtime_error("TASK39_PASSIVE_ACQUISITION_CHANCE_INVALID");
+@@ -19999,8 +20445,12 @@
+           Task41ApplyHoldout(next, request, raw_outcome);
+         } else if (request.card_id == "otherworld") {
+           Task44ApplyOtherworldOuter(next, request, raw_outcome);
+-        } else if (request.card_id == "siren" || request.card_id == "undead") {
++        } else if (request.card_id == "siren" || request.card_id == "undead" ||
++                   request.card_id == "princess" || request.card_id == "offering" ||
++                   request.card_id == "thief") {
+           Task41ApplyTransform(next, request, raw_outcome, request.card_id);
++        } else if (request.card_id == "wanted") {
++          Task46ApplyWanted(next, request, raw_outcome);
+         } else {
+           Task38TransformRandomTarget(next, request, raw_outcome);
+         }
+@@ -21603,6 +22053,7 @@
+ 
+  private:
+   void RefreshMoves() {
++    if (!pos_.terminal && !pos_.pending_chance) Task46PrepareOfferingChance(pos_);
+     if (pos_.pending_chance) {
+       moves_.clear();
+       card_actions_.clear();

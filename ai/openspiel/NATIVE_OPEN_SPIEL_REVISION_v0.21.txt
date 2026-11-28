@@ -1,0 +1,9 @@
+AugmentChess Native OpenSpiel implementation revision v0.21
+Task: NATIVE-CARDS-27
+Base: v0.20 / NATIVE-CARDS-26
+Cards: suicide-bomber, traitor, transcendence, trojan-horse, trolley, twins, ultimatum, vanish, vortex, winter-kingdom
+Registered handlers: 143
+Unique action tokens: 144 (includes synthetic trolley-response)
+Next batch: NATIVE-CARDS-28 (witch-trial, zugzwang, loyalist, parry, fleeting-dream, empty-lunchbox, platform, siege-ram, suspicious-potion, magic-girl)
+Model tensor (source-derived): 33777
+Validation: source-static and archive checks only; C++ build/runtime/oracle/differential/regression/Deep CFR not run.

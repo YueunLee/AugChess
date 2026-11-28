@@ -1,0 +1,5 @@
+Native OpenSpiel checkpoint v0.57 — Task59 / ACTIVE batch 12.
+Based on v0.56. Focused Native implementation and runtime regressions for Witch Trial, Zugzwang, Loyalist, Parry, Fleeting Dream, Empty Lunchbox, Platform, Siege Ram, Suspicious Potion and Magic Girl.
+Validation: Task59 13/13; full pytest 321/321 (98 PASSIVE acquisition + 62 PASSIVE source/completeness + 161 ACTIVE); eight direct Native runners 8/8; Clang 17/C++20 build and environment preflight PASS; offline wheelhouse SHA-256 3/3.
+The test runner now includes Task59 and separates ACTIVE suites into bounded groups. The aggregate wrapper invocation did not complete within the available execution window; test groups/chunks were fully run independently.
+Task48–Task59 concentrated ACTIVE implementation: 120/120. Focused ACTIVE implementation queue remaining: 12.

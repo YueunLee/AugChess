@@ -1,0 +1,33 @@
+Task58 / v0.56 — build and regression record
+Base checkpoint: v0.55 / Task57
+
+Toolchain / environment
+- CPython 3.13.5
+- pytest 9.0.2
+- OpenSpiel / pyspiel 2.0.2
+- Clang 17, C++20, -O0
+- Native environment preflight: PASS
+- Offline wheelhouse SHA-256: 3/3 PASS
+
+Build
+- Clang 17 / C++20 Native build: PASS
+- Two pre-existing Task27 dangling-else warnings remain.
+
+Focused Task58
+- test_native_active_cards_task58.py: 12 passed.
+- Trolley fixture: five valid left-bundle chance outcomes, each probability 0.2.
+- Task57 + Task58 focused combined run: 25 passed (prior verification).
+
+Full pytest regression (independent completed processes/chunks)
+- PASSIVE acquisition: 98 passed.
+- PASSIVE source/completeness: 62 passed.
+- ACTIVE earlier chunk (batch37, Task48–Task52): 75 passed.
+- ACTIVE later chunk (Task53–Task58): 73 passed.
+- ACTIVE total: 148 passed.
+- Overall: 308 passed, 0 failed.
+
+Dedicated direct Native runners: 8/8 PASS.
+Wheelhouse checks: 3/3 PASS.
+
+Execution caveat
+The all-in-one tools/run_native_tests.sh invocation exceeded the available 120-second combined command limit while entering the ACTIVE group. No end-to-end wrapper PASS is claimed. Each complete pytest group/chunk was run separately and passed. The project retains 32 legacy pytest return-value warnings.

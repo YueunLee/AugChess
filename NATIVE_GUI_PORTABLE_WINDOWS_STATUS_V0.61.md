@@ -1,0 +1,51 @@
+# Native OpenSpiel GUI — Windows Portable Packaging Status v0.61
+
+## Summary
+
+The v0.60 GUI now has a Windows x64 portable-desktop packaging track. Its end-user target is a single `AugmentChess-Native-Portable.exe`: double-click opens the GUI in an embedded Chromium desktop window, while a bundled backend process handles every move/card/chance transition through the Native OpenSpiel Game/State implementation.
+
+The Windows packaging path does not use Linux, WSL2, Docker, a remote Linux server, or an externally installed browser at runtime. The backend binds only to `127.0.0.1`; that loopback HTTP API is an internal implementation detail started and stopped by the desktop app.
+
+## Windows runtime architecture
+
+The Linux v0.60 runtime uses `libaugment_chess_v19_native_large_effects_dev.so` loaded into the Linux `pyspiel.so` process with `ctypes.CDLL(..., RTLD_GLOBAL)`. This plugin-loading strategy is not used on Windows.
+
+For Windows, the build script obtains OpenSpiel 2.0.2 source and inserts `augment_chess_v19_native_pieces.cc` into the upstream `pyspiel` CMake target. Therefore, the Native `REGISTER_SPIEL_GAME` static initializer and OpenSpiel game registry are compiled into the same `pyspiel.pyd` module. The Windows loader checks `pyspiel.registered_names()` and does not attempt to load an ELF shared object.
+
+The backend is frozen with PyInstaller. Electron packages that backend, local GUI files, artwork, and catalog data into a portable single-file executable. The Electron shell selects a loopback port, starts the backend hidden, waits for `/api/health`, opens a desktop window, and terminates the backend when the application exits.
+
+## Files added
+
+- `windows/build_windows_portable.ps1` — reproducible Windows build, CMake integration, Native smoke, PyInstaller packaging, backend HTTP smoke and Electron packaging.
+- `windows/requirements-portable.txt` — pinned Python build/runtime dependencies.
+- `windows/desktop-shell/main.cjs` — embedded desktop window and backend lifecycle manager.
+- `windows/desktop-shell/package.json` — portable Electron target configuration.
+- `.github/workflows/build-windows-portable.yml` — Windows 2022 CI build and artifact upload.
+- `windows/PORTABLE_WINDOWS.md` — build instructions and runtime contract.
+- `tests/windows-portable-packaging.test.js` — static packaging-contract tests.
+
+## Verification in this authoring environment
+
+- Existing Node regression suite: 201/201 PASS.
+- Windows packaging contract tests: 4/4 PASS.
+- Combined Node test suite: **205/205 PASS**.
+- `node --check windows/desktop-shell/main.cjs`: PASS.
+- Electron package JSON parse: PASS.
+- Python syntax compilation for the Windows-aware Native loader and GUI server: PASS.
+
+## Not yet verified / artifact status
+
+**This source checkpoint does not contain the final Windows `.exe`.** The available authoring host is Linux and has no Windows kernel, MSVC toolchain, or Windows runtime. The following steps have not yet run here:
+
+1. OpenSpiel 2.0.2 + Native C++ compilation to Windows `pyspiel.pyd`.
+2. PyInstaller freezing on Windows.
+3. Frozen backend HTTP smoke on Windows.
+4. Electron portable packaging and actual Windows GUI launch.
+
+The build script and workflow perform the first three checks before generating/uploading the portable executable. The resulting binary still needs a first-launch check on Windows 10/11 x64. OpenSpiel's own documentation currently describes Windows support as experimental, so this platform validation is material rather than optional.
+
+## Build-time vs end-user requirements
+
+Build-time requirements apply only to the machine/CI runner producing the executable: Windows x64, Visual Studio 2022 C++ tools, Git, CMake, CPython 3.13 x64, Node.js 22 and npm. These are not intended to be required on the end-user computer.
+
+End-user target: Windows 10/11 x64 and one downloaded portable `.exe`. Electron carries Chromium; PyInstaller carries the Python runtime and Python/native dependencies. No manual Python environment, Node installation, terminal command, WSL2, Linux server, or manually started HTTP server is required at runtime.

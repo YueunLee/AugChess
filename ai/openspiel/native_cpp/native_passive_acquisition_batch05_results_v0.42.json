@@ -1,0 +1,71 @@
+{
+  "revision": "v0.42",
+  "task": "Task44 / NATIVE-PASSIVE-IMPLEMENTATION-01",
+  "base_revision": "v0.41 / Task43",
+  "cards": [
+    "iron-monarch",
+    "knightmate",
+    "last-stand",
+    "london-system",
+    "merchant-guild",
+    "mongolian-gambit",
+    "otherworld",
+    "overwhelm",
+    "pawn-conversion",
+    "queen-afterimage"
+  ],
+  "source": {
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "implementation": {
+    "iron-monarch": "King-role captures of Pawn-family pieces retain a forced follow-up move through ordinary and deferred chance-resolution paths.",
+    "knightmate": "Native ON_ACQUIRE identity transformation for King-role and allied Knights, including persistent carry-over of existing Horse Riding king-knight capability.",
+    "last-stand": "Converts allied Pawns to Fanatics while preserving identity, square and moved state.",
+    "london-system": "Rebuilds the V19 London formation with exact starting squares, identities and moved metadata.",
+    "merchant-guild": "King-to-Merchant conversion, Native income accounting and generated merchant purchase actions.",
+    "mongolian-gambit": "Converts non-v8Royal allies while preserving V19 royal exceptions; normalizes Colossus identity and handles intact/fractured Big Rook/Bishop footprints.",
+    "otherworld": "Uniform Native chance over eligible allied Pawn victims; records a 28-ply return and restores the original identity as Wizard on its original square.",
+    "overwhelm": "Integrates source-profile enemy minor-piece capture restriction into Native move legality.",
+    "pawn-conversion": "Applies Berolina Pawn geometry to allied Pawns through Native movement overrides.",
+    "queen-afterimage": "Queen capturing an enemy Queen creates a new Queen at the moving Queen's pre-capture square."
+  },
+  "runtime": {
+    "clang_cxx20_o0_build": "PASS_ZERO_ERRORS_TWO_PREEXISTING_TASK27_DANGLING_ELSE_WARNINGS",
+    "task44_focused_tests": "PASS_17_OF_17",
+    "task38_to_task44_combined_tests": "PASS_104_OF_104",
+    "passive_95_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_cards": "PASS"
+  },
+  "passive_status": {
+    "enabled": 95,
+    "implemented": 70,
+    "remaining": 25,
+    "legacy_hook_reviews_complete": "20/20",
+    "formerly_hookless_remaining": 25,
+    "active_implementation": "PAUSED_UNTIL_ALL_95_PASSIVES_COMPLETE"
+  },
+  "next_task": {
+    "task": "Task45 / NATIVE-PASSIVE-IMPLEMENTATION-02",
+    "card_ids": [
+      "queen-cavalry",
+      "queens-gambit",
+      "radical-charge",
+      "rook-lift",
+      "underpromotion",
+      "white-box",
+      "king-of-the-hill",
+      "siren",
+      "undead",
+      "killer-king"
+    ]
+  },
+  "validation_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream replay remains intentionally out of scope.",
+    "Focused tests do not enumerate every profile, board topology, card combination, or environmental-event ordering."
+  ]
+}

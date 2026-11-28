@@ -1,0 +1,61 @@
+Task53 / Native OpenSpiel v0.51 — build and regression record
+Date: 2026-11-27
+Base: v0.50 / Task52
+
+Environment
+-----------
+Command:
+  TEST_PYTHON=/opt/pyvenv/bin/python3.13 CXX=/usr/local/swift/usr/bin/clang++ \
+  AUGCHESS_CXXFLAGS=-O0 bash tools/run_native_tests.sh test_native_active_cards_task53.py
+
+Environment preflight: PASS
+Python: CPython 3.13.5
+OpenSpiel: 2.0.2
+pytest: 9.0.2
+Compiler: Clang 17, C++20
+Native shared object: libaugment_chess_v19_native_large_effects_dev.so
+Build: PASS
+Compiler warnings: 2 pre-existing dangling-else warnings in Task27 Reversal/Solidarity cleanup code.
+
+Task53 focused regression
+-------------------------
+Command:
+  TEST_PYTHON=/opt/pyvenv/bin/python3.13 CXX=/usr/local/swift/usr/bin/clang++ \
+  AUGCHESS_CXXFLAGS=-O0 bash tools/run_native_tests.sh test_native_active_cards_task53.py
+Result: 12 passed.
+
+Full pytest regression (19 modules; grouped execution)
+-----------------------------------------------------
+Group 1 (Passive acquisition batches 01–06): 98 passed.
+Group 2 (Task46/47 source contract, Passive 95, Passive completeness): 62 passed.
+Group 3 (ACTIVE aggregate + Task48–Task53): 87 passed.
+Total: 247 passed, 0 failed.
+Existing pytest return-value warnings were emitted by legacy tests; no failures.
+
+Dedicated direct regression runners
+-----------------------------------
+1. test_native_knight_transform_cards.py: PASS
+2. test_native_grouped_piece_cards.py: PASS
+3. test_native_active_transformations_completion.py: PASS
+4. smoke_task31_evasion.py: PASS
+5. smoke_task32_dynamic_movement.py: PASS
+6. smoke_task33_resurrection_promotion.py: PASS
+7. smoke_task34_multiposition.py: PASS
+8. smoke_task35_chance_semantics.py: PASS
+Total: 8/8 PASS.
+
+Offline environment bundle
+--------------------------
+wheelhouse/WHEELHOUSE_SHA256SUMS: 3/3 PASS
+- dm-tree 0.1.10
+- ml_collections 1.1.0
+- OpenSpiel 2.0.2
+
+Packaging
+---------
+The v0.51 archive excludes the ephemeral .venv-native directory, compiled shared objects, Python bytecode, __pycache__, pytest cache, and reconstruction scratch folders. The offline wheelhouse and environment/bootstrap scripts are retained.
+ZIP CRC test, archived file count and core-file SHA-256 are checked after archive creation.
+
+Scope note
+----------
+Full V19 differential certification and exact V19 PRNG seed/state/word-stream replay remain separate tasks.

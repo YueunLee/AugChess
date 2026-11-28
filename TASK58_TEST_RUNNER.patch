@@ -1,0 +1,10 @@
+--- a/tools/run_native_tests.sh
++++ b/tools/run_native_tests.sh
+@@ -73,6 +73,7 @@
+   test_native_active_cards_task55.py
+   test_native_active_cards_task56.py
+   test_native_active_cards_task57.py
++  test_native_active_cards_task58.py
+ )
+ run_pytest_group() {
+   local label="$1"

@@ -1,0 +1,15 @@
+Native Augment Chess OpenSpiel checkpoint v0.49 — Task51.
+Base checkpoint: v0.48 / Task50.
+V19 source: src/engine-v19-source.js (SHA-256 a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61).
+V19 catalog: src/data/card-catalog-v19.json (SHA-256 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f).
+Task51 ACTIVE batch 04 implemented/reviewed: Alekhine Machine Gun, Baby Bear, Black Hole, Cool Guy, Prophecy, Exile, Feudal Contract, Frenzy, Grasshopper, Highway.
+Task50 ACTIVE batch 03 remains implemented: En Passant Bang, Bombardment, Blockade, Metal, Bishop Infiltration, Snipe, Overtake, Symmetry, Relay, Switcheroo.
+Task49 ACTIVE batch 02 remains implemented; Task48 ACTIVE batch 01 remains implemented.
+PASSIVE: 95/95 enabled cards implemented; White Box supports all 90 source-defined candidates.
+ACTIVE: Tasks48–51 each completed/reviewed 10/10; other enabled ACTIVE cards are not claimed complete.
+Environment: supplied OpenSpiel 2.0.2, dm-tree 0.1.10 and ml_collections 1.1.0 wheels retained in offline wheelhouse with SHA-256 pins; NumPy, pytest and C++20 compiler remain external preflight requirements.
+Build: Clang 17 / C++20 / -O0 PASS, zero errors, two pre-existing Task27 dangling-else warnings.
+Tests: Task51 focused 11/11 PASS; 17 pytest modules 221/221 PASS in three groups (32 legacy return-value warnings); eight dedicated aggregate runners pass individually; environment preflight and wheelhouse hashes pass.
+Runner: tools/run_native_tests.sh includes test_native_active_cards_task51.py. A single wrapper run hit the 120-second execution limit during combined pytest; the full module set and all eight direct runners were then run separately and passed.
+Limitations: exhaustive V19-vs-Native differential certification and exact seeded V19 PRNG stream parity remain out of scope.
+Next: continue with the next 10 enabled, eligible ACTIVE cards from the fixed V19 catalog and current Native action registry; keep the six AI exclusions unchanged.

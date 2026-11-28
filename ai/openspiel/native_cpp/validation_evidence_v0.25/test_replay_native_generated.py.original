@@ -1,0 +1,25 @@
+import json,ctypes,pathlib,pyspiel
+P=pathlib.Path('/mnt/data/native_rework'); project=P/'src/AugmentChess_Local'
+lib=project/'ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so'; ctypes.CDLL(str(lib),mode=ctypes.RTLD_GLOBAL)
+x=json.load(open(P/'replay_oracle.json'))
+b=x['initial']
+g=pyspiel.load_game('augment_chess_v19_native_large_effects_dev',{'fen':b['fen'],'piece_specs':'[]','authority_state_json':json.dumps(b['authority'],separators=(',',':'))})
+s=g.new_initial_state()
+def find(prefix):
+ a=[(i,s.action_to_string(i)) for i in s.legal_actions() if prefix in s.action_to_string(i)]
+ print('match',prefix,a[:6])
+ if not a: raise Exception(f'no action {prefix}')
+ return a[0][0]
+print('initial',s.to_string(),s.current_player(),len(s.legal_actions()))
+s.apply_action(find('e2e4'))
+print('after white move',s.to_string(),s.current_player(),len(s.legal_actions()))
+s.apply_action(find('e7e5'))
+print('after black move',s.to_string(),s.current_player(),len(s.legal_actions()))
+ra=[(i,s.action_to_string(i)) for i in s.legal_actions() if 'card_action:replay:' in s.action_to_string(i)]
+print('native-generated Replay action',ra)
+if len(ra)!=1: raise SystemExit('Replay action not generated from native movement history')
+s.apply_action(ra[0][0])
+print('after Replay',s.to_string())
+print('expected',x['afterReplay']['fen'])
+if s.to_string()!=x['afterReplay']['fen']: raise SystemExit('Replay FEN mismatch')
+print('PASS native-generated Replay -> V19 outcome')

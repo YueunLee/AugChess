@@ -1,0 +1,870 @@
+--- a/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
++++ b/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+@@ -432,6 +432,7 @@
+ bool Task48KingAugmentRole(const Position& p, int square);
+ bool CardIsDesperadoRoyalTarget(const Position& p, int square);
+ bool Task22LargeBodyOccupies(const Position& p, int square);
++bool Task21GroundCrownAt(const Position& p, int square);
+ bool Task49ConscriptionPlacementSquareOpen(const Position& p, int actor, int square);
+ bool Task50BlockadePlacementSquareOpen(const Position& p, int actor, int square);
+ std::string EffectiveType(const Position& p, int square);
+@@ -1419,9 +1420,11 @@
+   if (enemy) {
+     static const std::set<std::string> keys = {
+       "grudge", "metalized", "metalCooldown", "shielded", "protected", "lastResistance",
+-      "sacrificeProtection", "lastResistanceBy", "lastResistanceRemaining", "lastResistancePrior",
++      "sacrificeProtection", "sacrificeProtectionBy", "sacrificeProtectionAppliedPly",
++      "lastResistanceBy", "lastResistanceRemaining", "lastResistancePrior",
+       "sacrificeProtectionRemaining", "sacrificeProtectionPriorShielded", "coronationProtection",
+-      "coronationPreviousProtected", "queensGambitProtection", "queensGambitPreviousProtection",
++      "coronationPreviousProtected", "coronationProtectionColor", "coronationProtectionAppliedPly",
++      "queensGambitProtection", "queensGambitPreviousProtection",
+       "queensGambitFixedCol", "queensGambitRandomCol", "hiddenFrom", "evasion", "submerged",
+       "submergedBy", "ghost", "poisonedPawn", "explosive", "chimera", "chameleon",
+       "basicTraining", "trojanHorse", "potionBasicTraining", "holdoutPromotion", "holdoutBy",
+@@ -1444,7 +1447,7 @@
+       "callingCardBy", "spyOwner", "poisonStunTurns", "poisonStunColor",
+       "poisonStunRemaining", "poisonStunSourceCardInstanceId", "potionManner",
+       "potionSaturation", "emptyLunchboxBy", "emptyLunchboxTargetColor",
+-      "emptyLunchboxTurnsTaken", "emptyLunchboxDuePly"};
++      "emptyLunchboxRemaining", "emptyLunchboxTurnsTaken", "emptyLunchboxTickColor", "emptyLunchboxDuePly"};
+     for (const auto& key : keys) if (Task24InsightAttributeActive(a, key)) return true;
+     if (std::find(piece.statuses.begin(), piece.statuses.end(), "promotion-rush") != piece.statuses.end() &&
+         !a.value("promotionRushCaptureCleared", false)) return true;
+@@ -2746,30 +2749,321 @@
+ 
+ // Task 28/29 use the same validated per-card global-effect envelope as Task 27.
+ // The source-defined card IDs are still checked against the pinned catalog.
++namespace {
++bool Task28PinnedMerchantRemake(const Position& p) {
++  return p.schema.catalog_hash == "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY";
++}
++
++int Task28November03Version(const Position& p) {
++  int version = 0;
++  for (const auto& effect : p.schema.global_effects)
++    if (effect.kind == "november03-rules")
++      version = std::max(version, effect.attributes.value("version", 0));
++  return version;
++}
++
++bool Task28HasLegalZugzwangKingMove(const Position& p, int actor) {
++  static const std::set<std::string> excluded = {
++      "switcheroo", "switcheroo-swap", "colossus-attack", "shotgun-blast",
++      "shotgun-snipe", "merchant-buy", "set-log-direction", "dragon-swap",
++      "substitution-swap"};
++  for (const auto& move : EnumerateGeometry(p, actor)) {
++    if (move.from < 0 || move.from >= 64 || !CardIsKingRole(p, move.from)) continue;
++    if (move.castle || move.en_passant || excluded.count(move.special_move)) continue;
++    if (move.special_move == "rook-lift-skip" || move.special_move == "loyalist") continue;
++    return true;
++  }
++  return false;
++}
++
++std::vector<int> Task28PlatformCandidates(const Position& p) {
++  std::vector<int> squares;
++  for (int sq = 0; sq < 64; ++sq) {
++    if (!IsCellEmptyForMovement(p, sq) || HasBlockingInstallation(p, sq) ||
++        HasBlackHoleInstallationAt(p, sq) || IsCollapsedCell(p, sq) ||
++        Task21GroundCrownAt(p, sq) || Task22LargeBodyOccupies(p, sq)) continue;
++    bool portal_reserved = false;
++    for (const auto& trigger : p.schema.pending_triggers) {
++      if (trigger.kind != "portal-installation" || !trigger.payload.is_object()) continue;
++      const auto cells = trigger.payload.find("cells");
++      if (cells != trigger.payload.end() && cells->is_array() &&
++          std::find(cells->begin(), cells->end(), Square(sq)) != cells->end()) {
++        portal_reserved = true;
++        break;
++      }
++    }
++    if (!portal_reserved) squares.push_back(sq);
++  }
++  return squares;
++}
++
++std::vector<std::string> Task28SuspiciousPotionEffects(const Position& p, int square) {
++  if (square < 0 || square >= 64 || p.board[square] == '.') return {};
++  const std::string type = EffectiveType(p, square);
++  const bool is_king = CardIsRoyal(p, square) || CardIsKingRole(p, square);
++  const bool is_pawn = type == "pawn";
++  const bool is_ranged = CardIsRanged(p, square);
++  const bool large = IsLargePieceId(p, PieceIdAt(p, square));
++  const bool current_profile = Task28PinnedMerchantRemake(p);
++  const int version = Task28November03Version(p);
++  const bool large_effects = version >= 8;
++  const bool current_random_content = version >= 19;
++  const bool random_pool_audit = current_profile || version >= 18;
++  const bool barrier_immune = current_profile && type == "barrier";
++  static const std::vector<std::string> all = {
++      "sacrificeProtection", "lastResistance", "coronationProtection", "shield",
++      "evasion", "parry", "basicTraining", "stealth", "loyalist", "ghost",
++      "chameleon", "submerge", "freeze", "chimera", "witchTrial", "stake",
++      "callingCard", "emptyLunchbox", "poisonStun", "disarm", "mannerNoCapture",
++      "saturationNoCapture", "explosive", "poisonedPawn", "queensGambitProtection",
++      "trojanHorse", "severance", "inertia", "outpostProtection", "nullification",
++      "recurrence", "grapplerBound", "grudge", "counterattackReady", "frontline",
++      "permanentProtection", "wanted", "metalized"};
++  static const std::set<std::string> random_audit_only = {
++      "grudge", "counterattackReady", "frontline", "permanentProtection", "wanted", "metalized"};
++  static const std::set<std::string> large_forbidden = {
++      "chameleon", "loyalist", "trojanHorse", "chimera"};
++  static const std::set<std::string> barrier_protection = {
++      "sacrificeProtection", "lastResistance", "coronationProtection", "shield",
++      "queensGambitProtection", "outpostProtection", "permanentProtection"};
++  std::vector<std::string> result;
++  for (const auto& effect : all) {
++    if (large && (!large_effects || large_forbidden.count(effect))) continue;
++    if (effect == "shield" && (current_random_content || current_profile)) continue;
++    if (random_audit_only.count(effect) && !random_pool_audit) continue;
++    if (effect == "grudge" && (is_king || !std::set<std::string>{"knight", "bishop", "rook", "queen"}.count(type))) continue;
++    if (barrier_immune && barrier_protection.count(effect)) continue;
++    if (is_king && (effect == "basicTraining" || effect == "loyalist" || effect == "chameleon" ||
++                    effect == "chimera" || effect == "witchTrial" || effect == "callingCard" ||
++                    effect == "emptyLunchbox" || effect == "recurrence" || effect == "wanted" ||
++                    effect == "trojanHorse" || effect == "explosive" || effect == "poisonedPawn" ||
++                    effect == "queensGambitProtection" || effect == "counterattackReady")) continue;
++    if (is_pawn && (effect == "basicTraining" || effect == "explosive" || effect == "poisonedPawn" ||
++                    effect == "queensGambitProtection" || effect == "counterattackReady")) continue;
++    if (effect == "lastResistance" && !is_king) continue;
++    if (effect == "sacrificeProtection" && is_king) continue;
++    if (effect == "trojanHorse" && type != "knight") continue;
++    if (effect == "frontline" && type != "rook") continue;
++    if (effect == "metalized" && (!is_ranged || is_king)) continue;
++    if ((effect == "severance" || effect == "inertia") && !is_ranged) continue;
++    if (effect == "counterattackReady" && type != "pawn") continue;
++    if (effect == "explosive" && type != "pawn") continue;
++    if (effect == "poisonedPawn" && type != "pawn") continue;
++    if (effect == "queensGambitProtection" && type != "pawn") continue;
++    if (effect == "grapplerBound" && !current_profile) continue;
++    // The current pinned catalog uses the post-September-27 copy pool and the
++    // modern random pool; no legacy-only filters are active here.
++    result.push_back(effect);
++  }
++  return result;
++}
++
++void Task28AddStatus(augment_chess_v19_native_schema::PieceInstance& piece,
++                     const std::string& status) {
++  if (std::find(piece.statuses.begin(), piece.statuses.end(), status) == piece.statuses.end())
++    piece.statuses.push_back(status);
++}
++
++bool Task28LunchboxAdjacentToKing(const Position& p, const std::string& id, int owner) {
++  const int anchor = AnchorSquareForId(p, id);
++  if (anchor < 0) return false;
++  std::vector<int> cells = IsLargePieceId(p, id) ? LargeFootprint(p, anchor) : std::vector<int>{anchor};
++  for (int king = 0; king < 64; ++king) {
++    if (p.board[king] == '.' || Side(p.board[king]) != owner || !CardIsKingRole(p, king)) continue;
++    for (int cell : cells)
++      if (cell >= 0 && cell < 64 && std::max(std::abs(cell / 8 - king / 8),
++                                              std::abs(cell % 8 - king % 8)) <= 1) return true;
++  }
++  return false;
++}
++
++void Task28ApplyPotionOutcome(Position& p, const PendingChance& chance, int outcome) {
++  if (outcome < 0 || outcome >= static_cast<int>(chance.type_outcomes.size()) || chance.piece_id.empty())
++    throw std::runtime_error("SUSPICIOUS_POTION_OUTCOME_STALE");
++  const int square = AnchorSquareForId(p, chance.piece_id);
++  if (square < 0 || square != chance.source_square) throw std::runtime_error("SUSPICIOUS_POTION_TARGET_STALE");
++  auto it = p.schema.pieces.find(chance.piece_id);
++  if (it == p.schema.pieces.end()) throw std::runtime_error("SUSPICIOUS_POTION_TARGET_MISSING");
++  auto& piece = it->second;
++  auto& a = piece.attributes;
++  const std::string effect = chance.type_outcomes[static_cast<std::size_t>(outcome)];
++  const std::string target_color = piece.color;
++  const std::string caster_color = ColorName(chance.actor);
++  const bool prior_protected = a.value("protected", false);
++  const bool prior_shielded = a.value("shielded", false) ||
++      std::find(piece.statuses.begin(), piece.statuses.end(), "shielded") != piece.statuses.end();
++  auto status = [&](const std::string& value) { Task28AddStatus(piece, value); };
++  auto record = [&]() {
++    if (!a.contains("potionEffects") || !a["potionEffects"].is_array()) a["potionEffects"] = NativeJson::array();
++    if (std::find(a["potionEffects"].begin(), a["potionEffects"].end(), effect) == a["potionEffects"].end())
++      a["potionEffects"].push_back(effect);
++  };
++  if (effect == "sacrificeProtection") {
++    a["protected"] = true; a["sacrificeProtectionRemaining"] = 2;
++    a["sacrificeProtectionBy"] = target_color;
++    a["sacrificeProtectionAppliedPly"] = static_cast<std::int64_t>(CurrentPly(p));
++    a["sacrificeProtectionPriorShielded"] = prior_shielded; status("sacrifice-protection");
++  } else if (effect == "lastResistance") {
++    a["protected"] = true; a["lastResistanceRemaining"] = 2;
++    a["lastResistanceBy"] = target_color; a["lastResistancePrior"] = prior_protected;
++    status("last-resistance");
++  } else if (effect == "coronationProtection") {
++    a["protected"] = true; a["coronationProtection"] = true;
++    a["coronationPreviousProtected"] = prior_protected;
++    a["coronationProtectionColor"] = target_color;
++    a["coronationProtectionAppliedPly"] = static_cast<std::int64_t>(CurrentPly(p));
++    status("coronation-protected");
++  } else if (effect == "shield") {
++    a["shielded"] = true; status("shielded");
++  } else if (effect == "evasion") {
++    a["evasion"] = true;
++  } else if (effect == "parry") {
++    a["parryChance"] = 0.4; status("parry"); a.erase("parryReady");
++  } else if (effect == "basicTraining") {
++    a["basicTraining"] = true; a["potionBasicTraining"] = true; status("basic-training");
++  } else if (effect == "stealth") {
++    a["hiddenFrom"] = caster_color; status("stealth");
++  } else if (effect == "loyalist") {
++    a["loyalist"] = true; status("loyalist");
++  } else if (effect == "ghost") {
++    a["ghost"] = true; status("ghost");
++  } else if (effect == "chameleon") {
++    a["chameleon"] = true; status("chameleon");
++  } else if (effect == "submerge") {
++    a["submergedBy"] = caster_color; a["submergedSourceCardInstanceId"] = chance.card_instance_id;
++    status("submerged");
++  } else if (effect == "freeze") {
++    a["frozen"] = true; a["freezeRemaining"] = 3; a["freezeCountBy"] = caster_color; status("frozen");
++  } else if (effect == "chimera") {
++    a["chimera"] = true; status("chimera");
++  } else if (effect == "witchTrial") {
++    a["witchTrialBy"] = caster_color; a["witchTrialRemaining"] = 2; status("witch-trial");
++  } else if (effect == "stake") {
++    a["staked"] = true; a["stakedBy"] = target_color; a["stakedRemaining"] = 4;
++    a["stakedTickColor"] = caster_color; status("staked");
++  } else if (effect == "callingCard") {
++    a["callingCardBy"] = caster_color; status("calling-card");
++  } else if (effect == "emptyLunchbox") {
++    a["emptyLunchboxBy"] = caster_color; a["emptyLunchboxTargetColor"] = target_color;
++    a["emptyLunchboxRemaining"] = 3; a["emptyLunchboxTurnsTaken"] = 0;
++    a["emptyLunchboxTickColor"] = caster_color; status("empty-lunchbox");
++  } else if (effect == "poisonStun") {
++    a["poisonStunTurns"] = std::max(2, a.value("poisonStunTurns", 0));
++    a["poisonStunColor"] = target_color;
++    a["poisonStunAppliedPly"] = static_cast<std::int64_t>(CurrentPly(p)); status("poison-stun");
++  } else if (effect == "disarm") {
++    a["disarmed"] = true; a["disarmedBy"] = caster_color;
++    a["disarmedUntilPly"] = static_cast<std::int64_t>(CurrentPly(p) + 2); status("disarmed");
++  } else if (effect == "mannerNoCapture") {
++    a["potionManner"] = true; a["coolGuyCapturedLast"] = true; status("manner-no-capture");
++  } else if (effect == "saturationNoCapture") {
++    a["potionSaturation"] = true; a["capturesMade"] = 3; status("saturation-no-capture");
++  } else if (effect == "explosive") {
++    a["explosive"] = true; status("explosive");
++  } else if (effect == "poisonedPawn") {
++    a["poisonedPawn"] = true; status("poisoned-pawn");
++  } else if (effect == "queensGambitProtection") {
++    a["protected"] = true; a["queensGambitProtection"] = true; status("permanent-protection");
++  } else if (effect == "trojanHorse") {
++    a["trojanHorse"] = true; status("trojan-horse");
++  } else if (effect == "severance") {
++    a["severance"] = true; a["severanceRemaining"] = 2; a["severanceTickColor"] = caster_color; status("severed");
++  } else if (effect == "inertia") {
++    a["inertia"] = true; status("inertia");
++  } else if (effect == "outpostProtection") {
++    a["outpostProtected"] = true; status("outpost-protected");
++  } else if (effect == "nullification") {
++    a["nullification"] = true; status("nullification");
++  } else if (effect == "recurrence") {
++    a["recurrence"] = true; a["recurrenceBy"] = target_color;
++    a["recurrenceOriginalType"] = EffectiveType(p, square);
++    a["recurrenceSourceCardInstanceId"] = chance.card_instance_id; status("recurrence");
++  } else if (effect == "grapplerBound") {
++    a["grapplerBound"] = true;
++  } else if (effect == "grudge") {
++    a["grudge"] = true;
++  } else if (effect == "counterattackReady") {
++    a["counterattackReady"] = true;
++  } else if (effect == "frontline") {
++    a["frontlineGrantedTo"] = chance.piece_id;
++    a["frontlineActive"] = target_color == "white" ? square / 8 >= 4 : square / 8 < 4;
++  } else if (effect == "permanentProtection") {
++    a["protected"] = true; status("permanent-protection");
++  } else if (effect == "wanted") {
++    a["wanted"] = NativeJson{{"by", caster_color}};
++  } else if (effect == "metalized") {
++    a["metalized"] = true; a["metalCooldown"] = 0; a["metalTickColor"] = caster_color;
++  } else {
++    throw std::runtime_error("UNSUPPORTED_SUSPICIOUS_POTION_EFFECT:" + effect);
++  }
++  record();
++  if (effect == "submerge") Task26RefreshSubmerged(p);
++}
++}  // namespace
++
+ CardSelectionList EnumerateTask28Selections(const Position& p, int actor,
+     const augment_chess_v19_native_schema::CardInstance& owned) {
+   CardSelectionList out;
+   auto none=[&](){out.push_back({});};
+   const std::string& id=owned.card_id;
+-  if(id=="witch-trial" || id=="empty-lunchbox") {
+-    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && Side(p.board[sq])==1-actor &&
+-        !CardIsKingRole(p,sq) && !CardIsRoyal(p,sq) && !IsLargePieceId(p,PieceIdAt(p,sq)) &&
+-        !CardIsBoardObject(EffectiveType(p,sq))) out.push_back({sq});
+-  } else if(id=="zugzwang" || id=="fleeting-dream" || id=="platform" || id=="recurrence") {
+-    none();
++  auto is_excluded_type = [&](int sq, const std::set<std::string>& excluded) {
++    return excluded.count(EffectiveType(p, sq)) != 0;
++  };
++  if (id=="witch-trial" || id=="empty-lunchbox") {
++    const std::set<std::string> witch_excluded = {"vip", "merchant", "wall", "football", "colossus", "big-rook", "big-bishop"};
++    const std::set<std::string> lunchbox_excluded = {"merchant", "wall", "football", "black-hole", "monster", "coffin"};
++    std::set<std::string> seen;
++    for(int sq=0;sq<64;++sq) {
++      if(p.board[sq]=='.' || Side(p.board[sq])!=1-actor || AnchorSquareForId(p,PieceIdAt(p,sq))!=sq) continue;
++      const std::string type=EffectiveType(p,sq);
++      if(CardIsRoyal(p,sq) || CardIsKingRole(p,sq) ||
++         (id=="witch-trial" ? is_excluded_type(sq,witch_excluded) : is_excluded_type(sq,lunchbox_excluded))) continue;
++      const auto piece=p.schema.pieces.find(PieceIdAt(p,sq));
++      if(piece==p.schema.pieces.end()) continue;
++      if(id=="witch-trial" && piece->second.attributes.contains("witchTrialRemaining")) continue;
++      if(id=="empty-lunchbox" && (piece->second.attributes.contains("emptyLunchboxRemaining") ||
++          std::find(piece->second.statuses.begin(),piece->second.statuses.end(),"empty-lunchbox")!=piece->second.statuses.end())) continue;
++      if(seen.insert(piece->first).second) out.push_back({sq});
++    }
++  } else if(id=="zugzwang") {
++    if (!Task27HasRule(p,"zugzwang") && Task28HasLegalZugzwangKingMove(p,1-actor)) none();
++  } else if(id=="fleeting-dream") {
++    bool found=false;
++    for(const auto& [pid,piece]:p.schema.pieces) {
++      if(piece.color==ColorName(1-actor) && piece.attributes.value("promotedFromPawn",false) && AnchorSquareForId(p,pid)>=0) {found=true;break;}
++    }
++    if(found) none();
++  } else if(id=="platform") {
++    if(!Task27HasRule(p,"platform")) none();
+   } else if(id=="loyalist" || id=="parry") {
+-    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && Side(p.board[sq])==actor &&
+-        (id!="loyalist" || (!CardIsKingRole(p,sq) && !CardIsRoyal(p,sq) && !IsLargePieceId(p,PieceIdAt(p,sq)))) &&
+-        !(id=="loyalist" && PieceAttributeBool(p,sq,"loyalist")) &&
+-        !(id=="parry" && HasPieceStatus(p,sq,"parry")) &&
+-        !(id=="parry" && (EffectiveType(p,sq)=="wall" || EffectiveType(p,sq)=="football" || EffectiveType(p,sq)=="black-hole" || EffectiveType(p,sq)=="monster"))) out.push_back({sq});
++    const std::set<std::string> loyalist_excluded = {"merchant", "wall", "football", "black-hole", "monster", "coffin"};
++    const std::set<std::string> parry_excluded = {"wall", "football", "black-hole", "monster", "scarecrow"};
++    std::set<std::string> seen;
++    for(int sq=0;sq<64;++sq) {
++      if(p.board[sq]=='.' || Side(p.board[sq])!=actor || AnchorSquareForId(p,PieceIdAt(p,sq))!=sq) continue;
++      const std::string type=EffectiveType(p,sq);
++      if(id=="loyalist" && (CardIsKingRole(p,sq)||CardIsRoyal(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq))||is_excluded_type(sq,loyalist_excluded))) continue;
++      if(id=="parry" && is_excluded_type(sq,parry_excluded)) continue;
++      auto it=p.schema.pieces.find(PieceIdAt(p,sq)); if(it==p.schema.pieces.end()) continue;
++      if(id=="loyalist" && (it->second.attributes.value("loyalist",false) ||
++          std::find(it->second.statuses.begin(),it->second.statuses.end(),"loyalist")!=it->second.statuses.end() ||
++          PieceAttributeBool(p,sq,"slimeMovementLocked"))) continue;
++      if(id=="parry" && (HasPieceStatus(p,sq,"parry") || it->second.attributes.value("parryChance",0.0)>0.0)) continue;
++      if(seen.insert(it->first).second) out.push_back({sq});
++    }
+   } else if(id=="siege-ram" || id=="magic-girl") {
+-    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && Side(p.board[sq])==actor && !CardIsRoyal(p,sq) && !CardIsKingRole(p,sq) &&
+-        !IsLargePieceId(p,PieceIdAt(p,sq)) &&
+-        (id=="siege-ram" ? (EffectiveType(p,sq)=="knight"||EffectiveType(p,sq)=="bishop") : EffectiveType(p,sq)=="rook")) out.push_back({sq});
++    std::set<std::string> seen;
++    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && Side(p.board[sq])==actor && AnchorSquareForId(p,PieceIdAt(p,sq))==sq &&
++        !CardIsRoyal(p,sq) && !CardIsKingRole(p,sq) &&
++        (id=="siege-ram" ? CardIsMinor(EffectiveType(p,sq)) : EffectiveType(p,sq)=="rook")) {
++      if(seen.insert(PieceIdAt(p,sq)).second) out.push_back({sq});
++    }
+   } else if(id=="suspicious-potion") {
+-    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && !CardIsRoyal(p,sq) && !CardIsKingRole(p,sq) &&
+-        !IsLargePieceId(p,PieceIdAt(p,sq)) && !CardIsBoardObject(EffectiveType(p,sq))) out.push_back({sq});
++    std::set<std::string> seen;
++    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.' && AnchorSquareForId(p,PieceIdAt(p,sq))==sq &&
++        EffectiveType(p,sq)!="wall" && EffectiveType(p,sq)!="football" && EffectiveType(p,sq)!="black-hole" &&
++        EffectiveType(p,sq)!="monster" && EffectiveType(p,sq)!="coffin" &&
++        !Task28SuspiciousPotionEffects(p,sq).empty() && seen.insert(PieceIdAt(p,sq)).second) out.push_back({sq});
+   } else throw std::runtime_error("TASK28_ENUMERATOR_MISSING:"+id);
+   return out;
+ }
+@@ -2783,46 +3077,57 @@
+   auto add=[&](const std::string& id,NativeJson attrs){Task27SetRule(p,id,owned.card_instance_id,std::move(attrs));};
+   const std::string& id=action.card_id;
+   if(id=="witch-trial" || id=="empty-lunchbox") {
+-    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=1-actor||CardIsRoyal(p,sq)||CardIsKingRole(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq))) throw std::runtime_error("TASK28_INVALID_ENEMY_TARGET");
+-    auto it=p.schema.pieces.find(PieceIdAt(p,sq)); if(it==p.schema.pieces.end()) throw std::runtime_error("TASK28_TARGET_IDENTITY_MISSING");
+-    if(id=="witch-trial") {it->second.attributes["witchTrialBy"]=ColorName(actor);it->second.attributes["witchTrialRemaining"]=3;}
+-    else {it->second.attributes["emptyLunchboxBy"]=ColorName(actor);it->second.attributes["emptyLunchboxDuePly"]=static_cast<std::int64_t>(CurrentPly(p)+6);}
++    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=1-actor||CardIsRoyal(p,sq)||CardIsKingRole(p,sq)) throw std::runtime_error("TASK28_INVALID_ENEMY_TARGET");
++    const std::string type=EffectiveType(p,sq);
++    if(id=="witch-trial" && std::set<std::string>{"vip","merchant","wall","football","colossus","big-rook","big-bishop"}.count(type)) throw std::runtime_error("TASK28_WITCH_TARGET_EXCLUDED");
++    if(id=="empty-lunchbox" && std::set<std::string>{"merchant","wall","football","black-hole","monster","coffin"}.count(type)) throw std::runtime_error("TASK28_LUNCHBOX_TARGET_EXCLUDED");
++    const std::string target_id=PieceIdAt(p,sq);auto it=p.schema.pieces.find(target_id);if(target_id.empty()||it==p.schema.pieces.end()||AnchorSquareForId(p,target_id)!=sq) throw std::runtime_error("TASK28_TARGET_IDENTITY_MISSING");
++    if(id=="witch-trial") {it->second.attributes["witchTrialBy"]=ColorName(actor);it->second.attributes["witchTrialRemaining"]=2;Task28AddStatus(it->second,"witch-trial");}
++    else {it->second.attributes["emptyLunchboxBy"]=ColorName(actor);it->second.attributes["emptyLunchboxTargetColor"]=ColorName(1-actor);it->second.attributes["emptyLunchboxRemaining"]=3;it->second.attributes["emptyLunchboxTurnsTaken"]=0;Task28AddStatus(it->second,"empty-lunchbox");}
+   } else if(id=="zugzwang") {
+-    none(); add(id,NativeJson{{"target",1-actor},{"duePly",static_cast<std::int64_t>(CurrentPly(p)+1)}}); result.preserve_turn=false;
++    none();if(Task27HasRule(p,"zugzwang")||!Task28HasLegalZugzwangKingMove(p,1-actor))throw std::runtime_error("TASK28_ZUGZWANG_REQUIREMENT_NOT_MET");
++    add(id,NativeJson{{"target",1-actor},{"duePly",static_cast<std::int64_t>(CurrentPly(p)+1)}});result.preserve_turn=false;
+   } else if(id=="loyalist" || id=="parry") {
+-    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=actor ||
+-        (id=="loyalist" && (CardIsRoyal(p,sq)||CardIsKingRole(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq)))) ||
+-        (id=="parry" && (HasPieceStatus(p,sq,"parry") || EffectiveType(p,sq)=="wall" || EffectiveType(p,sq)=="football" || EffectiveType(p,sq)=="black-hole" || EffectiveType(p,sq)=="monster")))
+-      throw std::runtime_error("TASK28_INVALID_ALLY_TARGET");
++    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=actor||AnchorSquareForId(p,PieceIdAt(p,sq))!=sq) throw std::runtime_error("TASK28_INVALID_ALLY_TARGET");
++    const std::string type=EffectiveType(p,sq);
++    if(id=="loyalist" && (CardIsRoyal(p,sq)||CardIsKingRole(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq))||
++       std::set<std::string>{"merchant","wall","football","black-hole","monster","coffin"}.count(type)||PieceAttributeBool(p,sq,"slimeMovementLocked"))) throw std::runtime_error("TASK28_INVALID_LOYALIST_TARGET");
++    if(id=="parry" && (HasPieceStatus(p,sq,"parry")||std::set<std::string>{"wall","football","black-hole","monster","scarecrow"}.count(type))) throw std::runtime_error("TASK28_INVALID_PARRY_TARGET");
+     auto it=p.schema.pieces.find(PieceIdAt(p,sq)); if(it==p.schema.pieces.end()) throw std::runtime_error("TASK28_ALLY_IDENTITY_MISSING");
+-    if(id=="loyalist") it->second.attributes["loyalist"]=true;
+-    else {
+-      if(std::find(it->second.statuses.begin(),it->second.statuses.end(),"parry")==it->second.statuses.end()) it->second.statuses.push_back("parry");
+-      it->second.attributes["parryChance"]=0.4;
+-      it->second.attributes.erase("parryReady");
+-    }
++    if(id=="loyalist") {it->second.attributes["loyalist"]=true;Task28AddStatus(it->second,"loyalist");}
++    else {Task28AddStatus(it->second,"parry");it->second.attributes["parryChance"]=0.4;it->second.attributes.erase("parryReady");}
+   } else if(id=="fleeting-dream") {
+     none(); int changed=0;
+-    for(int sq=0;sq<64;++sq) if(p.board[sq]!='.'&&Side(p.board[sq])==1-actor) {
+-      auto it=p.schema.pieces.find(PieceIdAt(p,sq)); if(it==p.schema.pieces.end()) continue;
+-      if(it->second.base_type=="pawn"&&it->second.type_override&&*it->second.type_override!="pawn") {
+-        it->second.type_override.reset(); p.board[sq]=actor==0?'p':'P'; ++changed;
+-      }
+-    }
+-    (void)changed;
++    for(auto& [pid,piece]:p.schema.pieces) if(piece.color==ColorName(1-actor)&&piece.attributes.value("promotedFromPawn",false)) {
++      const int sq=AnchorSquareForId(p,pid);if(sq<0)continue;
++      Task23ClearFormerAbilityAttributes(piece.attributes,piece.type_override.value_or(piece.base_type));
++      piece.type_override="pawn";piece.attributes["moved"]=true;
++      piece.attributes.erase("promotedFromPawn");piece.attributes.erase("noPromotion");piece.attributes.erase("promotionType");
++      p.board[sq]=piece.color=="white"?'P':'p';++changed;
++    }
++    if(!changed)throw std::runtime_error("TASK28_FLEETING_DREAM_NO_PROMOTED_PAWN");
+   } else if(id=="platform") {
+-    none(); add(id,NativeJson{{"nextAtFullmove",p.fullmove+5},{"platformSquare",-1}});
++    none();if(Task27HasRule(p,"platform"))throw std::runtime_error("PLATFORM_ALREADY_ACTIVE");
++    // V19 schedules the first platform after five full turns (ten plies);
++    // it does not place a platform immediately when the card is played.
++    add(id,NativeJson{{"nextAtPly",static_cast<std::int64_t>(CurrentPly(p)+10)},
++                      {"platformSquare",-1},{"spawnedAtPly",static_cast<std::int64_t>(CurrentPly(p))}});
+   } else if(id=="siege-ram" || id=="magic-girl") {
+-    int sq=one(); const std::string expected=id=="siege-ram"?"":"rook";
+-    if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=actor||CardIsRoyal(p,sq)||CardIsKingRole(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq))) throw std::runtime_error("TASK28_INVALID_TRANSFORM_TARGET");
++    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||Side(p.board[sq])!=actor||AnchorSquareForId(p,PieceIdAt(p,sq))!=sq||CardIsRoyal(p,sq)||CardIsKingRole(p,sq)) throw std::runtime_error("TASK28_INVALID_TRANSFORM_TARGET");
+     const std::string old=EffectiveType(p,sq);
+-    if((id=="siege-ram"&&(old!="knight"&&old!="bishop"))||(id=="magic-girl"&&old!="rook")) throw std::runtime_error("TASK28_WRONG_TRANSFORM_SOURCE");
++    if((id=="siege-ram"&&!CardIsMinor(old))||(id=="magic-girl"&&old!="rook")) throw std::runtime_error("TASK28_WRONG_TRANSFORM_SOURCE");
+     auto it=p.schema.pieces.find(PieceIdAt(p,sq)); if(it==p.schema.pieces.end()) throw std::runtime_error("TASK28_TRANSFORM_IDENTITY_MISSING");
+-    it->second.type_override=id; it->second.attributes["transformationSourceCardInstanceId"]=owned.card_instance_id; it->second.attributes["transformationSourceType"]=id;
++    Task23ClearFormerAbilityAttributes(it->second.attributes,old);
++    it->second.attributes.erase("vipInvitation");it->second.attributes.erase("holdoutPromotion");
++    it->second.type_override=id;it->second.attributes["moved"]=true;
++    it->second.attributes["transformationSourceCardInstanceId"]=owned.card_instance_id;it->second.attributes["transformationSourceType"]=id;
+   } else if(id=="suspicious-potion") {
+-    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||CardIsRoyal(p,sq)||CardIsKingRole(p,sq)||IsLargePieceId(p,PieceIdAt(p,sq))) throw std::runtime_error("TASK28_INVALID_POTION_TARGET");
+-    PendingChance c;c.kind="suspicious-potion-roll";c.actor=actor;c.card_instance_id=owned.card_instance_id;c.piece_id=PieceIdAt(p,sq);c.source_square=sq;
+-    c.type_outcomes={"shield","evasion","loyalist","parry","stealth"};for(int i=0;i<static_cast<int>(c.type_outcomes.size());++i)c.outcomes.push_back(i);p.pending_chance=std::move(c);
++    int sq=one(); if(sq<0||sq>=64||p.board[sq]=='.'||AnchorSquareForId(p,PieceIdAt(p,sq))!=sq) throw std::runtime_error("TASK28_INVALID_POTION_TARGET");
++    const std::string type=EffectiveType(p,sq);
++    if(type=="wall"||type=="football"||type=="black-hole"||type=="monster"||type=="coffin")throw std::runtime_error("TASK28_POTION_TARGET_EXCLUDED");
++    auto effects=Task28SuspiciousPotionEffects(p,sq);if(effects.empty())throw std::runtime_error("TASK28_POTION_POOL_EMPTY");
++    PendingChance c;c.kind="suspicious-potion-roll";c.actor=actor;c.card_instance_id=owned.card_instance_id;c.piece_id=PieceIdAt(p,sq);c.source_square=sq;c.type_outcomes=effects;
++    for(int i=0;i<static_cast<int>(effects.size());++i)c.outcomes.push_back(i);p.pending_chance=std::move(c);
+   } else throw std::runtime_error("TASK28_APPLY_MISSING:"+id);
+   return result;
+ }
+@@ -3436,33 +3741,110 @@
+ }
+ 
+ void Task28AdvanceTurnBoundary(Position& p,int completed_actor) {
+-  const std::int64_t now=static_cast<std::int64_t>(CurrentPly(p));
+-  // Witch Trial: targets that fail to capture during the three-owner-turn window are executed.
++  const std::int64_t now = static_cast<std::int64_t>(CurrentPly(p));
++  const Position before_timed_removals = p;
+   std::vector<std::string> execute;
+-  for(auto& [pid,piece]:p.schema.pieces) {
+-    auto& a=piece.attributes;
+-    const int sq=AnchorSquareForId(p,pid);if(sq<0)continue;
+-    if(a.contains("witchTrialRemaining")&&a.value("witchTrialBy",std::string())!=ColorName(completed_actor)) {
+-      int left=a.value("witchTrialRemaining",0)-1;
+-      if(left<=0)execute.push_back(pid);else a["witchTrialRemaining"]=left;
+-    }
+-    if(a.contains("emptyLunchboxDuePly")&&a.value("emptyLunchboxDuePly",static_cast<std::int64_t>(-1))<=now) {
+-      int king=-1;for(int k=0;k<64;++k)if(p.board[k]!='.'&&Side(p.board[k])==Side(p.board[sq])&&CardIsKingRole(p,k)){king=k;break;}
+-      if(king<0||std::max(std::abs(king/8-sq/8),std::abs(king%8-sq%8))>1)execute.push_back(pid);
+-      else {a.erase("emptyLunchboxBy");a.erase("emptyLunchboxDuePly");}
+-    }
+-  }
+-  for(const auto& pid:execute){int sq=AnchorSquareForId(p,pid);int side=sq>=0?Side(p.board[sq]):-1;bool royal=sq>=0&&(CardIsRoyal(p,sq)||CardIsKingRole(p,sq));RemovePieceById(p,pid);if(royal){p.terminal=true;p.winner=1-side;p.turn=p.winner;p.termination="task28_timed_execution";}}
++  std::map<std::string, int> removal_by;
++  for (auto& [pid, piece] : p.schema.pieces) {
++    auto& a = piece.attributes;
++    const int anchor = AnchorSquareForId(p, pid);
++    if (anchor < 0) continue;
++    const int owner = piece.color == "white" ? 0 : piece.color == "black" ? 1 : -1;
++    if (owner < 0) continue;
++
++    // Witch Trial counts completed turns of the marked piece's owner. A
++    // successful capture clears the countdown in the move transition and
++    // grants the source-defined temporary protection instead.
++    if (a.contains("witchTrialRemaining") && a.value("witchTrialBy", std::string()) != ColorName(completed_actor) &&
++        owner == completed_actor) {
++      const int left = a.value("witchTrialRemaining", 0) - 1;
++      if (left <= 0) {
++        execute.push_back(pid);
++        const std::string by = a.value("witchTrialBy", ColorName(1 - owner));
++        removal_by[pid] = by == "white" ? 0 : by == "black" ? 1 : 1 - owner;
++      } else a["witchTrialRemaining"] = left;
++    }
++
++    // Empty Lunchbox is checked after each completed turn of its owner. The
++    // whole large-piece footprint must be adjacent to the same-color King.
++    if (a.contains("emptyLunchboxRemaining") && owner == completed_actor) {
++      if (Task28LunchboxAdjacentToKing(p, pid, owner)) {
++        a.erase("emptyLunchboxBy"); a.erase("emptyLunchboxTargetColor");
++        a.erase("emptyLunchboxRemaining"); a.erase("emptyLunchboxTurnsTaken");
++        a.erase("emptyLunchboxTickColor");
++        piece.statuses.erase(std::remove(piece.statuses.begin(), piece.statuses.end(), "empty-lunchbox"), piece.statuses.end());
++      } else {
++        const int left = a.value("emptyLunchboxRemaining", 3) - 1;
++        a["emptyLunchboxTurnsTaken"] = a.value("emptyLunchboxTurnsTaken", 0) + 1;
++        if (left <= 0) {
++          execute.push_back(pid);
++          const std::string by = a.value("emptyLunchboxBy", ColorName(1 - owner));
++          removal_by[pid] = by == "white" ? 0 : by == "black" ? 1 : 1 - owner;
++        } else a["emptyLunchboxRemaining"] = left;
++      }
++    }
++
++    if (a.contains("witchTrialProtection") && a["witchTrialProtection"].is_object() &&
++        a["witchTrialProtection"].value("color", std::string()) == ColorName(completed_actor)) {
++      auto& protection = a["witchTrialProtection"];
++      const int left = protection.value("remainingEnds", 1) - 1;
++      if (left <= 0) a.erase("witchTrialProtection");
++      else protection["remainingEnds"] = left;
++    }
++
++    // Coronation protection lasts until the protected side's next turn starts.
++    if (a.value("coronationProtection", false) && a.value("coronationProtectionColor", std::string()) != ColorName(completed_actor) &&
++        a.value("coronationProtectionAppliedPly", now) < now) {
++      const bool prior = a.value("coronationPreviousProtected", false);
++      a.erase("coronationProtection"); a.erase("coronationPreviousProtected");
++      a.erase("coronationProtectionColor"); a.erase("coronationProtectionAppliedPly");
++      if (!prior) a.erase("protected");
++      piece.statuses.erase(std::remove(piece.statuses.begin(), piece.statuses.end(), "coronation-protected"), piece.statuses.end());
++    }
++  }
++
++  std::vector<NativeRemovalEvent> timed_events;
++  for (const auto& pid : execute) {
++    const int anchor = AnchorSquareForId(p, pid);
++    if (anchor < 0) continue;
++    auto event = Task31RemoveWithEvent(p, before_timed_removals, pid, anchor,
++        NativeRemovalCause::kOtherAutomatic, false);
++    if (!event.identity_removed) continue;
++    event.capturer = removal_by.contains(pid) ? removal_by.at(pid) : -1;
++    timed_events.push_back(std::move(event));
++  }
++  if (!timed_events.empty()) Task31DispatchRemovalEvents(p, before_timed_removals, timed_events);
++
+   // One-opponent-move King obligation expires after the constrained side moves.
+-  if(auto* z=Task27FindRule(p,"zugzwang"))if(z->attributes.value("target",-1)==completed_actor)p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(),p.schema.global_effects.end(),[](const auto&e){return e.kind=="task27-rule"&&e.attributes.value("cardId",std::string())=="zugzwang";}),p.schema.global_effects.end());
+-  // Platform appears every five completed full moves. Chance is explicit over empty cells.
+-  auto* platform=Task27FindRule(p,"platform");
+-  if(platform&&completed_actor==1&&p.fullmove>=platform->attributes.value("nextAtFullmove",std::numeric_limits<int>::max())) {
+-    PendingChance c;c.kind="platform-roll";c.actor=p.turn;c.card_instance_id=platform->source_card_instance_id.value_or("");
+-    NativeJson squares=NativeJson::array();for(int sq=0;sq<64;++sq)if(IsCellEmptyForMovement(p,sq)&&!HasBlockingInstallation(p,sq)&&!IsCollapsedCell(p,sq)){squares.push_back(sq);c.outcomes.push_back(static_cast<int>(squares.size()-1));}
+-    platform->attributes["candidateSquares"]=squares;
+-    if(!c.outcomes.empty())p.pending_chance=std::move(c);
+-    platform=Task27FindRule(p,"platform");if(platform)platform->attributes["nextAtFullmove"]=p.fullmove+5;
++  if (auto* z = Task27FindRule(p, "zugzwang")) {
++    if (z->attributes.value("target", -1) == completed_actor) {
++      p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++          [](const auto& e) { return e.kind == "task27-rule" && e.attributes.value("cardId", std::string()) == "zugzwang"; }),
++          p.schema.global_effects.end());
++    }
++  }
++
++  // V19 Platform is a 10-ply cadence in the current profile. Expose its
++  // candidate placement as an explicit chance node, never a deterministic
++  // first-empty-square fallback.
++  auto* platform = Task27FindRule(p, "platform");
++  if (platform && now >= platform->attributes.value("nextAtPly", std::numeric_limits<std::int64_t>::max()) &&
++      !p.pending_chance && !platform->attributes.contains("candidateSquares")) {
++    const auto squares = Task28PlatformCandidates(p);
++    platform->attributes["platformSquare"] = -1;
++    platform->attributes["spawnedAtPly"] = now;
++    platform->attributes["nextAtPly"] = now + 10;
++    if (!squares.empty()) {
++      NativeJson candidates = NativeJson::array();
++      PendingChance c; c.kind = "platform-roll"; c.actor = p.turn;
++      c.card_instance_id = platform->source_card_instance_id.value_or("");
++      for (int i = 0; i < static_cast<int>(squares.size()); ++i) {
++        candidates.push_back(squares[static_cast<std::size_t>(i)]);
++        c.outcomes.push_back(i);
++      }
++      platform->attributes["candidateSquares"] = std::move(candidates);
++      p.pending_chance = std::move(c);
++    }
+   }
+ }
+ 
+@@ -4174,7 +4556,8 @@
+     const bool iron_monarch=PieceAttributeBool(p,sq,"ironMonarchExtraMove");
+     const bool rook_lift=PieceAttributeBool(p,sq,"rookLiftSecondMove");
+     const bool underpromotion=PieceAttributeBool(p,sq,"underpromotionSecondMove");
+-    if (!desperado && !frenzy && !reposition && !mad_horse && !file_surge && !iron_monarch && !rook_lift && !underpromotion) continue;
++    const bool platform=PieceAttributeBool(p,sq,"platformExtraMove");
++    if (!desperado && !frenzy && !reposition && !mad_horse && !file_surge && !iron_monarch && !rook_lift && !underpromotion && !platform) continue;
+     if (!forced.empty() && forced!=id)
+       throw std::runtime_error("MULTIPLE_FORCED_CONTINUATION_PIECES");
+     forced=id;
+@@ -8360,9 +8743,9 @@
+   // considered independently. Project away only the continuation markers and
+   // reuse Native's full move generator (including special moves and aliases).
+   Position attack_probe = p;
+-  static const std::array<const char*, 5> forced_markers = {
++  static const std::array<const char*, 6> forced_markers = {
+       "desperado", "desperadoRemaining", "frenzyExtraMove",
+-      "repositionExtraMove", "madHorseSecondMove"};
++      "repositionExtraMove", "madHorseSecondMove", "platformExtraMove"};
+   for (auto& [id, piece] : attack_probe.schema.pieces) {
+     (void)id;
+     if (piece.color != ColorName(owner) || !piece.attributes.is_object()) continue;
+@@ -8717,6 +9100,7 @@
+   if (a.value("protected", false) || a.value("outpostProtected", false) ||
+       a.value("metalized", false) || a.value("frozen", false) || a.value("shielded", false) ||
+       a.value("vigilanceProtectionRemaining", 0) > 0 || wizard_protected ||
++      (a.contains("witchTrialProtection") && a["witchTrialProtection"].is_object() && a["witchTrialProtection"].value("remainingEnds", 0) > 0) ||
+       a.value("sacrificeProtectionRemaining", 0) > 0 || has_status("submerged") ||
+       has_status("permanent-protection") || has_status("sacrifice-protection") ||
+       has_status("coronation-protected") || has_status("outpost-protected")) return true;
+@@ -11917,9 +12301,11 @@
+       "manner-no-capture", "saturation-no-capture", "pawn-storm-no-capture"};
+     static const std::vector<std::string> enemy_attributes = {
+       "grudge", "metalized", "metalCooldown", "shielded", "protected", "lastResistance",
+-      "sacrificeProtection", "lastResistanceBy", "lastResistanceRemaining", "lastResistancePrior",
++      "sacrificeProtection", "sacrificeProtectionBy", "sacrificeProtectionAppliedPly",
++      "lastResistanceBy", "lastResistanceRemaining", "lastResistancePrior",
+       "sacrificeProtectionRemaining", "sacrificeProtectionPriorShielded", "coronationProtection",
+-      "coronationPreviousProtected", "queensGambitProtection", "queensGambitPreviousProtection",
++      "coronationPreviousProtected", "coronationProtectionColor", "coronationProtectionAppliedPly",
++      "queensGambitProtection", "queensGambitPreviousProtection",
+       "queensGambitFixedCol", "queensGambitRandomCol", "hiddenFrom", "evasion", "submerged",
+       "submergedBy", "ghost", "poisonedPawn", "explosive", "chimera", "chameleon",
+       "basicTraining", "trojanHorse", "potionBasicTraining", "holdoutPromotion", "holdoutBy",
+@@ -11940,7 +12326,7 @@
+       "callingCardBy", "spyOwner", "poisonStunTurns", "poisonStunColor",
+       "poisonStunRemaining", "poisonStunSourceCardInstanceId", "potionManner",
+       "potionSaturation", "emptyLunchboxBy", "emptyLunchboxTargetColor",
+-      "emptyLunchboxTurnsTaken", "emptyLunchboxDuePly"};
++      "emptyLunchboxRemaining", "emptyLunchboxTurnsTaken", "emptyLunchboxTickColor", "emptyLunchboxDuePly"};
+     const bool cleanup = true;  // Pinned V19 profile uses the canonical Insight cleanup path.
+     const bool cool_guy_active = HasGlobalCardEffect(p, "cool-guy");
+     const bool saturation_active = HasGlobalCardEffect(p, "saturation");
+@@ -14046,6 +14432,7 @@
+   const bool mover_had_iron_monarch_extra = PieceAttributeBool(p,m.from,"ironMonarchExtraMove");
+   const bool mover_had_rook_lift_extra = PieceAttributeBool(p,m.from,"rookLiftSecondMove");
+   const bool mover_had_underpromotion_extra = PieceAttributeBool(p,m.from,"underpromotionSecondMove");
++  const bool mover_had_platform_extra = PieceAttributeBool(p,m.from,"platformExtraMove");
+   const bool mad_horse_friendly_capture = m.special_move == "mad-horse-friendly-capture";
+   const bool reposition_ready = Task25HasRule(p,"reposition",actor);
+   const auto* platform_rule_before_move = Task27FindRule(const_cast<Position&>(p), "platform");
+@@ -14475,19 +14862,26 @@
+     }
+   }
+ 
+-  // Reposition is a forced second quiet move by the first piece moved after the card.
+-  if(!n.terminal && mover_after!=n.schema.pieces.end() && platform_landing && !mover_had_reposition_extra) {
+-    mover_after->second.attributes["repositionExtraMove"] = true;
+-    if (auto* platform=Task27FindRule(n,"platform")) platform->attributes["platformSquare"] = -1;
++  // A platform landing grants one forced continuation to the same piece.
++  // Keep this separate from Reposition: platform continuations may capture,
++  // whereas Reposition's continuation is quiet-only.
++  if (!n.terminal && mover_after != n.schema.pieces.end() && mover_had_platform_extra) {
++    mover_after->second.attributes.erase("platformExtraMove");
++  } else if (!n.terminal && mover_after != n.schema.pieces.end() && platform_landing) {
++    mover_after->second.attributes["platformExtraMove"] = true;
++    if (auto* platform = Task27FindRule(n, "platform")) platform->attributes["platformSquare"] = -1;
+     const auto forced_moves = EnumerateGeometry(n, actor);
+     if (forced_moves.empty()) {
+-      mover_after->second.attributes.erase("repositionExtraMove");
+-      n.turn = 1-actor; n.fullmove = p.fullmove + (actor==1 ? 1 : 0);
++      mover_after->second.attributes.erase("platformExtraMove");
++      n.turn = 1 - actor; n.fullmove = p.fullmove + (actor == 1 ? 1 : 0);
+     } else {
+       n.turn = actor; n.fullmove = p.fullmove;
+     }
+-  } else if(!n.terminal && mover_after!=n.schema.pieces.end() && reposition_ready && !mover_had_reposition_extra &&
+-     !captured_id.size() && captured=='.' && !m.large_move && !CardIsKingRole(p,m.from)) {
++  }
++
++  // Reposition is a forced second quiet move by the first piece moved after the card.
++  if (!n.terminal && mover_after != n.schema.pieces.end() && reposition_ready && !platform_landing &&
++     !mover_had_reposition_extra && !captured_id.size() && captured=='.' && !m.large_move && !CardIsKingRole(p,m.from)) {
+     mover_after->second.attributes["repositionExtraMove"]=true;
+     n.schema.global_effects.erase(std::remove_if(n.schema.global_effects.begin(),n.schema.global_effects.end(),
+       [&](const auto& e){return e.kind=="task25-rule"&&e.attributes.value("cardId",std::string())=="reposition"&&e.attributes.value("by",std::string())==ColorName(actor);}),n.schema.global_effects.end());
+@@ -14744,7 +15138,9 @@
+         (!captured_id.empty() || captured != '.')) {
+       mover_meta->second.attributes.erase("witchTrialRemaining");
+       mover_meta->second.attributes.erase("witchTrialBy");
+-      mover_meta->second.attributes["protected"] = true;
++      mover_meta->second.statuses.erase(std::remove(mover_meta->second.statuses.begin(),
++          mover_meta->second.statuses.end(), "witch-trial"), mover_meta->second.statuses.end());
++      mover_meta->second.attributes["witchTrialProtection"] = NativeJson{{"color", mover_meta->second.color}, {"remainingEnds", 2}};
+     }
+     if (mover_meta != n.schema.pieces.end() && m.special_move == "loyalist") mover_meta->second.attributes.erase("loyalist");
+     if (mover_meta != n.schema.pieces.end() && mover_meta->second.attributes.contains("twinPartnerId"))
+@@ -20021,16 +20417,18 @@
+       if(std::abs(probability_sum-1.0)>1e-9) return false;
+     } else if (chance.kind == "platform-roll") {
+       const auto* rule = Task27FindRule(const_cast<Position&>(p), "platform");
++      const auto expected = Task28PlatformCandidates(p);
+       if (!rule || chance.card_instance_id.empty() || rule->source_card_instance_id.value_or("") != chance.card_instance_id ||
+           !rule->attributes.contains("candidateSquares") || !rule->attributes["candidateSquares"].is_array() ||
+-          rule->attributes["candidateSquares"].size() != chance.outcomes.size()) return false;
++          rule->attributes["candidateSquares"].size() != chance.outcomes.size() || expected.size() != chance.outcomes.size()) return false;
+       for (std::size_t i=0; i<chance.outcomes.size(); ++i)
+         if (chance.outcomes[i] != static_cast<int>(i) || !rule->attributes["candidateSquares"][i].is_number_integer() ||
+-            rule->attributes["candidateSquares"][i].get<int>() < 0 || rule->attributes["candidateSquares"][i].get<int>() >= 64) return false;
++            rule->attributes["candidateSquares"][i].get<int>() != expected[i]) return false;
+     } else if (chance.kind == "suspicious-potion-roll") {
+       if (chance.card_instance_id.empty() || chance.piece_id.empty() || chance.source_square < 0 || chance.source_square >= 64 ||
+-          chance.outcomes.size() != 5 || chance.type_outcomes != std::vector<std::string>({"shield", "evasion", "loyalist", "parry", "stealth"}) ||
+-          AnchorSquareForId(p, chance.piece_id) != chance.source_square || p.board[chance.source_square] == '.') return false;
++          AnchorSquareForId(p, chance.piece_id) != chance.source_square || p.board[chance.source_square] == '.' ||
++          chance.type_outcomes != Task28SuspiciousPotionEffects(p, chance.source_square) ||
++          chance.outcomes.size() != chance.type_outcomes.size() || chance.type_outcomes.empty()) return false;
+       for (std::size_t i=0; i<chance.outcomes.size(); ++i) if (chance.outcomes[i] != static_cast<int>(i)) return false;
+     } else if (chance.kind == "recurrence-roll") {
+       const auto* rule = Task27FindRule(const_cast<Position&>(p), "recurrence");
+@@ -20200,7 +20598,7 @@
+       "babyBearRemaining", "babyBearTickColor", "bearRetaliationsRemaining",
+       "bearMoveLockedUntilTurn", "stakeEvasionPending",
+       "desperado", "desperadoRemaining", "desperadoBy", "coolGuyCapturedLast",
+-      "frenzy", "frenzyBy", "frenzyPly", "frenzyExtraMove", "repositionExtraMove",
++      "frenzy", "frenzyBy", "frenzyPly", "frenzyExtraMove", "repositionExtraMove", "platformExtraMove",
+       "poisonStunTurns", "poisonStunColor", "poisonStunAppliedPly", "quantumSquare", "multiPositionSquares",
+       "quantumFirstObservationFails", "quantumNoCaptureUntilPly", "quantumSource",
+       "iceSheetRemaining", "iceSheetBy", "iceSheetTickColor", "severance",
+@@ -20210,7 +20608,7 @@
+       "grapplerBound", "sealBy", "sealDuePly", "mediumMovementType",
+       "largeAnchor", "largeFootprint", "largeMissingCells", "largeStorageCell", "omegaChesstron", "donQuixoteLastActedPly",
+       "anchorRow", "anchorCol", "hp", "maxHp", "origin", "randomRouletteBigRook",
+-      "explosive", "trojanHorse", "trojanPawnId", "trojanPawnColor", "twinBondId", "twinPartnerId", "twinSwapPending",
++      "explosive", "trojanHorse", "potionBasicTraining", "trojanPawnId", "trojanPawnColor", "twinBondId", "twinPartnerId", "twinSwapPending",
+       "freshNoCaptureUntilPly", "totalCaptures", "transformationSourceCardInstanceId",
+       "transformationSourceType", "mana", "maxMana", "capturesMade", "defected",
+       "necromancyPending", "necromancyOriginalType", "necromancyRevivedType",
+@@ -20223,8 +20621,10 @@
+       "vigilanceProtectionRemaining", "vigilanceProtectionBy", "vigilanceProtectionAppliedPly",
+       "wizardProtection",
+       "outpostProtected", "inertia", "staked", "stakedBy", "stakedRemaining", "stakedTickColor",
+-      "witchTrialBy", "witchTrialRemaining", "loyalist", "parryReady", "parryChance", "emptyLunchboxBy",
+-      "emptyLunchboxDuePly", "siegeRamSourceType", "magicGirlSurge", "tricksterMoveType",
++      "witchTrialBy", "witchTrialRemaining", "witchTrialProtection", "loyalist", "parryReady", "parryChance", "emptyLunchboxBy",
++      "emptyLunchboxDuePly", "emptyLunchboxTargetColor", "emptyLunchboxRemaining", "emptyLunchboxTurnsTaken", "emptyLunchboxTickColor",
++      "coronationProtectionColor", "coronationProtectionAppliedPly", "potionEffects", "potionManner", "potionSaturation", "frontlineActive",
++      "siegeRamSourceType", "magicGirlSurge", "tricksterMoveType",
+       "parrotBaseType", "recurrence", "recurrenceOriginalType", "recurrenceBy", "recurrenceSourceCardInstanceId", "revolvingDoorOwner",
+       "evasion", "frozen", "freezeRemaining", "freezeCountBy", "nullification", "chargeRush", "metalized", "metalCooldown",
+       "metalTickColor", "castled", "chimera", "crownRoyal", "crownRemaining", "crownRestorationSquare",
+@@ -20267,7 +20667,10 @@
+            status != "disarmed" && status != "last-resistance" && status != "staked" &&
+            status != "nullification" && status != "shielded" && status != "pawn-storm-no-capture" && status != "explosive" && status != "trojan-horse" &&
+            status != "parry" && status != "calling-card" && status != "chameleon" && status != "ghost" &&
+-           status != "recurrence" && status != "quantum") ||
++           status != "loyalist" && status != "chimera" &&
++           status != "recurrence" && status != "quantum" && status != "witch-trial" && status != "empty-lunchbox" &&
++           status != "frozen" && status != "manner-no-capture" && status != "saturation-no-capture" &&
++           status != "severed" && status != "inertia") ||
+           !unique_statuses.insert(status).second) return false;
+     }
+     const auto& attrs = piece.attributes;
+@@ -20446,17 +20849,20 @@
+                                   "bearMoveLockedUntilTurn", "desperadoRemaining", "frenzyPly", "iceSheetRemaining", "severanceRemaining", "judgmentOrigin",
+                                   "judgmentDuePly", "logRollAfterPly", "crownRemaining", "activeAfterPly",
+                                   "sacrificeProtectionRemaining", "sacrificeProtectionAppliedPly", "expiresAtPly",
+-                                  "ascensionSquare", "ascensionDuePly", "counterattackLockedPly", "alliedMonsterLastMovedPly", "freezeRemaining", "poisonStunTurns", "poisonStunAppliedPly"})
++                                  "ascensionSquare", "ascensionDuePly", "counterattackLockedPly", "alliedMonsterLastMovedPly", "freezeRemaining", "poisonStunTurns", "poisonStunAppliedPly",
++                                  "emptyLunchboxRemaining", "emptyLunchboxTurnsTaken", "coronationProtectionAppliedPly"})
+       if (attrs.contains(key) && (!attrs[key].is_number_integer() || attrs[key].get<std::int64_t>() < 0)) return false;
+     for (const std::string key : {"bribed", "protected", "lastResistancePrior", "outpostProtected",
+-                                  "inertia", "staked", "evasion", "nullification", "chargeRush",
++                                  "inertia", "staked", "evasion", "nullification", "chargeRush", "coronationProtection",
++                                  "coronationPreviousProtected", "potionBasicTraining", "potionManner", "potionSaturation", "frontlineActive",
+                                   "metalized", "castled", "disarmed", "desperado", "coolGuyCapturedLast",
+-                                  "frenzy", "frenzyExtraMove", "repositionExtraMove", "severance", "exilePending", "judgmentExiled", "feudalContract", "stakeEvasionPending", "crownRoyal",
++                                  "frenzy", "frenzyExtraMove", "repositionExtraMove", "platformExtraMove", "severance", "exilePending", "judgmentExiled", "feudalContract", "stakeEvasionPending", "crownRoyal",
+                                   "ascensionPending", "counterattackReady", "blackMagicMonster", "alliedMonster", "frozen",
+                                   "randomRouletteBigRook", "scarecrowReserved"})
+       if (attrs.contains(key) && !attrs[key].is_boolean()) return false;
+     for (const std::string key : {"bribedOriginalType", "bribedTickColor", "vipBy", "disarmedBy",
+                                   "lastResistanceBy", "stakedBy", "metalTickColor", "babyBearTickColor",
++                                  "emptyLunchboxTargetColor", "emptyLunchboxTickColor", "coronationProtectionColor",
+                                   "desperadoBy", "frenzyBy", "iceSheetBy", "iceSheetTickColor",
+                                   "severanceTickColor", "feudalContractId", "crownRestorationSquare", "ascensionCode", "blackMagicOwner", "freezeCountBy", "poisonStunColor", "trojanPawnColor"})
+       if (attrs.contains(key) && !attrs[key].is_string()) return false;
+@@ -20474,6 +20880,26 @@
+           (protection["countBy"] != "white" && protection["countBy"] != "black") ||
+           !protection.contains("remaining") || !protection["remaining"].is_number_integer() ||
+           protection["remaining"].get<int>() < 1 || protection["remaining"].get<int>() > 2) return false;
++    }
++    if (attrs.contains("witchTrialProtection")) {
++      const auto& protection = attrs["witchTrialProtection"];
++      if (!protection.is_object() || !protection.contains("color") ||
++          (protection["color"] != "white" && protection["color"] != "black") ||
++          !protection.contains("remainingEnds") || !protection["remainingEnds"].is_number_integer() ||
++          protection["remainingEnds"].get<int>() < 1 || protection["remainingEnds"].get<int>() > 2) return false;
++    }
++    if (attrs.contains("emptyLunchboxRemaining") &&
++        (attrs["emptyLunchboxRemaining"].get<int>() < 1 || attrs["emptyLunchboxRemaining"].get<int>() > 3 ||
++         !attrs.contains("emptyLunchboxTargetColor") || !attrs.contains("emptyLunchboxBy"))) return false;
++    if (attrs.contains("emptyLunchboxTargetColor") && attrs["emptyLunchboxTargetColor"] != "white" && attrs["emptyLunchboxTargetColor"] != "black") return false;
++    if (attrs.contains("emptyLunchboxTickColor") && attrs["emptyLunchboxTickColor"] != "white" && attrs["emptyLunchboxTickColor"] != "black") return false;
++    if (attrs.contains("coronationProtectionColor") && attrs["coronationProtectionColor"] != "white" && attrs["coronationProtectionColor"] != "black") return false;
++    if (attrs.contains("coronationProtectionAppliedPly") && !attrs.contains("coronationProtectionColor")) return false;
++    if (attrs.contains("potionEffects")) {
++      if (!attrs["potionEffects"].is_array()) return false;
++      std::set<std::string> seen_potion_effects;
++      for (const auto& value : attrs["potionEffects"])
++        if (!value.is_string() || !seen_potion_effects.insert(value.get<std::string>()).second) return false;
+     }
+     if (attrs.contains("sacrificeProtectionAppliedPly") && !attrs.contains("sacrificeProtectionRemaining")) return false;
+     if (unique_statuses.count("spy") != (attrs.contains("spyOwner"))) return false;
+@@ -22459,6 +22885,21 @@
+       if (chance.kind == "quantum-position") return "chance:quantum:" + std::to_string(chance.outcomes.at(a));
+       if (chance.kind == "traitor-roll") return "chance:traitor:" + std::to_string(raw_outcome);
+       if (chance.kind == "transcendence-upgrade") return "chance:transcendence:" + chance.type_outcomes.at(a);
++      if (chance.kind == "suspicious-potion-roll") return "chance:suspicious-potion:" + chance.type_outcomes.at(a);
++      if (chance.kind == "platform-roll") {
++        // Platform outcomes are indices into the current candidate-square array,
++        // not board-square indices. Expose the actual square in the public action
++        // label so a selected outcome maps back to the intended landing cell.
++        for (const auto& effect : pos_.schema.global_effects) {
++          if (effect.kind != "task27-rule" ||
++              effect.attributes.value("cardId", std::string()) != "platform" ||
++              !effect.attributes.contains("candidateSquares") ||
++              !effect.attributes["candidateSquares"].is_array() ||
++              raw_outcome < 0 || raw_outcome >= static_cast<int>(effect.attributes["candidateSquares"].size())) continue;
++          return "chance:platform-roll:" + Square(effect.attributes["candidateSquares"][static_cast<std::size_t>(raw_outcome)].get<int>());
++        }
++        return "chance:platform-roll:stale";
++      }
+       if (chance.kind == "vanish-roll") return "chance:vanish:" + std::to_string(raw_outcome);
+       if (chance.kind == "vortex-shuffle") return "chance:vortex:" + std::to_string(raw_outcome);
+       if (chance.kind == "winter-kingdom-roll") return "chance:winter-kingdom:" + std::to_string(raw_outcome);
+@@ -24374,25 +24815,14 @@
+         if (!rule || chance.card_instance_id != rule->source_card_instance_id.value_or("") || raw_outcome < 0 ||
+             raw_outcome >= static_cast<int>(rule->attributes["candidateSquares"].size())) throw std::runtime_error("STALE_PLATFORM_OUTCOME");
+         const int square = rule->attributes["candidateSquares"][static_cast<std::size_t>(raw_outcome)].get<int>();
+-        if (!IsCellEmptyForMovement(next, square) || HasBlockingInstallation(next, square) || IsCollapsedCell(next, square))
++        const auto expected = Task28PlatformCandidates(next);
++        if (std::find(expected.begin(), expected.end(), square) == expected.end())
+           throw std::runtime_error("PLATFORM_DESTINATION_STALE");
+         rule->attributes["platformSquare"] = square;
+         rule->attributes.erase("candidateSquares");
+         next.pending_chance.reset();
+       } else if (chance.kind == "suspicious-potion-roll") {
+-        if (raw_outcome < 0 || raw_outcome >= 5 || chance.piece_id.empty() ||
+-            AnchorSquareForId(next, chance.piece_id) != chance.source_square) throw std::runtime_error("SUSPICIOUS_POTION_OUTCOME_STALE");
+-        auto it = next.schema.pieces.find(chance.piece_id);
+-        if (it == next.schema.pieces.end()) throw std::runtime_error("SUSPICIOUS_POTION_TARGET_MISSING");
+-        if (raw_outcome == 0) it->second.attributes["protected"] = true;
+-        else if (raw_outcome == 1) it->second.attributes["evasion"] = true;
+-        else if (raw_outcome == 2) it->second.attributes["loyalist"] = true;
+-        else if (raw_outcome == 3) it->second.attributes["parryReady"] = true;
+-        else {
+-          if (std::find(it->second.statuses.begin(), it->second.statuses.end(), "stealth") == it->second.statuses.end())
+-            it->second.statuses.push_back("stealth");
+-          it->second.attributes["hiddenFrom"] = ColorName(1 - chance.actor);
+-        }
++        Task28ApplyPotionOutcome(next, chance, raw_outcome);
+         next.pending_chance.reset();
+       } else if (chance.kind == "recurrence-roll") {
+         auto* rule = Task27FindRule(next, "recurrence");

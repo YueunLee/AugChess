@@ -1,0 +1,51 @@
+{
+  "revision": "v0.40",
+  "task_id": "Task42 / NATIVE-PASSIVE-LEGACY-REVIEW-01",
+  "base_archive": "AugmentChess_NativeOpenSpiel_Rework_v0.39_Task41_PassiveBatch04_NativeAcquisition.zip",
+  "source_file": "src/engine-v19-source.js",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "catalog_file": "src/data/card-catalog-v19.json",
+  "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f",
+  "changed_files": {
+    "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc": "105a8509834043036de43c72a107e116a32ad1a513e57d685149045edd10b1c6",
+    "ai/openspiel/native_cpp/test_native_passive_completeness_batch01.py": "4b62f68e4b83e48df29257bb33e2806d00245d63631a16a873e58cc801ac069f",
+    "ai/openspiel/native_cpp/native_passive_legacy_review_batch01_results_v0.40.json": "c76965eaba93605cdcca0bc286020da20027fbdc677296cf8682c99d9d1de762",
+    "ai/openspiel/NATIVE_PORT_TASKS.json": "eeb9ef91a0ce9c6f41a1660eef1e89ca1bf87ab29767ccdab70058cd18b2bae7",
+    "NATIVE_TASK42_PASSIVE_LEGACY_REVIEW_BATCH01_REPORT_V0.40.md": "57eb4b47c405bd2a3ef3680c6af389332f4cde758c2aa4e8218492a73324a8c0",
+    "TASK42_NATIVE_PASSIVE_LEGACY_REVIEW_BUILD_AND_REGRESSION_V0.40.txt": "519235db86b75794ef7b4da123ebb84320b079e139a8787a3605ef69ff99f5f3",
+    "TASK42_NATIVE_STANDALONE_REGRESSIONS_V0.40.txt": "9683616ec0ede7b3b4281d301728fc5be13834c400c97cece0a018d7da0582a9",
+    "NATIVE_OPEN_SPIEL_REVISION_v0.40.txt": "83490b9f8f7bfc4780b034a2b3312c58db3b43c8e76fa061537fc753e20f5fcc"
+  },
+  "native_library": "ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so",
+  "runtime": {
+    "native_build": "PASS",
+    "task42_tests": "12/12 PASS",
+    "task38_to_task42": "75/75 PASS",
+    "passive_95_compatibility": "13 groups PASS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36": "PASS",
+    "task37": "PASS",
+    "majesty_major_set_boundary": "Grappler included; Crown, Recruiter, Wizard, Clockwork, Parrot, Trickster excluded"
+  },
+  "known_boundaries": [
+    "No exhaustive V19-vs-Native differential run.",
+    "Exact V19 PRNG word-stream replay intentionally not required.",
+    "Two pre-existing Task27 dangling-else compiler warnings remain."
+  ],
+  "remaining_passives": 45,
+  "next_task": "Task43 / NATIVE-PASSIVE-LEGACY-REVIEW-02",
+  "next_task_card_ids": [
+    "racing-king",
+    "religious-victory",
+    "gomoku",
+    "highlander",
+    "hope",
+    "moving",
+    "mad-horse",
+    "rocket",
+    "locust-swarm",
+    "summon-colossus"
+  ],
+  "archive_file": "AugmentChess_NativeOpenSpiel_Rework_v0.40_Task42_PassiveLegacyReviewBatch01.zip"
+}

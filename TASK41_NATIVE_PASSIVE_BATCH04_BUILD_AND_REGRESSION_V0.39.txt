@@ -1,0 +1,43 @@
+Task41 / PASSIVE Batch 04 — build and regression record
+Revision: v0.39 (base v0.38 / Task40)
+Date: 2026-11-27
+
+Pinned source SHA-256:
+a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61  src/engine-v19-source.js
+Pinned catalog file SHA-256:
+2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f  src/data/card-catalog-v19.json
+
+Native C++ source SHA-256:
+c5de8fb91a23782cdab1c0acc6c1e98d7d38cfa98453ccba6df961cb419d1c5d  ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+Task41 test SHA-256:
+abbb9876102ddb19126360e70de07677b5178499c8570277f4127f22818dfeae  ai/openspiel/native_cpp/test_native_passive_acquisition_batch04.py
+
+BUILD
+Command:
+  PYTHON=.venv-native/bin/python CXX=clang++ AUGCHESS_CXXFLAGS=-O0 bash ai/openspiel/native_cpp/build_native_large_effects_dev.sh
+Result: PASS; shared library produced:
+  ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so
+Compiler diagnostics: two pre-existing Task27 -Wdangling-else warnings in Reversal/Solidarity expiry code; zero errors.
+
+PASSIVE ACQUISITION TESTS
+Command:
+  PYTHONPATH=ai/openspiel/native_cpp:.venv-native/lib/python3.13/site-packages /opt/pyvenv/bin/pytest -q --tb=short \
+    ai/openspiel/native_cpp/test_native_passive_acquisition_batch01.py \
+    ai/openspiel/native_cpp/test_native_passive_acquisition_batch02.py \
+    ai/openspiel/native_cpp/test_native_passive_acquisition_batch03.py \
+    ai/openspiel/native_cpp/test_native_passive_acquisition_batch04.py
+Result: 63 passed in 2.32s.
+Task41 batch alone: 16 tests included in the combined 63/63 result.
+
+PRE-EXISTING STANDALONE REGRESSION RUNNERS
+Run from ai/openspiel/native_cpp with PYTHONPATH=. and ../../../.venv-native/bin/python:
+  test_native_passive_95_batch01.py                         PASS (13 groups)
+  test_native_knight_transform_cards.py                    PASS (overall PASS)
+  test_native_grouped_piece_cards.py                       PASS (overall PASS)
+  test_native_active_transformations_completion.py         PASS (overall PASS)
+  test_native_active_cards_batch37.py                      PASS (overall PASS)
+
+The standalone invocation is intentional: these regression scripts assemble their card fixtures in main() and are not pytest fixture suites.
+
+VALIDATION BOUNDARY
+No full V19-vs-Native differential run is claimed. Exact V19 PRNG seed/word-stream reproduction is out of scope. Focused tests are targeted regression evidence, not an exhaustive enumeration of all board topologies, rulesets, card combinations, or environmental-event orderings.

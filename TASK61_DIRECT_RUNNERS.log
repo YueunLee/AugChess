@@ -1,0 +1,17 @@
+Task61 / v0.59 — dedicated Native direct runners
+Date: 2026-11-28
+Working tree: Task60 v0.58 base + Task61 source changes
+
+Each runner was executed individually and returned success:
+1. test_native_knight_transform_cards.py — PASS
+2. test_native_grouped_piece_cards.py — PASS
+3. test_native_active_transformations_completion.py — PASS
+4. test_native_replay_v025.py — PASS
+5. smoke_task31_evasion.py — PASS
+6. smoke_task32_dynamic_movement.py — PASS
+7. smoke_task33_resurrection_promotion.py — PASS
+8. smoke_task34_multiposition.py — PASS
+9. smoke_task35_chance_semantics.py — PASS
+
+Result: 9/9 PASS individually.
+Note: runners are intentionally reported as separate processes; no single uninterrupted aggregate-runner completion is claimed.

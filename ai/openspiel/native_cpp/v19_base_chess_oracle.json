@@ -1,0 +1,1814 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/engine-v19-source.js",
+  "sourceSha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "fixtures": [
+    {
+      "label": "initial",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 0,
+      "fullmoveNumber": 1,
+      "moves": [
+        "a2a3",
+        "a2a4",
+        "b1a3",
+        "b1c3",
+        "b2b3",
+        "b2b4",
+        "c2c3",
+        "c2c4",
+        "d2d3",
+        "d2d4",
+        "e2e3",
+        "e2e4",
+        "f2f3",
+        "f2f4",
+        "g1f3",
+        "g1h3",
+        "g2g3",
+        "g2g4",
+        "h2h3",
+        "h2h4"
+      ]
+    },
+    {
+      "label": "opening_4ply",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 2,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          null,
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          null,
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          "bN",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          "bP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          "wP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "wN",
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          null,
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          null,
+          "wR"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 2,
+      "fullmoveNumber": 3,
+      "moves": [
+        "a2a3",
+        "a2a4",
+        "b1a3",
+        "b1c3",
+        "b2b3",
+        "b2b4",
+        "c2c3",
+        "c2c4",
+        "d1e2",
+        "d2d3",
+        "d2d4",
+        "e1e2",
+        "f1a6",
+        "f1b5",
+        "f1c4",
+        "f1d3",
+        "f1e2",
+        "f3d4",
+        "f3e5",
+        "f3g1",
+        "f3g5",
+        "f3h4",
+        "g2g3",
+        "g2g4",
+        "h1g1",
+        "h2h3",
+        "h2h4"
+      ]
+    },
+    {
+      "label": "castling_available",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 4,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          null,
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          null,
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          null,
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          "bN",
+          null,
+          null,
+          "bN",
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          "bP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          "wB",
+          null,
+          "wP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "wN",
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          null,
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          null,
+          null,
+          "wR"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 4,
+      "fullmoveNumber": 4,
+      "moves": [
+        "a2a3",
+        "a2a4",
+        "b1a3",
+        "b1c3",
+        "b2b3",
+        "b2b4",
+        "c2c3",
+        "c4a6",
+        "c4b3",
+        "c4b5",
+        "c4d3",
+        "c4d5",
+        "c4e2",
+        "c4e6",
+        "c4f1",
+        "c4f7",
+        "d1e2",
+        "d2d3",
+        "d2d4",
+        "e1e2",
+        "e1f1",
+        "e1g1",
+        "f3d4",
+        "f3e5",
+        "f3g1",
+        "f3g5",
+        "f3h4",
+        "g2g3",
+        "g2g4",
+        "h1f1",
+        "h1g1",
+        "h2h3",
+        "h2h4"
+      ]
+    },
+    {
+      "label": "en_passant_available",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": "d6",
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          null,
+          "bP",
+          "bP",
+          null,
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          "bP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          "bP",
+          "wP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          null,
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": "d6",
+      "halfmoveClock": 0,
+      "fullmoveNumber": 3,
+      "moves": [
+        "a2a3",
+        "a2a4",
+        "b1a3",
+        "b1c3",
+        "b2b3",
+        "b2b4",
+        "c2c3",
+        "c2c4",
+        "d1e2",
+        "d1f3",
+        "d1g4",
+        "d1h5",
+        "d2d3",
+        "d2d4",
+        "e1e2",
+        "e5d6",
+        "e5e6",
+        "f1a6",
+        "f1b5",
+        "f1c4",
+        "f1d3",
+        "f1e2",
+        "f2f3",
+        "f2f4",
+        "g1e2",
+        "g1f3",
+        "g1h3",
+        "g2g3",
+        "g2g4",
+        "h2h3",
+        "h2h4"
+      ]
+    },
+    {
+      "label": "fools_mate_attacked_king",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            null,
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            "bQ"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            null,
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          null,
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          null,
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          "bP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "wP",
+          "bQ"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "wP",
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          null,
+          null,
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 1,
+      "fullmoveNumber": 3,
+      "moves": [
+        "a2a3",
+        "a2a4",
+        "b1a3",
+        "b1c3",
+        "b2b3",
+        "b2b4",
+        "c2c3",
+        "c2c4",
+        "d2d3",
+        "d2d4",
+        "e1f2",
+        "e2e3",
+        "e2e4",
+        "f1g2",
+        "f1h3",
+        "f3f4",
+        "g1h3",
+        "g4g5",
+        "h2h3"
+      ]
+    },
+    {
+      "label": "midgame",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            null,
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            "bP",
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "wN",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wN",
+            null,
+            "wB",
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            null,
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            null,
+            null,
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 6,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          null,
+          "bR"
+        ],
+        [
+          null,
+          "bP",
+          null,
+          null,
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          "bP",
+          null,
+          null,
+          "bP",
+          null,
+          "bN",
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          "wN",
+          "wP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          "wN",
+          null,
+          "wB",
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          "wP",
+          "wP",
+          null,
+          null,
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          null,
+          null,
+          "wQ",
+          "wK",
+          "wB",
+          null,
+          "wR"
+        ]
+      ],
+      "turn": "black",
+      "castlingRights": {
+        "white": {
+          "kingSide": true,
+          "queenSide": true
+        },
+        "black": {
+          "kingSide": true,
+          "queenSide": true
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 1,
+      "fullmoveNumber": 6,
+      "moves": [
+        "a6a5",
+        "a8a7",
+        "b7b5",
+        "b7b6",
+        "b8c6",
+        "b8d7",
+        "c8d7",
+        "c8e6",
+        "c8f5",
+        "c8g4",
+        "c8h3",
+        "d6d5",
+        "d8a5",
+        "d8b6",
+        "d8c7",
+        "d8d7",
+        "e7e5",
+        "e7e6",
+        "e8d7",
+        "f6d5",
+        "f6d7",
+        "f6e4",
+        "f6g4",
+        "f6g8",
+        "f6h5",
+        "g7g5",
+        "g7g6",
+        "h7h5",
+        "h7h6",
+        "h8g8"
+      ]
+    },
+    {
+      "label": "promotion_available",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "bK"
+          ],
+          [
+            null,
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bK"
+        ],
+        [
+          null,
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wK",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": false,
+          "queenSide": false
+        },
+        "black": {
+          "kingSide": false,
+          "queenSide": false
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 0,
+      "fullmoveNumber": 1,
+      "moves": [
+        "a1a2",
+        "a1b1",
+        "a1b2",
+        "b7b8b",
+        "b7b8n",
+        "b7b8q",
+        "b7b8r"
+      ]
+    },
+    {
+      "label": "promotion_rank_king_capture",
+      "position": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wK"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "board": [
+        [
+          "bK",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "wK"
+        ]
+      ],
+      "turn": "white",
+      "castlingRights": {
+        "white": {
+          "kingSide": false,
+          "queenSide": false
+        },
+        "black": {
+          "kingSide": false,
+          "queenSide": false
+        }
+      },
+      "enPassantTarget": null,
+      "halfmoveClock": 0,
+      "fullmoveNumber": 1,
+      "moves": [
+        "b7a8",
+        "b7b8b",
+        "b7b8n",
+        "b7b8q",
+        "b7b8r",
+        "h1g1",
+        "h1g2",
+        "h1h2"
+      ]
+    }
+  ]
+}

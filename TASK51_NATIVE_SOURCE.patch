@@ -1,0 +1,284 @@
+--- a/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
++++ b/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+@@ -5201,7 +5201,9 @@
+     if (!entry_id.empty() && Side(PieceCharAt(p, portal_entry_square)) != actor) {
+       const auto entry_piece = p.schema.pieces.find(entry_id);
+       result->portal_entry_shielded = entry_piece != p.schema.pieces.end() &&
+-          entry_piece->second.attributes.value("shielded", false) &&
++          (entry_piece->second.attributes.value("shielded", false) ||
++           std::find(entry_piece->second.statuses.begin(), entry_piece->second.statuses.end(), "shielded") !=
++               entry_piece->second.statuses.end()) &&
+           EffectiveType(p, portal_entry_square) != "scarecrow";
+       result->portal_entry_health_hit = entry_piece != p.schema.pieces.end() &&
+           entry_piece->second.attributes.contains("hp");
+@@ -5944,6 +5946,19 @@
+ 
+ void Task31DispatchRemovalEvents(Position& after, const Position& before,
+                                  const std::vector<NativeRemovalEvent>& events) {
++  const bool removed_any_identity = std::any_of(events.begin(), events.end(),
++      [](const NativeRemovalEvent& event) { return event.identity_removed; });
++  if (removed_any_identity) {
++    // V19 cancelWorkerPropheciesByCapture is called for any resolved identity
++    // removal, not only an ordinary direct capture. Board-effect removals
++    // must therefore cancel both active and pending prophecy effects too.
++    after.schema.global_effects.erase(
++        std::remove_if(after.schema.global_effects.begin(), after.schema.global_effects.end(),
++            [](const auto& effect) {
++              return effect.kind == "prophecy" || effect.kind == "prophecy-pending";
++            }),
++        after.schema.global_effects.end());
++  }
+   for (const auto& event : events) {
+     if (!event.identity_removed || event.anchor_square < 0 || event.anchor_square >= 64) continue;
+     // V19's new-card reaction hook receives the removed identity even when
+@@ -8901,7 +8916,7 @@
+   } else if (id == "cool-guy") {
+     if(!has_global_by("cool-guy")) none();
+   } else if (id == "prophecy") {
+-    if(own_king()<0 || has_global_by("prophecy")) none();
++    if(own_king()>=0 && !has_global_by("prophecy")) none();
+   } else if (id == "desperado") {
+     for(int sq=0;sq<64;++sq) if(own(sq)&&anchor(sq)&&!CardIsRoyal(p,sq)&&!IsLargePieceId(p,PieceIdAt(p,sq))&&!CardIsBoardObject(EffectiveType(p,sq))&&!PieceAttributeBool(p,sq,"desperado")) out.push_back({sq});
+   } else if (id == "dragon") {
+@@ -8911,7 +8926,9 @@
+       if (own(sq) && anchor(sq) && CardIsMinor(EffectiveType(p, sq)) &&
+           !Task48KingAugmentRole(p, sq)) out.push_back({sq});
+   } else if (id == "exile") {
+-    for(int sq=0;sq<64;++sq) if(enemy(sq)&&anchor(sq)&&!CardIsKingRole(p,sq)&&!CardIsBoardObject(EffectiveType(p,sq))&&!PieceAttributeBool(p,sq,"exilePending")) {
++    for(int sq=0;sq<64;++sq) if(enemy(sq)&&anchor(sq)&&!Task48KingAugmentRole(p,sq)&&
++        EffectiveType(p,sq)!="slime"&&!CardIsBoardObject(EffectiveType(p,sq))&&
++        !PieceAttributeBool(p,sq,"exilePending")) {
+       const int origin=ParseSquare(PieceAttributeString(p,sq,"origin"));
+       if(origin>=0&&(origin!=sq||Task30UsesPinnedThiefPolicy(p))) out.push_back({sq});
+     }
+@@ -8922,14 +8939,14 @@
+     };
+     static const std::set<std::string> pawn_family_targets = {
+         "pawn", "berolina-pawn", "fanatic", "squire", "standard-bearer"};
+-    for(int pawn=0;pawn<64;++pawn) if(own(pawn)&&anchor(pawn)&&pawn_family_targets.count(EffectiveType(p,pawn))&&!PieceAttributeBool(p,pawn,"feudalContract"))
++    for(int pawn=0;pawn<64;++pawn) if(own(pawn)&&anchor(pawn)&&pawn_family_targets.count(EffectiveType(p,pawn)))
+       for(int guardian=0;guardian<64;++guardian) if(guardian!=pawn&&own(guardian)&&anchor(guardian)&&
+           !IsLargePieceId(p,PieceIdAt(p,guardian)) &&
+           !forbidden_guardians.count(EffectiveType(p,guardian))) out.push_back({pawn,guardian});
+   } else if (id == "frenzy") {
+     for(int sq=0;sq<64;++sq) if(own(sq)&&anchor(sq)&&EffectiveType(p,sq)=="pawn"&&!PieceAttributeBool(p,sq,"frenzy")) out.push_back({sq});
+   } else if (id == "grasshopper") {
+-    for(int sq=0;sq<64;++sq) if(own(sq)&&anchor(sq)&&CardIsMinor(EffectiveType(p,sq))&&!CardIsRoyal(p,sq)&&!PieceAttributeBool(p,sq,"nullification")) out.push_back({sq});
++    for(int sq=0;sq<64;++sq) if(own(sq)&&anchor(sq)&&CardIsMinor(EffectiveType(p,sq))&&!CardIsRoyal(p,sq)) out.push_back({sq});
+   } else if (id == "highway") {
+     if(!has_global_by("highway")) none();
+   } else if (id == "jester") {
+@@ -9022,7 +9039,11 @@
+         auto piece_it = p.schema.pieces.find(id_at_square);
+         if (id_at_square.empty() || piece_it == p.schema.pieces.end())
+           throw std::runtime_error("ALEKHINE_FORMATION_IDENTITY_MISSING");
+-        piece_it->second.attributes["protected"] = true;
++        if (p.schema.catalog_hash == "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY") {
++          Task48AddPieceStatus(p, id_at_square, "shielded");
++        } else {
++          piece_it->second.attributes["protected"] = true;
++        }
+       }
+       applied = true;
+     }
+@@ -9033,7 +9054,12 @@
+     const int sq=one();if(!own(sq)||EffectiveType(p,sq)!="queen"||CardIsRoyal(p,sq))throw std::runtime_error("INVALID_BABY_BEAR_TARGET");
+     const std::string old_id=PieceIdAt(p,sq);
+     const char code=p.board[sq];
+-    RemovePieceById(p,old_id);
++    const auto old_piece_it = p.schema.pieces.find(old_id);
++    if (old_piece_it == p.schema.pieces.end())
++      throw std::runtime_error("BABY_BEAR_QUEEN_IDENTITY_MISSING");
++    const auto old_piece = old_piece_it->second;
++    RemovePieceById(p,old_id,false);
++    Task48GrantAuthorityVigilance(p, old_piece, actor);
+     std::string bear_id=owned.card_instance_id+":baby-bear";
+     if(p.schema.pieces.count(bear_id)) bear_id += ":"+std::to_string(ply);
+     Piece baby; baby.instance_id=bear_id; baby.color=ColorName(actor); baby.base_type="baby-bear";
+@@ -9041,8 +9067,58 @@
+     baby.attributes["babyBearRemaining"]=7; baby.attributes["babyBearTickColor"]=ColorName(actor);
+     p.schema.pieces.emplace(bear_id,std::move(baby)); p.board[sq]=code; p.schema.piece_ids[sq]=bear_id;
+   } else if(id=="black-hole") {
+-    require_none();int n=0;for(int r:{3,4})for(int c:{3,4}){int sq=r*8+c;const std::string pid=PieceIdAt(p,sq);if(!pid.empty()){const int side=Side(p.board[sq]);const bool royal=CardIsRoyal(p,sq);const int anchor=AnchorSquareForId(p,pid);const std::vector<int> death_cells=(anchor>=0&&IsLargePieceId(p,pid))?LargeFootprint(p,anchor):std::vector<int>{sq};RemovePieceById(p,pid);if(royal){p.terminal=true;p.winner=1-side;p.termination="black_hole_royal_removal";}else ApplyReaperDeathCells(p,death_cells,"");}
+-      Installation hole;hole.installation_id=owned.card_instance_id+":black-hole:"+std::to_string(n++);hole.kind="black-hole";hole.source_card_instance_id=owned.card_instance_id;hole.statuses={"active"};hole.row=r;hole.col=c;p.schema.installations[sq].push_back(std::move(hole));}
++    require_none();
++    std::vector<std::string> doomed;
++    std::set<std::string> seen_doomed;
++    std::vector<std::pair<std::string, std::vector<int>>> death_groups;
++    std::set<int> royal_sides;
++    for (int r : {3, 4}) for (int c : {3, 4}) {
++      const int square = r * 8 + c;
++      const std::string piece_id = PieceIdAt(p, square);
++      if (piece_id.empty() || !seen_doomed.insert(piece_id).second) continue;
++      doomed.push_back(piece_id);
++      const int anchor = AnchorSquareForId(p, piece_id);
++      if (anchor >= 0 && CardIsRoyal(p, anchor)) royal_sides.insert(Side(p.board[anchor]));
++      death_groups.emplace_back(piece_id,
++          (anchor >= 0 && IsLargePieceId(p, piece_id))
++              ? LargeFootprint(p, anchor) : std::vector<int>{square});
++    }
++    const Position before_removal = p;
++    std::vector<NativeRemovalEvent> removal_events;
++    for (const auto& piece_id : doomed) {
++      const int anchor = AnchorSquareForId(before_removal, piece_id);
++      if (anchor < 0) continue;
++      auto event = Task31RemoveWithEvent(p, before_removal, piece_id, anchor,
++          NativeRemovalCause::kOtherAutomatic, false);
++      if (event.identity_removed) {
++        // The card is an owner-caused board effect; V19 removal observers
++        // receive the acting side as the remover even though this is not a
++        // player move/direct capture.
++        event.capturer = actor;
++        removal_events.push_back(std::move(event));
++      }
++    }
++    Task31DispatchRemovalEvents(p, before_removal, removal_events);
++    if (!royal_sides.empty()) {
++      p.terminal = true;
++      if (royal_sides.size() == 1) {
++        p.winner = 1 - *royal_sides.begin();
++        p.termination = "black_hole_royal_removal";
++      } else {
++        p.winner = -1;
++        p.termination = "black_hole_mutual_royal_removal";
++      }
++    } else {
++      for (const auto& [piece_id, cells] : death_groups) {
++        (void)piece_id;
++        if (ApplyReaperDeathCells(p, cells, owned.card_instance_id) >= 0) break;
++      }
++    }
++    int n=0;
++    for(int r:{3,4}) for(int c:{3,4}) {
++      const int square=r*8+c;
++      Installation hole;hole.installation_id=owned.card_instance_id+":black-hole:"+std::to_string(n++);hole.kind="black-hole";hole.source_card_instance_id=owned.card_instance_id;hole.statuses={"active"};hole.row=r;hole.col=c;p.schema.installations[square].push_back(std::move(hole));
++    }
+   } else if(id=="collapse") {
+     require_none();add_global("collapse-pending",{{"by",ColorName(actor)},{"duePly",static_cast<std::int64_t>(ply+2)}});
+   } else if(id=="conscription") {
+@@ -9084,18 +9160,38 @@
+       throw std::runtime_error("INVALID_EASTERN_POLICY_TARGET");
+     result.transformed_piece_ids.push_back(transform(sq, "cannon"));
+   } else if(id=="exile") {
+-    int sq=one();if(!enemy(sq)||CardIsKingRole(p,sq))throw std::runtime_error("INVALID_EXILE_TARGET");const std::string pid=PieceIdAt(p,sq);const int origin=ParseSquare(PieceAttributeString(p,sq,"origin"));if(origin<0|| (origin==sq&&!Task30UsesPinnedThiefPolicy(p)))throw std::runtime_error("INVALID_EXILE_ORIGIN");auto& a=p.schema.pieces.at(pid).attributes;a["exilePending"]=true;add_global("pending-exile",{{"by",ColorName(actor)},{"pieceId",pid},{"origin",origin}});
++    int sq=one();if(!enemy(sq)||Task48KingAugmentRole(p,sq))throw std::runtime_error("INVALID_EXILE_TARGET");const std::string pid=PieceIdAt(p,sq);const int origin=ParseSquare(PieceAttributeString(p,sq,"origin"));if(origin<0|| (origin==sq&&!Task30UsesPinnedThiefPolicy(p)))throw std::runtime_error("INVALID_EXILE_ORIGIN");auto& a=p.schema.pieces.at(pid).attributes;a["exilePending"]=true;add_global("pending-exile",{{"by",ColorName(actor)},{"pieceId",pid},{"origin",origin}});
+   } else if(id=="feudal-contract") {
+     const auto [pawn,guardian]=two();
+     static const std::set<std::string> forbidden_guardians={"pawn","berolina-pawn","fanatic","squire","standard-bearer","colossus","big-rook","big-bishop","wall"};
+     static const std::set<std::string> pawn_family_targets={"pawn","berolina-pawn","fanatic","squire","standard-bearer"};
+     if(!own(pawn)||!own(guardian)||!pawn_family_targets.count(EffectiveType(p,pawn))||
+        forbidden_guardians.count(EffectiveType(p,guardian))||
+-       IsLargePieceId(p,PieceIdAt(p,guardian))||PieceAttributeBool(p,pawn,"feudalContract"))
++       IsLargePieceId(p,PieceIdAt(p,guardian)))
+       throw std::runtime_error("INVALID_FEUDAL_CONTRACT_TARGET");
+     const std::string pawn_id=PieceIdAt(p,pawn),guardian_id=PieceIdAt(p,guardian);
+-    p.schema.pieces.at(pawn_id).attributes["feudalContract"]=true;
+-    p.schema.pieces.at(pawn_id).attributes["feudalContractId"]=owned.card_instance_id;
++    p.schema.global_effects.erase(
++        std::remove_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++            [&](const auto& effect) {
++              if (effect.kind != "feudal-contract") return false;
++              const std::string old_pawn = effect.attributes.value("pawnId", std::string());
++              const std::string old_guardian = effect.attributes.value("guardianId", std::string());
++              if (old_pawn != pawn_id && old_guardian != guardian_id) return false;
++              if (old_pawn != pawn_id) {
++                auto old_piece = p.schema.pieces.find(old_pawn);
++                if (old_piece != p.schema.pieces.end()) {
++                  old_piece->second.attributes.erase("feudalContract");
++                  old_piece->second.attributes.erase("feudalContractId");
++                }
++              }
++              return true;
++            }),
++        p.schema.global_effects.end());
++    auto& pawn_attributes = p.schema.pieces.at(pawn_id).attributes;
++    pawn_attributes.erase("feudalContract");
++    pawn_attributes.erase("feudalContractId");
++    pawn_attributes["feudalContract"]=true;
++    pawn_attributes["feudalContractId"]=owned.card_instance_id;
+     add_global("feudal-contract",{{"by",ColorName(actor)},{"pawnId",pawn_id},{"guardianId",guardian_id}});
+   } else if(id=="frenzy") {
+     int sq=one();if(!own(sq)||EffectiveType(p,sq)!="pawn")throw std::runtime_error("INVALID_FRENZY_TARGET");auto& a=p.schema.pieces.at(PieceIdAt(p,sq)).attributes;a["frenzy"]=true;a["frenzyBy"]=ColorName(actor);a["frenzyPly"]=ply;
+@@ -12337,6 +12433,62 @@
+     captured_id.clear();
+     captured = '.';
+   }
++  const bool shield_bypass_move = m.special_move == "merchant-buy" ||
++      m.special_move == "colossus-attack" || m.special_move == "shotgun-blast" ||
++      m.special_move == "shotgun-snipe";
++  if (!m.en_passant && m.auxiliary_capture_square < 0 &&
++      capture_square == m.to && !captured_id.empty() &&
++      EffectiveType(p, capture_square) != "scarecrow" &&
++      HasPieceStatus(p, capture_square, "shielded") && !shield_bypass_move) {
++    Task48RemovePieceStatus(n, captured_id, "shielded");
++    auto mover = n.schema.pieces.find(moving_id);
++    if (mover == n.schema.pieces.end())
++      throw std::runtime_error("ALEKHINE_SHIELDED_ATTACKER_IDENTITY_MISSING");
++    mover->second.attributes["moved"] = true;
++    mover->second.attributes.erase("outpostProtected");
++    Task48RemovePieceStatus(n, moving_id, "outpost-protected");
++    const bool reposition_second = PieceAttributeBool(p, m.from, "repositionSecondMove");
++    const bool reposition_first = PieceAttributeBool(p, m.from, "repositionFirstMove");
++    const bool clear_extra_move_flags =
++        PieceAttributeBool(p, m.from, "frenzyExtraMove") ||
++        PieceAttributeBool(p, m.from, "fileSurgeSecondMove") ||
++        PieceAttributeBool(p, m.from, "rookLiftSecondMove") ||
++        PieceAttributeBool(p, m.from, "ironMonarchExtraMove") ||
++        PieceAttributeBool(p, m.from, "underpromotionSecondMove") ||
++        PieceAttributeBool(p, m.from, "checkerChainCapture") ||
++        PieceAttributeBool(p, m.from, "madHorseSecondMove") ||
++        PieceAttributeBool(p, m.from, "platformExtraMove") ||
++        (reposition_second && !reposition_first);
++    // V19 always clears thiefSecondMove before checking the shared
++    // extra-move cleanup predicate.
++    mover->second.attributes.erase("thiefSecondMove");
++    if (clear_extra_move_flags) {
++      static const std::array<const char*, 8> consumed_extra_move_flags = {
++          "frenzyExtraMove", "fileSurgeSecondMove", "rookLiftSecondMove",
++          "ironMonarchExtraMove", "underpromotionSecondMove", "checkerChainCapture",
++          "madHorseSecondMove", "platformExtraMove"};
++      for (const char* flag : consumed_extra_move_flags) mover->second.attributes.erase(flag);
++      if (reposition_second && !reposition_first)
++        mover->second.attributes.erase("repositionSecondMove");
++    }
++    if (auto* ultimatum = Task27FindRule(n, "ultimatum")) {
++      auto& moved = ultimatum->attributes["movedIds"];
++      bool seen = false;
++      for (const auto& value : moved) if (value == moving_id) seen = true;
++      if (!seen) moved.push_back(moving_id);
++    }
++    if (HasGlobalCardEffectForActor(n, "cool-guy", actor)) {
++      // A shield strike is a blocked capture and therefore resets Cool Guy's
++      // capture streak rather than recording a successful capture.
++      mover->second.attributes["coolGuyCapturedLast"] = false;
++    }
++    n.ep = -1;
++    n.halfmove = p.halfmove + 1;
++    n.turn = 1 - actor;
++    n.fullmove = p.fullmove + (actor == 1 ? 1 : 0);
++    CompleteTask21MoveEffects(n, p, actor, moving_id, "", m.from);
++    return n;
++  }
+   const bool captured_royal = m.captured != 0 && Side(m.captured) != actor &&
+       (CardIsRoyal(p, capture_square) || CardIsKingRole(p, capture_square));
+   const std::string captured_type = captured_id.empty() ? std::string() : EffectiveType(p, capture_square);
+@@ -18451,7 +18603,7 @@
+            status != "permanent-protection" && status != "sacrifice-protection" &&
+            status != "coronation-protected" && status != "outpost-protected" &&
+            status != "disarmed" && status != "last-resistance" && status != "staked" &&
+-           status != "nullification" && status != "pawn-storm-no-capture" && status != "explosive" && status != "trojan-horse" &&
++           status != "nullification" && status != "shielded" && status != "pawn-storm-no-capture" && status != "explosive" && status != "trojan-horse" &&
+            status != "parry" && status != "calling-card" && status != "chameleon" && status != "ghost" &&
+            status != "recurrence" && status != "quantum") ||
+           !unique_statuses.insert(status).second) return false;
+@@ -19756,7 +19908,9 @@
+     if(kind=="pending-exile" && it->attributes.value("by",std::string())==ColorName(completed_actor)) {
+       const std::string piece_id=it->attributes.value("pieceId",std::string());
+       const int origin=it->attributes.value("origin",-1);const int from=AnchorSquareForId(p,piece_id);
+-      if(from>=0 && origin>=0 && origin<64 && IsCellEmptyForMovement(p,origin)) {
++      if(from>=0 && origin>=0 && origin<64 && IsCellEmptyForMovement(p,origin) &&
++         !Task22LargeBodyOccupies(p,origin) && !Task26QuantumSquareReserved(p,origin) &&
++         !Task40PortalReservedAt(p,origin) && !Task40PendingSpawnAt(p,origin)) {
+         const char code=p.board[from];p.board[from]='.';p.schema.piece_ids[from].clear();
+         p.board[origin]=code;p.schema.piece_ids[origin]=piece_id;
+         auto piece_it=p.schema.pieces.find(piece_id);if(piece_it!=p.schema.pieces.end())piece_it->second.attributes.erase("exilePending");

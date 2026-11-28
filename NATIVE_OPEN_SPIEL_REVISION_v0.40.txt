@@ -1,0 +1,11 @@
+Revision v0.40 — Task42 / NATIVE-PASSIVE-LEGACY-REVIEW-01
+Base: v0.39 Task41 PASSIVE Batch04 Native acquisition
+Pinned V19 source SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned catalog-file SHA-256: 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+Reviewed cards: geneva-convention, majesty, retreat, sprint, leap, early-promotion, fast-growth, final-weapon, field-promotion, mutation.
+Source-path closeout: Geneva V19 Pawn-family targeting; Majesty exact November major set (Grappler included; Crown/Recruiter/Wizard/Clockwork/Parrot/Trickster excluded) + Regency Heir exception; Retreat reverse Pawn/Berolina/Fanatic movement; Sprint triple-step + opponent-consumable extended En Passant; Leap ordinary opposing blocker + Berolina diagonal jump; Field Promotion second capture independent of Recycling; Early Promotion/Fast Growth/Final Weapon/Mutation promotion and chance paths reviewed.
+Build: Clang C++20 -O0 PASS, zero errors, two pre-existing Task27 dangling-else warnings.
+Tests: Task42 12/12; Task38–42 combined suites 75/75; PASSIVE compatibility 13 groups; Knight transform, grouped piece, Task36 transformations, Task37 ACTIVE regression PASS.
+Full V19 differential and exact V19 RNG word-stream replay not run; these are outside this task's acceptance scope.
+PASSIVE progress: 10/20 legacy hook completeness reviews closed; 10 legacy reviews + 35 formerly hookless implementations remain = 45. ACTIVE work remains paused.
+Next: Task43 — racing-king, religious-victory, gomoku, highlander, hope, moving, mad-horse, rocket, locust-swarm, summon-colossus.

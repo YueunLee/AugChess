@@ -1,0 +1,97 @@
+{
+  "revision": "v0.9.1",
+  "result": "PASS",
+  "suite_script": "ai/openspiel/native_cpp/run_native_targeted_suite_v09.sh",
+  "terminal_marker": "NATIVE_OPEN_SPIEL_V0.9_TARGETED_SUITE: PASS",
+  "component_count": 12,
+  "components": [
+    {
+      "name": "v19_grouped_piece_source_oracle",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/v19_grouped_piece_source_oracle.log"
+    },
+    {
+      "name": "native_plugin_build",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/native_plugin_build.log"
+    },
+    {
+      "name": "cpp_transition_pipeline",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/cpp_transition_pipeline.log"
+    },
+    {
+      "name": "state_transition_integration",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/state_transition_integration.log"
+    },
+    {
+      "name": "lifecycle_core",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/lifecycle_core.log"
+    },
+    {
+      "name": "large_piece_and_board_effects",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/large_piece_and_board_effects.log"
+    },
+    {
+      "name": "variant_piece_and_authority_schema",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/variant_piece_and_authority_schema.log"
+    },
+    {
+      "name": "base_board_oracle",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/base_board_oracle.log"
+    },
+    {
+      "name": "death_squad_card",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/death_squad_card.log"
+    },
+    {
+      "name": "amazon_card",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/amazon_card.log"
+    },
+    {
+      "name": "knight_transform_cards",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/knight_transform_cards.log"
+    },
+    {
+      "name": "grouped_piece_cards",
+      "result": "PASS",
+      "log": "ai/openspiel/native_cpp/verification_logs/native_v09/grouped_piece_cards.log"
+    }
+  ],
+  "registered_active_card_handlers": [
+    "death-squad",
+    "amazon",
+    "assassin",
+    "knightmaster",
+    "paladin",
+    "local-conscription",
+    "wizard",
+    "octopus",
+    "reformation",
+    "windmill",
+    "chancellor",
+    "archbishop"
+  ],
+  "eligible_catalog_card_ids_after_exclusions": 266,
+  "registered_handler_count": 12,
+  "eligible_cards_without_native_handler": 254,
+  "v0_9_new_card_source_transitions": 9,
+  "v0_9_grouped_card_native_test": "PASS",
+  "environment_record": "ai/openspiel/native_cpp/native_open_spiel_environment_v0.9.1.json",
+  "test_only_correction": {
+    "old_expected_ordinary_moves": 11,
+    "observed_v19_fixture_ordinary_moves": 52,
+    "cpp_implementation_changed": false
+  },
+  "original_javascript_full_test_suite": "NOT_RUN_BY_USER_REQUEST",
+  "full_game_parity": "NOT_ESTABLISHED",
+  "deep_cfr_training": "BLOCKED"
+}

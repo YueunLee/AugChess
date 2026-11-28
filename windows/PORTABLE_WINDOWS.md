@@ -1,0 +1,46 @@
+# Augment Chess Native — Windows Portable Build
+
+## Target user experience
+
+The intended end-user deliverable is one file:
+
+`AugmentChess-Native-Portable.exe`
+
+On Windows 10/11 x64, double-clicking that file opens a native desktop window. The portable app starts the bundled Native backend as a hidden child process and displays the existing board editor/GUI in its embedded Chromium window. No Linux, WSL2, Docker, Python, Node.js, C++ compiler, terminal command, or separately managed web server is required on the end-user computer.
+
+The backend binds only to `127.0.0.1` and is stopped when the desktop application exits. This is an internal loopback API, not a user-managed or network-accessible server.
+
+## Important build architecture
+
+The current Linux v0.60 build loads a separate ELF `.so` plugin into `pyspiel.so`. That loading model must not be copied directly to Windows. Windows portable builds compile `augment_chess_v19_native_pieces.cc` into OpenSpiel's `pyspiel.pyd` target, so the Native game's `REGISTER_SPIEL_GAME` initializer and OpenSpiel registry live in the same extension module.
+
+The build then:
+
+1. Builds OpenSpiel 2.0.2 and its Python binding for CPython 3.13 x64 with the Augment Chess source added to the `pyspiel` target.
+2. Checks that `augment_chess_v19_native_large_effects_dev` is registered and that the standard initial state has 20 legal actions.
+3. Packages the Python backend, `pyspiel.pyd`, GUI HTML/JS/CSS, images, and catalog data with PyInstaller.
+4. Wraps the backend and GUI in an Electron portable Windows executable. Electron supplies its own Chromium runtime, so a separate browser/WebView2 installation is not needed.
+
+## Build the portable executable
+
+The build is intended to run on a Windows x64 build host with Visual Studio 2022 C++ build tools, Git, CMake, CPython 3.13 x64, Node.js 22, and npm. GitHub-hosted `windows-2022` runners provide the Windows C++ build environment.
+
+From the repository root, run in PowerShell:
+
+```powershell
+./windows/build_windows_portable.ps1 -Clean
+```
+
+The script creates:
+
+- `.build-windows-portable/` — OpenSpiel source and intermediate CMake/PyInstaller build files
+- `dist/backend/AugmentChessNativeBackend.exe` — frozen Python/Native backend
+- `release/AugmentChess-Native-Portable.exe` — final portable desktop executable
+
+Alternatively, place this project in a GitHub repository and run the **Build Windows Portable GUI** workflow. The workflow uploads `AugmentChess-Native-Windows-x64`, containing the portable executable.
+
+## Current verification status
+
+The source package includes the Windows build pipeline and Windows-specific game-registration path. It does **not** contain a built Windows executable yet. The C++/pybind11 build, PyInstaller freeze, Electron portable packaging, and final GUI smoke test must run on a Windows x64 runner; this Linux authoring environment cannot execute or certify that Windows binary. The workflow performs a native registration/initial-state smoke test before packaging.
+
+OpenSpiel 2.0.2 documents Windows support and CPython 3.13 wheels, but describes Windows support as experimental. A successful CI package build is therefore not a substitute for testing the generated executable on the user's Windows computer.

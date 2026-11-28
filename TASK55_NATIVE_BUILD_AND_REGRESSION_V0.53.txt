@@ -1,0 +1,45 @@
+Task55 / v0.53 build and regression record
+==========================================
+Pinned V19 engine SHA-256:
+a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned V19 catalog SHA-256:
+2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+Catalog hash: Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+
+Environment preflight:
+PASS — CPython 3.13.5, pytest 9.0.2, pyspiel/OpenSpiel 2.0.2, dm-tree 0.1.10,
+ml_collections 1.1.0, OpenSpiel C++ headers, Abseil headers, nlohmann/json
+headers, and Clang 17/C++20 compiler.
+
+Build:
+PASS — Clang 17 / C++20, -O0.
+Two pre-existing Task27 dangling-else warnings remain at source lines 2978–2979.
+
+Focused Task55 pytest:
+12 passed.
+
+Full pytest regression (separate processes):
+PASSIVE acquisition:          98 passed
+PASSIVE source/completeness:  62 passed, 20 existing PytestReturnNotNoneWarning
+ACTIVE cards (batch37, Task48–Task55):
+                             110 passed, 12 existing PytestReturnNotNoneWarning
+TOTAL: 270 passed across 21 modules; 32 pre-existing return-value warnings;
+no failed tests.
+
+Dedicated direct regression runners (each separately executed):
+1. test_native_knight_transform_cards.py: PASS
+2. test_native_grouped_piece_cards.py: PASS
+3. test_native_active_transformations_completion.py: PASS
+4. smoke_task31_evasion.py: PASS
+5. smoke_task32_dynamic_movement.py: PASS
+6. smoke_task33_resurrection_promotion.py: PASS
+7. smoke_task34_multiposition.py: PASS
+8. smoke_task35_chance_semantics.py: PASS
+
+Offline wheelhouse checksum verification:
+3/3 PASS (WHEELHOUSE_SHA256SUMS).
+
+Not run as one combined command:
+The component build, pytest groups, and direct runners were run separately. This
+record does not claim that the entire run_native_tests.sh script completed as a
+single process.

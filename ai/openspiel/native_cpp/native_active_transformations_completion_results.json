@@ -1,0 +1,179 @@
+{
+  "source": {
+    "v19_source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "active_cards": [
+      "archbishop",
+      "assassin",
+      "chancellor",
+      "knightmaster",
+      "local-conscription",
+      "octopus",
+      "paladin",
+      "reformation",
+      "windmill",
+      "wizard"
+    ]
+  },
+  "tests": {
+    "ten_transformations_status_and_followup_movement": {
+      "status": "PASS",
+      "cards": {
+        "assassin": {
+          "selection_action": "card_action:assassin:ci1_PDvBVjIkOHGdrLCKRKQuFKtQ_PSIKdNfJJuRFV6Eva8:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 3,
+          "sample_followup": "b1a3"
+        },
+        "knightmaster": {
+          "selection_action": "card_action:knightmaster:ci1_G2pPSU8PL7JFGN6ijEacOqFmH-YWnjRtCH2rIftS468:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 2,
+          "sample_followup": "b1a2"
+        },
+        "paladin": {
+          "selection_action": "card_action:paladin:ci1_Kw7cxg9L555bAQofoqERJSMY2lGEDz0GGyW2sztCoUY:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 3,
+          "sample_followup": "b1a3"
+        },
+        "local-conscription": {
+          "selection_action": "card_action:local-conscription:ci1_6aEwOFIrrnGlqImE1I_V-mrSZk1Sw2pjJHqQrrBY8_4:d4",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 8,
+          "sample_followup": "d4c3"
+        },
+        "wizard": {
+          "selection_action": "card_action:wizard:ci1_35KleKKCSHmrxZDStXCa2ZwaDUxFKI98rku42srNDXE:d4",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 8,
+          "sample_followup": "d4c3"
+        },
+        "octopus": {
+          "selection_action": "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:b1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 4,
+          "sample_followup": "b1a1"
+        },
+        "reformation": {
+          "selection_action": "card_action:reformation:ci1_Rb4ymmKJXTKEydqW7pQ6KohCrBPtpHLRcAsVfGfbMDk:",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 5,
+          "sample_followup": "c1a3"
+        },
+        "windmill": {
+          "selection_action": "card_action:windmill:ci1_gJJ_QjToJga9pRY2mK0o8S2205I-YWFslXwVYOzayuo:c1,h1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 7,
+          "sample_followup": "c1a3"
+        },
+        "chancellor": {
+          "selection_action": "card_action:chancellor:ci1_ttbi12K9Z3IVikLo2KvgstLkdlNaw6TGt42w-HSUFDw:b1,h1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 11,
+          "sample_followup": "h1f1"
+        },
+        "archbishop": {
+          "selection_action": "card_action:archbishop:ci1_u-y7dPTekvpcjoMKj6HLJjrjJGnE42kFMMw1987XYoA:b1,c1",
+          "status_retained_and_opponent_hidden": true,
+          "followup_movement_actions": 11,
+          "sample_followup": "c1a2"
+        }
+      },
+      "card_count": 10
+    },
+    "octopus_full_minor_taxonomy_includes_thief": {
+      "status": "PASS",
+      "minor_type": "thief",
+      "candidate_actions": [
+        "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:b1",
+        "card_action:octopus:ci1_teNPPVCki66eUx2K4xpI0EZ68cZGbVGAf8UDo4uBDYs:c1"
+      ]
+    },
+    "assassin_royal_identity_long_range": {
+      "status": "PASS",
+      "royal_identity": "royal-knight",
+      "attack": "b1b8",
+      "fresh_transform_lock_respected": true
+    },
+    "wizard_four_spell_contracts_and_costs": {
+      "status": "PASS",
+      "counts": {
+        "wizard-lightning": 59,
+        "wizard-meteor": 49,
+        "wizard-shield": 5,
+        "wizard-time-stop": 1
+      },
+      "transitions": {
+        "wizard-lightning": {
+          "action": "d4a1=wizard-lightning:wizard-spell",
+          "mana_after": 4,
+          "turn_after_spell": 1
+        },
+        "wizard-shield": {
+          "action": "d4b1=wizard-shield:wizard-spell",
+          "mana_after": 3,
+          "turn_after_spell": 1
+        },
+        "wizard-meteor": {
+          "action": "d4a2=wizard-meteor:wizard-spell",
+          "mana_after": 2,
+          "turn_after_spell": 1
+        },
+        "wizard-time-stop": {
+          "action": "d4d4=wizard-time-stop:wizard-spell",
+          "mana_after": 0,
+          "turn_after_spell": 0
+        }
+      }
+    },
+    "wizard_barrier_shield_immunity": {
+      "status": "PASS",
+      "excluded_target": "c1:barrier"
+    },
+    "wizard_shield_duration_countdown": {
+      "status": "PASS",
+      "counted_actor": "black",
+      "remaining_after_first_black_turn": 1,
+      "remaining_after_white_turn": 1,
+      "inactive_after_second_black_turn": true
+    },
+    "wizard_capture_mana_regeneration": {
+      "status": "PASS",
+      "capture": "d3b1",
+      "wizard_mana_after": 1
+    },
+    "wizard_lightning_delayed_resolution": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "delay_completed_plies": 2,
+      "victim_removed": true
+    },
+    "wizard_large_body_cell_damage": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "large_piece": "big-rook",
+      "struck_cell": "a1",
+      "remaining_footprint": [
+        "a2",
+        "b2",
+        "b1"
+      ],
+      "piece_identity_survived": true
+    },
+    "wizard_omega_interactions_immunity": {
+      "status": "PASS",
+      "spell": "wizard-lightning",
+      "omega_interactions": "version 6",
+      "omega_identity_survived": true,
+      "footprint_preserved": 9
+    },
+    "octopus_submerge_and_reemerge": {
+      "status": "PASS",
+      "submerge_after_own_turn": true,
+      "reemerge_when_enemy_adjacent": true,
+      "enemy_move": "d4c2"
+    }
+  },
+  "overall": "PASS"
+}

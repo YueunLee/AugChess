@@ -1,0 +1,286 @@
+--- v0.47/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+
++++ v0.48/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc
+
+@@ -428,6 +428,7 @@
+
+ bool CardIsDesperadoRoyalTarget(const Position& p, int square);
+ bool Task22LargeBodyOccupies(const Position& p, int square);
+ bool Task49ConscriptionPlacementSquareOpen(const Position& p, int actor, int square);
++bool Task50BlockadePlacementSquareOpen(const Position& p, int actor, int square);
+ std::string EffectiveType(const Position& p, int square);
+ int ApplyReaperDeathCells(Position& p, const std::vector<int>& death_cells,
+                            const std::string& source_piece_id,
+@@ -914,6 +915,19 @@
+
+ 
+ bool UsesGroupedPieceCardSourceContract(const std::string& catalog_hash) {
+   return catalog_hash == "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY";
++}
++
++// V19 only keeps the King/Pawn identity exchange in four October-7 catalog
++// profiles. The pinned merchant-remake catalog intentionally uses the older
++// contract: the King relocates to the allied Pawn square and that Pawn is
++// consumed. Keep this predicate hash-gated exactly like usesSwitcherooSwap().
++bool Task50UsesSwitcherooSwap(const Position& p) {
++  static const std::set<std::string> swap_catalogs = {
++      "tTesj4xdVWnhp50bGUovzj57nCHcJbwV9sr9qS9n4r4",
++      "YQaA9RuBUAhFZ4tXucfXWFR4YfJGmXXxMTk7hQm70lE",
++      "disfTpO_11gGrXKr6Q_AO_SsQHVecw5XIXQ0mJExQ4k",
++      "9YwxpfnQcuOpqR_QnEsr2f1dp7kLsc0amgzrBRAL3yM"};
++  return swap_catalogs.count(p.schema.catalog_hash) != 0;
+ }
+ 
+ struct GroupedPieceTransformSpec {
+@@ -5021,12 +5035,17 @@
+
+   // allied identities; V19 does not classify these as captures. In
+   // particular, the fresh-transform capture lock must not suppress a Dragon
+   // swap immediately after transformation.
++  const bool switcheroo_consumes_pawn = special_move == "switcheroo" &&
++      !Task50UsesSwitcherooSwap(p);
+   const bool allied_exchange = friendly_target &&
+       (special_move == "dragon-swap" || special_move == "relay" ||
+-       special_move == "switcheroo" || special_move == "substitution-swap" ||
+-       special_move == "solidarity-swap");
+-  // Global card rules constrain otherwise legal geometry and captures.
+-  const bool capture_attempt = (target != '.' && !allied_exchange) || ep;
++       (special_move == "switcheroo" && Task50UsesSwitcherooSwap(p)) ||
++       special_move == "substitution-swap" || special_move == "solidarity-swap");
++  // The pinned V19 Switcheroo contract removes an allied Pawn as a card
++  // effect, not as a chess capture; capture-only restrictions must not fire.
++  // Its removal is still dispatched below as a non-direct automatic event.
++  const bool capture_attempt = (target != '.' && !allied_exchange &&
++      !switcheroo_consumes_pawn) || ep;
+   if (capture_attempt && FreshTransformCaptureBlocked(p, from)) return false;
+   if (Task25HasRule(p, "quantum-mechanics", actor) && capture_attempt) return false;
+   if (Task25HasRule(p, "reposition", actor) && capture_attempt) return false;
+@@ -8330,7 +8349,7 @@
+
+   for(int sq=0;sq<64;++sq) if(own_piece(sq)) {
+     const std::string type=EffectiveType(p,sq);
+     own_pawn |= type=="pawn"; own_bishop |= type=="bishop";
+-    own_rook |= type=="rook"; own_king |= CardIsKingRole(p,sq);
++    own_rook |= type=="rook"; own_king |= Task48KingAugmentRole(p,sq);
+     own_knight |= type=="knight";
+   }
+   if(id=="man") {
+@@ -8409,7 +8428,7 @@
+
+   } else if(id=="blockade") {
+     if(own_king) add_no_target();
+   } else if(id=="metal") {
+-    for(int sq=0;sq<64;++sq) if(own_piece(sq) && !CardIsKingRole(p,sq) && !CardIsBoardObject(EffectiveType(p,sq)) && CardIsRanged(p,sq) && !PieceAttributeBool(p,sq,"metalized") && !PieceAttributeBool(p,sq,"nullification")) out.push_back({sq});
++    for(int sq=0;sq<64;++sq) if(own_piece(sq) && !Task48KingAugmentRole(p,sq) && !CardIsBoardObject(EffectiveType(p,sq)) && CardIsRanged(p,sq) && !PieceAttributeBool(p,sq,"metalized")) out.push_back({sq});
+   } else if(id=="bishop-infiltration" || id=="snipe") {
+     if(own_bishop && !HasColorCardEffect(p,actor,id=="snipe"?"bishop-snipe":"bishop-infiltration")) add_no_target();
+   } else if(id=="overtake") {
+@@ -8663,7 +8682,7 @@
+
+       RemovePieceById(p,piece_id,false);
+       Task48GrantAuthorityVigilance(p,sacrificed,actor);
+     } else if(id=="metal") {
+-      if(!own(sq) || CardIsKingRole(p,sq) || PieceAttributeBool(p,sq,"nullification") || CardIsBoardObject(type) || !CardIsRanged(p,sq)) throw std::runtime_error("INVALID_METAL_TARGET");
++      if(!own(sq) || Task48KingAugmentRole(p,sq) || CardIsBoardObject(type) || !CardIsRanged(p,sq)) throw std::runtime_error("INVALID_METAL_TARGET");
+       a["metalized"]=true; a["metalCooldown"]=0; a["metalTickColor"]=ColorName(actor);
+     } else if(id=="charge") {
+       if(!CardChargeTarget(p,actor,sq)) throw std::runtime_error("INVALID_CHARGE_TARGET");
+@@ -8707,13 +8726,13 @@
+
+     p.schema.global_effects.push_back(std::move(effect));
+   } else if(id=="blockade") {
+     require_none();
+-    int king=-1; for(int sq=0;sq<64;++sq) if(own(sq) && CardIsKingRole(p,sq)) { king=sq; break; }
++    int king=-1; for(int sq=0;sq<64;++sq) if(own(sq) && Task48KingAugmentRole(p,sq)) { king=sq; break; }
+     if(king<0) throw std::runtime_error("INVALID_BLOCKADE_NO_KING");
+     int ordinal=0;
+     for(int dr=-1;dr<=1;++dr) for(int dc=-1;dc<=1;++dc) {
+       if(!dr && !dc) continue; const int r=king/8+dr,c=king%8+dc;
+       if(!OnBoard(r,c)) continue; const int sq=r*8+c;
+-      if(!IsCellEmptyForMovement(p,sq)) continue;
++      if(!Task50BlockadePlacementSquareOpen(p,actor,sq)) continue;
+       augment_chess_v19_native_schema::BoardInstallation wall;
+       wall.installation_id=owned.card_instance_id+":blockade:"+std::to_string(ordinal++);
+       wall.kind="wall"; wall.owner=ColorName(actor); wall.source_card_instance_id=owned.card_instance_id;
+@@ -8798,6 +8817,39 @@
+
+   }
+   // V19's placement-mode September-26 restriction is the opposing D4
+   // placement exclusion; unlike movement it does not apply Synchronization.
++  augment_chess_v19_native_schema::PieceInstance placement_owner;
++  placement_owner.color = ColorName(actor);
++  return Task33RecurrencePlacementAllowed(p, placement_owner, square);
++}
++
++bool Task50BlockadePlacementSquareOpen(const Position& p, int actor, int square) {
++  // Match v19PiecePlacementSquareOpen rather than the more restrictive
++  // Conscription/Recurrence placement contracts. In particular, an existing
++  // Portal installation alone does not reserve a square; only pending Portal
++  // endpoint cells do. The source predicate rejects pending Scarecrow/Lobster
++  // spawns, physical/virtual large occupancy, walls/Scarecrows/Football/Monster,
++  // collapsed terrain, Quantum aliases, a ground Crown and the opposing D4 row.
++  if (actor < 0 || actor > 1 || square < 0 || square >= 64 ||
++      p.board[square] != '.' || Task22LargeBodyOccupies(p, square) ||
++      Task26QuantumSquareReserved(p, square) || IsCollapsedCell(p, square)) return false;
++  for (const auto& installation : p.schema.installations[square])
++    if (installation.kind == "wall" || installation.kind == "scarecrow" ||
++        installation.kind == "football" || installation.kind == "monster") return false;
++  const std::string square_name = Square(square);
++  for (const auto& effect : p.schema.global_effects)
++    if (effect.kind == "crown-rule" &&
++        effect.attributes.value("ground", std::string()) == square_name) return false;
++  for (const auto& trigger : p.schema.pending_triggers) {
++    if (!trigger.payload.is_object()) continue;
++    if ((trigger.kind == "scarecrow-installation" || trigger.kind == "lobster-summon") &&
++        !trigger.payload.contains("pieceId") &&
++        trigger.payload.value("square", std::string()) == square_name) return false;
++    if (trigger.kind == "portal-installation") {
++      const auto cells = trigger.payload.find("cells");
++      if (cells != trigger.payload.end() && cells->is_array() &&
++          std::find(cells->begin(), cells->end(), square_name) != cells->end()) return false;
++    }
++  }
+   augment_chess_v19_native_schema::PieceInstance placement_owner;
+   placement_owner.color = ColorName(actor);
+   return Task33RecurrencePlacementAllowed(p, placement_owner, square);
+@@ -12199,7 +12251,10 @@
+
+     return n;
+   }
+ 
+-  if (m.special_move == "relay" || m.special_move == "switcheroo" || m.special_move == "dragon-swap" || m.special_move == "substitution-swap" || m.special_move == "solidarity-swap") {
++  if (m.special_move == "relay" ||
++      (m.special_move == "switcheroo" && Task50UsesSwitcherooSwap(p)) ||
++      m.special_move == "dragon-swap" || m.special_move == "substitution-swap" ||
++      m.special_move == "solidarity-swap") {
+     const std::string target_piece_id = PieceIdAt(n, m.to);
+     if (target_piece_id.empty() || moving_id.empty())
+       throw std::runtime_error("RELAY_MOVE_MISSING_PIECE_IDENTITY");
+@@ -12228,6 +12283,44 @@
+
+         [&](const auto& e) { return e.kind=="task27-rule" && e.attributes.value("cardId",std::string())=="solidarity" && e.attributes.value("by",std::string())==ColorName(actor); }),n.schema.global_effects.end());
+     n.ep = -1;
+     n.halfmove = (m.special_move == "switcheroo" || m.special_move == "substitution-swap") ? 0 : p.halfmove + 1;
++    n.turn = 1 - actor;
++    n.fullmove = p.fullmove + (actor == 1 ? 1 : 0);
++    CompleteTask21MoveEffects(n, p, actor, moving_id, "", m.to);
++    return n;
++  }
++
++  // Pinned V19 Switcheroo: the King teleports onto the allied Pawn square;
++  // the Pawn is removed (not exchanged). It is a non-direct card removal,
++  // so passive removal observers run but direct-capture counters do not.
++  if (m.special_move == "switcheroo" && !Task50UsesSwitcherooSwap(p)) {
++    if (moving_id.empty() || m.target_piece_id.empty() ||
++        n.board[m.to] == '.' || Side(n.board[m.to]) != actor ||
++        EffectiveType(p, m.to) != "pawn")
++      throw std::runtime_error("SWITCHEROO_CONSUMPTION_CONTRACT_INVALID");
++    NativeRemovalEvent event = Task31RemoveWithEvent(
++        n, p, m.target_piece_id, m.to, NativeRemovalCause::kOtherAutomatic, false);
++    if (!event.identity_removed)
++      throw std::runtime_error("SWITCHEROO_PAWN_REMOVAL_FAILED");
++    n.board[m.from] = '.';
++    n.schema.piece_ids[m.from].clear();
++    n.board[m.to] = piece;
++    n.schema.piece_ids[m.to] = moving_id;
++    auto mover = n.schema.pieces.find(moving_id);
++    if (mover == n.schema.pieces.end())
++      throw std::runtime_error("SWITCHEROO_KING_IDENTITY_MISSING");
++    mover->second.attributes["moved"] = true;
++    mover->second.attributes.erase("outpostProtected");
++    Task48RemovePieceStatus(n, moving_id, "outpost-protected");
++    if (piece == 'K') n.wk = n.wq = false;
++    if (piece == 'k') n.bk = n.bq = false;
++    n.schema.color_effects[actor].erase(
++        std::remove_if(n.schema.color_effects[actor].begin(),
++            n.schema.color_effects[actor].end(),
++            [](const auto& effect) { return effect.kind == "switcheroo"; }),
++        n.schema.color_effects[actor].end());
++    Task31DispatchRemovalEvents(n, p, std::vector<NativeRemovalEvent>{event});
++    n.ep = -1;
++    n.halfmove = 0;
+     n.turn = 1 - actor;
+     n.fullmove = p.fullmove + (actor == 1 ? 1 : 0);
+     CompleteTask21MoveEffects(n, p, actor, moving_id, "", m.to);
+@@ -19868,6 +19961,7 @@
+
+ 
+   // Bombardment counts down in the card owner's turns, then collapses the
+   // selected file: pieces are removed and every square becomes impassable.
++  bool bombardment_queued_non_direct_reaction = false;
+   for (auto it = p.schema.global_effects.begin(); it != p.schema.global_effects.end();) {
+     if (it->kind != "pending-bombardment" ||
+         it->attributes.value("by", std::string()) != ColorName(next_actor)) {
+@@ -19881,7 +19975,14 @@
+
+       ++it;
+       continue;
+     }
++    const std::string completed_bombardment_effect_id = it->effect_id;
++    const auto bombardment_source_card_instance_id = it->source_card_instance_id;
++    std::string next_bombardment_effect_id;
++    if (std::next(it) != p.schema.global_effects.end())
++      next_bombardment_effect_id = std::next(it)->effect_id;
+     const int col = it->attributes.value("col", -1);
++    const Position before_bombardment_removals = p;
++    std::vector<NativeRemovalEvent> bombardment_removal_events;
+     if (col >= 0 && col < 8) {
+       std::set<std::string> doomed;
+       std::set<int> royal_sides_removed;
+@@ -19898,7 +19999,12 @@
+
+           }
+         }
+       }
+-      for (const auto& id : doomed) RemovePieceById(p, id);
++      for (const auto& id : doomed) {
++        const int anchor = AnchorSquareForId(before_bombardment_removals, id);
++        auto event = Task31RemoveWithEvent(p, before_bombardment_removals, id, anchor,
++            NativeRemovalCause::kOtherAutomatic, false);
++        if (event.identity_removed) bombardment_removal_events.push_back(std::move(event));
++      }
+       if (royal_sides_removed.empty()) {
+         for (const auto& [id,cells] : death_groups) {
+           (void)id;
+@@ -19917,17 +20023,36 @@
+
+         const int sq = row * 8 + col;
+         p.schema.installations[sq].clear();
+         Installation collapsed;
+-        collapsed.installation_id = it->effect_id + ":collapsed:" + std::to_string(row);
++        collapsed.installation_id = completed_bombardment_effect_id + ":collapsed:" + std::to_string(row);
+         collapsed.kind = "collapsed";
+-        collapsed.source_card_instance_id = it->source_card_instance_id;
++        collapsed.source_card_instance_id = bombardment_source_card_instance_id;
+         collapsed.statuses = {"active"};
+         collapsed.row = row;
+         collapsed.col = col;
+         p.schema.installations[sq].push_back(std::move(collapsed));
+       }
+     }
+-    it = p.schema.global_effects.erase(it);
+-  }
++    // Erase the pending effect before dispatch: removal observers may append
++    // global effects (e.g. pending Recurrence), which can reallocate this
++    // vector and invalidate the current iterator. Resume by stable effect id.
++    auto completed_it = std::find_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++        [&](const auto& effect) { return effect.effect_id == completed_bombardment_effect_id; });
++    if (completed_it != p.schema.global_effects.end())
++      p.schema.global_effects.erase(completed_it);
++    if (col >= 0 && col < 8 && !bombardment_removal_events.empty()) {
++      Task31DispatchRemovalEvents(p, before_bombardment_removals,
++                                  bombardment_removal_events);
++      bombardment_queued_non_direct_reaction = true;
++    }
++    if (next_bombardment_effect_id.empty()) {
++      it = p.schema.global_effects.end();
++    } else {
++      it = std::find_if(p.schema.global_effects.begin(), p.schema.global_effects.end(),
++          [&](const auto& effect) { return effect.effect_id == next_bombardment_effect_id; });
++    }
++  }
++  if (bombardment_queued_non_direct_reaction && !p.terminal && !p.pending_chance)
++    Task33PreparePendingRecurrenceChance(p);
+ 
+   // Per-piece effects that tick on their owner's turn start.
+   std::vector<std::string> piece_ids;

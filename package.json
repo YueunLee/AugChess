@@ -1,0 +1,12 @@
+{
+  "name": "augmentchess-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "test:native-gui": "bash tools/test_native_gui.sh",
+    "serve": "bash tools/serve_native_gui.sh",
+    "serve:native": "bash tools/serve_native_gui.sh",
+    "serve:static": "python3 -m http.server 8000"
+  }
+}

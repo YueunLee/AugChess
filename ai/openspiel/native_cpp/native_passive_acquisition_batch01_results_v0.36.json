@@ -1,0 +1,136 @@
+{
+  "revision": "v0.36",
+  "task": "Task38 rework — Native-owned ON_ACQUIRE for first enabled PASSIVE batch",
+  "source_file": "src/engine-v19-source.js",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "catalog_hashes_supported": [
+    "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "RwuA-UM13lt5Yq69JE_JrNx7I7odMTY0acAYKUYX_4k"
+  ],
+  "card_ids": [
+    "antichess",
+    "apprentice-knights",
+    "assembly",
+    "backward-knight",
+    "barrier",
+    "berserker",
+    "big-bishop",
+    "big-rook",
+    "bina-mate",
+    "brutus"
+  ],
+  "native_acquisition_unit_tests": {
+    "passed": 12,
+    "failed": 0,
+    "results": [
+      {
+        "test": "apprentice_knights_native_acquisition_transforms_outer_file_pawns",
+        "status": "PASS",
+        "coverage": "Native converts the acquiring side's outer-file Pawns to Squires and sets moved."
+      },
+      {
+        "test": "barrier_native_acquisition_uses_chance_and_normalizes_protection",
+        "status": "PASS",
+        "coverage": "The Rook target selection is a native chance transition; Barrier protection state is normalized."
+      },
+      {
+        "test": "berserker_native_acquisition_is_a_uniform_rook_chance",
+        "status": "PASS",
+        "coverage": "Two eligible Rooks produce two outcomes with probability 1/2 each."
+      },
+      {
+        "test": "brutus_native_acquisition_is_a_uniform_rook_chance_and_marks_moved",
+        "status": "PASS",
+        "coverage": "Two eligible Rooks produce two outcomes with probability 1/2 each; selected Brutus is marked moved."
+      },
+      {
+        "test": "berserker_acquisition_runs_v19_barrier_state_normalization",
+        "status": "PASS",
+        "coverage": "Berserker acquisition also normalizes pre-existing Barrier state on the board."
+      },
+      {
+        "test": "big_rook_native_acquisition_builds_the_initial_body_and_companions",
+        "status": "PASS",
+        "coverage": "Native creates the Big Rook body, footprint and three companion identities."
+      },
+      {
+        "test": "big_bishop_native_acquisition_builds_the_initial_body_and_companions",
+        "status": "PASS",
+        "coverage": "Native creates the Big Bishop body, footprint and three companion identities."
+      },
+      {
+        "test": "big_rook_native_acquisition_applies_environmental_king_removal",
+        "status": "PASS",
+        "coverage": "A King removed by the source-defined footprint produces environmental defeat."
+      },
+      {
+        "test": "antichess_native_acquisition_initializes_progress_without_snapshot_effect",
+        "status": "PASS",
+        "coverage": "Antichess progress effect is created by Native from APPLIED inventory."
+      },
+      {
+        "test": "big_rook_native_acquisition_uses_horde_pawn_companion",
+        "status": "PASS",
+        "coverage": "The Horde branch creates a Pawn companion when the allied Pawn count reaches the source threshold."
+      },
+      {
+        "test": "big_rook_native_acquisition_preserves_monochrome_camel_metadata",
+        "status": "PASS",
+        "coverage": "The Monochrome Chess branch creates the Camel companion and preserves source metadata."
+      },
+      {
+        "test": "passive_acquisition_is_native_only_and_does_not_add_draft_actions",
+        "status": "PASS",
+        "coverage": "Assembly acquisition is applied by Native; no card-draft action is added to the AI action set."
+      }
+    ]
+  },
+  "existing_regressions": {
+    "test_native_passive_95_batch01.py": {
+      "status": "PASS",
+      "groups": 13
+    },
+    "test_native_passive_batch01.py": {
+      "status": "PASS",
+      "groups": 7
+    },
+    "test_native_active_cards_batch37.py": {
+      "status": "PASS",
+      "groups": 12
+    },
+    "test_native_active_transformations_completion.py": {
+      "status": "PASS",
+      "groups": 11
+    }
+  },
+  "native_build": {
+    "status": "PASS",
+    "compiler": "clang++",
+    "standard": "C++20",
+    "optimization": "-O0",
+    "warnings": [
+      "2 pre-existing Task27 dangling-else warnings"
+    ],
+    "errors": 0
+  },
+  "acquisition_architecture": {
+    "draft_actions_added": false,
+    "normal_direct_acquisition_input": "pre-acquisition board state plus APPLIED card inventory",
+    "native_owned_effects": [
+      "Antichess progress-effect initialization",
+      "Apprentice Knights outer-file Pawn to Squire transformation and moved state",
+      "Assembly color progress-effect activation",
+      "Barrier/Berserker eligible-Rook selection as uniform OpenSpiel chance and identity transformation",
+      "Brutus eligible-Rook selection as uniform OpenSpiel chance, transformation and moved state",
+      "Big Rook/Big Bishop fixed 2x2 body and companion placement, occupant removal, identity/effect cleanup, castling-right cleanup, companion metadata and environmental terminal result"
+    ],
+    "chance_policy": "Uniform candidate outcome probabilities; identical V19 PRNG seed/word-stream reproduction is not required by project policy.",
+    "snapshot_boundary": "Native still imports the authoritative base state and APPLIED inventory. It no longer requires the post-acquisition transformed-piece/selected-Rook result for the direct acquisition paths above."
+  },
+  "known_carry_forward": [
+    "Clone-mediated/White-Box virtual passive grants are a cross-card acquisition path. The new direct APPLIED-inventory path is implemented here; virtual grant propagation for these acquisition effects is carried into Task39, which includes Clone. Do not mark this cross-card path complete yet.",
+    "No full V19-vs-Native differential test or RNG seed/word-stream parity test was run, by user scope.",
+    "The focused tests cover the enumerated direct acquisition branches, not every combination of ruleset, board topology, cross-card interaction or all-card lifecycle."
+  ],
+  "overall": "PASS_FOR_DIRECT_NATIVE_ACQUISITION_IMPLEMENTATION; CROSS_CARD_CLONE_GRANT_PATH_CARRIED_FORWARD"
+}

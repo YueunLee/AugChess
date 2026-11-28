@@ -1,0 +1,47 @@
+name: Build Windows Portable GUI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ai/openspiel/native_cpp/**'
+      - 'tools/native_gui_server.py'
+      - 'src/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'windows/**'
+      - '.github/workflows/build-windows-portable.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up CPython 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: 'x64'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build portable Windows application
+        shell: pwsh
+        run: ./windows/build_windows_portable.ps1 -Clean
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: AugmentChess-Native-Windows-x64
+          path: release/AugmentChess-Native-Portable.exe
+          if-no-files-found: error
+          retention-days: 30

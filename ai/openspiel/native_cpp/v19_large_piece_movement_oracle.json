@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/engine-v19-source.js",
+  "sourceSha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "note": "Editor-mode V19 legal-action oracle for isolated, non-overlapping full 2x2 Big Rook and Big Bishop bodies at b3.",
+  "fixtures": [
+    {
+      "type": "bigRook",
+      "from": "b3",
+      "allowed": [
+        "a3",
+        "b2",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "c3",
+        "d3",
+        "e3",
+        "f3",
+        "g3"
+      ],
+      "count": 12
+    },
+    {
+      "type": "bigBishop",
+      "from": "b3",
+      "allowed": [
+        "a2",
+        "a4",
+        "c2",
+        "c4",
+        "d5",
+        "e6",
+        "f7",
+        "g8"
+      ],
+      "count": 8
+    }
+  ]
+}

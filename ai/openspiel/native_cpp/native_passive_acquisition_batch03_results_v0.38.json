@@ -1,0 +1,146 @@
+{
+  "task": "Task40",
+  "task_id": "NATIVE-PASSIVE-03",
+  "revision": "v0.38",
+  "base_revision": "v0.37",
+  "source_file": "src/engine-v19-source.js",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+  "card_ids": [
+    "elephant-escape",
+    "encouragement",
+    "exhaustion",
+    "false-start",
+    "fianchetto",
+    "file-surge",
+    "frontline-response",
+    "ghost",
+    "grudge",
+    "guard"
+  ],
+  "native_acquisition_input": "pre-acquisition board state + APPLIED inventory; no post-acquisition V19 board snapshot, transformed identities, or resolved target selections are consumed",
+  "draft_selection_in_ai_action_space": false,
+  "chance_policy": "uniform OpenSpiel chance probability 1/n over the Native eligible candidate support; exact V19 PRNG seed/word-stream reproduction is intentionally excluded",
+  "focused_suite": {
+    "status": "PASS",
+    "test_count": 19,
+    "passed": 19,
+    "failed": 0,
+    "tests": [
+      {
+        "test": "test_elephant_escape_native_acquisition_spawns_two_moved_alfils",
+        "status": "PASS"
+      },
+      {
+        "test": "test_elephant_escape_checker_opening_priority_displaces_alfils",
+        "status": "PASS"
+      },
+      {
+        "test": "test_elephant_escape_clone_relocates_blocked_summons_without_snapshot",
+        "status": "PASS"
+      },
+      {
+        "test": "test_false_start_moves_allied_columns_atomically_two_ranks",
+        "status": "PASS"
+      },
+      {
+        "test": "test_false_start_preserves_large_body_anchor_and_footprint_metadata",
+        "status": "PASS"
+      },
+      {
+        "test": "test_ghost_native_acquisition_marks_allied_pawns_and_allows_ray_transparency",
+        "status": "PASS"
+      },
+      {
+        "test": "test_guard_transforms_pawn_in_any_allied_king_role_file",
+        "status": "PASS"
+      },
+      {
+        "test": "test_frontline_response_blocks_orthogonal_capture_of_rook_in_own_half",
+        "status": "PASS"
+      },
+      {
+        "test": "test_encouragement_protects_allies_manhattan_one_from_king",
+        "status": "PASS"
+      },
+      {
+        "test": "test_fianchetto_prevents_pawn_family_from_entering_bishop_diagonal",
+        "status": "PASS"
+      },
+      {
+        "test": "test_exhaustion_blocks_fourth_consecutive_direct_move_by_same_piece",
+        "status": "PASS"
+      },
+      {
+        "test": "test_file_surge_forces_second_move_by_edge_landing_knight",
+        "status": "PASS"
+      },
+      {
+        "test": "test_file_surge_resumes_after_capture_chance_chain",
+        "status": "PASS"
+      },
+      {
+        "test": "test_grudge_randomly_marks_one_eligible_piece_and_transfers_loss_on_capture",
+        "status": "PASS"
+      },
+      {
+        "test": "test_task40_acquisition_effects_are_idempotent_on_state_reimport",
+        "status": "PASS"
+      },
+      {
+        "test": "test_ghost_transparency_uses_clockwork_neighbor_condition",
+        "status": "PASS"
+      },
+      {
+        "test": "test_exhaustion_king_move_resets_the_consecutive_piece_streak",
+        "status": "PASS"
+      },
+      {
+        "test": "test_grudge_queen_capture_removes_only_orthogonal_and_diagonal_components",
+        "status": "PASS"
+      },
+      {
+        "test": "test_ghost_transparency_uses_trickster_queen_default_profile",
+        "status": "PASS"
+      }
+    ]
+  },
+  "combined_passive_acquisition_regression": {
+    "status": "PASS",
+    "tests": 47,
+    "passed": 47,
+    "failed": 0,
+    "scope": "Task38 + Task39 + Task40 acquisition/gameplay unit suites"
+  },
+  "additional_regressions": {
+    "task38_passive_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_batch": "PASS"
+  },
+  "build": {
+    "status": "PASS",
+    "compiler": "clang++",
+    "standard": "C++20",
+    "optimization": "-O0",
+    "errors": 0,
+    "warnings": 2,
+    "warning_details": "Two pre-existing Task27 -Wdangling-else warnings at lines 2756-2757; no Task40 warnings."
+  },
+  "full_v19_native_differential": "DEFERRED_BY_USER_SCOPE_NOT_RUN",
+  "exact_v19_rng_word_stream": "INTENTIONALLY_OUT_OF_SCOPE",
+  "next_task": "Task41 / NATIVE-PASSIVE-04",
+  "next_task_card_ids": [
+    "hedgehog",
+    "herald",
+    "holdout",
+    "hook",
+    "horde",
+    "imperial-studies",
+    "infiltration",
+    "initiative",
+    "injury",
+    "iqp"
+  ]
+}

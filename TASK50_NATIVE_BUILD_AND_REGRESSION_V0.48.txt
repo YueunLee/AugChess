@@ -1,0 +1,52 @@
+Task50 Native ACTIVE implementation — build and regression record
+Date: 2026-11-27
+Base checkpoint: v0.47 / Task49
+Target: 10 ACTIVE cards (En Passant Bang, Bombardment, Blockade, Metal, Bishop Infiltration, Snipe, Overtake, Symmetry, Relay, Switcheroo)
+
+Pinned V19 engine SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned V19 catalog SHA-256: 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+
+Environment:
+  Python: CPython 3.13.5 (test runner / base)
+  pyspiel: OpenSpiel 2.0.2 (project wheelhouse virtualenv)
+  dm-tree: 0.1.10
+  ml_collections: 1.1.0
+  NumPy: base environment
+  pytest: 9.0.2
+  Compiler: Clang 17, C++20
+  OpenSpiel, Abseil and nlohmann/json headers: wheelhouse virtualenv
+  Preflight: PASS
+  Wheelhouse SHA-256: 3/3 PASS
+
+Build command:
+  CXX=clang++ PYTHON=.venv-native/bin/python AUGCHESS_CXXFLAGS=-O0 \
+    bash ai/openspiel/native_cpp/build_native_large_effects_dev.sh
+Result: PASS; shared library rebuilt with zero errors.
+Diagnostics: two pre-existing Task27 -Wdangling-else warnings; no new warnings reported.
+
+Focused tests:
+  python -m pytest -q ai/openspiel/native_cpp/test_native_active_cards_task50.py
+Result: 12 passed.
+
+Combined pytest regression:
+  16 modules (passive acquisition/completeness, ACTIVE batch37, Tasks48–50)
+Result: 210 passed, 32 legacy PytestReturnNotNoneWarning warnings, 0 failed.
+
+Dedicated aggregate runners, invoked individually:
+  test_native_knight_transform_cards.py: PASS
+  test_native_grouped_piece_cards.py: PASS
+  test_native_active_transformations_completion.py: PASS
+  smoke_task31_evasion.py: PASS
+  smoke_task32_dynamic_movement.py: PASS
+  smoke_task33_resurrection_promotion.py: PASS
+  smoke_task34_multiposition.py: PASS
+  smoke_task35_chance_semantics.py: PASS
+Result: 8/8 PASS.
+
+Default runner:
+  tools/run_native_tests.sh includes Task50 in its default pytest module list.
+  One full-wrapper invocation passed preflight, build and pytest (210/210), then reached the direct-runner phase before the execution wrapper time limit. The eight direct runners were separately executed and all passed. Full uninterrupted wrapper completion is not claimed.
+
+Known boundaries:
+  No exhaustive V19-vs-Native differential certification for all topologies, card combinations or event orderings.
+  Exact V19 PRNG seed/state/word-stream parity remains intentionally out of scope.

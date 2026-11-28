@@ -1,0 +1,37 @@
+Task36 build and focused smoke record — v0.33
+Date: 2026-11-26
+
+Pinned source SHA-256:
+a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned catalog hash:
+Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+
+Environment:
+- CPython 3.13.5
+- OpenSpiel 2.0.2 Python binding
+- Clang 17.0.0
+- C++20 development build, -O0
+
+Build command:
+CXX=/usr/local/swift/usr/bin/clang++ \
+PYTHON=/opt/pyvenv/bin/python \
+AUGCHESS_CXXFLAGS='-O0' \
+  bash ai/openspiel/native_cpp/build_native_large_effects_dev.sh
+
+Build result: PASS. The Native shared library was produced successfully. Two pre-existing Task27 dangling-else warnings remain (Reversal and Solidarity); there were no compiler errors. The generated .so is intentionally excluded from the portable source archive and can be rebuilt with the command above.
+
+Focused Native suites (all PASS):
+1. PYTHONPATH=ai/openspiel/native_cpp /opt/pyvenv/bin/python ai/openspiel/native_cpp/test_native_knight_transform_cards.py
+   Source-oracle coverage: Assassin, Knightmaster, Paladin.
+2. PYTHONPATH=ai/openspiel/native_cpp /opt/pyvenv/bin/python ai/openspiel/native_cpp/test_native_grouped_piece_cards.py
+   Source-oracle coverage: Local Conscription, Wizard, Octopus, Reformation, Windmill, Chancellor, Archbishop.
+3. PYTHONPATH=ai/openspiel/native_cpp /opt/pyvenv/bin/python ai/openspiel/native_cpp/test_native_active_transformations_completion.py
+   Result: 11/11 focused groups PASS.
+   Includes all ten transformations with status preservation and follow-up moves; Assassin royal identity; Octopus minor taxonomy and submerge/re-emerge; Wizard spell actions and mana costs, Shield target filtering/countdown, capture mana regeneration, delayed Lightning, large-body cell damage, and Omega-interactions immunity.
+
+Machine-readable results:
+- native_knight_transform_cards_targeted_results.json
+- native_grouped_piece_cards_targeted_results.json
+- native_active_transformations_completion_results.json
+
+Scope boundary: these results establish focused Native implementation coverage, not exhaustive full-card V19 differential parity. A standalone Meteor-specific end-to-end impact test remains open; full JavaScript regression, Release/performance acceptance, Information-State/Perfect-Recall audit, and project-specific Deep CFR training were not run.

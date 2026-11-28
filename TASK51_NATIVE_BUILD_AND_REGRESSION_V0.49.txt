@@ -1,0 +1,38 @@
+Task51 / v0.49 — Native build and regression record
+Date: 2026-11-27
+Base checkpoint: v0.48 / Task50
+Target batch: Alekhine Machine Gun, Baby Bear, Black Hole, Cool Guy, Prophecy, Exile, Feudal Contract, Frenzy, Grasshopper, Highway
+
+Environment preflight:
+- Python 3.13.5: PASS
+- OpenSpiel 2.0.2 wheel/module and headers: PASS
+- dm-tree 0.1.10: PASS
+- ml_collections 1.1.0: PASS
+- NumPy / pytest 9.0.2: PASS
+- Clang 17 / C++20: PASS
+- wheelhouse SHA-256: 3/3 PASS
+
+Build:
+- Command: CXX=clang++ AUGCHESS_CXXFLAGS=-O0 PYTHON=.venv-native/bin/python bash build_native_large_effects_dev.sh
+- Result: PASS, zero errors
+- Existing warnings: 2 dangling-else warnings in Task27 Reversal/Solidarity lines; unchanged legacy issue.
+
+Pytest:
+- Task51 focused file: 11 passed.
+- Existing+Task51 module group A: 47 passed.
+- Existing+Task51 module group B: 69 passed.
+- Existing+Task51 module group C: 105 passed, 32 legacy PytestReturnNotNoneWarning warnings.
+- Total: 221 passed across 17 modules.
+- Single wrapper attempt hit the 120-second execution limit during the combined pytest phase; the complete module set was rerun in the three groups above, each exiting successfully.
+
+Dedicated direct regression runners:
+1. test_native_knight_transform_cards.py: PASS
+2. test_native_grouped_piece_cards.py: PASS
+3. test_native_active_transformations_completion.py: PASS
+4. smoke_task31_evasion.py: PASS
+5. smoke_task32_dynamic_movement.py: PASS
+6. smoke_task33_resurrection_promotion.py: PASS
+7. smoke_task34_multiposition.py: PASS
+8. smoke_task35_chance_semantics.py: PASS
+
+Status: all Task51 target cards have Native action/state paths and focused coverage. This is not exhaustive V19-vs-Native differential certification. Exact V19 PRNG seed/state/word-stream replay remains out of scope.

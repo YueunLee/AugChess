@@ -1,0 +1,75 @@
+{
+  "revision": "v0.41",
+  "task_id": "Task43 / NATIVE-PASSIVE-LEGACY-REVIEW-02",
+  "base_revision": "v0.40",
+  "source_file": "src/engine-v19-source.js",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "catalog_file": "src/data/card-catalog-v19.json",
+  "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f",
+  "card_ids": [
+    "racing-king",
+    "religious-victory",
+    "gomoku",
+    "highlander",
+    "hope",
+    "moving",
+    "mad-horse",
+    "rocket",
+    "locust-swarm",
+    "summon-colossus"
+  ],
+  "focused_tests": {
+    "passed": 12,
+    "failed": 0,
+    "status": "PASS",
+    "test_names": [
+      "test_racing_king_wins_when_king_reaches_far_rank",
+      "test_religious_victory_counts_unique_bishop_identities_and_resolves_after_move",
+      "test_gomoku_resolves_vertical_five_column_after_move",
+      "test_highlander_requires_four_unique_types_including_king_under_pinned_profile",
+      "test_hope_wins_when_owner_turn_begins_with_only_two_allied_pieces",
+      "test_moving_grants_evasion_after_five_moves_of_same_identity",
+      "test_moving_progress_uses_clone_passive_source_card_instance",
+      "test_mad_horse_friendly_knight_capture_forces_same_knight_continuation",
+      "test_rocket_grants_knight_component_only_on_each_rooks_first_move",
+      "test_locust_swarm_marks_queen_origin_and_allows_one_grasshopper_move",
+      "test_summon_colossus_removes_allied_pawns_and_spawns_four_linked_fixed_cores",
+      "test_summon_colossus_acquisition_is_idempotent_on_reimport_marker"
+    ]
+  },
+  "combined_regression": {
+    "passed": 87,
+    "failed": 0,
+    "status": "PASS",
+    "composition": {
+      "task42_legacy_review": 12,
+      "task43_legacy_review": 12,
+      "task38_to_task41_passive_acquisition": 63
+    }
+  },
+  "standalone_regressions": {
+    "passive_95_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_cards": "PASS"
+  },
+  "build": {
+    "compiler": "Clang C++20",
+    "optimization": "-O0",
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 2,
+    "warning_scope": "Pre-existing Task27 Reversal/Solidarity dangling-else warnings"
+  },
+  "implemented_passives": 60,
+  "enabled_passives": 95,
+  "remaining_passives": 35,
+  "legacy_hook_reviews_complete": 20,
+  "formerly_hookless_implementations_remaining": 35,
+  "known_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream reproduction remains intentionally out of scope.",
+    "Focused tests do not exhaust every board topology, card combination, profile branch, or environmental-event ordering."
+  ]
+}

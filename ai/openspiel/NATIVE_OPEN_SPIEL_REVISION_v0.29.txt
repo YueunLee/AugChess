@@ -1,0 +1,18 @@
+AugmentChess Native OpenSpiel rework snapshot v0.29 — Task 33 implementation closeout
+Base revision: v0.28 / Task 32 dynamic piece movement
+Eligible AI catalog: 266 (171 ACTIVE + 95 PASSIVE)
+Task 33: Recurrence / Recycling / transformed promotion behavior connected
+Recurrence: same piece identity and state snapshot; first eligible home-rank row; deferred placement persisted and retried
+Large Recurrence: supported 2x2 footprint restored; 3x3 Omega deferred to Task 34
+Recycling: capturer-keyed identity/type history, source exclusion list, variant promotion metadata and single-entry consumption
+Promotion paths: Amazon/Final Weapon, Mutation Monster + twin chance, Field Promotion with Recycling and two-capture threshold
+C++20 -O0 OpenSpiel 2.0.2 build: PASS
+Task 33 focused transition smoke: PASS
+Task 32 dynamic movement regression smoke: PASS
+Task 31 Evasion regression smoke: PASS
+OpenSpiel initial runtime: PASS (20 legal actions; tensor sizes 36309; clone PASS)
+AI exclusions unchanged: cleanup, emergency-evacuation, hypocrisy, pawn-storm, portal-gun, premove; Death Squad eligible
+Task 34 Omega/multi-position representation and Task 35 seeded chance parity: DEFERRED
+Environmental/scripted Recycling-history source parity and D4/Synchronization/Colossus-core Recurrence restrictions: DEFERRED
+Full regression / exhaustive V19 differential / optimized Release build / Deep CFR: DEFERRED
+Next implementation task: Task 34 — Multi-position Piece Representation (Quantum Mechanics, Schrödinger's Pawns)

@@ -1,0 +1,141 @@
+{
+  "source": "V19 editor-mode listMoves",
+  "cases": [
+    {
+      "name": "big_rook_base",
+      "from": "b3",
+      "complete": true,
+      "allowed": [
+        "a3",
+        "b2",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "c3",
+        "d3",
+        "e3",
+        "f3",
+        "g3"
+      ],
+      "conditional": [],
+      "board": [
+        [
+          "c8",
+          "black",
+          "pawn"
+        ]
+      ]
+    },
+    {
+      "name": "big_bishop_base",
+      "from": "b3",
+      "complete": true,
+      "allowed": [
+        "a2",
+        "a4",
+        "c2",
+        "c4"
+      ],
+      "conditional": [],
+      "board": [
+        [
+          "c3",
+          "black",
+          "pawn"
+        ]
+      ]
+    },
+    {
+      "name": "big_rook_cap3_reject",
+      "from": "b3",
+      "complete": true,
+      "allowed": [
+        "a3",
+        "b2",
+        "b4"
+      ],
+      "conditional": [],
+      "board": [
+        [
+          "c3",
+          "black",
+          "pawn"
+        ],
+        [
+          "d3",
+          "black",
+          "pawn"
+        ],
+        [
+          "c2",
+          "black",
+          "pawn"
+        ]
+      ]
+    },
+    {
+      "name": "big_bishop_cap3_allow",
+      "from": "b3",
+      "complete": true,
+      "allowed": [
+        "a2",
+        "a4",
+        "c2",
+        "c4"
+      ],
+      "conditional": [],
+      "board": [
+        [
+          "c4",
+          "black",
+          "pawn"
+        ],
+        [
+          "d4",
+          "black",
+          "pawn"
+        ],
+        [
+          "c3",
+          "black",
+          "pawn"
+        ]
+      ]
+    },
+    {
+      "name": "big_bishop_cap4_reject",
+      "from": "b3",
+      "complete": true,
+      "allowed": [
+        "a2",
+        "a4",
+        "c2"
+      ],
+      "conditional": [],
+      "board": [
+        [
+          "c4",
+          "black",
+          "pawn"
+        ],
+        [
+          "d4",
+          "black",
+          "pawn"
+        ],
+        [
+          "c3",
+          "black",
+          "pawn"
+        ],
+        [
+          "d3",
+          "black",
+          "pawn"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "game": "augment_chess_v19_native_base_dev",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "legal_action_fixtures": 8,
+  "legal_actions_compared": 175,
+  "transition_fixtures": 19,
+  "action_cap": 2000,
+  "information_state_tensor_size": 12847,
+  "v19_attacked_king_semantics": "PASS: 19 legal actions; state not terminal"
+}

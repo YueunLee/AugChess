@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/engine-v19-source.js",
+  "sourceSha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "scope": "Targeted source oracle for ordinary piece contact with canonical Big Bishop 2x2 footprint. Captures only large-body movement metadata; unrelated random effects are recorded but not compared.",
+  "fixtures": [
+    {
+      "largeAt": "d4",
+      "rookAt": "e2",
+      "rookTo": "e3",
+      "sourceAllowed": true,
+      "sourceMoveKind": "piece_move",
+      "pieceSurvives": true,
+      "largePieceId": "pi1_eNI2Q2owygByTQxg-seQKGVHa6aMh-yulJeyqr3uQ8o",
+      "afterLargeAttributes": {
+        "largeAnchor": "d4",
+        "largeFootprint": [
+          "d4",
+          "e4",
+          "d3"
+        ],
+        "largeMissingCells": [
+          3
+        ],
+        "largeStorageCell": 0,
+        "moved": false,
+        "origin": "d4"
+      },
+      "afterBoard": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bK"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          "bP",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          "wR",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wK",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "wordCursorAfter": 4,
+      "cardGlobalEffectsAfter": [
+        "medium-last-capture",
+        "direct-acquisition-policy",
+        "omega-interactions",
+        "november03-rules",
+        "november01-followup"
+      ]
+    },
+    {
+      "largeAt": "d4",
+      "rookAt": "c4",
+      "rookTo": "d4",
+      "sourceAllowed": true,
+      "sourceMoveKind": "piece_move",
+      "pieceSurvives": true,
+      "largePieceId": "pi1_KoXy8fPryuaR0uP1Lxq9-2x_TnlUj9xlfFcF-aZlSdQ",
+      "afterLargeAttributes": {
+        "largeAnchor": "d4",
+        "largeFootprint": [
+          "e4",
+          "d3",
+          "e3"
+        ],
+        "largeMissingCells": [
+          0
+        ],
+        "largeStorageCell": 1,
+        "moved": false,
+        "origin": "d4"
+      },
+      "afterBoard": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bK"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          "wR",
+          "bP",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wK",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "wordCursorAfter": 4,
+      "cardGlobalEffectsAfter": [
+        "medium-last-capture",
+        "direct-acquisition-policy",
+        "omega-interactions",
+        "november03-rules",
+        "november01-followup"
+      ]
+    }
+  ]
+}

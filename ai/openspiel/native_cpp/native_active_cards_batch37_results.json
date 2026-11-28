@@ -1,0 +1,95 @@
+{
+  "source": {
+    "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+    "batch": [
+      "death-squad",
+      "amazon",
+      "basic-training",
+      "man",
+      "reaper",
+      "eagle",
+      "vip",
+      "bribe",
+      "promotion-rush",
+      "breakthrough-order"
+    ]
+  },
+  "tests": {
+    "death_squad_status_preservation": {
+      "status": "PASS",
+      "transformed_identity": "pi1_eeMPhHxb2xmLu7TyJW0gMjjd1Sxrp_dgKPW9U2_RU9U",
+      "status_preserved": true,
+      "opponent_projection_hidden": true
+    },
+    "amazon_identity_and_status": {
+      "status": "PASS",
+      "queen_identity_preserved": true,
+      "queen_status_preserved": true,
+      "sacrificed_knight_removed": true
+    },
+    "basic_training_missionary": {
+      "status": "PASS",
+      "missionary_forward_quiet": "c3c4",
+      "unrelated_status_preserved": true,
+      "moves_from_piece": 5
+    },
+    "man_conversion_and_attribute_cleanup": {
+      "status": "PASS",
+      "converted": "wizard -> man",
+      "nullification_did_not_exclude": true,
+      "former_wizard_mana_cleared": true
+    },
+    "reaper_candidate_and_transform": {
+      "status": "PASS",
+      "nullification_did_not_exclude": true,
+      "reaper_counter_initialized": true
+    },
+    "reaper_pre_move_origin_execution": {
+      "status": "PASS",
+      "capture": "d1d2",
+      "pre_move_origin_used": true,
+      "terminal_winner": "white"
+    },
+    "eagle_uniform_chance": {
+      "status": "PASS",
+      "source_knights": 2,
+      "chance_nodes": 2,
+      "candidate_probability": "uniform 1/n",
+      "eagle_records_at_least": 4
+    },
+    "eagle_v19_black_hole_placement": {
+      "status": "PASS",
+      "black_hole_square": "a3",
+      "v19_placement_rule": "black-hole does not block Eagle placement",
+      "candidate_retained": true
+    },
+    "vip_existing_metadata": {
+      "status": "PASS",
+      "all_pawn_candidate_including_existing_vip": true,
+      "new_due_ply": 7,
+      "nullification_preserved": true
+    },
+    "bribe_nullification_and_timer": {
+      "status": "PASS",
+      "nullification_did_not_exclude": true,
+      "temporary_type": "amazon",
+      "restore_timer": 2,
+      "restored_type": "knight",
+      "restore_lifecycle": "PASS"
+    },
+    "promotion_rush_no_capture": {
+      "status": "PASS",
+      "quiet_queen_ray": "d4d6",
+      "capture_blocked": "d4e6",
+      "one_turn_rush_marker": true
+    },
+    "breakthrough_order_capture": {
+      "status": "PASS",
+      "forward_capture": "a2a3",
+      "captured_piece_removed_from_board": true,
+      "capture_history_preserved": true
+    }
+  },
+  "overall": "PASS"
+}

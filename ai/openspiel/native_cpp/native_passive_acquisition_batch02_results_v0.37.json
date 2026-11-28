@@ -1,0 +1,82 @@
+{
+  "task": "Task39 / NATIVE-PASSIVE-02",
+  "revision": "v0.37",
+  "base_revision": "v0.36",
+  "source_file": "src/engine-v19-source.js",
+  "source_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY",
+  "card_ids": [
+    "calling-card",
+    "chameleon-mutation",
+    "checker",
+    "citadel",
+    "clone",
+    "conversion",
+    "corner-kick",
+    "coronation",
+    "d4",
+    "dutch"
+  ],
+  "native_acquisition_input": "pre-acquisition board state + APPLIED inventory only; no post-acquisition V19 board snapshot or transformed-piece outcomes are consumed",
+  "draft_selection_in_ai_action_space": false,
+  "focused_suite": {
+    "status": "PASS",
+    "test_count": 16,
+    "tests": [
+      "test_calling_card_native_random_target_and_followup_removes_a_nonroyal",
+      "test_calling_card_followup_can_hit_the_last_remaining_native_king",
+      "test_calling_card_does_not_fallback_to_royal_while_an_immune_nonroyal_remains",
+      "test_chameleon_mutation_selects_up_to_three_distinct_allied_targets",
+      "test_chameleon_marked_piece_adopts_capture_victim_type",
+      "test_checker_native_acquisition_spawns_four_locked_checkers",
+      "test_citadel_native_acquisition_transforms_kingside_bishop_to_rook",
+      "test_clone_copies_conversion_and_executes_the_virtual_acquisition_natively",
+      "test_clone_records_failed_virtual_conversion_without_faking_a_grant",
+      "test_conversion_transforms_every_allied_knight_without_setting_moved",
+      "test_conversion_without_eligible_knights_is_a_resolved_noop",
+      "test_corner_kick_grants_bishop_ray_moves_only_to_corner_knights",
+      "test_coronation_protects_promoted_queen_until_owners_next_turn_start",
+      "test_d4_prevents_opponent_landing_and_own_king_landing_but_not_allied_rook",
+      "test_dutch_transforms_allied_rook_bishop_and_knight_to_bishop_mode_windmills",
+      "test_native_acquisition_resolution_marker_prevents_replay_on_reimport"
+    ]
+  },
+  "regressions": {
+    "task38_native_acquisition_batch01": "PASS_12_TESTS",
+    "task38_passive_behavior": "PASS_13_GROUPS",
+    "task38_passive_compatibility": "PASS_7_GROUPS",
+    "task36_active_transformations": "PASS_11_GROUPS",
+    "task37_active_batch": "PASS_12_GROUPS",
+    "grouped_piece_cards": "PASS",
+    "knight_transform_cards": "PASS"
+  },
+  "build": {
+    "compiler": "clang++",
+    "standard": "C++20",
+    "optimization": "-O0",
+    "status": "PASS",
+    "errors": 0,
+    "warnings": [
+      "two pre-existing Task27 dangling-else warnings"
+    ]
+  },
+  "implementation_summary": {
+    "calling-card": "Native chooses an eligible opposing non-Pawn target through uniform 1/n chance; capture creates a deferred owner-controlled removal chance with source eligibility and last-King fallback semantics.",
+    "chameleon-mutation": "Native selects up to three distinct allied eligible pieces without replacement; marked pieces adopt eligible captured non-royal piece types.",
+    "checker": "Native summons four Checker identities at V19 source-defined edge-file cells with fresh no-capture lock; clone placement uses source-ordered nearest placement/backtracking.",
+    "citadel": "Native transforms the king-side Bishop into a Rook while cleaning former Bishop ability metadata.",
+    "clone": "Native processes eligible APPLIED opponent PASSIVE cards through the same acquisition queue; successful and skipped attempts use V19-shaped four-array clone ledger; no synthetic inventory entries or draft actions.",
+    "conversion": "Native converts all eligible allied Knights to Bishops; no eligible Knight is a completed no-op.",
+    "corner-kick": "Corner-zone allied Knights retain Knight jumps and gain Bishop-ray movement.",
+    "coronation": "Native registers owner color effect and protects each promoted Queen until the owner next turn begins; protection blocks capture and then expires.",
+    "d4": "Native stores color effect and blocks opponent landing plus allied King landing on the source-defined square; integrated into ordinary/large/Portal/Castling/swap destination validation.",
+    "dutch": "Native converts allied Rooks, Bishops, and Knights to Bishop-mode Windmills."
+  },
+  "idempotency": "Native acquisition-resolution markers persist in the APPLIED inventory so repeated authority-state import does not replay one-shot ON_ACQUIRE transitions.",
+  "randomness_policy": "Candidate choice is represented by uniform OpenSpiel chance support 1/n; V19 seed/PRNG word-stream reproduction is intentionally not required.",
+  "differential_validation": "NOT_RUN_BY_USER_SCOPE; implementation was source-inspected, but no full V19-vs-Native differential matrix or RNG stream comparison is claimed.",
+  "known_validation_limits": [
+    "Focused fixtures do not enumerate every custom topology, every variant ruleset, or every possible multi-card/environmental interaction.",
+    "Native PASSIVE implementation work continues for the other 75 enabled PASSIVE cards; the previously hooked 20 still require a full source-path completeness pass."
+  ]
+}

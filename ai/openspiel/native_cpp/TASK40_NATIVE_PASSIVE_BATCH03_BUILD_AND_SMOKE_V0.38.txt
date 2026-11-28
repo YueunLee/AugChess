@@ -1,0 +1,29 @@
+TASK40 / NATIVE-PASSIVE-03 — BUILD AND SMOKE LOG (v0.38)
+Base: v0.37 Task39
+Source SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Catalog hash: Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+
+1. Clang C++20 -O0 Native build
+Command:
+  PYTHON=<project>/.venv-native/bin/python CXX=clang++ AUGCHESS_CXXFLAGS=-O0 bash ./build_native_large_effects_dev.sh
+Result: PASS; shared library generated; zero errors.
+Warnings: two pre-existing Task27 -Wdangling-else warnings at source lines 2756 and 2757.
+
+2. Combined new PASSIVE acquisition/gameplay suites
+Command:
+  PYTHONPATH=<project>/.venv-native/lib/python3.13/site-packages python -m pytest -q --tb=short test_native_passive_acquisition_batch01.py test_native_passive_acquisition_batch02.py test_native_passive_acquisition_batch03.py
+Result: 47 passed in 0.89s.
+Breakdown: Task38 12 + Task39 16 + Task40 19.
+
+3. Legacy PASSIVE and Native regressions
+- test_native_passive_95_batch01.py: PASS; status PASS; 13 groups.
+- test_native_knight_transform_cards.py: PASS; overall PASS.
+- test_native_grouped_piece_cards.py: PASS; overall PASS.
+- test_native_active_transformations_completion.py (Task36): PASS; overall PASS.
+- test_native_active_cards_batch37.py (Task37): PASS; overall PASS.
+
+4. User-requested validation boundary
+- Full V19-vs-Native differential: not run (deferred by user scope).
+- Exact V19 PRNG seed/word-stream replay: not required.
+
+The first invocation of the legacy direct script without the project pyspiel PYTHONPATH stopped at ModuleNotFoundError before entering the test. The scripts were rerun with the project venv site-packages on PYTHONPATH; the listed PASS results are from those successful reruns.

@@ -1,0 +1,116 @@
+{
+  "revision": "v0.43",
+  "task": "Task45 / NATIVE-PASSIVE-IMPLEMENTATION-02",
+  "base_checkpoint": "v0.42 / Task44",
+  "source_of_truth": {
+    "engine_file": "src/engine-v19-source.js",
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "target_cards": [
+    "queen-cavalry",
+    "queens-gambit",
+    "radical-charge",
+    "rook-lift",
+    "underpromotion",
+    "white-box",
+    "king-of-the-hill",
+    "siren",
+    "undead",
+    "killer-king"
+  ],
+  "implemented_cards": [
+    "queen-cavalry",
+    "queens-gambit",
+    "radical-charge",
+    "rook-lift",
+    "underpromotion",
+    "king-of-the-hill",
+    "siren",
+    "undead",
+    "killer-king"
+  ],
+  "deferred_cards": [
+    {
+      "card_id": "white-box",
+      "status": "FAIL_CLOSED_NOT_COMPLETE",
+      "v19_candidate_count": 90,
+      "native_supported_candidate_count": 76,
+      "unsupported_candidate_ids": [
+        "princess",
+        "resolve",
+        "vanguard",
+        "thief",
+        "proficiency",
+        "long-en-passant",
+        "wanted",
+        "synchronization",
+        "vigilance",
+        "offering",
+        "wanderer",
+        "pawn-chain",
+        "penta-check",
+        "killer"
+      ],
+      "reason": "Do not renormalize V19's candidate pool or silently remove unsupported outcomes. Acquisition throws an explicit TASK45_WHITE_BOX_CANDIDATE_UNSUPPORTED error until every eligible candidate has Native source-path implementation."
+    }
+  ],
+  "runtime": {
+    "clang_17_cxx20_o0_build": "PASS_ZERO_ERRORS_TWO_PREEXISTING_TASK27_WARNINGS",
+    "task45_focused_tests": "PASS_18_OF_18",
+    "task38_to_task45_acquisition_tests": "PASS_98_OF_98",
+    "passive_95_compatibility": "PASS_13_GROUPS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_batch": "PASS",
+    "task31_to_task34_smokes": "PASS"
+  },
+  "passive_status": {
+    "enabled": 95,
+    "implemented": 79,
+    "remaining": 16,
+    "legacy_hook_reviews_complete": "20/20",
+    "remaining_ids": [
+      "white-box",
+      "princess",
+      "resolve",
+      "vanguard",
+      "thief",
+      "proficiency",
+      "long-en-passant",
+      "wanted",
+      "synchronization",
+      "vigilance",
+      "offering",
+      "wanderer",
+      "pawn-chain",
+      "penta-check",
+      "killer",
+      "omega-chesstron"
+    ],
+    "active_implementation": "PAUSED_UNTIL_ALL_95_PASSIVES_COMPLETE"
+  },
+  "next_task": {
+    "task": "Task46 / NATIVE-PASSIVE-IMPLEMENTATION-03",
+    "card_ids": [
+      "princess",
+      "resolve",
+      "vanguard",
+      "thief",
+      "proficiency",
+      "long-en-passant",
+      "wanted",
+      "synchronization",
+      "vigilance",
+      "offering"
+    ]
+  },
+  "validation_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream replay remains intentionally out of scope.",
+    "Focused tests do not exhaust every ruleset, board topology, cross-card combination, profile branch, or environmental-event ordering.",
+    "White Box is not implemented end-to-end; its 90-outcome source candidate pool cannot be represented until all 14 missing candidate cards are implemented."
+  ]
+}

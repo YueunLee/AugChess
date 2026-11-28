@@ -1,0 +1,12 @@
+Native Augment Chess OpenSpiel checkpoint v0.45 — Task47.
+Base checkpoint: v0.44 / Task46.
+V19 source: src/engine-v19-source.js (SHA-256 a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61).
+V19 catalog: src/data/card-catalog-v19.json (SHA-256 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f).
+Task47 implemented: Wanderer, Pawn Chain, Penta-Check, Killer, Omega Chesstron.
+PASSIVE: 95/95 enabled cards implemented; White Box supports all 90 source-defined candidates.
+White Box all-available chance distribution: 90 outcomes, each exactly 1/90.
+Environment: user-supplied OpenSpiel 2.0.2, dm-tree 0.1.10 and ml_collections 1.1.0 wheels included in offline wheelhouse with SHA-256 pins.
+Build: Clang 17 / C++20 / -O0 PASS, zero errors, two pre-existing Task27 dangling-else warnings.
+Tests: 160 passive + 12 ACTIVE = 172 pytest PASS; aggregate Knight-transform, grouped-piece, ACTIVE transformation runners PASS; Task31-Task35 smoke runners PASS.
+Limitations: NumPy, pytest, compiler and optional training-stack dependencies are external to the three supplied wheels and are checked by the included preflight. Exhaustive V19-vs-Native differential certification and exact seeded V19 PRNG stream parity remain out of scope.
+Next: resume ACTIVE-card implementation; the PASSIVE completion gate is closed.

@@ -1,0 +1,22 @@
+Task45 v0.43 Native build record
+Date: 2026-11-27
+Base checkpoint: v0.42 / Task44
+Compiler: clang version 17.0.0
+Language / flags: C++20, -O0, shared-library build
+OpenSpiel Python binding: pyspiel 2.0.2, CPython 3.13
+Command:
+  cd ai/openspiel/native_cpp
+  PYTHON=/mnt/data/task43_venv/bin/python CXX=clang++ AUGCHESS_CXXFLAGS='-O0' bash ./build_native_large_effects_dev.sh
+
+Result: PASS
+Output:
+  ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so
+
+Compiler diagnostics:
+  2 existing Task27 -Wdangling-else warnings in augment_chess_v19_native_pieces.cc (around lines 2793–2794).
+  0 errors.
+  No new warnings introduced by Task45 were reported.
+
+Pinned source hashes verified:
+  engine-v19-source.js: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+  card-catalog-v19.json: 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f

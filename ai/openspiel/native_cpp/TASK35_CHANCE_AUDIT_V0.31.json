@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "revision": "v0.31-task35-chance-support-probability-semantics",
+  "date": "2026-11-26",
+  "source": {
+    "file": "src/engine-v19-source.js",
+    "sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+  },
+  "rng_policy": {
+    "identical_production_seed_required": false,
+    "internal_prng_state_replay_required": false,
+    "random_word_stream_replay_required": false,
+    "seed_to_identical_outcome_required": false,
+    "acceptance": [
+      "source-derived state-dependent candidate support",
+      "conditional chance event occurrence and ordering",
+      "raw-to-final outcome mapping and probability distribution",
+      "resulting game-state transition semantics"
+    ]
+  },
+  "events": [
+    {
+      "id": "recurrence-target",
+      "source_refs": ["usesInternalBalance:3104", "applyV19CardAction recurrence:48754", "v19RecurrenceTarget:48895", "v15KingAugmentRole:43863"],
+      "event_kind": "player_choice",
+      "condition": "Card action under the pinned Zjr12q... catalog profile",
+      "support": "One-square selections over source-eligible own piece identities; King Augment Role and wall/football/black-hole/monster/coffin/colossus-core are excluded; VIP and Merchant are not excluded solely by the broader royal predicate.",
+      "probability": "not a chance node",
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS",
+      "notes": "Zjr12q... is not in V19 usesInternalBalance. Alternate internal-balance profiles remain unsupported and fail closed."
+    },
+    {
+      "id": "recurrence-return-cell",
+      "source_refs": ["v19FinalizeRecurrences:66556"],
+      "event_kind": "conditional_chance",
+      "condition": "A Recurrence-marked identity is completely removed and at least one complete valid footprint exists.",
+      "support": "Candidate anchors in the first home-outward row containing a fully valid footprint; physical occupancy, large footprints, blocking/collapsed installations and D4 placement are applied. Synchronization is not applied in the pinned placement call.",
+      "probability": "Uniform 1/n over n valid anchors",
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS",
+      "notes": "Partial large-body fracture does not create a return-cell chance node. Colossus-core placement restriction remains open."
+    },
+    {
+      "id": "mutation-twin-summon",
+      "source_refs": ["mutationSummonCandidates:12129", "Mutation promotion integration: source card path"],
+      "event_kind": "conditional_chance",
+      "condition": "Qualifying promotion to Monster and non-empty post-move adjacent candidate support.",
+      "support": "Eligible Moore-neighborhood cells, preferring empty cells, else enemies, else all eligible cells; Black Hole installation/occupancy is excluded.",
+      "raw_mapping": "candidate_index = floor(raw_32_bit * n / 2^32)",
+      "probability": "p_i = (ceil((i+1)2^32/n)-ceil(i2^32/n))/2^32",
+      "three_candidate_fixture": {
+        "raw_counts": [1431655766, 1431655765, 1431655765],
+        "probabilities": [0.33333333348855376, 0.3333333332557231, 0.3333333332557231]
+      },
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS"
+    },
+    {
+      "id": "quantum-alternate-destination",
+      "source_refs": ["v11QuantumBranchFits:59714", "v11QuantumCandidateImmediatelyAttacked:59788", "v11QuantumCandidateDestinations:59830"],
+      "event_kind": "conditional_chance",
+      "condition": "Pending Quantum Mechanics is resolved after an eligible later owner relocation and non-empty candidate support.",
+      "support": "Native-supported non-capturing move destinations, excluding the actual destination and unsupported/colliding placements.",
+      "probability": "Uniform over current Native support",
+      "status": "PARTIAL_IMPLEMENTED",
+      "notes": "Full source special-movement, branch-fit, Portal/Siege Ram/synthetic capability and attack-overlay candidate predicates are incomplete."
+    },
+    {
+      "id": "quantum-observation",
+      "source_refs": ["v11QuantumCandidateImmediatelyAttacked:59788", "Task34 Quantum observation path"],
+      "event_kind": "conditional_chance",
+      "condition": "After the forced first-observation illusion, when both actual and illusion outcomes remain viable.",
+      "support": ["actual", "illusion"],
+      "probability": {"actual": 0.7, "illusion": 0.3},
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS",
+      "notes": "First observation is forced illusion. If only actual remains viable, the transition is deterministic. Visibility salt is player-specific projection, not game chance."
+    },
+    {
+      "id": "schrodinger-pawn-selection",
+      "source_refs": ["v11SchrodingerCandidates:45977"],
+      "event_kind": "sequential_conditional_chance",
+      "condition": "On Schrödinger's Pawns card application, while fewer than four Pawns have been selected and current support is non-empty.",
+      "support": "Eligible allied Pawns recomputed after each choice; selected identities and reserved alternate squares are removed from later pools.",
+      "probability": "Uniform over each current candidate pool; without replacement",
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS",
+      "notes": "pawn-storm-no-capture is not an extra exclusion. First observation remains forced illusion."
+    },
+    {
+      "id": "trickster-ability",
+      "source_refs": ["v19TricksterTypes:40780"],
+      "event_kind": "conditional_chance",
+      "condition": "Trickster transform and each source-authorized Rampage re-roll.",
+      "support": "Pinned-profile 59 ability types in the focused fixture.",
+      "probability": "Uniform over 59 supported types in the tested profile",
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS"
+    },
+    {
+      "id": "don-quixote-no-windmill",
+      "source_refs": ["resolveServerDonQuixote:67676", "resolveAutomaticDonQuixote:67685", "resolveDonQuixoteTurn:12958"],
+      "event_kind": "conditional_chance",
+      "condition": "Automatic Don Quixote movement when the side has no Windmills.",
+      "support": "Distinct legal Knight destinations generated by the current Native movement path.",
+      "probability": "Uniform over the exposed destinations in the current implementation",
+      "status": "IMPLEMENTED_WITH_REPRESENTATIVE_SMOKE",
+      "notes": "Windmill routing is deterministic; exhaustive V19 state-dependent candidate parity remains open."
+    },
+    {
+      "id": "parry-response",
+      "source_refs": ["V19 PARRY_CHANCE source constant and capture interception path"],
+      "event_kind": "conditional_chance",
+      "condition": "A capture is intercepted by a Parry-marked defender.",
+      "support": ["success x4", "failure x6"],
+      "probability": {"success": 0.4, "failure": 0.6},
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS"
+    },
+    {
+      "id": "evasion-relocation",
+      "source_refs": ["Task31 capture-contact / Evasion continuation"],
+      "event_kind": "conditional_chance",
+      "condition": "Evasion intercepts a capture and at least one valid safe relocation exists.",
+      "support": "Valid safe relocation destinations for the evading identity under the intercepted move contract.",
+      "probability": "Uniform over current support; seven outcomes in the focused fixture",
+      "status": "IMPLEMENTED_AND_FOCUSED_SMOKE_PASS"
+    }
+  ],
+  "validation": {
+    "cpp20_o0_build": "PASS",
+    "task31_evasion_smoke": "PASS",
+    "task32_dynamic_movement_smoke": "PASS",
+    "task33_resurrection_promotion_smoke": "PASS",
+    "task34_multiposition_smoke": "PASS (8 scenarios)",
+    "task35_chance_semantics_smoke": "PASS",
+    "open_spiel_initial_legal_actions": 20,
+    "observation_tensor_size": 36501,
+    "information_state_tensor_size": 36501,
+    "state_clone": "PASS",
+    "full_v19_differential": "DEFERRED",
+    "full_repository_regression": "DEFERRED",
+    "optimized_release_build": "DEFERRED",
+    "deep_cfr": "NOT_READY"
+  },
+  "task_status": "PARTIAL_QUANTUM_SOURCE_SUPPORT_AND_FULL_CHANCE_INVENTORY_REMAIN_OPEN"
+}

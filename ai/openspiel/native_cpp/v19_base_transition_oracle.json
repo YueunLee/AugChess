@@ -1,0 +1,4015 @@
+{
+  "schemaVersion": 1,
+  "sourceSha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+  "transitions": [
+    {
+      "label": "initial",
+      "move": "a2a3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "initial",
+      "move": "e2e4",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": "e3",
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "initial",
+      "move": "g1f3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "initial",
+      "move": "b1c3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            null,
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "opening_4ply",
+      "move": "a2a3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 2,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            null,
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "opening_4ply",
+      "move": "d1e2",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 2,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wQ",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            null,
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 3,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "opening_4ply",
+      "move": "f1b5",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 2,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            "wB",
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 3,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "opening_4ply",
+      "move": "f1c4",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 2,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 3,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "castling_available",
+      "move": "e1g1",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 4,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            null,
+            "wR",
+            "wK",
+            null
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 5,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "castling_available",
+      "move": "e1f1",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 4,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            null,
+            "wK",
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 5,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "castling_available",
+      "move": "c4f7",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            "wB",
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 4,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            null,
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            null,
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "wB",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            "bN",
+            null,
+            null,
+            "bN",
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wN",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            null,
+            null,
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 4,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "en_passant_available",
+      "move": "e5d6",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": "d6",
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            "wP",
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "en_passant_available",
+      "move": "d1e2",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": "d6",
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wQ",
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            null,
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "en_passant_available",
+      "move": "a2a3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": "d6",
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            "bQ",
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            null,
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            "bP",
+            "wP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            "wP",
+            "wP",
+            "wP",
+            null,
+            "wP",
+            "wP",
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "fools_mate_attacked_king",
+      "move": "e2e3",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            null,
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            "bQ"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            null,
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bR",
+            "bN",
+            "bB",
+            null,
+            "bK",
+            "bB",
+            "bN",
+            "bR"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            null,
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "bP",
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            "bQ"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            "wP",
+            "wP",
+            null,
+            null
+          ],
+          [
+            "wP",
+            "wP",
+            "wP",
+            "wP",
+            null,
+            null,
+            null,
+            "wP"
+          ],
+          [
+            "wR",
+            "wN",
+            "wB",
+            "wQ",
+            "wK",
+            "wB",
+            "wN",
+            "wR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": true,
+            "queenSide": true
+          },
+          "black": {
+            "kingSide": true,
+            "queenSide": true
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 3,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "king_capture_terminal",
+      "move": "a7a8",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wQ",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wK"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "wQ",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wK"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "finished",
+        "winner": "white",
+        "termination": "king_capture"
+      }
+    },
+    {
+      "label": "knight_promotion",
+      "move": "b7b8n",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "bK"
+          ],
+          [
+            null,
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            null,
+            "wN",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "bK"
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "wK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      }
+    },
+    {
+      "label": "pawn_king_capture_terminal",
+      "move": "b7a8",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "bK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wK"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "wP",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wK"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "finished",
+        "winner": "white",
+        "termination": "king_capture"
+      }
+    },
+    {
+      "label": "no_legal_move_terminal",
+      "move": "h6g6",
+      "actor": "white",
+      "before": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "wK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wQ"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bR",
+            "bR",
+            "bR",
+            "bR",
+            "bK",
+            "bR",
+            "bR",
+            "bR"
+          ]
+        ],
+        "turn": "white",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 0,
+        "fullmoveNumber": 1,
+        "status": "active",
+        "winner": null,
+        "termination": null
+      },
+      "after": {
+        "schemaVersion": 1,
+        "variant": "augment-base-no-cards-v2",
+        "board": [
+          [
+            "wK",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "wQ",
+            null
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP",
+            "bP"
+          ],
+          [
+            "bR",
+            "bR",
+            "bR",
+            "bR",
+            "bK",
+            "bR",
+            "bR",
+            "bR"
+          ]
+        ],
+        "turn": "black",
+        "castlingRights": {
+          "white": {
+            "kingSide": false,
+            "queenSide": false
+          },
+          "black": {
+            "kingSide": false,
+            "queenSide": false
+          }
+        },
+        "enPassantTarget": null,
+        "halfmoveClock": 1,
+        "fullmoveNumber": 1,
+        "status": "finished",
+        "winner": "white",
+        "termination": "no_legal_move"
+      }
+    }
+  ]
+}

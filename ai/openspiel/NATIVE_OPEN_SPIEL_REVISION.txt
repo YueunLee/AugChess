@@ -1,0 +1,43 @@
+AugmentChess Native OpenSpiel v0.32
+Date: 2026-11-26
+Base: v0.31 Task35 chance support / probability semantics
+
+Policy change:
+- Every RNG-driven candidate choice is represented as a uniform chance node over the current valid candidate set, P(candidate)=1/n.
+- Do not preserve tiny probability discrepancies caused by fixed-width raw integer modulo or floor-bucket conversion.
+- Explicit rule-weighted events remain explicit (Quantum observation 7/10 vs 3/10; Parry 4/10 success and 6/10 failure over ten equally likely atomic outcomes).
+- Reproducing the V19 production seed, PRNG state, raw random-word stream, or seed-to-identical-outcome sequence is not required.
+
+Candidate paths updated:
+- Mutation twin summon
+- Eagle spawn
+- Black Magic allied Monster movement
+- Neutral Monster installation movement
+- Panic
+
+Other direct candidate chance supports continue to use default uniform 1/n.
+
+Validation:
+- Clang C++20 -O0 build: PASS (two existing Task27 dangling-else warnings)
+- Uniform candidate static audit: PASS
+- Task31 Evasion, Task32 Dynamic Movement, Task33 Resurrection/Promotion, Task34 Multi-position (8/8), Task35 Chance semantics focused smokes: PASS
+- Eagle / Black Magic / neutral Monster / Panic: source/static checks and compile only; dedicated runtime fixtures pending
+
+Coverage audit:
+- 281 catalog cards; 272 enabled = 177 ACTIVE + 95 PASSIVE; 9 disabled
+- AI excludes six ACTIVE IDs; 171 eligible ACTIVE handlers are registered
+- 20/95 enabled PASSIVE have Native hooks; 75 have no hook
+- 266-card AI pool is not training-ready; zero cards carry full-card V19 differential certification
+- 19 ACTIVE Task31–34 cards and three PASSIVE paths have recent focused runtime Smoke coverage
+
+Training environment:
+- Existing three supplied wheels remain bundled for Native C++ build
+- Added pinned CPython 3.13 CPU and CUDA 12.8 training requirements and wheelhouse download/bootstrap scripts
+- A host CPU stack imports OpenSpiel PyTorch Deep CFR; no project Deep CFR training run is claimed
+
+Still open:
+- Full Quantum helper port and full V19 chance inventory
+- Dedicated runtime fixtures for the four changed candidate paths
+- Cross-card/environmental removal, Reaper/Democracy terminal priority
+- Information State/Perfect Recall and full V19 differential
+- Optimized Release, performance acceptance, project-specific Deep CFR training

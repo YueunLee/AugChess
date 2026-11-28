@@ -1,0 +1,76 @@
+{
+  "revision": "v0.42",
+  "task": "Task44 / NATIVE-PASSIVE-IMPLEMENTATION-01",
+  "base_checkpoint": "v0.41 / Task43",
+  "source_of_truth": {
+    "engine_file": "src/engine-v19-source.js",
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "cards_closed": [
+    "iron-monarch",
+    "knightmate",
+    "last-stand",
+    "london-system",
+    "merchant-guild",
+    "mongolian-gambit",
+    "otherworld",
+    "overwhelm",
+    "pawn-conversion",
+    "queen-afterimage"
+  ],
+  "changed_or_task_outputs": {
+    "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc": "8233971c538ffc1366a0b6674461ca7001e9f65340a73145db1a0534467fbf65",
+    "ai/openspiel/native_cpp/test_native_passive_acquisition_batch05.py": "bdf96299ca48f4ebdb0499ff04778185cba929abde63f13aef0631448d1027bc",
+    "ai/openspiel/native_cpp/native_passive_acquisition_batch05_results_v0.42.json": "1caee384cc61d6d016cdfce94f279765ddd45a51a7ec6317723545b17980248b",
+    "ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so": "ab081f30f10d2f80cfd8b8a98e573abad6c2b8d62f2161b43d82821fd302c9b3",
+    "ai/openspiel/NATIVE_PORT_TASKS.json": "a45f42dbdd46b34d36e10442c957f6947f90abf6210369cffb21eb4a8223a6cd",
+    "NATIVE_TASK44_PASSIVE_IMPLEMENTATION_BATCH01_REPORT_V0.42.md": "1c8f558cd4f565786ad7a1e368f9bfd83f70388b0df1503ca8c0c2790e0cf146",
+    "TASK44_NATIVE_PASSIVE_IMPLEMENTATION_BATCH01_BUILD_AND_REGRESSION_V0.42.txt": "f5fdf6935199c1ac3039896720f28e5f0a379ea7aa8fff42430320a7866fd7b8",
+    "TASK44_NATIVE_PASSIVE_IMPLEMENTATION_FOCUSED_TESTS_V0.42.txt": "dcfe5816e6f1f380acaceaedf1d3337f4206d03ff3be6757e385163a4e1a9990",
+    "TASK44_NATIVE_PASSIVE_IMPLEMENTATION_COMBINED_REGRESSION_V0.42.txt": "7e55e57c841fce2e3ec98ecc44956425580f3a53e9d4bd77f87fb84a0daadebb",
+    "TASK44_NATIVE_PASSIVE_IMPLEMENTATION_STANDALONE_REGRESSIONS_V0.42.txt": "949729306a02f4f2b6d47e2bee0d4d49bd92a50e9241ab3e047efca6eb0a91c1",
+    "NATIVE_OPEN_SPIEL_REVISION_v0.42.txt": "58de4bae242e8d2f007b7e244f8c8bd1999a813b43a111901446e51795269bba",
+    "NATIVE_OPEN_SPIEL_REWORK_STATUS_V0.42.md": "4f05438a8052a4ecb0882dbb97a4d12e51f499cb5b5990a9867119acd74b44f4"
+  },
+  "runtime": {
+    "clang_cxx20_o0_build": "PASS",
+    "preexisting_warnings": 2,
+    "task44_focused_tests": "17/17 PASS",
+    "task38_to_task44_combined": "104/104 PASS",
+    "passive_95_compatibility": "13 groups PASS",
+    "knight_transform": "PASS",
+    "grouped_piece": "PASS",
+    "task36_active_transformations": "PASS",
+    "task37_active_cards": "PASS"
+  },
+  "passive_status": {
+    "enabled": 95,
+    "implemented": 70,
+    "remaining": 25,
+    "legacy_hook_reviews_complete": "20/20",
+    "formerly_hookless_remaining": 25,
+    "active_implementation": "PAUSED_UNTIL_ALL_95_PASSIVES_COMPLETE"
+  },
+  "next_task": {
+    "task": "Task45 / NATIVE-PASSIVE-IMPLEMENTATION-02",
+    "card_ids": [
+      "queen-cavalry",
+      "queens-gambit",
+      "radical-charge",
+      "rook-lift",
+      "underpromotion",
+      "white-box",
+      "king-of-the-hill",
+      "siren",
+      "undead",
+      "killer-king"
+    ]
+  },
+  "validation_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison was run.",
+    "Exact V19 PRNG seed/state/word-stream replay remains intentionally out of scope.",
+    "Focused tests do not exhaust every board topology, card combination, profile branch, or environmental-event ordering."
+  ]
+}

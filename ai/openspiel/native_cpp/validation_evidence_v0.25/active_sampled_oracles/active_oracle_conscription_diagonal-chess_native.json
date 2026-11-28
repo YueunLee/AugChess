@@ -1,0 +1,26 @@
+{
+  "source": "/mnt/data/native_rework/active_oracle_conscription_diagonal-chess.json",
+  "summary": {
+    "PASS": 2
+  },
+  "results": {
+    "conscription": {
+      "status": "PASS",
+      "wanted": "card_action:conscription:ci1_qPnWQoSmmLpYDssuKZD9QKGPUJ282Bbq1aYkpYzmx6I:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "diagonal-chess": {
+      "status": "PASS",
+      "wanted": "card_action:diagonal-chess:ci1_W29AuWYXUJl7wMuyOJvtVLkjeUacZLcZPw0DJSlEVac:",
+      "nativeFen": "3prbqp/4pnpk/5pnb/P5pr/RP5p/BNP5/QPNP4/PKBRP3 w - - 0 1",
+      "sourceFen": "3prbqp/4pnpk/5pnb/P5pr/RP5p/BNP5/QPNP4/PKBRP3 w - - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    }
+  }
+}

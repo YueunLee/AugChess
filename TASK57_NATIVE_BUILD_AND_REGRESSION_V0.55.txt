@@ -1,0 +1,40 @@
+Task57 Native build and regression record — v0.55
+
+Source pins
+- V19 engine SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+- V19 catalog SHA-256: 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+- V19 catalog hash: Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+
+Build
+- Command: PYTHON=.venv-native/bin/python CXX=clang++ AUGCHESS_CXXFLAGS=-O0 bash ai/openspiel/native_cpp/build_native_large_effects_dev.sh
+- Result: PASS; Clang 17 / C++20.
+- Existing compiler warnings: two Task27 dangling-else warnings (lines around 3133–3134).
+
+Environment
+- CPython 3.13.5; pytest 9.0.2; OpenSpiel/pyspiel 2.0.2.
+- tools/check_native_environment.py --mode tests: PASS.
+- Offline wheelhouse checks: dm_tree 0.1.10, ml_collections 1.1.0, open_spiel 2.0.2 — 3/3 SHA-256 PASS.
+
+Pytest groups (run as separate processes)
+- Task57 focused tests: 13 passed.
+- PASSIVE acquisition: 98 passed.
+- PASSIVE source/completeness: 62 passed; 20 pre-existing PytestReturnNotNoneWarning warnings.
+- ACTIVE batch37 + Task48–Task57: 136 passed; 12 pre-existing PytestReturnNotNoneWarning warnings.
+- Total: 296 passed across 23 modules; no failed tests in completed groups.
+
+Independent Native runners
+- test_native_knight_transform_cards.py: PASS.
+- test_native_grouped_piece_cards.py: PASS.
+- test_native_active_transformations_completion.py: PASS.
+- smoke_task31_evasion.py: PASS.
+- smoke_task32_dynamic_movement.py: PASS.
+- smoke_task33_resurrection_promotion.py: PASS.
+- smoke_task34_multiposition.py: PASS.
+- smoke_task35_chance_semantics.py: PASS.
+- Total: 8/8 PASS individually.
+
+Execution caveat
+The all-in-one tools/run_native_tests.sh invocation did not complete within the available combined command limit while entering ACTIVE tests. The exact three pytest groups were run independently to completion, followed by all eight direct Native runners. The all-in-one wrapper is not claimed as end-to-end PASS.
+
+Scope boundary
+This is focused implementation and regression coverage for Task57, not exhaustive V19-vs-Native differential certification, Perfect Recall validation, or exact V19 PRNG seed/state/word-stream parity.

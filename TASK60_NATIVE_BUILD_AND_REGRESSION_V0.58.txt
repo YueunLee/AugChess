@@ -1,0 +1,51 @@
+Task60 / Native OpenSpiel v0.58 — build and regression record
+Base checkpoint: v0.57 / Task59
+Pinned V19 engine SHA-256: a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61
+Pinned V19 catalog SHA-256: 2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f
+Pinned V19 catalog hash: Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY
+
+Environment
+- CPython 3.13.5 / pytest 9.0.2
+- OpenSpiel 2.0.2 / pyspiel from the packaged venv
+- Clang 17 / C++20 / -O0
+- Environment preflight: PASS
+- Offline wheelhouse SHA-256: 3/3 PASS
+
+Build
+- Clang 17 / C++20 Native build: PASS
+- One pre-existing Task29 Solidarity dangling-else warning remains.
+
+Task60 focused tests
+- test_native_active_cards_task60.py: 11 passed.
+
+Complete standard pytest regression (isolated groups)
+- PASSIVE acquisition: 98 passed.
+- PASSIVE source/completeness: 62 passed.
+- ACTIVE baseline batch37: 12 passed.
+- ACTIVE Task48–Task52: 63 passed.
+- ACTIVE Task53–Task56: 48 passed.
+- ACTIVE Task57–Task60: 49 passed.
+- Overall: 332 passed, 0 failed.
+- Task56 + Task59 + Task60 targeted combined regression: 37 passed.
+
+Dedicated direct Native runners
+1. test_native_knight_transform_cards.py — PASS
+2. test_native_grouped_piece_cards.py — PASS
+3. test_native_active_transformations_completion.py — PASS
+4. test_native_replay_v025.py — PASS
+5. smoke_task31_evasion.py — PASS
+6. smoke_task32_dynamic_movement.py — PASS
+7. smoke_task33_resurrection_promotion.py — PASS
+8. smoke_task34_multiposition.py — PASS
+9. smoke_task35_chance_semantics.py — PASS
+
+Runner caveat
+- `tools/run_native_tests.sh test_native_active_cards_task60.py` completed preflight, build and Task60 pytest successfully.
+- The full default wrapper was not claimed as a single uninterrupted invocation. Every standard pytest group and each direct runner above completed individually.
+
+Ancillary legacy probe
+- `test_native_large_effects.py`: 31 passed, 5 failed. This file is not in the default runner. Four assertions expect captured large-piece IDs to be absent from the complete information-state text, although the capture-event ledger retains victim IDs; one case is rejected by the fail-closed unsupported installation-context guard for wall/football/monster. Baseline status against v0.57 was not separately established; these are not counted in the 332-test standard regression.
+
+Known boundaries
+- The 171/171 eligible ACTIVE handler registry remains complete; seven previously partial source paths remain in the focused behavior queue: saturation, seal, severance, slime, solidarity, taboo and transmission-tower.
+- Exhaustive V19 differential certification, exact RNG stream parity and Perfect Recall validation remain separate.

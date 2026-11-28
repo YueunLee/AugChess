@@ -1,0 +1,563 @@
+[
+  {
+    "id": "wanderer",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "grudge",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "hope",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "rocket",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a1b3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "b3b7",
+        "capture": true,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "c8b7",
+        "capture": true,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "iqp",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "f8a3",
+        "capture": true,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "pawn-chain",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a8a6",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "penta-check",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "killer",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "barrier",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "omega-chesstron",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "e1d1",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "d1c1",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  },
+  {
+    "id": "citadel",
+    "result": "PASS",
+    "chance_nodes": 0,
+    "steps": [
+      {
+        "ply": 1,
+        "move": "a2a3",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 2,
+        "move": "a7a5",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 3,
+        "move": "a1a2",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      },
+      {
+        "ply": 4,
+        "move": "a5a4",
+        "capture": false,
+        "fen": true,
+        "terminal": true,
+        "turn": true,
+        "actions": true,
+        "info": true,
+        "tensor": true
+      }
+    ]
+  }
+]

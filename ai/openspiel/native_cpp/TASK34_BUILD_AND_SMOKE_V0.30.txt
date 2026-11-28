@@ -1,0 +1,32 @@
+AugmentChess Native OpenSpiel — Task 34 v0.30 build / static-check record
+Date: 2026-11-26
+Base: v0.29 Task 33 closeout
+
+Build command:
+  ./ai/openspiel/native_cpp/build_native_large_effects_dev.sh
+
+Build result: BLOCKED_ENVIRONMENT (exit 1)
+The build script failed before compiler invocation while importing pyspiel:
+  ModuleNotFoundError: No module named 'pyspiel'
+The script requires the pinned OpenSpiel site package to provide:
+  open_spiel/spiel.h
+  pyspiel.so
+Those artifacts are not present in this working environment.
+
+Focused native smoke:
+  ai/openspiel/native_cpp/smoke_task34_multiposition.py
+Result: NOT RUN — blocked by missing pyspiel / native shared library.
+
+Static checks:
+  Python smoke syntax compilation: PASS
+  NATIVE_PORT_TASKS.json parse: PASS
+  C++ lexical delimiter check: PASS
+  Pinned V19 source SHA-256: PASS (unchanged)
+
+No C++ compilation, OpenSpiel runtime, native focused smoke, V19 differential test,
+full regression, Release build, or Deep CFR run is claimed for v0.30.
+
+Important policy update:
+  Identical V19 random seed, internal PRNG state and random-word stream are NOT required.
+  Deferred stochastic work compares source-derived supports, conditional request
+  order, outcome mapping/probabilities and resulting state transitions.

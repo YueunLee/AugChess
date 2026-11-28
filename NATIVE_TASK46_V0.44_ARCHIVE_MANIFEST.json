@@ -1,0 +1,78 @@
+{
+  "revision": "v0.44",
+  "task": "Task46 / NATIVE-PASSIVE-IMPLEMENTATION-03",
+  "base_checkpoint": "v0.43 / Task45",
+  "source_of_truth": {
+    "engine_file": "src/engine-v19-source.js",
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f"
+  },
+  "target_cards": [
+    "princess",
+    "resolve",
+    "vanguard",
+    "thief",
+    "proficiency",
+    "long-en-passant",
+    "wanted",
+    "synchronization",
+    "vigilance",
+    "offering"
+  ],
+  "completed_cards": 89,
+  "enabled_passive_catalog_cards": 95,
+  "remaining_cards": [
+    "white-box",
+    "omega-chesstron",
+    "wanderer",
+    "pawn-chain",
+    "penta-check",
+    "killer"
+  ],
+  "white_box_candidate_support": {
+    "v19_candidates": 90,
+    "native_supported_candidates": 86,
+    "unsupported_candidate_ids": [
+      "wanderer",
+      "pawn-chain",
+      "penta-check",
+      "killer"
+    ],
+    "policy": "FAIL_CLOSED; no candidate is silently removed and no probabilities are renormalized"
+  },
+  "changed_files": {
+    "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc": "5deffc40668c03791f3a6206e7181fda74563b1cb45f3e70b3010f119804d07f",
+    "ai/openspiel/native_cpp/test_native_passive_acquisition_task46_source_contract.py": "bbf782f9a12bb81b2984d78d24708167246122343fead9e322dc47c859f777a1",
+    "TASK46_NATIVE_SOURCE.patch": "80c740ba69ef68c89d23f353dc51f2a480754cf0ae51ecabe0293eee9cad7a96",
+    "TASK46_NATIVE_PASSIVE_IMPLEMENTATION_BATCH03_REPORT_V0.44.md": "e3b90f9b663cefa0843442a4485eaff988a3e154d2cfc83af554abcde071e929",
+    "TASK46_NATIVE_BUILD_V0.44.txt": "0ae70a532a0eca07cf45a47c50c56a1139c66f4b0f773c5f0e275ef0986ab332",
+    "TASK46_NATIVE_SOURCE_CONTRACT_V0.44.txt": "c90e21eb6d0a07e38692fc149f1c4350a0882faafaa6deb9748128acbcc4433f",
+    "NATIVE_OPEN_SPIEL_REVISION.txt": "55a2e0583245e3d0330ffebf0c22bca61a61c5f68929da493f47613730305748",
+    "NATIVE_OPEN_SPIEL_REVISION_v0.44.txt": "0901a45a4c2da074fb7a1320c5a03012d54337a6c36143bf3d3a4ca5671da018",
+    "NATIVE_OPEN_SPIEL_REWORK_STATUS_V0.44.md": "9b3961c7dd6acada57ef681919e72c5516bb71b5261567f400bb5dccd0eb206e"
+  },
+  "verification": {
+    "task46_source_contract_tests": "PASS_8_OF_8",
+    "native_cpp_build": "BLOCKED_BEFORE_COMPILATION_MISSING_PYSPIEL_AND_OPEN_SPIEL_HEADERS",
+    "native_runtime_tests": "NOT_RUN",
+    "stale_prebuilt_library_used_for_verification": false
+  },
+  "next_task": {
+    "task": "Task47",
+    "card_ids": [
+      "wanderer",
+      "pawn-chain",
+      "penta-check",
+      "killer",
+      "omega-chesstron"
+    ],
+    "then": "Complete White Box only after all 90 fixed V19 candidates have Native implementations"
+  },
+  "validation_boundaries": [
+    "Source-contract tests are static checks and do not execute Native transitions.",
+    "No C++ build or OpenSpiel runtime transition tests were possible in the current container.",
+    "No exhaustive V19-versus-Native differential certification was run.",
+    "Exact V19 PRNG seed/state/word-stream replay remains out of scope."
+  ]
+}

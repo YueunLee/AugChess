@@ -1,0 +1,104 @@
+{
+  "source": "/mnt/data/native_rework/active_oracle_dice_feudal-contract.json",
+  "summary": {
+    "CHANCE_PENDING": 4,
+    "PASS": 5,
+    "NO_NATIVE_ACTION": 1
+  },
+  "results": {
+    "dice": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:dice:ci1_3BbLjtV0hR4muSELeZufzg_El8xX47_aMFHfdetxPsI:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 6,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "disarm": {
+      "status": "PASS",
+      "wanted": "card_action:disarm:ci1_b2dMJmbeUZnI_ucLIoFatqZuvZc5Fi7bIB_agG7PJdo:a8",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "dragon": {
+      "status": "PASS",
+      "wanted": "card_action:dragon:ci1_8ok1MC2gj_MVqfnkHrLZCp7i5FSYU6kaB5LHu1ffB18:a1",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "eagle": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:eagle:ci1_zJItrphy1SbQidbZE2CZZRUXogsVqfdverPqLVR9TtY:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/3N2N1/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 64,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "eastern-policy": {
+      "status": "PASS",
+      "wanted": "card_action:eastern-policy:ci1_K-cfTs762A8qSP2Ivm9hDaLPiw0EyyPc4CMqNgizV38:b1",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "en-passant-bang": {
+      "status": "PASS",
+      "wanted": "card_action:en-passant-bang:ci1_zVCDJYQkmYHIyEa0AvG2jKtDaO56AN5kuo9kYkBLgDo:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    },
+    "evasion": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:evasion:ci1_0Fz6FK49KUVi7olrIvouIUmT7SI_qrOyTxlAIGCUkSI:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 16,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "exile": {
+      "status": "NO_NATIVE_ACTION",
+      "wanted": "card_action:exile:ci1_HkgMQA_t6xfHt3VS0UQ3lqU7e1noJk35htbcsy43J0M:a8",
+      "candidates": []
+    },
+    "fanatical-ritual": {
+      "status": "CHANCE_PENDING",
+      "wanted": "card_action:fanatical-ritual:ci1_nqidVwk20F_UCf2Q51Gp4PNKVaRYDWGv2LmDGNT5HnU:",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": -1,
+      "terminal": false,
+      "chanceOutcomes": 15,
+      "probabilitySum": 1.0,
+      "uniform": true
+    },
+    "feudal-contract": {
+      "status": "PASS",
+      "wanted": "card_action:feudal-contract:ci1_fIO6XpadWfc0c-Kf-47p2_X3gxYzN868mGop1hQm904:a2,a1",
+      "nativeFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sourceFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": 0,
+      "terminal": false,
+      "pendingChance": false
+    }
+  }
+}

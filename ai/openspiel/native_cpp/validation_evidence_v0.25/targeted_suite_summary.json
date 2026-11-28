@@ -1,0 +1,45 @@
+{
+  "native_amazon_card": {
+    "status": "PASS",
+    "test_cases": 6
+  },
+  "native_basic_training": {
+    "status": "PASS",
+    "test_cases": 6
+  },
+  "native_card_actions": {
+    "status": "PASS",
+    "test_cases": 10
+  },
+  "native_grouped_piece_cards": {
+    "status": "PASS",
+    "test_cases": 4
+  },
+  "native_knight_transform_cards": {
+    "status": "PASS",
+    "test_cases": 4
+  },
+  "native_large_effects": {
+    "status": "PASS",
+    "test_cases": 10
+  },
+  "native_variant_pieces": {
+    "status": "PASS",
+    "test_cases": 15
+  },
+  "native_lifecycle_import": {
+    "status": "PASS"
+  },
+  "native_open_spiel_runtime_smoke": {
+    "status": "PASS",
+    "initial_legal_actions": 20,
+    "observation_tensor_size": 36309,
+    "information_state_tensor_size": 36309
+  },
+  "native_replay_v19_import_and_apply": {
+    "status": "PASS"
+  },
+  "native_replay_generated_history_and_apply": {
+    "status": "PASS"
+  }
+}

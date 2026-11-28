@@ -1,0 +1,99 @@
+{
+  "revision": "v0.48",
+  "task": "Task50 / NATIVE-ACTIVE-IMPLEMENTATION-03",
+  "base_checkpoint": "v0.47 / Task49",
+  "source_of_truth": {
+    "engine_file": "src/engine-v19-source.js",
+    "engine_sha256": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "catalog_file": "src/data/card-catalog-v19.json",
+    "catalog_sha256": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f",
+    "catalog_hash": "Zjr12qJ7kTDo81saKbKYsBWS1btzS0Jw6NOaTntKunY"
+  },
+  "target_cards": [
+    "en-passant-bang",
+    "bombardment",
+    "blockade",
+    "metal",
+    "bishop-infiltration",
+    "snipe",
+    "overtake",
+    "symmetry",
+    "relay",
+    "switcheroo"
+  ],
+  "completed_cards": [
+    "en-passant-bang",
+    "bombardment",
+    "blockade",
+    "metal",
+    "bishop-infiltration",
+    "snipe",
+    "overtake",
+    "symmetry",
+    "relay",
+    "switcheroo"
+  ],
+  "implementation_status": "10_OF_10_NATIVE_SOURCE_PATHS_IMPLEMENTED; FOCUSED_RUNTIME_REGRESSIONS_PASS",
+  "source_alignment_fixes": [
+    "Switcheroo is profile-gated and follows the pinned V19 pawn-consumption behavior; four legacy V19 catalog hashes retain identity swap.",
+    "Bombardment routes automatic removals through the shared removal-event dispatcher, preserves global-effect iterator safety and prepares Recurrence chance after collapse.",
+    "Metal candidate support follows the V19 internalThreeTargets contract and keeps nullification-attributed eligible targets.",
+    "Blockade uses a V19-specific placement-open predicate, including Black Hole and pending Portal reservation semantics."
+  ],
+  "verification": {
+    "environment_preflight": "PASS",
+    "wheelhouse_sha256": "PASS_3_OF_3",
+    "clang17_cxx20_o0_build": "PASS_ZERO_ERRORS_TWO_PREEXISTING_TASK27_DANGLING_ELSE_WARNINGS",
+    "task50_focused_pytest": "PASS_12_OF_12",
+    "combined_pytest": "PASS_210_OF_210_WITH_32_LEGACY_PYTEST_RETURN_NOT_NONE_WARNINGS",
+    "legacy_aggregate_runners": "PASS_8_OF_8_INDIVIDUALLY",
+    "default_wrapper": "PREFLIGHT_BUILD_AND_PYTEST_PASS; DIRECT_RUNNER_STAGE_REACHED_EXECUTION_LIMIT; ALL_8_DIRECT_RUNNERS_VERIFIED_INDIVIDUALLY"
+  },
+  "passive_status": {
+    "enabled": 95,
+    "implemented": 95,
+    "white_box_candidates_supported": 90
+  },
+  "active_batches": {
+    "task48": 10,
+    "task49": 10,
+    "task50": 10
+  },
+  "validation_boundaries": [
+    "No exhaustive V19-vs-Native differential comparison across all topologies, rulesets, event orderings or cross-card combinations.",
+    "Exact V19 PRNG seed/state/word-stream replay remains intentionally out of scope.",
+    "A single uninterrupted full-wrapper completion is not claimed; direct runners were verified separately."
+  ],
+  "wheelhouse": {
+    "directory": "wheelhouse/cp313-linux-x86_64",
+    "sha256sums_file": "wheelhouse/WHEELHOUSE_SHA256SUMS",
+    "files": {
+      "cp313-linux-x86_64/dm_tree-0.1.10-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": "6d7134c0805294c640b94d85cc725084f0c5087bcda5a7fb38eeb7f479ecc37c",
+      "cp313-linux-x86_64/ml_collections-1.1.0-py3-none-any.whl": "23b6fa4772aac1ae745a96044b925a5746145a70734f087eaca6626e92c05cbc",
+      "cp313-linux-x86_64/open_spiel-2.0.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "5495b58e0bb82d196b2f457b0620ad2d9e6fa9620cb881d44d31640bd9677a57"
+    },
+    "external_prerequisites": [
+      "NumPy",
+      "pytest",
+      "Clang 17 / C++20 compiler"
+    ]
+  },
+  "files_sha256": {
+    "src/engine-v19-source.js": "a13866def05eba4c46731bb1244535d3bba3acf1a6bcff4a4bf0e4e3f4239b61",
+    "src/data/card-catalog-v19.json": "2d8ce1ee87a9e2ff45e2f79d4625da41da6d8ec164855f37377e426a80a8322f",
+    "ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc": "accd8dca9297d6e63afb1f2f394fd4e60dc532ec219464e5ae81fa5a51443aef",
+    "ai/openspiel/native_cpp/test_native_active_cards_task50.py": "3623180485c491e19de14db7d430f86b2eb3b45fd09ed92a6ebdf3b718f241d8",
+    "tools/run_native_tests.sh": "08854376bb493cf1a42c501027964dad91ad5c39dd4ec333e7e25017350e8f45",
+    "ai/openspiel/NATIVE_PORT_TASKS.json": "66083cb77fc6e885d65474be98bc4e9fa88598c35479915c9722ac3b1c32f65c",
+    "NATIVE_TASK50_ACTIVE_IMPLEMENTATION_BATCH03_REPORT_V0.48.md": "b57115daf39f4f5ea965ddd6363120dabc66f33cf9cb267877d8f4dfcd723bbb",
+    "TASK50_NATIVE_BUILD_AND_REGRESSION_V0.48.txt": "98b63405824d822df18b800ee0fc3b67f9c6d8ff75fe769182f771785053afda",
+    "NATIVE_OPEN_SPIEL_REWORK_STATUS_V0.48.md": "03822ae0254e97d7963073f8aa48d46f70979213e511742b1c1d547394d1fa88",
+    "NATIVE_OPEN_SPIEL_REVISION_v0.48.txt": "86a441a30b8b3843ab456a3dc9fb73bb6abbcf94658597797201fa247a69c3cc",
+    "NATIVE_OPEN_SPIEL_REVISION.txt": "86a441a30b8b3843ab456a3dc9fb73bb6abbcf94658597797201fa247a69c3cc",
+    "README.md": "86a22ee41fa1eabfe3506510c7bb04c518f8cdf3215aa372e33830aa6a3fd7a9",
+    "TASK50_NATIVE_SOURCE.patch": "68b637b77ac9bcf5fb0f29099b825a4875b81071327cc05f1fe36ed9d0b45913",
+    "TASK50_TEST_RUNNER_UPDATE.patch": "6da8948598a700519abf6f98faf11159bbaf0116aa1b4ba714db4dba9e6f791f",
+    "TASK50_NATIVE_PORT_TASKS_UPDATE.patch": "e5b3fe8ff6df5bf8b292ba15283a1629120af5ab6d304e14596c47fcfd40233e",
+    "wheelhouse/WHEELHOUSE_SHA256SUMS": "e51877ff8350e2d65022d3bb693f6aacb3d23d96355f7f8d7feeeb3bc394db94"
+  }
+}

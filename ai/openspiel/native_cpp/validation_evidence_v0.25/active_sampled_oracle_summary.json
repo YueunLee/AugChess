@@ -1,0 +1,34 @@
+{
+  "eligible_active_cards": 171,
+  "sampled_distinct_cards": 60,
+  "status_counts": {
+    "PASS": 49,
+    "SOURCE_NOT_OK": 2,
+    "DIFF": 2,
+    "CHANCE_PENDING": 6,
+    "NO_NATIVE_ACTION": 1
+  },
+  "untested_active_cards": 111,
+  "unresolved": {
+    "CHANCE_PENDING": [
+      "dice",
+      "eagle",
+      "evasion",
+      "fanatical-ritual",
+      "football",
+      "freeze"
+    ],
+    "SOURCE_NOT_OK": [
+      "canceling",
+      "judgment"
+    ],
+    "DIFF": [
+      "chess-344200",
+      "chess-960"
+    ],
+    "NO_NATIVE_ACTION": [
+      "exile"
+    ]
+  },
+  "caution": "PASS means the sampled source action was matched in the current Native path and the recorded post-action FEN agreed in that fixture. It is not comprehensive effect parity. CHANCE_PENDING means chance node detected but this sample was not resolved to completion."
+}

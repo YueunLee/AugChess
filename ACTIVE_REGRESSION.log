@@ -1,0 +1,77 @@
+........................................................................ [ 52%]
+................................................................         [100%]
+=============================== warnings summary ===============================
+test_native_active_cards_batch37.py::test_death_squad_preserves_unrelated_statuses
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_death_squad_preserves_unrelated_statuses returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_amazon_preserves_queen_metadata_and_sacrifices_knight
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_amazon_preserves_queen_metadata_and_sacrifices_knight returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_basic_training_status_and_missionary_forward_step
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_basic_training_status_and_missionary_forward_step returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_man_converts_nullified_wizard_and_clears_former_ability
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_man_converts_nullified_wizard_and_clears_former_ability returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_reaper_candidate_and_transform
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_reaper_candidate_and_transform returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_reaper_moving_origin_is_used_for_royal_execution
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_reaper_moving_origin_is_used_for_royal_execution returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_eagle_includes_nullified_knights_and_uniform_chance
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_eagle_includes_nullified_knights_and_uniform_chance returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_eagle_matches_v19_black_hole_placement_rule
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_eagle_matches_v19_black_hole_placement_rule returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_vip_accepts_pawns_with_preexisting_vip_metadata
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_vip_accepts_pawns_with_preexisting_vip_metadata returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_bribe_accepts_nullified_knight_and_sets_restoration_timer
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_bribe_accepts_nullified_knight_and_sets_restoration_timer returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_promotion_rush_adds_quiet_queen_rays_but_blocks_capture
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_promotion_rush_adds_quiet_queen_rays_but_blocks_capture returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+test_native_active_cards_batch37.py::test_breakthrough_order_enables_forward_pawn_capture
+  /opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py:170: PytestReturnNotNoneWarning: Test functions should return None, but test_native_active_cards_batch37.py::test_breakthrough_order_enables_forward_pawn_capture returned <class 'dict'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+136 passed, 12 warnings in 7.81s

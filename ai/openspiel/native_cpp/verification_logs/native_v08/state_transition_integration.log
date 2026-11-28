@@ -1,0 +1,22 @@
+{
+  "basic_action": {
+    "basic_move": "parent state unchanged; child transition committed; side-to-move advanced",
+    "root_legal_actions": 20,
+    "child_legal_actions": 20,
+    "result": "PASS"
+  },
+  "board_effect_update": {
+    "installation_capture": "post-geometry effect update committed atomically",
+    "result": "PASS"
+  },
+  "due_trigger": {
+    "due_trigger": "dispatcher detected due trolley; unported handler rejected; parent State unchanged",
+    "error": "UNSUPPORTED_NATIVE_TRIGGER: trolley",
+    "result": "PASS"
+  },
+  "pending_response": {
+    "pending_response": "unported response window cannot be exposed as a piece-move decision",
+    "result": "PASS"
+  }
+}
+WROTE /mnt/data/native_augchess_v08_work/ai/openspiel/native_cpp/native_action_transition_v1_results.json

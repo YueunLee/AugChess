@@ -1,0 +1,1407 @@
+{
+  "schemaVersion": 1,
+  "source": "2026-10-29 captured V19 bundle",
+  "generatedFrom": "src/data/variant-piece-behavior-fixtures-v19.json",
+  "coverage": "OBSERVED_LEGAL_TARGETS_ONLY",
+  "summary": {
+    "distinctCards": 10,
+    "observedVariantPieceTypes": [
+      "alfil",
+      "amazon",
+      "big-rook",
+      "chancellor",
+      "herald",
+      "knight",
+      "princess",
+      "protestant",
+      "windmill"
+    ],
+    "completeMovementContractsCertified": 0
+  },
+  "fixtures": [
+    {
+      "cardId": "amazon",
+      "originalName": "아마존",
+      "category": "PIECE",
+      "seedByte": 12,
+      "gameId": "20000000-0000-4000-8000-000000000013",
+      "owner": "black",
+      "setupMoves": [],
+      "boardAtQuery": [
+        [
+          "bR",
+          null,
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [],
+      "pieces": [
+        {
+          "square": "d8",
+          "baseType": "queen",
+          "typeOverride": "amazon",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "d8",
+            "transformationSourceCardInstanceId": "ci1_PJD_yI6gLz8YzqBSbGsrtyXeo5QHJxFl5Q01GSwyR_g",
+            "transformationSourceType": "amazon"
+          },
+          "legalTargets": [
+            "c6",
+            "e6"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "c6",
+            "e6"
+          ],
+          "behavior": "knight-component observed from a queen-based Amazon"
+        }
+      ],
+      "note": "Only the observed knight-jump destinations are asserted; full queen-ray coverage is not certified.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "chancellor",
+      "originalName": "챈슬러",
+      "category": "PIECE",
+      "seedByte": 1,
+      "gameId": "20000000-0000-4000-8000-000000000002",
+      "owner": "black",
+      "setupMoves": [],
+      "boardAtQuery": [
+        [
+          "bR",
+          null,
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_3rma7DH37tdxY4jqbxy5w60G18hz7CSOkUqhmWQ5auA",
+          "square": "d8"
+        }
+      ],
+      "pieces": [
+        {
+          "square": "a8",
+          "baseType": "rook",
+          "typeOverride": "chancellor",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "a8",
+            "transformationSourceCardInstanceId": "ci1_X6gHRYbSrCQPkyysB5ArusNeGxEBUzoKOaI84ywAa8k",
+            "transformationSourceType": "chancellor"
+          },
+          "legalTargets": [
+            "b8",
+            "b6"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "b6"
+          ],
+          "behavior": "knight-component observed from a rook-based Chancellor"
+        }
+      ],
+      "note": "Only the clear knight-jump destination b6 is asserted; b8 is omitted because it overlaps an occupied allied square in this setup.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "windmill",
+      "originalName": "풍차",
+      "category": "PIECE",
+      "seedByte": 1,
+      "gameId": "20000000-0000-4000-8000-000000000002",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "black",
+          "from": "b7",
+          "to": "b5"
+        },
+        {
+          "actor": "white",
+          "from": "a4",
+          "to": "a5"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          null,
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          "bP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_3rma7DH37tdxY4jqbxy5w60G18hz7CSOkUqhmWQ5auA",
+          "square": "d8"
+        }
+      ],
+      "pieces": [
+        {
+          "square": "a8",
+          "baseType": "rook",
+          "typeOverride": "windmill",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "a8",
+            "transformationSourceCardInstanceId": "ci1_Y9DhieBjos_QU-4oirUPLFtZbNoak26NoLSgbnSddjY",
+            "transformationSourceType": "windmill",
+            "windmillMode": "bishop"
+          },
+          "legalTargets": [
+            "b7",
+            "c6",
+            "d5",
+            "e4",
+            "f3",
+            "g2"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "b7",
+            "c6",
+            "d5",
+            "e4",
+            "f3",
+            "g2"
+          ],
+          "behavior": "bishop-mode diagonal ray after b7 pawn vacates"
+        },
+        {
+          "square": "c8",
+          "baseType": "bishop",
+          "typeOverride": "windmill",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "c8",
+            "transformationSourceCardInstanceId": "ci1_Y9DhieBjos_QU-4oirUPLFtZbNoak26NoLSgbnSddjY",
+            "transformationSourceType": "windmill",
+            "windmillMode": "bishop"
+          },
+          "legalTargets": [
+            "b7",
+            "a6"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "b7",
+            "a6"
+          ],
+          "behavior": "bishop-mode diagonal ray in the same fixture"
+        }
+      ],
+      "note": "The fixture fixes windmillMode=bishop; rook-mode behavior remains unverified.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "reformation",
+      "originalName": "몬시뇰",
+      "category": "PIECE",
+      "seedByte": 2,
+      "gameId": "20000000-0000-4000-8000-000000000003",
+      "owner": "black",
+      "setupMoves": [],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_nWkhHHMpeaRslVnjcmCotwQPpkw36_OAdEDO7aGy1fo",
+          "square": "d8"
+        }
+      ],
+      "pieces": [
+        {
+          "square": "c8",
+          "baseType": "bishop",
+          "typeOverride": "protestant",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "c8",
+            "transformationSourceCardInstanceId": "ci1_ikKDJRswZGF1be5HTOD4NTKnf69OR4jmmjQlfRQBxfY",
+            "transformationSourceType": "protestant"
+          },
+          "legalTargets": [
+            "a6",
+            "e6",
+            "f5"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "a6",
+            "e6",
+            "f5"
+          ],
+          "behavior": "source-authorized destinations observed for the first Protestant"
+        },
+        {
+          "square": "f8",
+          "baseType": "bishop",
+          "typeOverride": "protestant",
+          "attributes": {
+            "freshNoCaptureUntilPly": 3,
+            "moved": false,
+            "origin": "f8",
+            "transformationSourceCardInstanceId": "ci1_ikKDJRswZGF1be5HTOD4NTKnf69OR4jmmjQlfRQBxfY",
+            "transformationSourceType": "protestant"
+          },
+          "legalTargets": [
+            "d6",
+            "h6",
+            "c5"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "d6",
+            "h6",
+            "c5"
+          ],
+          "behavior": "source-authorized destinations observed for the second Protestant"
+        }
+      ],
+      "note": "These are position-specific legal target sets, not an exhaustive statement of Protestant movement.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "princess",
+      "originalName": "프린세스",
+      "category": "OPENING",
+      "seedByte": 3,
+      "gameId": "20000000-0000-4000-8000-000000000004",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        },
+        {
+          "actor": "black",
+          "from": "h7",
+          "to": "h5"
+        },
+        {
+          "actor": "white",
+          "from": "a4",
+          "to": "a5"
+        },
+        {
+          "actor": "black",
+          "from": "g7",
+          "to": "g5"
+        },
+        {
+          "actor": "white",
+          "from": "a5",
+          "to": "a6"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_O7MXXcDFkDuZIL9jdIwqbfHaqbglVYry17LDSP2DZSw",
+          "square": "d8"
+        }
+      ],
+      "conditions": {
+        "alliedQueens": [
+          "d8"
+        ],
+        "setupMoves": [
+          "h7-h5",
+          "g7-g5"
+        ]
+      },
+      "pieces": [
+        {
+          "square": "h8",
+          "baseType": "rook",
+          "typeOverride": "princess",
+          "attributes": {
+            "moved": false,
+            "origin": "h8"
+          },
+          "legalTargets": [
+            "g7"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "g7"
+          ],
+          "behavior": "single diagonal step observed while a same-color queen remains on d8"
+        }
+      ],
+      "note": "The source makes Queen movement conditional on the absence of a same-color non-regency Queen. This fixture keeps the Queen on d8 and opens g7; the alternate no-Queen branch is not yet runtime-tested.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "herald",
+      "originalName": "전령",
+      "category": "OPENING",
+      "seedByte": 22,
+      "gameId": "20000000-0000-4000-8000-000000000023",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_HNEyopKCEcLZjOvGfgv688cxZRvi8ozthcqQGxrVy0g",
+          "square": "d8"
+        }
+      ],
+      "conditions": {
+        "attributes": {
+          "heraldJumpUnlocked": true
+        },
+        "blockedSquare": "h7"
+      },
+      "pieces": [
+        {
+          "square": "h8",
+          "baseType": "rook",
+          "typeOverride": "herald",
+          "attributes": {
+            "heraldJumpUnlocked": true,
+            "moved": false,
+            "origin": "h8"
+          },
+          "legalTargets": [
+            "h6",
+            "h5"
+          ],
+          "queryOk": true,
+          "exactTargets": [
+            "h6",
+            "h5"
+          ],
+          "behavior": "straight jump beyond the still-occupied h7 square"
+        }
+      ],
+      "note": "The fixture demonstrates unlocked straight-line overtake; locked/expired conditions are not covered.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "queen-cavalry",
+      "originalName": "퀸의 기병대",
+      "category": "OPENING",
+      "seedByte": 6,
+      "gameId": "20000000-0000-4000-8000-000000000007",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_497vxEKrs3Mgkpnqc-o9gyuF9k8CHElqDC5tfRV2mBI",
+          "square": "d8"
+        }
+      ],
+      "pieces": [
+        {
+          "square": "d7",
+          "baseType": "pawn",
+          "typeOverride": "knight",
+          "attributes": {
+            "moved": false,
+            "origin": "d7"
+          },
+          "legalTargets": [
+            "b6",
+            "f6",
+            "c5",
+            "e5"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "b6",
+            "f6",
+            "c5",
+            "e5"
+          ],
+          "behavior": "pawn base piece has Knight override movement"
+        }
+      ],
+      "note": "Only the displayed legal targets in the initial fixture position are asserted.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "elephant-escape",
+      "originalName": "코끼리 탈출",
+      "category": "OPENING",
+      "seedByte": 10,
+      "gameId": "20000000-0000-4000-8000-000000000011",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          "bB",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bB"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_J1tJ4K_19vex7ETqLSJDAOeMcgeKHhF18ylbiB8JxVw",
+          "square": "d8"
+        }
+      ],
+      "pieces": [
+        {
+          "square": "a6",
+          "baseType": "bishop",
+          "typeOverride": "alfil",
+          "attributes": {
+            "freshNoCaptureUntilPly": 2,
+            "moved": false,
+            "origin": "a6"
+          },
+          "legalTargets": [
+            "c4"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "c4"
+          ],
+          "behavior": "two-square diagonal Alfil move"
+        },
+        {
+          "square": "h6",
+          "baseType": "bishop",
+          "typeOverride": "alfil",
+          "attributes": {
+            "freshNoCaptureUntilPly": 2,
+            "moved": false,
+            "origin": "h6"
+          },
+          "legalTargets": [
+            "f4"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "f4"
+          ],
+          "behavior": "two-square diagonal Alfil move"
+        }
+      ],
+      "note": "These are observed Alfil destinations in the source-authorized session.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "big-rook",
+      "originalName": "ROOK",
+      "category": "OPENING",
+      "seedByte": 11,
+      "gameId": "20000000-0000-4000-8000-000000000012",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bR",
+          null
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          "bN",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [
+        {
+          "instanceId": "pi1_WFoEirLpxZH7lhsNxxo47ZkqansqubjRBYjxqfnt_SM",
+          "square": "d8"
+        }
+      ],
+      "conditions": {
+        "largeFootprint": [
+          "g8",
+          "h8",
+          "g7",
+          "h7"
+        ]
+      },
+      "pieces": [
+        {
+          "square": "g8",
+          "baseType": "rook",
+          "typeOverride": "big-rook",
+          "attributes": {
+            "largeAnchor": "g8",
+            "largeFootprint": [
+              "g8",
+              "h8",
+              "g7",
+              "h7"
+            ],
+            "largeMissingCells": [],
+            "moved": false
+          },
+          "legalTargets": [
+            "f8",
+            "g7"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "f8",
+            "g7"
+          ],
+          "behavior": "large-body move-query destinations observed for the 2x2 body"
+        }
+      ],
+      "note": "Only these source-query results and the 2x2 footprint are asserted; collision, fracture, and all anchor translations remain unverified.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    },
+    {
+      "cardId": "mongolian-gambit",
+      "originalName": "몽골리안 갬빗",
+      "category": "MIDDLE",
+      "seedByte": 33,
+      "gameId": "20000000-0000-4000-8000-000000000034",
+      "owner": "black",
+      "setupMoves": [
+        {
+          "actor": "white",
+          "from": "a2",
+          "to": "a4"
+        }
+      ],
+      "boardAtQuery": [
+        [
+          "bR",
+          "bN",
+          "bB",
+          "bQ",
+          "bK",
+          "bB",
+          "bN",
+          "bR"
+        ],
+        [
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP",
+          "bP"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wP",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP",
+          "wP"
+        ],
+        [
+          "wR",
+          "wN",
+          "wB",
+          "wQ",
+          "wK",
+          "wB",
+          "wN",
+          "wR"
+        ]
+      ],
+      "alliedQueens": [],
+      "conditions": {
+        "transformedNonRoyalCount": 15
+      },
+      "pieces": [
+        {
+          "square": "d7",
+          "baseType": "pawn",
+          "typeOverride": "knight",
+          "attributes": {
+            "freshNoCaptureUntilPly": 2,
+            "moved": false,
+            "origin": "d7"
+          },
+          "legalTargets": [
+            "b6",
+            "f6",
+            "c5",
+            "e5"
+          ],
+          "queryOk": true,
+          "mustInclude": [
+            "b6",
+            "f6",
+            "c5",
+            "e5"
+          ],
+          "behavior": "converted pawn follows Knight jump destinations"
+        }
+      ],
+      "note": "The fixture asserts 15 non-royal Knight overrides and a representative knight-move set; king preservation is asserted separately.",
+      "evidence": "Live V19 CanonicalEditorSession.listMoves() queries recorded from deterministic draft/acquisition fixtures."
+    }
+  ]
+}

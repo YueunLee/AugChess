@@ -1,0 +1,3 @@
+open-spiel==2.0.2
+numpy==2.3.5
+pyinstaller==6.16.0

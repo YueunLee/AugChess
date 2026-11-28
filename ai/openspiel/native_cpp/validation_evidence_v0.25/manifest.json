@@ -1,0 +1,163 @@
+{
+  "files": [
+    "README.md",
+    "REWORK_AUDIT.json",
+    "active_sampled_oracle_summary.json",
+    "active_sampled_oracles/active_oracle_acceleration_black-hole.json",
+    "active_sampled_oracles/active_oracle_acceleration_black-hole_native.json",
+    "active_sampled_oracles/active_oracle_breakthrough-order_chimera.json",
+    "active_sampled_oracles/active_oracle_breakthrough-order_chimera_native.json",
+    "active_sampled_oracles/active_oracle_cleanup-sacrifice_diagonal-chess.json",
+    "active_sampled_oracles/active_oracle_cleanup-sacrifice_diagonal-chess_native.json",
+    "active_sampled_oracles/active_oracle_conscription_diagonal-chess.json",
+    "active_sampled_oracles/active_oracle_conscription_diagonal-chess_native.json",
+    "active_sampled_oracles/active_oracle_dice_feudal-contract.json",
+    "active_sampled_oracles/active_oracle_dice_feudal-contract_native.json",
+    "active_sampled_oracles/active_oracle_exile_exile.json",
+    "active_sampled_oracles/active_oracle_exile_exile_native.json",
+    "active_sampled_oracles/active_oracle_exile_feudal-contract.json",
+    "active_sampled_oracles/active_oracle_exile_feudal-contract_native.json",
+    "active_sampled_oracles/active_oracle_football_horse-riding.json",
+    "active_sampled_oracles/active_oracle_football_horse-riding_native.json",
+    "active_sampled_oracles/active_oracle_homecoming_homecoming.json",
+    "active_sampled_oracles/active_oracle_homecoming_homecoming_native.json",
+    "active_sampled_oracles/active_oracle_icbm_last-resistance.json",
+    "active_sampled_oracles/active_oracle_icbm_last-resistance_native.json",
+    "active_sampled_oracles/active_oracle_insight_joker.json",
+    "active_sampled_oracles/active_oracle_insight_joker_native.json",
+    "active_sampled_oracles/active_oracle_judgment_judgment.json",
+    "active_sampled_oracles/active_oracle_judgment_judgment_native.json",
+    "cpp_build.log",
+    "legacy_large_effects_suite.log",
+    "legacy_tensor_assertion_amazon.log",
+    "lifecycle_import.log",
+    "passive_four_ply_comparison_95.json",
+    "passive_four_ply_current_batch_02.json",
+    "passive_four_ply_current_batch_03.json",
+    "passive_four_ply_current_batch_04.json",
+    "passive_four_ply_current_batch_05.json",
+    "passive_four_ply_current_batch_06.json",
+    "passive_four_ply_final_rerun.log",
+    "passive_initial_move_comparison_95.json",
+    "passive_oracles/compare_passive_multiturn.py",
+    "passive_oracles/compare_passive_transitions.py",
+    "passive_oracles/passive_multiturn_v1_01.json",
+    "passive_oracles/passive_multiturn_v1_02.json",
+    "passive_oracles/passive_multiturn_v1_03.json",
+    "passive_oracles/passive_multiturn_v1_04.json",
+    "passive_oracles/passive_multiturn_v1_05.json",
+    "passive_oracles/passive_multiturn_v1_06.json",
+    "passive_oracles/passive_multiturn_v1_07.json",
+    "passive_oracles/passive_multiturn_v1_08.json",
+    "passive_oracles/passive_multiturn_v1_09.json",
+    "passive_oracles/passive_multiturn_v1_10a.json",
+    "passive_oracles/passive_multiturn_v1_10b.json",
+    "passive_oracles/passive_multiturn_v1_10c.json",
+    "passive_oracles/passive_multiturn_v1_10d.json",
+    "passive_oracles/passive_multiturn_v1_10e.json",
+    "passive_oracles/passive_transition_v2_20.json",
+    "passive_oracles/passive_transition_v2_21.json",
+    "passive_oracles/passive_transition_v2_22.json",
+    "passive_oracles/passive_transition_v2_23.json",
+    "passive_oracles/passive_transition_v2_30.json",
+    "passive_oracles/passive_transition_v2_31.json",
+    "passive_oracles/passive_transition_v2_32.json",
+    "passive_oracles/passive_transition_v2_33.json",
+    "passive_oracles/passive_transition_v2_34.json",
+    "passive_oracles/passive_transition_v2_35.json",
+    "passive_oracles/passive_transition_v2_36.json",
+    "passive_oracles/passive_transition_v2_37.json",
+    "passive_oracles/passive_transition_v2_38.json",
+    "passive_oracles/passive_transition_v2_40.json",
+    "passive_oracles/passive_transition_v2_41.json",
+    "passive_oracles/passive_transition_v2_42.json",
+    "passive_oracles/passive_transition_v2_43.json",
+    "passive_oracles/passive_transition_v2_44.json",
+    "passive_oracles/passive_transition_v2_45.json",
+    "passive_oracles/passive_transition_v2_46.json",
+    "passive_oracles/passive_transition_v2_47.json",
+    "passive_oracles/passive_transition_v2_48.json",
+    "passive_oracles/passive_transition_v2_49.json",
+    "passive_oracles/passive_transition_v2_50.json",
+    "passive_oracles/passive_transition_v2_51.json",
+    "passive_oracles/passive_transition_v2_52.json",
+    "passive_oracles/passive_transition_v2_53.json",
+    "passive_oracles/passive_transition_v2_54.json",
+    "passive_oracles/passive_transition_v2_55.json",
+    "passive_oracles/passive_transition_v2_56.json",
+    "replay_oracle.json",
+    "replay_regression.log",
+    "runtime_smoke.json",
+    "runtime_smoke.log",
+    "targeted_suite_summary.json",
+    "test_native_amazon_card.json",
+    "test_native_basic_training.json",
+    "test_native_card_actions.json",
+    "test_native_grouped_piece_cards.json",
+    "test_native_knight_transform_cards.json",
+    "test_native_large_effects.log",
+    "test_native_lifecycle_import.log",
+    "test_native_replay_v025.log",
+    "test_native_rework_smoke_v025.log",
+    "test_native_variant_pieces.json",
+    "test_replay_native_generated.py.original",
+    "test_replay_v19_imported.py.original",
+    "variant_pieces_targeted_suite.json"
+  ],
+  "passive_initial_count": 95,
+  "passive_multiturn_count": 95,
+  "passive_multiturn_latest_source_rerun": true,
+  "active_sample_count": 60,
+  "active_status_counts": {
+    "PASS": 49,
+    "SOURCE_NOT_OK": 2,
+    "DIFF": 2,
+    "CHANCE_PENDING": 6,
+    "NO_NATIVE_ACTION": 1
+  },
+  "targeted_suite_summary": {
+    "native_amazon_card": {
+      "status": "PASS",
+      "test_cases": 6
+    },
+    "native_basic_training": {
+      "status": "PASS",
+      "test_cases": 6
+    },
+    "native_card_actions": {
+      "status": "PASS",
+      "test_cases": 10
+    },
+    "native_grouped_piece_cards": {
+      "status": "PASS",
+      "test_cases": 4
+    },
+    "native_knight_transform_cards": {
+      "status": "PASS",
+      "test_cases": 4
+    },
+    "native_large_effects": {
+      "status": "PASS",
+      "test_cases": 10
+    },
+    "native_variant_pieces": {
+      "status": "PASS",
+      "test_cases": 15
+    },
+    "native_lifecycle_import": {
+      "status": "PASS"
+    },
+    "native_open_spiel_runtime_smoke": {
+      "status": "PASS",
+      "initial_legal_actions": 20,
+      "observation_tensor_size": 36309,
+      "information_state_tensor_size": 36309
+    },
+    "native_replay_v19_import_and_apply": {
+      "status": "PASS"
+    },
+    "native_replay_generated_history_and_apply": {
+      "status": "PASS"
+    }
+  }
+}
