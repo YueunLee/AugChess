@@ -19,14 +19,32 @@ function Invoke-Checked {
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$WorkRoot = Join-Path $RepoRoot ".build-windows-portable"
-$OpenSpielRoot = Join-Path $WorkRoot "open_spiel"
-$CMakeBuild = Join-Path $WorkRoot "cmake-build"
+
+# Keep upstream OpenSpiel's deeply nested paths out of the project checkout.
+# GitHub-hosted runners expose RUNNER_TEMP (for example D:\a\_temp); for a
+# local Windows build, use the current user's temporary directory instead.
+$TempRoot = if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
+    $env:RUNNER_TEMP
+} else {
+    [System.IO.Path]::GetTempPath()
+}
+$WorkRoot = Join-Path $TempRoot "acw-native-portable"
+$LegacyWorkRoot = Join-Path $RepoRoot ".build-windows-portable"
+$OpenSpielRoot = Join-Path $WorkRoot "os"
+$OpenSpielSource = Join-Path $OpenSpielRoot "open_spiel"
+$OpenSpielCMakeLists = Join-Path $OpenSpielSource "python\CMakeLists.txt"
+$CMakeBuild = Join-Path $WorkRoot "cmake"
 $BackendDist = Join-Path $RepoRoot "dist\backend"
 $NativeCpp = Join-Path $RepoRoot "ai\openspiel\native_cpp"
 $NativeSource = Join-Path $NativeCpp "augment_chess_v19_native_pieces.cc"
 
-if ($Clean -and (Test-Path $WorkRoot)) { Remove-Item -Recurse -Force $WorkRoot }
+if ($Clean) {
+    foreach ($PathToClean in @($WorkRoot, $LegacyWorkRoot)) {
+        if (Test-Path $PathToClean) {
+            Remove-Item -Recurse -Force $PathToClean
+        }
+    }
+}
 New-Item -ItemType Directory -Force -Path $WorkRoot | Out-Null
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Git is required on the build machine (GitHub Actions runner already includes it)." }
@@ -40,17 +58,44 @@ Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pi
 Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot "requirements-portable.txt"))
 
 Write-Host "[2/7] Fetching the pinned OpenSpiel source and submodules..."
-if (-not (Test-Path (Join-Path $OpenSpielRoot ".git"))) {
-    if (Test-Path $OpenSpielRoot) { Remove-Item -Recurse -Force $OpenSpielRoot }
-    Invoke-Checked -Command git -CmdArgs @("clone", "--branch", $OpenSpielRef, "--depth", "1", "--recurse-submodules", "https://github.com/google-deepmind/open_spiel.git", $OpenSpielRoot)
-}
-Invoke-Checked -Command git -CmdArgs @("-C", $OpenSpielRoot, "submodule", "update", "--init", "--recursive", "--depth", "1")
+Write-Host "Using short temporary build root: $WorkRoot"
+Write-Host "OpenSpiel checkout path length: $($OpenSpielRoot.Length) characters"
 
-$OpenSpielSource = Join-Path $OpenSpielRoot "open_spiel"
+# A failed Windows checkout may leave a .git directory behind. Treat the
+# checkout as valid only when the CMake source file needed below is present.
+$OpenSpielCheckoutComplete = (Test-Path (Join-Path $OpenSpielRoot ".git")) -and
+    (Test-Path $OpenSpielCMakeLists)
+if (-not $OpenSpielCheckoutComplete) {
+    if (Test-Path $OpenSpielRoot) {
+        Remove-Item -Recurse -Force $OpenSpielRoot
+    }
+    New-Item -ItemType Directory -Force -Path (Split-Path $OpenSpielRoot -Parent) | Out-Null
+
+    # core.longpaths enables Git for Windows to use extended-length paths.
+    # The short temp root keeps paths compatible with tools that still use
+    # the traditional MAX_PATH limit and is especially important for submodules.
+    Invoke-Checked -Command git -CmdArgs @(
+        "-c", "core.longpaths=true", "clone",
+        "--branch", $OpenSpielRef, "--depth", "1",
+        "https://github.com/google-deepmind/open_spiel.git", $OpenSpielRoot
+    )
+}
+
+if (-not (Test-Path $OpenSpielCMakeLists)) {
+    throw "OpenSpiel checkout is incomplete: missing $OpenSpielCMakeLists. Re-run with -Clean to discard the partial checkout."
+}
+Invoke-Checked -Command git -CmdArgs @(
+    "-C", $OpenSpielRoot, "-c", "core.longpaths=true",
+    "submodule", "update", "--init", "--recursive", "--depth", "1"
+)
+
 $PybindRoot = Join-Path $OpenSpielSource "pybind11"
 if (-not (Test-Path (Join-Path $PybindRoot "include\pybind11\pybind11.h"))) {
     if (Test-Path $PybindRoot) { Remove-Item -Recurse -Force $PybindRoot }
-    Invoke-Checked -Command git -CmdArgs @("clone", "--branch", "v2.13.6", "--depth", "1", "https://github.com/pybind/pybind11.git", $PybindRoot)
+    Invoke-Checked -Command git -CmdArgs @(
+        "-c", "core.longpaths=true", "clone", "--branch", "v2.13.6",
+        "--depth", "1", "https://github.com/pybind/pybind11.git", $PybindRoot
+    )
 }
 
 Write-Host "[3/7] Adding the Native game source to the same pyspiel module..."
