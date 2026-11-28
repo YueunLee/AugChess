@@ -47,7 +47,7 @@ The server binds to `127.0.0.1`, not to all network interfaces.
 2. Select **보드 편집기** to open the adapted editor. It supports standard or empty-board setup, piece placement/removal, turn selection, supported piece attributes/effects, the supported neutral Monster installation, and white/black card decks.
 3. The board must contain exactly one white King and one black King. Select **이 배치로 게임 시작** to convert the setup into a FEN plus Native authority-state schema and create a new Native session.
 4. Select a piece on the board to see its Native legal moves. Click a highlighted destination to apply that move. The GUI recognizes both ordinary UCI strings (for example `e2e4`) and special-piece move labels carrying a type suffix (for example `c6a6:big-rook`).
-5. Card and other non-move actions appear in **AVAILABLE ACTIONS**. Chance nodes display the outcomes and probabilities returned by `State.chance_outcomes()`; choose a specific outcome or use the probability-weighted random button.
+5. Select an ACTIVE card in the current player's inventory, then click only the highlighted board squares to enter its target sequence. The panel shows the selected prefix, allows undoing the last target, and exposes an explicit finish action when the Native legal-action set says the selection is complete. Non-card auxiliary actions remain in **AVAILABLE ACTIONS**. Chance nodes display the outcomes and probabilities returned by `State.chance_outcomes()`; choose a specific outcome or use the probability-weighted random button.
 6. **되돌리기** restores the previous Native state. **보드 뒤집기** rotates the board. **현재 상태 JSON** exports the current viewer-projected snapshot and action history.
 
 The board is rendered from the current player's `InformationStateString(viewer)`, not from a global omniscient state. This is deliberate: information unavailable to the current player should not be exposed by the GUI. Large pieces are rendered over their Native 2x2 or 3x3 footprints; clicking any occupied footprint cell resolves to the single Native storage identity.
@@ -71,7 +71,7 @@ The GUI intentionally fails closed when an editor setup cannot be represented by
 - Node regression suite: **201/201 PASS** (`npm test`).
 - Python syntax compilation and JavaScript `node --check`: PASS.
 - HTTP smoke test: Native server health endpoint, default page, app module and editor module returned successfully.
-- The adapter test exercised all 76 entries in the Native editor piece palette, normal 20-move initial position, `e2e4`, undo, ACTIVE/PASSIVE inventory, en passant, large 2x2/3x3 pieces, neutral Monster, catalog filtering, invalid setup rejection and HTTP session/action/undo.
+- The adapter tests exercise all 76 entries in the Native editor piece palette, normal 20-move initial position, ordinary/special/promotion action decoding, `e2e4`, undo, schema-valid `ci1_` card identities, Bombardment global-effect creation, board target-sequence projections, ACTIVE/PASSIVE inventory, en passant, large 2x2/3x3 pieces, neutral Monster, catalog filtering, invalid setup rejection and HTTP session/action/undo.
 
 The execution environment's Chromium headless process did not complete even a trivial `data:` page, so a browser screenshot/layout inspection was not completed in this run. The HTTP/API checks and automated tests above did complete. This is a verification limitation, not a claim that the GUI has been visually certified in a browser.
 
