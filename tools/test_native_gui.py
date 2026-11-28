@@ -243,5 +243,26 @@ class NativeGuiAdapterTests(unittest.TestCase):
         self.assertEqual(large["targetSquares"], ["c8", "b7", "c7"])
 
 
+    def test_large_move_targets_project_exact_footprint_from_native_storage_cell(self):
+        board = [[None for _ in range(8)] for _ in range(8)]
+        # Native stores this 2x2 piece at b3 although its geometric anchor is a4.
+        board[5][1] = {
+            "type": "big-rook",
+            "attributes": {
+                "largeAnchor": "a4",
+                "footprint": "a4,b4,a3,b3,",
+                "largeStorageCell": "3",
+            },
+        }
+        projected = gui._large_move_target_squares("b3", "c8", board)
+        self.assertEqual(projected, ["c8", "d8", "c7", "d7"])
+
+        # Non-rectangular footprint data must be preserved rather than filling
+        # the missing cells back in when mapping the landing anchor.
+        board[5][1]["attributes"]["footprint"] = "a4,b4,a3,"
+        projected_partial = gui._large_move_target_squares("b3", "c8", board)
+        self.assertEqual(projected_partial, ["c8", "d8", "c7"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
