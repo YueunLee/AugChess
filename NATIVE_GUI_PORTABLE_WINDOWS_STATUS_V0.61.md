@@ -60,6 +60,14 @@ The Windows build script now reproduces the required v2.0.2 dependency setup:
 
 Each checkout verifies the expected source/header path; commit-pinned dependencies also verify the checked-out SHA. The prior long-path safeguards and Git `core.longpaths=true` remain active. The previous submodule-update-only step was removed.
 
+## pybind11 compatibility correction
+
+The next Windows build reached MSVC compilation but failed in OpenSpiel's own Python binding sources. The first errors were `pybind11::classh` and `pybind11::trampoline_self_life_support` missing from the installed headers; the include `pybind11/include/pybind11/trampoline_self_life_support.h` was also absent. The prior build script had pinned pybind11 v2.13.6, which is too old for the OpenSpiel v2.0.2 binding source in the pinned upstream commit.
+
+The Windows build now pins pybind11 v3.1.0 to commit `97bf890db679505a14dfe547a5e77bb2bd05dc90` and verifies the new `trampoline_self_life_support.h` header before CMake configuration. This follows the upstream OpenSpiel v2.0.2 installer, which obtains pybind11 from its current development branch rather than v2.13.6. The pin makes the Windows build reproducible.
+
+The logged failures occurred in upstream binding translation units; the Augment Chess Native source itself compiled in that run with warnings but no reported errors before the overall `pyspiel` target failed. The next run must confirm that the updated binding compiles and links with the Native game source.
+
 ## Not yet verified / artifact status
 
 **This source checkpoint does not contain the final Windows `.exe`.** The available authoring host is Linux and has no Windows kernel, MSVC toolchain, or Windows runtime. The following steps have not yet run here:
