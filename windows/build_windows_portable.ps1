@@ -342,32 +342,6 @@ if (-not (Test-Path $PortableExe)) {
 if (-not $PortableExe -or -not (Test-Path $PortableExe)) { throw "Portable executable was not generated." }
 Write-Host ""
 Write-Host "SUCCESS: $PortableExe" -ForegroundColor Green
-) {
-        throw "Native card instance ID does not satisfy the ci1_ opaque ID contract: $CardInstanceId"
-    }
-    $BombardmentAction = $CardSession.actionOptions | Where-Object {
-        $_.kind -eq "card" -and $_.cardId -eq "bombardment" -and $_.cardInstanceId -eq $CardInstanceId
-    } | Select-Object -First 1
-    if (-not $BombardmentAction) { throw "Frozen API did not expose a legal Bombardment target action." }
-    $BombardmentBody = @{
-        sessionId = $CardSession.sessionId
-        action = $BombardmentAction.action
-    } | ConvertTo-Json -Depth 10 -Compress
-    $CardAfter = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/action" -Method Post -ContentType "application/json" -Body $BombardmentBody -TimeoutSec 20
-    $PendingBombardment = @($CardAfter.globalEffects | Where-Object { $_ -like "pending-bombardment:*" })
-    if ($PendingBombardment.Count -ne 1) {
-        throw "Bombardment action did not create exactly one pending-bombardment global effect."
-    }
-    if ($PendingBombardment[0] -notlike "*source=$CardInstanceId*") {
-        throw "Bombardment global effect lost its valid source card instance ID."
-    }
-    Write-Host "Frozen backend Bombardment effect smoke: PASS (ci1_ identity, lifecycle validation, global effect)" -ForegroundColor Green
-    Write-Host "Frozen backend HTTP smoke: PASS (health, index, catalog, card effect)" -ForegroundColor Green
-} finally {
-    if ($BackendProcess -and -not $BackendProcess.HasExited) { Stop-Process -Id $BackendProcess.Id -Force }
-}
-
-Write-Host "[7/7] Building the single-file Electron portable application..."
 $Shell = Join-Path $PSScriptRoot "desktop-shell"
 Push-Location $Shell
 try {
