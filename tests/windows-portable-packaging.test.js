@@ -67,3 +67,17 @@ test('Windows build fetches all OpenSpiel v2.0.2 external dependencies at pinned
   assert.doesNotMatch(script, /pybind11 v2\.13\.6/);
   assert.doesNotMatch(script, /submodule update/);
 });
+test('frozen backend resolves bundled GUI and catalog resources from PyInstaller extraction root', () => {
+  const server = read('tools/native_gui_server.py');
+  assert.match(server, /getattr\(sys, "frozen", False\)/);
+  assert.match(server, /Path\(sys\._MEIPASS\)\.resolve\(\)/);
+  assert.match(server, /ROOT = Path\(__file__\)\.resolve\(\)\.parents\[1\]/);
+});
+
+test('Windows backend smoke test prints frozen process stdout and stderr on early exit', () => {
+  const script = read('windows/build_windows_portable.ps1');
+  assert.match(script, /Get-Content -Raw -Path \$LogOut/);
+  assert.match(script, /Get-Content -Raw -Path \$LogErr/);
+  assert.match(script, /backend stderr/);
+  assert.match(script, /backend stdout/);
+});
