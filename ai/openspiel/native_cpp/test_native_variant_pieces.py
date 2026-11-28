@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2]
 FIXTURE = PROJECT / "src/data/variant-piece-movement-fixtures-v19.json"
 sys.path.insert(0, str(HERE))
-from load_native_pieces_dev import load_game  # noqa: E402
+from load_native_large_effects_dev import load_game  # noqa: E402
 
 
 def board_to_fen(board, turn):
