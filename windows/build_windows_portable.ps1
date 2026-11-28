@@ -144,7 +144,7 @@ $PybindJsonRoot = Join-Path $OpenSpielSource "pybind11_json"
 Ensure-GitCheckout -Name "pybind11_json d0bf434" -Url "https://github.com/pybind/pybind11_json.git" -TargetPath $PybindJsonRoot -RequiredRelativePath "include/pybind11_json/pybind11_json.hpp" -Commit "d0bf434be9d287d73a963ff28745542daf02c08f"
 
 $PybindAbseilRoot = Join-Path $OpenSpielSource "pybind11_abseil"
-Ensure-GitCheckout -Name "pybind11_abseil 73992b5" -Url "https://github.com/pybind/pybind11_abseil.git" -TargetPath $PybindAbseilRoot -RequiredRelativePath "pybind11_abseil/absl_casters.h" -Commit "73992b5"
+Ensure-GitCheckout -Name "pybind11_abseil 73992b54e7d40dfada5e5cd998cad60917f0b3d1" -Url "https://github.com/pybind/pybind11_abseil.git" -TargetPath $PybindAbseilRoot -RequiredRelativePath "pybind11_abseil/absl_casters.h" -Commit "73992b5"
 
 # The bridge solver is part of OpenSpiel's default C++ object set.
 $DdsRoot = Join-Path $OpenSpielSource "games/bridge/double_dummy_solver"
