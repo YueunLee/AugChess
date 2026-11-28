@@ -185,5 +185,63 @@ class NativeGuiAdapterTests(unittest.TestCase):
             server.shutdown(); server.server_close(); thread.join(timeout=2)
 
 
+    def test_native_card_ids_and_bombardment_global_effect(self):
+        setup = empty_setup()
+        setup["decks"]["white"] = ["bombardment"]
+        session = self.runtime.new_session(setup)
+        before = session.snapshot()
+        card = next(item for item in before["cards"] if item["cardId"] == "bombardment")
+        self.assertRegex(card["cardInstanceId"], r"^ci1_[A-Za-z0-9_-]{43}$")
+
+        candidates = [item for item in before["actionOptions"]
+                      if item.get("kind") == "card"
+                      and item.get("cardId") == "bombardment"
+                      and item.get("cardInstanceId") == card["cardInstanceId"]]
+        self.assertEqual(len(candidates), 8)
+        self.assertEqual({tuple(item["squares"]) for item in candidates},
+                         {(f"{file}8",) for file in "abcdefgh"})
+        action_id = next(
+            action for action in session.state.legal_actions()
+            if session.state.action_to_string(int(action)) == candidates[0]["action"]
+        )
+        session.state = session.state.child(action_id)
+        session.actions.append(candidates[0]["action"])
+        session.last_actor = 0
+        after = session.snapshot()
+        effects = [item for item in after["globalEffects"] if item.startswith("pending-bombardment:")]
+        self.assertEqual(len(effects), 1)
+        self.assertIn("source=ci1_", effects[0])
+        self.assertIn('"by":"white"', effects[0])
+        self.assertIn('"col":', effects[0])
+        self.assertIn('"remaining":2', effects[0])
+
+    def test_native_action_descriptors_cover_special_move_and_card_target_shapes(self):
+        promotion = gui.describe_native_action("e7e8q")
+        self.assertEqual(promotion["kind"], "move")
+        self.assertEqual((promotion["from"], promotion["to"], promotion["promotion"]), ("e7", "e8", "q"))
+
+        typed_promotion = gui.describe_native_action("a7a8=amazon:transformation")
+        self.assertEqual(typed_promotion["promotionType"], "amazon")
+        self.assertEqual(typed_promotion["special"], ["transformation"])
+
+        protected = gui.describe_native_action("e4e5:protection-hit")
+        self.assertFalse(protected["selectable"])
+
+        card_instance = "ci1_" + "A" * 43
+        card = gui.describe_native_action(
+            f"card_action:barricade:{card_instance}:c4,d4:choice=horizontal"
+        )
+        self.assertEqual(card["kind"], "card")
+        self.assertEqual(card["cardId"], "barricade")
+        self.assertEqual(card["cardInstanceId"], card_instance)
+        self.assertEqual(card["squares"], ["c4", "d4"])
+        self.assertEqual(card["choice"], "horizontal")
+
+        board = [[None for _ in range(8)] for _ in range(8)]
+        board[5][1] = {"type": "big-rook", "attributes": {"missing": "0,"}}
+        large = gui.describe_native_action("b3b8:big-rook", board)
+        self.assertEqual(large["targetSquares"], ["c8", "b7", "c7"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
