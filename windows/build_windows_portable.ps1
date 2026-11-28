@@ -244,13 +244,23 @@ try {
         -PassThru -WindowStyle Hidden -RedirectStandardOutput $LogOut -RedirectStandardError $LogErr
     $Health = $null
     for ($Attempt = 0; $Attempt -lt 180; $Attempt++) {
-        if ($BackendProcess.HasExited) { throw "Frozen backend exited with code $($BackendProcess.ExitCode)." }
+        if ($BackendProcess.HasExited) {
+            $StdOutText = if (Test-Path $LogOut) { Get-Content -Raw -Path $LogOut } else { "<stdout log missing>" }
+            $StdErrText = if (Test-Path $LogErr) { Get-Content -Raw -Path $LogErr } else { "<stderr log missing>" }
+            $Details = [Environment]::NewLine + "--- backend stderr ---" + [Environment]::NewLine + $StdErrText + [Environment]::NewLine + "--- backend stdout ---" + [Environment]::NewLine + $StdOutText
+            throw ("Frozen backend exited with code {0}.{1}" -f $BackendProcess.ExitCode, $Details)
+        }
         try {
             $Health = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/health" -TimeoutSec 2
             if ($Health.ok) { break }
         } catch { Start-Sleep -Milliseconds 500 }
     }
-    if (-not $Health -or -not $Health.ok) { throw "Frozen backend health endpoint did not become ready." }
+    if (-not $Health -or -not $Health.ok) {
+        $StdOutText = if (Test-Path $LogOut) { Get-Content -Raw -Path $LogOut } else { "<stdout log missing>" }
+        $StdErrText = if (Test-Path $LogErr) { Get-Content -Raw -Path $LogErr } else { "<stderr log missing>" }
+        $Details = [Environment]::NewLine + "--- backend stderr ---" + [Environment]::NewLine + $StdErrText + [Environment]::NewLine + "--- backend stdout ---" + [Environment]::NewLine + $StdOutText
+        throw ("Frozen backend health endpoint did not become ready.{0}" -f $Details)
+    }
     if ($Health.game -ne "augment_chess_v19_native_large_effects_dev") { throw "Unexpected Native game name in backend health response." }
     $Page = Invoke-WebRequest -Uri "http://127.0.0.1:$BackendPort/" -UseBasicParsing -TimeoutSec 10
     if ($Page.StatusCode -ne 200 -or $Page.Content -notmatch "native-app") { throw "Frozen GUI index page did not load correctly." }
