@@ -26,12 +26,24 @@ The backend is frozen with PyInstaller. Electron packages that backend, local GU
 
 ## Verification in this authoring environment
 
-- Existing Node regression suite: 201/201 PASS.
-- Windows packaging contract tests: 4/4 PASS.
-- Combined Node test suite: **205/205 PASS**.
+- Existing Node regression suite before this correction: 201/201 PASS.
+- Windows packaging contract tests after this correction: 5/5 PASS.
+- Combined Node test suite after this correction: **206/206 PASS**.
 - `node --check windows/desktop-shell/main.cjs`: PASS.
 - Electron package JSON parse: PASS.
 - Python syntax compilation for the Windows-aware Native loader and GUI server: PASS.
+
+## Windows OpenSpiel checkout correction
+
+The first Windows Actions attempt failed during OpenSpiel checkout because a deeply nested integration-test path exceeded the traditional Windows path limit. This was before CMake configuration or compilation.
+
+The build script now:
+- places OpenSpiel under `%RUNNER_TEMP%\acw-native-portable\os` on GitHub Actions, or the current user's temporary directory for local builds;
+- passes `core.longpaths=true` to Git clone and submodule operations;
+- checks for the required `open_spiel/python/CMakeLists.txt` in addition to `.git`, so an incomplete clone is discarded and retried instead of being mistaken for a valid checkout;
+- removes both the new temp workspace and the former project-local build workspace when invoked with `-Clean`.
+
+A regression test asserts the short-temp-root, long-path configuration and incomplete-checkout guard are present.
 
 ## Not yet verified / artifact status
 
