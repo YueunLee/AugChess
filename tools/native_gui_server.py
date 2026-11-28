@@ -19,7 +19,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
 
-ROOT = Path(__file__).resolve().parents[1]
+# In a PyInstaller one-file executable, bundled data is extracted under
+# sys._MEIPASS. The script's __file__ is no longer nested below the project
+# root, so parents[1] would point outside the extraction directory.
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    ROOT = Path(sys._MEIPASS).resolve()
+else:
+    ROOT = Path(__file__).resolve().parents[1]
 NATIVE_CPP = ROOT / "ai" / "openspiel" / "native_cpp"
 CATALOG_PATH = ROOT / "src" / "data" / "card-catalog-v19.json"
 META_PATH = ROOT / "src" / "data" / "card-catalog-v19-meta.json"
