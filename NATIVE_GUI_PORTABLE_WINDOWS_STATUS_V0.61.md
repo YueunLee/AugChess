@@ -74,9 +74,9 @@ The first frozen-backend HTTP smoke test reached step `[6b/7]`, but the one-file
 
 The GUI server previously derived its resource root unconditionally as `Path(__file__).resolve().parents[1]`. That is correct when running from `tools/native_gui_server.py` in the source tree, but incorrect for a PyInstaller one-file executable: bundled data files are extracted under `sys._MEIPASS`, and the frozen script is not nested at the same project-relative location. The module imports the catalog JSON at startup, so an incorrect root prevents the backend from reaching `main()`.
 
-The server now selects `Path(sys._MEIPASS).resolve()` when `sys.frozen` is true, and preserves the original source-tree calculation for normal Python development runs. The PowerShell HTTP smoke test now includes the captured backend stderr/stdout in its failure message, both for early process exit and for startup timeout. Two packaging contract tests cover the frozen resource-root selection and diagnostic output.
+The server now selects `Path(sys._MEIPASS).resolve()` when `sys.frozen` is true, and preserves the original source-tree calculation for normal Python development runs. The PowerShell HTTP smoke test now includes the captured backend stderr/stdout in its failure message, both for early process exit and for startup timeout. Two packaging contract tests cover the frozen resource-root selection and diagnostic output. Both new tests passed, bringing the dedicated Windows packaging contract suite to **8/8 PASS** in GitHub Actions run #16.
 
-The subsequent Windows Actions runs must confirm the diagnosis by reaching the health endpoint, then continue through the index/catalog HTTP checks and Electron packaging. The prior exit-code-1 run did not create a portable executable.
+The latest Windows Actions run (#16) passed all 8 focused packaging contract tests and is currently executing the Windows build/packaging step. Its frozen-backend health/index/catalog smoke results and final Electron artifact have not yet been reported. The prior exit-code-1 run did not create a portable executable.
 
 ## Not yet verified / artifact status
 
