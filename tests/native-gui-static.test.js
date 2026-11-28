@@ -76,6 +76,8 @@ test('Native GUI uses V19-style board clicks for card target sequences and move 
   assert.match(model, /cardSelectionProjection/);
   assert.match(server, /token_urlsafe\(32\)/);
   assert.match(server, /describe_native_action\(label, board\)/);
+  assert.match(server, /footprint_raw = attrs\.get\("footprint"/);
+  assert.match(server, /anchor_raw = attrs\.get\("largeAnchor"/);
   assert.match(css, /\.native-inventory-card\.selected/);
   assert.match(css, /\.native-selection-summary/);
 });
