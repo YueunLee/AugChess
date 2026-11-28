@@ -31,7 +31,7 @@ From the repository root, run in PowerShell:
 ./windows/build_windows_portable.ps1 -Clean
 ```
 
-The script keeps OpenSpiel and intermediate build files under a deliberately short path to avoid Windows `MAX_PATH` failures:
+The script keeps OpenSpiel and intermediate build files under a deliberately short path to avoid Windows `MAX_PATH` failures. OpenSpiel v2.0.2 does not use Git submodules for its core external libraries; the build script reproduces the dependency checkout list from that release's `open_spiel/scripts/install.sh`:
 
 - `%RUNNER_TEMP%`'s parent plus `\_acw\` on GitHub Actions (typically `D:\a\_acw\`)
 - `%USERPROFILE%\.acw\` for local builds
@@ -39,7 +39,7 @@ The script keeps OpenSpiel and intermediate build files under a deliberately sho
 - `dist/backend/AugmentChessNativeBackend.exe` — frozen Python/Native backend
 - `release/AugmentChess-Native-Portable.exe` — final portable desktop executable
 
-The OpenSpiel clone and submodule commands explicitly enable Git for Windows `core.longpaths`. The script also verifies that the required OpenSpiel CMake file exists instead of trusting the presence of `.git`; this detects and replaces partial checkouts left behind by a failed clone. Use `-Clean` to remove both the new temporary workspace and the previous project-local `.build-windows-portable` directory.
+The OpenSpiel and dependency clone/fetch commands explicitly enable Git for Windows `core.longpaths`. The script fetches `pybind11` beside `open_spiel/` (the location expected by upstream CMake), plus `abseil-cpp`, `nlohmann/json`, `pybind11_json`, `pybind11_abseil`, and the Bridge double-dummy solver under their expected paths. Abseil and the JSON/pybind adapter dependencies are pinned to the versions/commits used by OpenSpiel v2.0.2. The script verifies required files and exact commit IDs instead of trusting the presence of `.git`; this detects and replaces partial checkouts. Use `-Clean` to remove both the new temporary workspace and the previous project-local `.build-windows-portable` directory.
 
 Alternatively, place this project in a GitHub repository and run the **Build Windows Portable GUI** workflow. The workflow uploads `AugmentChess-Native-Windows-x64`, containing the portable executable.
 
