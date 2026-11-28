@@ -68,6 +68,16 @@ The Windows build now pins pybind11 v3.1.0 to commit `97bf890db679505a14dfe547a5
 
 The logged failures occurred in upstream binding translation units; the Augment Chess Native source itself compiled in that run with warnings but no reported errors before the overall `pyspiel` target failed. The next run must confirm that the updated binding compiles and links with the Native game source.
 
+## PyInstaller one-file resource-root correction
+
+The first frozen-backend HTTP smoke test reached step `[6b/7]`, but the one-file backend process exited immediately with code 1. The previous script redirected backend stdout/stderr to temporary files but only reported the exit code, hiding the Python traceback.
+
+The GUI server previously derived its resource root unconditionally as `Path(__file__).resolve().parents[1]`. That is correct when running from `tools/native_gui_server.py` in the source tree, but incorrect for a PyInstaller one-file executable: bundled data files are extracted under `sys._MEIPASS`, and the frozen script is not nested at the same project-relative location. The module imports the catalog JSON at startup, so an incorrect root prevents the backend from reaching `main()`.
+
+The server now selects `Path(sys._MEIPASS).resolve()` when `sys.frozen` is true, and preserves the original source-tree calculation for normal Python development runs. The PowerShell HTTP smoke test now includes the captured backend stderr/stdout in its failure message, both for early process exit and for startup timeout. Two packaging contract tests cover the frozen resource-root selection and diagnostic output.
+
+The subsequent Windows Actions runs must confirm the diagnosis by reaching the health endpoint, then continue through the index/catalog HTTP checks and Electron packaging. The prior exit-code-1 run did not create a portable executable.
+
 ## Not yet verified / artifact status
 
 **This source checkpoint does not contain the final Windows `.exe`.** The available authoring host is Linux and has no Windows kernel, MSVC toolchain, or Windows runtime. The following steps have not yet run here:
