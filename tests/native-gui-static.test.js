@@ -61,10 +61,10 @@ test('Native GUI uses V19-style board clicks for card target sequences and move 
   const server = read('tools/native_gui_server.py');
   const css = read('src/native-gui.css');
 
-  assert.match(app, /beginCardSelection\\(card\\)/);
-  assert.match(app, /selectCardTargetSquare\\(square\\)/);
-  assert.match(app, /moveOptionCoversSquare\\(item, square\\)/);
-  assert.match(app, /cardNextTargets\\(\\)/);
+  assert.match(app, /beginCardSelection\(card\)/);
+  assert.match(app, /selectCardTargetSquare\(square\)/);
+  assert.match(app, /moveOptionCoversSquare\(item, square\)/);
+  assert.match(app, /cardNextTargets\(\)/);
   assert.match(app, /native-inventory-card/);
   assert.doesNotMatch(app, /MOVE_PATTERN/);
   assert.doesNotMatch(app, /groupCardActions/);
@@ -72,8 +72,8 @@ test('Native GUI uses V19-style board clicks for card target sequences and move 
   assert.match(model, /promotionType/);
   assert.match(model, /protection-hit/);
   assert.match(model, /cardSelectionProjection/);
-  assert.match(server, /token_urlsafe\\(32\\)/);
-  assert.match(server, /describe_native_action\\(label, board\\)/);
-  assert.match(css, /\\.native-inventory-card\\.selected/);
-  assert.match(css, /\\.native-selection-summary/);
+  assert.match(server, /token_urlsafe\(32\)/);
+  assert.match(server, /describe_native_action\(label, board\)/);
+  assert.match(css, /\.native-inventory-card\.selected/);
+  assert.match(css, /\.native-selection-summary/);
 });
