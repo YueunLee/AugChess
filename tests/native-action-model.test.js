@@ -74,3 +74,24 @@ test('card selection projection reveals only legal next squares and finish choic
 
   assert.equal(actionData({ action: 'a2a4' }).kind, 'move');
 });
+
+
+test('choice-required card selection chooses a direction before exposing board target squares', () => {
+  const candidates = [
+    { action: 'card_action:barricade:x:c4:choice=horizontal', squares: ['c4'], choice: 'horizontal' },
+    { action: 'card_action:barricade:x:d4:choice=horizontal', squares: ['d4'], choice: 'horizontal' },
+    { action: 'card_action:barricade:x:c4:choice=vertical', squares: ['c4'], choice: 'vertical' },
+    { action: 'card_action:barricade:x:c5:choice=vertical', squares: ['c5'], choice: 'vertical' },
+  ];
+  const prompt = cardSelectionProjection(candidates, [], null);
+  assert.deepEqual(prompt.nextTargets.sort(), ['c4', 'd4', 'c4', 'c5'].sort());
+
+  const horizontal = cardSelectionProjection(candidates, [], 'horizontal');
+  assert.deepEqual(horizontal.nextTargets.sort(), ['c4', 'd4']);
+  const vertical = cardSelectionProjection(candidates, [], 'vertical');
+  assert.deepEqual(vertical.nextTargets.sort(), ['c4', 'c5']);
+
+  const completed = cardSelectionProjection(candidates, ['c4'], 'horizontal');
+  assert.equal(completed.complete.length, 1);
+  assert.equal(completed.complete[0].choice, 'horizontal');
+});
