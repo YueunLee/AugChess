@@ -46,7 +46,7 @@ test('Windows loader checks registration inside pyspiel instead of loading a Lin
 test('OpenSpiel Windows checkout avoids MAX_PATH and recovers incomplete clones', () => {
   const script = read('windows/build_windows_portable.ps1');
   assert.match(script, /RUNNER_TEMP/);
-  assert.match(script, /GetTempPath\\(\\)/);
+  assert.match(script, /Split-Path \\$env:RUNNER_TEMP -Parent/);\n  assert.match(script, /Join-Path \\$HOME "\\.acw"/);
   assert.match(script, /core\\.longpaths=true/);
   assert.match(script, /OpenSpielCMakeLists/);
   assert.match(script, /OpenSpielCheckoutComplete/);
