@@ -272,9 +272,8 @@ try {
     $Meta = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/meta" -TimeoutSec 10
     if (-not $Meta.cards -or $Meta.cards.Count -lt 1) { throw "Frozen card catalog was not loaded." }
 
-    # Exercise a real card effect through the frozen API. A generated ci1_ source
-    # ID is checked by the Native lifecycle validator when Bombardment inserts
-    # pending-bombardment into the authoritative global-effect scope.
+    # Exercise a real card effect through the frozen API. The Native lifecycle
+    # validator requires the generated card instance ID to use the ci1_ contract.
     $CardSetupJson = @'
 {
   "board": [
@@ -301,7 +300,27 @@ try {
     $BombardmentCard = $CardSession.cards | Where-Object { $_.cardId -eq "bombardment" } | Select-Object -First 1
     if (-not $BombardmentCard) { throw "Frozen API did not expose the selected Bombardment inventory card." }
     $CardInstanceId = [string]$BombardmentCard.cardInstanceId
-    if ($CardInstanceId -notmatch '^ci1_[A-Za-z0-9_-]{43}
+    if ($CardInstanceId -notmatch '^ci1_[A-Za-z0-9_-]{43}$') {
+        throw "Native card instance ID does not satisfy the ci1_ opaque ID contract: $CardInstanceId"
+    }
+    $BombardmentAction = $CardSession.actionOptions | Where-Object {
+        $_.kind -eq "card" -and $_.cardId -eq "bombardment" -and $_.cardInstanceId -eq $CardInstanceId
+    } | Select-Object -First 1
+    if (-not $BombardmentAction) { throw "Frozen API did not expose a legal Bombardment target action." }
+    $BombardmentBody = @{
+        sessionId = $CardSession.sessionId
+        action = $BombardmentAction.action
+    } | ConvertTo-Json -Depth 10 -Compress
+    $CardAfter = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/action" -Method Post -ContentType "application/json" -Body $BombardmentBody -TimeoutSec 20
+    $PendingBombardment = @($CardAfter.globalEffects | Where-Object { $_ -like "pending-bombardment:*" })
+    if ($PendingBombardment.Count -ne 1) {
+        throw "Bombardment action did not create exactly one pending-bombardment global effect."
+    }
+    if ($PendingBombardment[0] -notlike "*source=$CardInstanceId*") {
+        throw "Bombardment global effect lost its valid source card instance ID."
+    }
+    Write-Host "Frozen backend Bombardment effect smoke: PASS (ci1_ identity, lifecycle validation, global effect)" -ForegroundColor Green
+    Write-Host "Frozen backend HTTP smoke: PASS (health, index, catalog, card effect)" -ForegroundColor Green
 } finally {
     if ($BackendProcess -and -not $BackendProcess.HasExited) { Stop-Process -Id $BackendProcess.Id -Force }
 }
