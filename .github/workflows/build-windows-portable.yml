@@ -36,8 +36,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run Windows packaging contract tests
-        run: node --test tests/windows-portable-packaging.test.js
+      - name: Run Native GUI and Windows packaging contract tests
+        run: node --test tests/native-action-model.test.js tests/native-gui-static.test.js tests/windows-portable-packaging.test.js
 
       - name: Build portable Windows application
         shell: pwsh
