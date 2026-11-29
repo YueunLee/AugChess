@@ -21,9 +21,6 @@ jobs:
   build-windows-x64:
     runs-on: windows-2022
     timeout-minutes: 90
-    env:
-      ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
-      ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -63,6 +60,9 @@ jobs:
       - name: Build portable Windows application
         id: build-portable
         shell: pwsh
+        env:
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
         # Do not pass -Clean here: a fresh hosted runner is already clean,
         # while the restored _acw directory contains the reusable CMake tree.
         run: ./windows/build_windows_portable.ps1
