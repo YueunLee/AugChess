@@ -70,6 +70,7 @@ jobs:
       - name: Run V19 base movement and piece-effect regression tests
         shell: pwsh
         run: |
+          python tools/test_native_gui.py
           python ai/openspiel/native_cpp/test_native_v19_base.py
           python ai/openspiel/native_cpp/test_native_variant_pieces.py
           python ai/openspiel/native_cpp/test_native_large_effects.py

@@ -23561,7 +23561,61 @@ class NativeState final : public State {
         if (status_index) out << ",";
         out << meta.statuses[status_index];
       }
-      out << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
+      out << ":sacrificeProtection=" << (PieceAttributeBool(pos_,sq,"sacrificeProtection")?1:0)
+          << ":sacrificeProtectionRemaining=" << PieceAttributeInt(pos_,sq,"sacrificeProtectionRemaining",0)
+          << ":sacrificeProtectionBy=" << PieceAttributeString(pos_,sq,"sacrificeProtectionBy")
+          << ":lastResistance=" << (PieceAttributeBool(pos_,sq,"lastResistance")?1:0)
+          << ":lastResistanceRemaining=" << PieceAttributeInt(pos_,sq,"lastResistanceRemaining",0)
+          << ":lastResistanceBy=" << PieceAttributeString(pos_,sq,"lastResistanceBy")
+          << ":coronationProtection=" << (PieceAttributeBool(pos_,sq,"coronationProtection")?1:0)
+          << ":coronationPreviousProtected=" << (PieceAttributeBool(pos_,sq,"coronationPreviousProtected")?1:0)
+          << ":coronationProtectionColor=" << PieceAttributeString(pos_,sq,"coronationProtectionColor")
+          << ":queensGambitProtection=" << (PieceAttributeBool(pos_,sq,"queensGambitProtection")?1:0)
+          << ":queensGambitPreviousProtection=" << (PieceAttributeBool(pos_,sq,"queensGambitPreviousProtection")?1:0)
+          << ":recurrence=" << (PieceAttributeBool(pos_,sq,"recurrence")?1:0)
+          << ":recurrenceBy=" << PieceAttributeString(pos_,sq,"recurrenceBy")
+          << ":recurrenceOriginalType=" << PieceAttributeString(pos_,sq,"recurrenceOriginalType")
+          << ":submerged=" << (PieceAttributeBool(pos_,sq,"submerged")?1:0)
+          << ":submergedBy=" << PieceAttributeString(pos_,sq,"submergedBy")
+          << ":frontlineGrantedTo=" << PieceAttributeString(pos_,sq,"frontlineGrantedTo")
+          << ":frontlineActive=" << (PieceAttributeBool(pos_,sq,"frontlineActive")?1:0)
+          << ":severance=" << (PieceAttributeBool(pos_,sq,"severance")?1:0)
+          << ":severanceRemaining=" << PieceAttributeInt(pos_,sq,"severanceRemaining",0)
+          << ":severanceTickColor=" << PieceAttributeString(pos_,sq,"severanceTickColor")
+          << ":freezeRemaining=" << PieceAttributeInt(pos_,sq,"freezeRemaining",0)
+          << ":freezeCountBy=" << PieceAttributeString(pos_,sq,"freezeCountBy")
+          << ":witchTrialRemaining=" << PieceAttributeInt(pos_,sq,"witchTrialRemaining",0)
+          << ":witchTrialBy=" << PieceAttributeString(pos_,sq,"witchTrialBy")
+          << ":poisonStunTurns=" << PieceAttributeInt(pos_,sq,"poisonStunTurns",0)
+          << ":poisonStunColor=" << PieceAttributeString(pos_,sq,"poisonStunColor")
+          << ":disarmedUntilPly=" << PieceAttributeInt(pos_,sq,"disarmedUntilPly",-1)
+          << ":disarmedBy=" << PieceAttributeString(pos_,sq,"disarmedBy")
+          << ":emptyLunchboxRemaining=" << PieceAttributeInt(pos_,sq,"emptyLunchboxRemaining",0)
+          << ":emptyLunchboxBy=" << PieceAttributeString(pos_,sq,"emptyLunchboxBy")
+          << ":emptyLunchboxTargetColor=" << PieceAttributeString(pos_,sq,"emptyLunchboxTargetColor")
+          << ":callingCardBy=" << PieceAttributeString(pos_,sq,"callingCardBy")
+          << ":potionManner=" << (PieceAttributeBool(pos_,sq,"potionManner")?1:0)
+          << ":potionSaturation=" << (PieceAttributeBool(pos_,sq,"potionSaturation")?1:0)
+          << ":explosive=" << (PieceAttributeBool(pos_,sq,"explosive")?1:0)
+          << ":poisonedPawn=" << (PieceAttributeBool(pos_,sq,"poisonedPawn")?1:0)
+          << ":trojanHorse=" << (PieceAttributeBool(pos_,sq,"trojanHorse")?1:0)
+          << ":spyOwner=" << PieceAttributeString(pos_,sq,"spyOwner")
+          << ":counterattackReady=" << (PieceAttributeBool(pos_,sq,"counterattackReady")?1:0)
+          << ":grudge=" << (PieceAttributeBool(pos_,sq,"grudge")?1:0)
+          << ":loyalist=" << (PieceAttributeBool(pos_,sq,"loyalist")?1:0)
+          << ":grapplerBound=" << (PieceAttributeBool(pos_,sq,"grapplerBound")?1:0)
+          << ":metalTickColor=" << PieceAttributeString(pos_,sq,"metalTickColor")
+          << ":stakedTickColor=" << PieceAttributeString(pos_,sq,"stakedTickColor")
+          << ":parryChance=" << [&]() {
+               const auto it = meta.attributes.find("parryChance");
+               return it != meta.attributes.end() && it->is_number() ? it->get<double>() : 0.0;
+             }()
+          << ":wantedBy=" << [&]() {
+               const auto it = meta.attributes.find("wanted");
+               return it != meta.attributes.end() && it->is_object()
+                   ? it->value("by", std::string()) : std::string();
+             }()
+          << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
           << ":wizardProtectionRemaining=" << [&]() {
                const auto it = meta.attributes.find("wizardProtection");
                return it != meta.attributes.end() && it->is_object()

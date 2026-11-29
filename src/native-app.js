@@ -183,14 +183,7 @@ function nativePieceVisualContext(snapshot) {
     for (let col = 0; col < 8; col++) {
       const piece = snapshot.board?.[row]?.[col];
       if (!piece?.id) continue;
-      const metadata = {
-        ...piece,
-        instanceId: piece.id,
-        baseType: piece.baseType ?? piece.type,
-        typeOverride: piece.type !== (piece.baseType ?? piece.type) ? piece.type : null,
-        statuses: Array.isArray(piece.statuses) ? piece.statuses : [],
-        attributes: piece.attributes ?? {},
-      };
+      const metadata = nativePieceMetadata(piece);
       pieces[piece.id] = metadata;
       identityBoard[row][col] = {instanceId: piece.id, moved: Boolean(piece.moved)};
     }
@@ -214,6 +207,52 @@ function nativePieceVisualContext(snapshot) {
   };
 }
 
+const NATIVE_BOOLEAN_ATTRIBUTES = new Set([
+  'moved','heraldJumpUnlocked','regencyHeir','protected','sacrificeProtection',
+  'lastResistance','coronationProtection','coronationPreviousProtected',
+  'queensGambitProtection','queensGambitPreviousProtection','outpostProtected',
+  'recurrence','submerged','frontlineActive','severance','frozen','evasion',
+  'nullification','chargeRush','metalized','disarmed','bribed','potionManner',
+  'potionSaturation','explosive','poisonedPawn','trojanHorse','counterattackReady',
+  'grudge','loyalist','grapplerBound','chimera','chameleon','basicTraining',
+  'ghost','crownRoyal','frenzyExtraMove','quantumFirstObservationFails',
+]);
+const NATIVE_NUMERIC_ATTRIBUTES = new Set([
+  'sacrificeProtectionRemaining','lastResistanceRemaining','sacrificeProtectionAppliedPly',
+  'coronationProtectionAppliedPly','severanceRemaining','freezeRemaining',
+  'witchTrialRemaining','poisonStunTurns','disarmedUntilPly','emptyLunchboxRemaining',
+  'stakedRemaining','metalCooldown','capturesMade','bribedRemaining','reaperCaptures',
+  'bearRetaliationsRemaining','bearMoveLockedUntilTurn','mana','maxMana','vipDuePly',
+  'promotionRushUntilPly','crownRemaining','parryChance',
+]);
+const NATIVE_JSON_ATTRIBUTES = new Set(['imperialMoves']);
+
+function normalizeNativePieceAttributes(raw = {}) {
+  const attributes = {...raw};
+  for (const key of NATIVE_BOOLEAN_ATTRIBUTES) {
+    const value = attributes[key];
+    if (value === '1' || value === 'true') attributes[key] = true;
+    else if (value === '0' || value === 'false') attributes[key] = false;
+  }
+  for (const key of NATIVE_NUMERIC_ATTRIBUTES) {
+    const value = attributes[key];
+    if (typeof value === 'string' && value.trim() !== '') {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) attributes[key] = parsed;
+    }
+  }
+  for (const key of NATIVE_JSON_ATTRIBUTES) {
+    const value = attributes[key];
+    if (typeof value === 'string' && value.startsWith('[')) {
+      try { attributes[key] = JSON.parse(value); } catch { /* preserve source string */ }
+    }
+  }
+  if (!attributes.wanted && typeof attributes.wantedBy === 'string' && attributes.wantedBy) {
+    attributes.wanted = {by: attributes.wantedBy};
+  }
+  return attributes;
+}
+
 function nativePieceMetadata(piece) {
   return {
     ...piece,
@@ -221,7 +260,7 @@ function nativePieceMetadata(piece) {
     baseType: piece.baseType ?? piece.type,
     typeOverride: piece.type !== (piece.baseType ?? piece.type) ? piece.type : null,
     statuses: Array.isArray(piece.statuses) ? piece.statuses : [],
-    attributes: piece.attributes ?? {},
+    attributes: normalizeNativePieceAttributes(piece.attributes ?? {}),
   };
 }
 

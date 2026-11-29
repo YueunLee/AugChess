@@ -300,6 +300,7 @@ class NativeGuiAdapterTests(unittest.TestCase):
         self.assertIn("severed", piece["statuses"])
         self.assertIn("inertia", piece["statuses"])
         self.assertEqual(piece["attributes"]["severanceRemaining"], "1")
+        self.assertTrue(piece["attributes"]["severance"] == "1" or piece["attributes"]["severance"] == 1)
 
 
     def _legal_action_strings(self, setup):
