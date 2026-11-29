@@ -23556,7 +23556,12 @@ class NativeState final : public State {
           << ":callingCardBy=" << PieceAttributeString(pos_, sq, "callingCardBy")
           << ":coronationProtected=" << (HasPieceStatus(pos_, sq, "coronation-protected") ? 1 : 0)
           << ":origin=" << PieceAttributeString(pos_,sq,"origin")
-          << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
+          << ":statuses=";
+      for (std::size_t status_index = 0; status_index < meta.statuses.size(); ++status_index) {
+        if (status_index) out << ",";
+        out << meta.statuses[status_index];
+      }
+      out << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
           << ":wizardProtectionRemaining=" << [&]() {
                const auto it = meta.attributes.find("wizardProtection");
                return it != meta.attributes.end() && it->is_object()

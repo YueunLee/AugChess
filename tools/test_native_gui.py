@@ -215,6 +215,92 @@ class NativeGuiAdapterTests(unittest.TestCase):
         self.assertIn('"col":', effects[0])
         self.assertIn('"remaining":2', effects[0])
 
+
+    def test_editor_piece_effects_materialize_v19_rule_metadata(self):
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [
+                {"id": "sacrificeProtection"}, {"id": "coronationProtection"},
+                {"id": "outpostProtection"}, {"id": "queensGambitProtection"},
+                {"id": "nullification"}, {"id": "recurrence"}, {"id": "evasion"},
+                {"id": "ghost"}, {"id": "chameleon"}, {"id": "basicTraining"},
+                {"id": "stealth"}, {"id": "loyalist"}, {"id": "explosive"},
+                {"id": "parry"}, {"id": "counterattackReady"}, {"id": "submerge"},
+                {"id": "wanted"}, {"id": "metalized"}, {"id": "grapplerBound"},
+                {"id": "grudge"}, {"id": "frontline"}, {"id": "chimera"},
+                {"id": "witchTrial"}, {"id": "stake"}, {"id": "callingCard"},
+                {"id": "emptyLunchbox"}, {"id": "poisonStun"}, {"id": "freeze"},
+                {"id": "disarm"}, {"id": "mannerNoCapture"},
+                {"id": "saturationNoCapture"}, {"id": "poisonedPawn"},
+                {"id": "trojanHorse"}, {"id": "severance"}, {"id": "inertia"},
+                {"id": "spy"},
+            ],
+        }
+        _fen, authority = gui.editor_to_native(setup)
+        piece_id = authority["board"]["pieceIds"][4][0]
+        attrs = authority["pieces"][piece_id]["attributes"]
+        statuses = set(authority["pieces"][piece_id]["statuses"])
+
+        self.assertTrue(attrs["protected"])
+        self.assertEqual(attrs["sacrificeProtectionRemaining"], 2)
+        self.assertEqual(attrs["coronationProtectionAppliedPly"], 0)
+        self.assertTrue(attrs["outpostProtected"])
+        self.assertTrue(attrs["queensGambitProtection"])
+        self.assertTrue(attrs["nullification"])
+        self.assertEqual(attrs["recurrenceBy"], "white")
+        self.assertEqual(attrs["recurrenceOriginalType"], "rook")
+        self.assertTrue(attrs["evasion"])
+        self.assertEqual(attrs["hiddenFrom"], "black")
+        self.assertTrue(attrs["basicTraining"])
+        self.assertTrue(attrs["submerged"])
+        self.assertEqual(attrs["submergedBy"], "white")
+        self.assertEqual(attrs["wanted"], {"by": "black"})
+        self.assertEqual(attrs["parryChance"], 0.4)
+        self.assertTrue(attrs["counterattackReady"])
+        self.assertTrue(attrs["loyalist"])
+        self.assertTrue(attrs["grudge"])
+        self.assertTrue(attrs["chimera"])
+        self.assertEqual(attrs["frontlineGrantedTo"], piece_id)
+        self.assertTrue(attrs["frontlineActive"])
+        self.assertEqual(attrs["witchTrialRemaining"], 2)
+        self.assertEqual(attrs["stakedRemaining"], 4)
+        self.assertEqual(attrs["stakedTickColor"], "black")
+        self.assertEqual(attrs["emptyLunchboxRemaining"], 3)
+        self.assertEqual(attrs["poisonStunTurns"], 2)
+        self.assertEqual(attrs["freezeRemaining"], 3)
+        self.assertEqual(attrs["disarmedUntilPly"], 2)
+        self.assertTrue(attrs["potionManner"])
+        self.assertEqual(attrs["capturesMade"], 3)
+        self.assertTrue(attrs["poisonedPawn"])
+        self.assertTrue(attrs["trojanHorse"])
+        self.assertEqual(attrs["severanceRemaining"], 2)
+        self.assertEqual(attrs["severanceTickColor"], "black")
+        self.assertEqual(attrs["spyOwner"], "black")
+        self.assertEqual(attrs["metalCooldown"], 0)
+        self.assertTrue({
+            "sacrifice-protection", "coronation-protected", "outpost-protected",
+            "permanent-protection", "nullification", "recurrence", "evasion",
+            "ghost", "chameleon", "basic-training", "stealth", "loyalist",
+            "explosive", "parry", "submerged", "grudge", "chimera",
+            "witch-trial", "staked", "calling-card", "empty-lunchbox",
+            "poison-stun", "frozen", "disarmed", "manner-no-capture",
+            "saturation-no-capture", "poisoned-pawn", "trojan-horse",
+            "severed", "inertia", "spy",
+        }).issubset(statuses)
+
+    def test_native_snapshot_preserves_piece_statuses(self):
+        setup = empty_setup()
+        setup["board"][5][2] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "severance", "remaining": 1}, {"id": "inertia"}],
+        }
+        snapshot = self.runtime.new_session(setup).snapshot()
+        piece = snapshot["board"][5][2]
+        self.assertIn("severed", piece["statuses"])
+        self.assertIn("inertia", piece["statuses"])
+        self.assertEqual(piece["attributes"]["severanceRemaining"], "1")
+
     def test_native_action_descriptors_cover_special_move_and_card_target_shapes(self):
         promotion = gui.describe_native_action("e7e8q")
         self.assertEqual(promotion["kind"], "move")

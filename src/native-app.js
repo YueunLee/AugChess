@@ -1,4 +1,5 @@
 import { createBoardEditor, createDefaultEditorSetup } from './native-board-editor.js';
+import { resolvePieceDisplayState, resolvePieceEffects } from './piece-effects.js';
 import { getCardImageUrl, getPieceImageUrl } from './asset-resolver.js';
 import { largeBodyClipPath } from './large-piece-geometry.js';
 import { findNativeLargePieceAt, nativeLargePieceDescriptor, parseNativeSquare } from './native-board-geometry.js';
@@ -171,10 +172,108 @@ function finishCardSelection(option = null) {
   applyAction(chosen.action);
 }
 
+function nativePieceVisualContext(snapshot) {
+  const fen = String(snapshot?.fen ?? '').split(/\\s+/u);
+  const fullmoveNumber = Math.max(1, Number(fen[5]) || 1);
+  const turn = fen[1] === 'b' ? 'black' : 'white';
+  const moveCount = (fullmoveNumber - 1) * 2 + (turn === 'black' ? 1 : 0);
+  const pieces = {};
+  const identityBoard = Array.from({length:8}, () => Array(8).fill(null));
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const piece = snapshot.board?.[row]?.[col];
+      if (!piece?.id) continue;
+      const metadata = {
+        ...piece,
+        instanceId: piece.id,
+        baseType: piece.baseType ?? piece.type,
+        typeOverride: piece.type !== (piece.baseType ?? piece.type) ? piece.type : null,
+        statuses: Array.isArray(piece.statuses) ? piece.statuses : [],
+        attributes: piece.attributes ?? {},
+      };
+      pieces[piece.id] = metadata;
+      identityBoard[row][col] = {instanceId: piece.id, moved: Boolean(piece.moved)};
+    }
+  }
+  return {
+    id: snapshot.sessionId,
+    moveCount,
+    position: {turn, fullmoveNumber, board: snapshot.board},
+    pieceIdentity: {board: identityBoard},
+    viewerColor: snapshot.currentPlayer === 1 ? 'black' : 'white',
+    cardState: {
+      profile: {catalogHash: snapshot.catalogHash ?? ''},
+      pieces,
+      turnsTaken: {white: Math.floor(moveCount / 2), black: Math.floor(moveCount / 2)},
+      inventories: {
+        white: (snapshot.cards ?? []).filter(card => card.color === 'white'),
+        black: (snapshot.cards ?? []).filter(card => card.color === 'black'),
+      },
+      effects: {global: [], colors: {white: [], black: []}},
+    },
+  };
+}
+
+function nativePieceMetadata(piece) {
+  return {
+    ...piece,
+    instanceId: piece.id,
+    baseType: piece.baseType ?? piece.type,
+    typeOverride: piece.type !== (piece.baseType ?? piece.type) ? piece.type : null,
+    statuses: Array.isArray(piece.statuses) ? piece.statuses : [],
+    attributes: piece.attributes ?? {},
+  };
+}
+
+function appendNativePieceEffects(host, piece, context) {
+  const metadata = nativePieceMetadata(piece);
+  const visualState = resolvePieceDisplayState(
+    metadata, metadata.id, context,
+    {flipped: state.flipped, viewerColor: context.viewerColor}
+  );
+  for (const className of visualState.classes ?? []) host.classList.add(className);
+  host.dataset.nativeStatuses = metadata.statuses.join(' ');
+  const effects = resolvePieceEffects(metadata, metadata.id, {game: context});
+  if (!effects.length) return;
+  const badges = document.createElement('span');
+  badges.className = 'native-piece-effect-badges';
+  badges.setAttribute('aria-label', effects.map(effect =>
+    effect.detail ? effect.label + ': ' + effect.detail : effect.label
+  ).join(', '));
+  for (const effect of effects.slice(0, 4)) {
+    const badge = document.createElement('span');
+    badge.className = 'native-piece-effect-badge';
+    badge.dataset.effectId = effect.id;
+    badge.title = effect.detail ? effect.label + ': ' + effect.detail : effect.label;
+    if (effect.iconUrl || effect.pieceIconUrl) {
+      const image = document.createElement('img');
+      image.src = effect.iconUrl || effect.pieceIconUrl;
+      image.alt = '';
+      image.draggable = false;
+      image.onerror = () => { image.remove(); badge.textContent = effect.glyph || effect.id.slice(0, 1); };
+      badge.append(image);
+    } else {
+      badge.textContent = effect.glyph || effect.id.slice(0, 1).toUpperCase();
+    }
+    badges.append(badge);
+  }
+  if (effects.length > 4) {
+    const more = document.createElement('span');
+    more.className = 'native-piece-effect-badge native-piece-effect-more';
+    more.textContent = '+' + (effects.length - 4);
+    more.title = effects.slice(4).map(effect =>
+      effect.detail ? effect.label + ': ' + effect.detail : effect.label
+    ).join(', ');
+    badges.append(more);
+  }
+  host.append(badges);
+}
+
 function renderBoard() {
   const snapshot = state.snapshot;
   if (!snapshot) return;
   boardNode.replaceChildren();
+  const visualContext = nativePieceVisualContext(snapshot);
   const selected = state.selectedSquare;
   const moves = selectedMoves();
   const targets = new Map();
@@ -227,6 +326,7 @@ function renderBoard() {
           image.onerror = () => { image.remove(); appendPieceFallback(cell,piece); };
           cell.append(image);
         } else appendPieceFallback(cell,piece);
+        appendNativePieceEffects(cell,piece,visualContext);
       }
       cell.addEventListener('click', () => onSquareClick(square));
       boardNode.append(cell);
@@ -253,6 +353,7 @@ function renderBoard() {
       image.onerror = () => { image.remove(); overlay.textContent = PIECE_SYMBOL[piece.type] || '?'; };
       overlay.append(image);
     } else overlay.textContent = PIECE_SYMBOL[piece.type] || '?';
+    appendNativePieceEffects(overlay,piece,visualContext);
     boardNode.append(overlay);
   }
 }

@@ -80,6 +80,7 @@ LARGE_2X2 = {"big-rook", "big-bishop", "colossus"}
 EFFECT_MAP = {
     "sacrificeProtection": ("attr", "sacrificeProtection"),
     "lastResistance": ("attr", "lastResistance"),
+    "lastResistance": ("attr", "lastResistance"),
     "coronationProtection": ("status", "coronation-protected"),
     "outpostProtection": ("attr", "outpostProtected"),
     "queensGambitProtection": ("attr", "queensGambitProtection"),
@@ -148,6 +149,203 @@ def parse_fen_board(fen: str):
     return board
 
 
+def _opposing_color(color: str) -> str:
+    return "black" if color == "white" else "white"
+
+
+def _effect_remaining(effect: dict[str, Any], default: int) -> int:
+    value = effect.get("remaining", default)
+    try:
+        remaining = int(value)
+    except (TypeError, ValueError):
+        remaining = default
+    return max(0, min(99, remaining))
+
+
+def apply_editor_piece_effect(
+    effect: dict[str, Any],
+    *,
+    color: str,
+    piece_type: str,
+    piece_id: str,
+    square: str,
+    attrs: dict[str, Any],
+    statuses: list[str],
+) -> None:
+    """Materialize the V19 editor effect contract in Native piece metadata.
+
+    The C++ movement/removal pipeline reads concrete fields such as
+    frontlineGrantedTo and severanceRemaining. A generic boolean alone is
+    not an equivalent representation.
+    """
+    effect_id = effect.get("id")
+    if effect_id not in EFFECT_MAP:
+        raise ValueError(f"{square}: Native effect mapping is missing for '{effect_id}'")
+    hostile = _opposing_color(color)
+    remaining_defaults = {
+        "sacrificeProtection": 2,
+        "lastResistance": 2,
+        "witchTrial": 2,
+        "stake": 4,
+        "emptyLunchbox": 3,
+        "poisonStun": 2,
+        "freeze": 3,
+        "disarm": 2,
+        "severance": 2,
+    }
+    remaining = _effect_remaining(effect, remaining_defaults.get(effect_id, 1))
+
+    status_by_effect = {
+        "sacrificeProtection": "sacrifice-protection",
+        "lastResistance": "last-resistance",
+        "coronationProtection": "coronation-protected",
+        "outpostProtection": "outpost-protected",
+        "queensGambitProtection": "permanent-protection",
+        "nullification": "nullification",
+        "recurrence": "recurrence",
+        "evasion": "evasion",
+        "ghost": "ghost",
+        "chameleon": "chameleon",
+        "basicTraining": "basic-training",
+        "stealth": "stealth",
+        "loyalist": "loyalist",
+        "explosive": "explosive",
+        "parry": "parry",
+        "submerge": "submerged",
+        "grudge": "grudge",
+        "chimera": "chimera",
+        "witchTrial": "witch-trial",
+        "stake": "staked",
+        "callingCard": "calling-card",
+        "emptyLunchbox": "empty-lunchbox",
+        "poisonStun": "poison-stun",
+        "freeze": "frozen",
+        "disarm": "disarmed",
+        "mannerNoCapture": "manner-no-capture",
+        "saturationNoCapture": "saturation-no-capture",
+        "poisonedPawn": "poisoned-pawn",
+        "trojanHorse": "trojan-horse",
+        "severance": "severed",
+        "inertia": "inertia",
+        "spy": "spy",
+    }
+    status = status_by_effect.get(effect_id)
+    if status and status not in statuses:
+        statuses.append(status)
+
+    if effect_id == "sacrificeProtection":
+        attrs.update({
+            "protected": True, "sacrificeProtection": True,
+            "sacrificeProtectionRemaining": remaining,
+            "sacrificeProtectionBy": color, "sacrificeProtectionAppliedPly": 0,
+            "sacrificeProtectionPriorShielded": bool(attrs.get("shielded", False)),
+        })
+    elif effect_id == "lastResistance":
+        attrs.update({
+            "protected": True, "lastResistance": True,
+            "lastResistanceRemaining": remaining, "lastResistanceBy": color,
+            "lastResistancePrior": bool(attrs.get("protected", False)),
+        })
+    elif effect_id == "coronationProtection":
+        attrs.update({
+            "protected": True, "coronationProtection": True,
+            "coronationPreviousProtected": bool(attrs.get("protected", False)),
+            "coronationProtectionColor": color, "coronationProtectionAppliedPly": 0,
+        })
+    elif effect_id in ("outpostProtection", "queensGambitProtection"):
+        attrs["outpostProtected" if effect_id == "outpostProtection" else "queensGambitProtection"] = True
+        if effect_id == "queensGambitProtection":
+            attrs["protected"] = True
+    elif effect_id == "nullification":
+        attrs["nullification"] = True
+    elif effect_id == "recurrence":
+        attrs.update({
+            "recurrence": True, "recurrenceBy": color,
+            "recurrenceOriginalType": str(attrs.get("typeOverride") or piece_type).lower(),
+        })
+    elif effect_id == "evasion":
+        attrs["evasion"] = True
+    elif effect_id == "ghost":
+        attrs["ghost"] = True
+    elif effect_id == "chameleon":
+        attrs["chameleon"] = True
+    elif effect_id == "basicTraining":
+        attrs.update({"basicTraining": True, "potionBasicTraining": True})
+    elif effect_id == "stealth":
+        attrs["hiddenFrom"] = hostile
+    elif effect_id == "loyalist":
+        attrs["loyalist"] = True
+    elif effect_id == "submerge":
+        attrs.update({"submerged": True, "submergedBy": color})
+    elif effect_id == "chimera":
+        attrs["chimera"] = True
+    elif effect_id == "grapplerBound":
+        attrs["grapplerBound"] = True
+    elif effect_id == "grudge":
+        attrs["grudge"] = True
+    elif effect_id == "frontline":
+        # GeometricallyLegal checks this exact identity link. A status flag alone
+        # does not activate the Rook's frontline protection.
+        attrs["frontlineGrantedTo"] = piece_id
+        row = 8 - int(square[1])
+        attrs["frontlineActive"] = row >= 4 if color == "white" else row < 4
+    elif effect_id == "explosive":
+        attrs["explosive"] = True
+    elif effect_id == "parry":
+        attrs["parryChance"] = 0.4
+        attrs.pop("parryReady", None)
+    elif effect_id == "counterattackReady":
+        attrs["counterattackReady"] = True
+    elif effect_id == "wanted":
+        attrs["wanted"] = {"by": hostile}
+    elif effect_id == "metalized":
+        attrs.update({"metalized": True, "metalCooldown": 0, "metalTickColor": color})
+    elif effect_id == "witchTrial":
+        attrs.update({"witchTrialBy": hostile, "witchTrialRemaining": remaining})
+    elif effect_id == "stake":
+        attrs.update({
+            "staked": True, "stakedBy": color, "stakedRemaining": remaining,
+            "stakedTickColor": hostile,
+        })
+    elif effect_id == "callingCard":
+        attrs["callingCardBy"] = hostile
+    elif effect_id == "emptyLunchbox":
+        attrs.update({
+            "emptyLunchboxBy": hostile, "emptyLunchboxTargetColor": color,
+            "emptyLunchboxRemaining": remaining, "emptyLunchboxTurnsTaken": 0,
+            "emptyLunchboxTickColor": hostile,
+        })
+    elif effect_id == "poisonStun":
+        attrs.update({
+            "poisonStunTurns": remaining, "poisonStunColor": color,
+            "poisonStunAppliedPly": 0,
+        })
+    elif effect_id == "freeze":
+        attrs.update({"frozen": True, "freezeRemaining": remaining, "freezeCountBy": hostile})
+    elif effect_id == "disarm":
+        attrs.update({
+            "disarmed": True, "disarmedBy": hostile,
+            "disarmedUntilPly": remaining,
+        })
+    elif effect_id == "mannerNoCapture":
+        attrs.update({"potionManner": True, "coolGuyCapturedLast": True})
+    elif effect_id == "saturationNoCapture":
+        attrs.update({"potionSaturation": True, "capturesMade": 3})
+    elif effect_id == "poisonedPawn":
+        attrs["poisonedPawn"] = True
+    elif effect_id == "trojanHorse":
+        attrs["trojanHorse"] = True
+    elif effect_id == "severance":
+        attrs.update({
+            "severance": True, "severanceRemaining": remaining,
+            "severanceTickColor": hostile,
+        })
+    elif effect_id == "inertia":
+        attrs["inertia"] = True
+    elif effect_id == "spy":
+        attrs["spyOwner"] = hostile
+
+
 def editor_to_native(setup: dict[str, Any]):
     if setup.get("gameStyle") != "normal":
         raise ValueError("현재 Native OpenSpiel 엔진은 NORMAL 8×8 규칙만 지원합니다. 게임 모드를 NORMAL로 설정하세요.")
@@ -202,17 +400,12 @@ def editor_to_native(setup: dict[str, Any]):
             if isinstance(raw_attrs, dict): attrs.update(raw_attrs)
             statuses = list(entry.get("statuses", [])) if isinstance(entry.get("statuses"), list) else []
             for effect in entry.get("effects", []) or []:
-                if not isinstance(effect, dict): continue
-                effect_id = effect.get("id")
-                if effect_id not in EFFECT_MAP:
-                    raise ValueError(f"{square}: Native 매핑이 정의되지 않은 기물 효과 '{effect_id}'")
-                kind, key = EFFECT_MAP[effect_id]
-                if kind == "status":
-                    if key not in statuses: statuses.append(key)
-                else:
-                    attrs[key] = True
-                    if effect_id == "stake": attrs["stakedRemaining"] = int(effect.get("remaining", 4))
-                if effect_id == "severance": attrs["severance"] = True
+                if not isinstance(effect, dict):
+                    continue
+                apply_editor_piece_effect(
+                    effect, color=color, piece_type=native_type, piece_id=piece_id,
+                    square=square, attrs=attrs, statuses=statuses,
+                )
             override = None if native_type == base_type else native_type
             # Preserve editor-specified transformed identity when supplied.
             if entry.get("typeOverride"):
@@ -515,10 +708,11 @@ class GameSession:
                 for item in fields[4:]:
                     if "=" in item:
                         k, v = item.split("=", 1); attrs[k] = v
+                statuses = [value for value in attrs.pop("statuses", "").split(",") if value]
                 pieces_by_square[square] = {
                     "id": piece_id, "baseType": base_type,
                     "type": override or base_type, "moved": attrs.get("moved") == "1",
-                    "attributes": attrs,
+                    "statuses": statuses, "attributes": attrs,
                 }
             elif token.startswith("card="):
                 parts = token[len("card="):].split(":")

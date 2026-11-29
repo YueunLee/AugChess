@@ -45,3 +45,17 @@
 .native-inventory-card.selected{border-color:#d9bd76;box-shadow:0 0 0 1px #d9bd7666}
 .native-inventory-card:disabled{opacity:.58;cursor:not-allowed}
 .native-selection-summary{padding:7px 8px;border-radius:6px;background:#252f39;color:#e7d6a6;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+
+/* Native State exposes the original V19 status vocabulary to the board view. */
+.native-piece-effect-badges{
+  position:absolute;left:2%;bottom:1%;z-index:8;display:flex;gap:1px;
+  max-width:96%;flex-wrap:wrap;pointer-events:none;align-items:flex-end;
+}
+.native-piece-effect-badge{
+  display:inline-grid;place-items:center;min-width:1.05em;height:1.05em;
+  padding:0 .08em;border:1px solid rgba(35,39,42,.82);border-radius:3px;
+  background:rgba(24,31,38,.86);color:#fff8dc;font-size:clamp(7px,1.05vw,10px);
+  font-weight:900;line-height:1;box-shadow:0 1px 2px #0008;
+}
+.native-piece-effect-badge img{display:block;width:100%;height:100%;object-fit:contain}
+.native-piece-effect-more{background:rgba(118,65,34,.94);color:white}
