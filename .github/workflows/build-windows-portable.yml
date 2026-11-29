@@ -67,13 +67,14 @@ jobs:
         # while the restored _acw directory contains the reusable CMake tree.
         run: ./windows/build_windows_portable.ps1
 
-      - name: Check whether a reusable build workspace exists
+      - name: Check whether a reusable CMake workspace exists
         id: native-workspace
         if: always()
         shell: pwsh
         run: |
           $WorkRoot = Join-Path (Split-Path $env:RUNNER_TEMP -Parent) "_acw"
-          if (Test-Path $WorkRoot) {
+          $CMakeCache = Join-Path $WorkRoot "cmake\CMakeCache.txt"
+          if (Test-Path $CMakeCache) {
             "exists=true" >> $env:GITHUB_OUTPUT
           } else {
             "exists=false" >> $env:GITHUB_OUTPUT
