@@ -306,6 +306,18 @@ class NativeGuiAdapterTests(unittest.TestCase):
         session = self.runtime.new_session(setup)
         return {item["action"] for item in session.snapshot()["actionOptions"]}
 
+    def test_queens_gambit_protection_imports_with_required_previous_state(self):
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "queensGambitProtection"}],
+        }
+        session = self.runtime.new_session(setup)
+        piece = session.snapshot()["board"][4][0]
+        self.assertTrue(piece["attributes"]["protected"])
+        self.assertEqual(piece["attributes"]["queensGambitProtection"], "1")
+        self.assertEqual(piece["attributes"]["queensGambitPreviousProtection"], "0")
+
     def test_piece_effects_change_native_legal_movement(self):
         # Frozen is a hard movement lock.
         setup = empty_setup()

@@ -253,8 +253,12 @@ def apply_editor_piece_effect(
             "coronationProtectionColor": color, "coronationProtectionAppliedPly": 0,
         })
     elif effect_id in ("outpostProtection", "queensGambitProtection"):
-        attrs["outpostProtected" if effect_id == "outpostProtection" else "queensGambitProtection"] = True
-        if effect_id == "queensGambitProtection":
+        if effect_id == "outpostProtection":
+            attrs["outpostProtected"] = True
+        else:
+            prior_protected = bool(attrs.get("protected", False))
+            attrs["queensGambitProtection"] = True
+            attrs["queensGambitPreviousProtection"] = prior_protected
             attrs["protected"] = True
     elif effect_id == "nullification":
         attrs["nullification"] = True
@@ -276,7 +280,7 @@ def apply_editor_piece_effect(
     elif effect_id == "loyalist":
         attrs["loyalist"] = True
     elif effect_id == "submerge":
-        attrs.update({"submerged": True, "submergedBy": color})
+        attrs.update({"submerged": True, "submergedBy": hostile})
     elif effect_id == "chimera":
         attrs["chimera"] = True
     elif effect_id == "grapplerBound":
