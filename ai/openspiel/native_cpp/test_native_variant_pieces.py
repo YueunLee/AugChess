@@ -51,15 +51,40 @@ def test_fixture_subset(fixture):
         })
     game = load_game(fen, specs)
     state = game.new_initial_state()
-    actual = {state.action_to_string(a)[2:4] for a in state.legal_actions()}
-    required = {target for p in fixture.get("pieces", []) for target in p.get("legalTargets", [])}
-    missing = sorted(required - actual)
-    assert not missing, {
-        "cardId": fixture["cardId"], "missing": missing,
-        "actual": sorted(actual), "fen": fen,
-    }
-    return {"fixture": fixture["cardId"], "required_targets": len(required), "actual_legal_moves": len(actual), "result": "PASS"}
 
+    # Attribute each observed V19 target to the piece that actually starts
+    # the move. A destination reachable by some other piece is not evidence
+    # that this variant piece implements the corresponding movement.
+    actual_by_origin = {}
+    for action_id in state.legal_actions():
+        action = state.action_to_string(action_id)
+        if (len(action) >= 4 and
+                action[0] in "abcdefgh" and action[1] in "12345678" and
+                action[2] in "abcdefgh" and action[3] in "12345678"):
+            actual_by_origin.setdefault(action[:2], set()).add(action[2:4])
+
+    comparisons = []
+    for piece in fixture.get("pieces", []):
+        origin = piece["square"]
+        actual = actual_by_origin.get(origin, set())
+        required = set(piece.get("legalTargets", []))
+        missing = sorted(required - actual)
+        assert not missing, {
+            "cardId": fixture["cardId"], "piece": origin,
+            "missing_observed_targets": missing,
+            "actual_targets_from_piece": sorted(actual), "fen": fen,
+        }
+        comparisons.append({
+            "piece": origin,
+            "observed_targets": len(required),
+            "actual_targets_from_piece": len(actual),
+        })
+    return {
+        "fixture": fixture["cardId"],
+        "piece_checks": comparisons,
+        "fixture_scope": "observed_targets_only",
+        "result": "PASS",
+    }
 
 def test_identity_moves_with_piece():
     fen = "4k3/3P4/8/8/8/8/8/4K3 w - - 0 1"
