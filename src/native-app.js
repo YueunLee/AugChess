@@ -219,8 +219,9 @@ const NATIVE_BOOLEAN_ATTRIBUTES = new Set([
 ]);
 const NATIVE_NUMERIC_ATTRIBUTES = new Set([
   'sacrificeProtectionRemaining','lastResistanceRemaining','sacrificeProtectionAppliedPly',
-  'coronationProtectionAppliedPly','severanceRemaining','freezeRemaining',
-  'witchTrialRemaining','poisonStunTurns','disarmedUntilPly','emptyLunchboxRemaining',
+  'coronationProtectionAppliedPly','severanceRemaining','severedRemaining',
+  'freezeRemaining','frozenRemaining','disarmedUntilPly','disarmedRemaining',
+  'witchTrialRemaining','poisonStunTurns','emptyLunchboxRemaining',
   'stakedRemaining','metalCooldown','capturesMade','bribedRemaining','reaperCaptures',
   'bearRetaliationsRemaining','bearMoveLockedUntilTurn','mana','maxMana','vipDuePly',
   'promotionRushUntilPly','crownRemaining','parryChance',

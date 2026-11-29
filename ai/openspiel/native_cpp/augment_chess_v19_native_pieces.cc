@@ -23581,8 +23581,13 @@ class NativeState final : public State {
           << ":frontlineActive=" << (PieceAttributeBool(pos_,sq,"frontlineActive")?1:0)
           << ":severance=" << (PieceAttributeBool(pos_,sq,"severance")?1:0)
           << ":severanceRemaining=" << PieceAttributeInt(pos_,sq,"severanceRemaining",0)
+          << ":severedRemaining=" << PieceAttributeInt(pos_,sq,"severanceRemaining",0)
           << ":severanceTickColor=" << PieceAttributeString(pos_,sq,"severanceTickColor")
           << ":freezeRemaining=" << PieceAttributeInt(pos_,sq,"freezeRemaining",0)
+          << ":frozenRemaining=" << PieceAttributeInt(pos_,sq,"freezeRemaining",0)
+          << ":disarmedRemaining=" << std::max<std::int64_t>(0,
+               PieceAttributeInt(pos_,sq,"disarmedUntilPly",-1) -
+               static_cast<std::int64_t>(CurrentPly(pos_)))
           << ":freezeCountBy=" << PieceAttributeString(pos_,sq,"freezeCountBy")
           << ":witchTrialRemaining=" << PieceAttributeInt(pos_,sq,"witchTrialRemaining",0)
           << ":witchTrialBy=" << PieceAttributeString(pos_,sq,"witchTrialBy")
@@ -23615,6 +23620,7 @@ class NativeState final : public State {
                return it != meta.attributes.end() && it->is_object()
                    ? it->value("by", std::string()) : std::string();
              }()
+          << ":hiddenFrom=" << PieceAttributeString(pos_,sq,"hiddenFrom")
           << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
           << ":wizardProtectionRemaining=" << [&]() {
                const auto it = meta.attributes.find("wizardProtection");
