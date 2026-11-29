@@ -173,7 +173,7 @@ function finishCardSelection(option = null) {
 }
 
 function nativePieceVisualContext(snapshot) {
-  const fen = String(snapshot?.fen ?? '').split(/\\s+/u);
+  const fen = String(snapshot?.fen ?? '').split(/\s+/u);
   const fullmoveNumber = Math.max(1, Number(fen[5]) || 1);
   const turn = fen[1] === 'b' ? 'black' : 'white';
   const moveCount = (fullmoveNumber - 1) * 2 + (turn === 'black' ? 1 : 0);

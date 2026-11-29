@@ -402,8 +402,12 @@ def editor_to_native(setup: dict[str, Any]):
             for effect in entry.get("effects", []) or []:
                 if not isinstance(effect, dict):
                     continue
+                effect_piece_type = native_type
+                if entry.get("typeOverride"):
+                    raw_effect_type = str(entry["typeOverride"])
+                    effect_piece_type = TYPE_TO_NATIVE.get(raw_effect_type, raw_effect_type)
                 apply_editor_piece_effect(
-                    effect, color=color, piece_type=native_type, piece_id=piece_id,
+                    effect, color=color, piece_type=effect_piece_type, piece_id=piece_id,
                     square=square, attrs=attrs, statuses=statuses,
                 )
             override = None if native_type == base_type else native_type
