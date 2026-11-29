@@ -749,7 +749,9 @@ class GameSession:
                             "type": piece.get("type", "monster" if ch == "@" else {
                                 "p":"pawn","n":"knight","b":"bishop","r":"rook","q":"queen","k":"king"}[ch.lower()]),
                             "baseType": piece.get("baseType", "monster" if ch == "@" else ""),
-                            "moved": piece.get("moved", False), "attributes": piece.get("attributes", {})})
+                            "moved": piece.get("moved", False),
+                            "statuses": piece.get("statuses", []),
+                            "attributes": piece.get("attributes", {})})
             board.append(row)
 
         legal = list(self.state.legal_actions())

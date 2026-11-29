@@ -301,6 +301,67 @@ class NativeGuiAdapterTests(unittest.TestCase):
         self.assertIn("inertia", piece["statuses"])
         self.assertEqual(piece["attributes"]["severanceRemaining"], "1")
 
+
+    def _legal_action_strings(self, setup):
+        session = self.runtime.new_session(setup)
+        return {item["action"] for item in session.snapshot()["actionOptions"]}
+
+    def test_piece_effects_change_native_legal_movement(self):
+        # Frozen is a hard movement lock.
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "freeze", "remaining": 2}],
+        }
+        actions = self._legal_action_strings(setup)
+        self.assertFalse(any(action.startswith("a4") for action in actions))
+
+        # Severance permits only one-cell movement while its timer is positive.
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "severance", "remaining": 1}],
+        }
+        actions = self._legal_action_strings(setup)
+        self.assertIn("a4a5", actions)
+        self.assertNotIn("a4a6", actions)
+
+        # Inertia removes one-cell movement but retains longer rook rays.
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "inertia"}],
+        }
+        actions = self._legal_action_strings(setup)
+        self.assertNotIn("a4a5", actions)
+        self.assertIn("a4a6", actions)
+
+        # Basic Training grants the one-step forward pawn capture to a Rook.
+        setup = empty_setup()
+        setup["board"][4][0] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "basicTraining"}],
+        }
+        setup["board"][3][1] = {
+            "color": "black", "type": "pawn", "moved": True, "effects": [],
+        }
+        actions = self._legal_action_strings(setup)
+        self.assertIn("a4b5", actions)
+
+        # Frontline is identity-bound: an enemy orthogonal capture into the
+        # protected own-half Rook square is not a Native legal action.
+        setup = empty_setup()
+        setup["details"]["turn"] = "black"
+        setup["board"][4][3] = {
+            "color": "white", "type": "rook", "moved": False,
+            "effects": [{"id": "frontline"}],
+        }
+        setup["board"][0][3] = {
+            "color": "black", "type": "rook", "moved": False, "effects": [],
+        }
+        actions = self._legal_action_strings(setup)
+        self.assertNotIn("d8d4", actions)
+
     def test_native_action_descriptors_cover_special_move_and_card_target_shapes(self):
         promotion = gui.describe_native_action("e7e8q")
         self.assertEqual(promotion["kind"], "move")
