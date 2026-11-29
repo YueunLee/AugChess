@@ -67,6 +67,14 @@ jobs:
         # while the restored _acw directory contains the reusable CMake tree.
         run: ./windows/build_windows_portable.ps1
 
+      - name: Run V19 base movement and piece-effect regression tests
+        shell: pwsh
+        run: |
+          python ai/openspiel/native_cpp/test_native_v19_base.py
+          python ai/openspiel/native_cpp/test_native_large_effects.py
+          python ai/openspiel/native_cpp/test_native_passive_batch01.py
+          python ai/openspiel/native_cpp/test_native_active_transformations_completion.py
+
       - name: Check whether a reusable CMake workspace exists
         id: native-workspace
         if: always()
