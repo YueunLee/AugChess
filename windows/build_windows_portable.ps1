@@ -61,6 +61,9 @@ Write-Host "  CMake: $($CMake.Source)"
 Write-Host "  Python: $Python ($($PythonInfo.Trim()))"
 Write-Host "  Node.js: $NodeMajor"
 Write-Host "  Visual Studio 2022: $VisualStudioPath"
+Write-Host "[Preflight] Running fast local packaging checks..."
+Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--test", (Join-Path $RepoRoot "tests\windows-portable-packaging.test.js"))
+Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--check", (Join-Path $RepoRoot "windows\desktop-shell\main.cjs"))
 
 if ($Clean) {
     foreach ($PathToClean in @($WorkRoot, $LegacyWorkRoot)) {
@@ -209,9 +212,6 @@ $SitePackages = (& $Python -c "import sysconfig; print(sysconfig.get_paths()['pl
 Get-ChildItem -Path $SitePackages -Filter "pyspiel*.pyd" -ErrorAction SilentlyContinue | Remove-Item -Force
 Copy-Item -Force $BuiltPyspiel.FullName (Join-Path $SitePackages "pyspiel.pyd")
 
-Write-Host "[4b/7] Running local packaging contract tests..."
-Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--test", (Join-Path $RepoRoot "tests\windows-portable-packaging.test.js"))
-Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--check", (Join-Path $RepoRoot "windows\desktop-shell\main.cjs"))
 
 Write-Host "[5/7] Verifying the Native game registration and initial state..."
 $Smoke = @'
