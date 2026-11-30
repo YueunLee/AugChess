@@ -6180,6 +6180,31 @@ bool GeometricallyLegal(const Position& p, int actor, int from, int to,
   } else if (type == "log") {
     if(!promotion && std::max(adr,adc)==1) { valid=true; special_move="log-direction"; }
   } else if (type == "bishop") {
+  } else if (type == "dark-wizard") {
+    // V19 Dark Wizard: one king-step normally. When darkMagicCircle is
+    // present, movement becomes orthogonal-only and the destination must
+    // remain inside the stored 3x3 domain (or the current 3x3 domain when
+    // V19 stored the legacy non-coordinate marker).
+    const std::string id = PieceIdAt(p, from);
+    const auto meta_it = p.schema.pieces.find(id);
+    bool circle_active = false;
+    int center_row = fr, center_col = fc;
+    if (meta_it != p.schema.pieces.end() && meta_it->second.attributes.is_object()) {
+      const auto circle = meta_it->second.attributes.find("darkMagicCircle");
+      if (circle != meta_it->second.attributes.end() && !circle->is_null()) {
+        if (circle->is_boolean()) circle_active = circle->get<bool>();
+        else if (circle->is_string()) circle_active = !circle->get<std::string>().empty();
+        else if (circle->is_object()) {
+          circle_active = true;
+          center_row = circle->value("centerRow", fr);
+          center_col = circle->value("centerCol", fc);
+        } else if (circle->is_number()) circle_active = circle->get<double>() != 0.0;
+      }
+    }
+    if (!promotion && circle_active)
+      valid = adr + adc == 1 && std::abs(tr - center_row) <= 1 && std::abs(tc - center_col) <= 1;
+    else if (!promotion)
+      valid = std::max(adr, adc) == 1;
   } else if (type == "king") {
     if (std::max(adr,adc)<=1 && !promotion) valid=true;
     else if (HasColorCardEffect(p, actor, "king-knight") && OffsetMatches(dr,dc,knight) && !promotion) valid=true;
@@ -23631,6 +23656,22 @@ class NativeState final : public State {
                    ? it->value("by", std::string()) : std::string();
              }()
           << ":hiddenFrom=" << PieceAttributeString(pos_,sq,"hiddenFrom")
+          << ":darkMagicCircle=" << [&]() {
+               const auto it = meta.attributes.find("darkMagicCircle");
+               if (it == meta.attributes.end() || it->is_null()) return 0;
+               if (it->is_boolean()) return it->get<bool>() ? 1 : 0;
+               if (it->is_string()) return it->get<std::string>().empty() ? 0 : 1;
+               if (it->is_number()) return it->get<double>() != 0.0 ? 1 : 0;
+               return it->is_object() ? 1 : 0;
+             }()
+          << ":darkMagicCircleCenterRow=" << [&]() {
+               const auto it = meta.attributes.find("darkMagicCircle");
+               return it != meta.attributes.end() && it->is_object() ? it->value("centerRow", sq / 8) : sq / 8;
+             }()
+          << ":darkMagicCircleCenterCol=" << [&]() {
+               const auto it = meta.attributes.find("darkMagicCircle");
+               return it != meta.attributes.end() && it->is_object() ? it->value("centerCol", sq % 8) : sq % 8;
+             }()
           << ":protected=" << (PieceAttributeBool(pos_,sq,"protected")?1:0)
           << ":wizardProtectionRemaining=" << [&]() {
                const auto it = meta.attributes.find("wizardProtection");
