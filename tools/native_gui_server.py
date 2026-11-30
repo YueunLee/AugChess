@@ -706,6 +706,7 @@ class GameSession:
         installations = []
         globals_ = []
         color_effects = []
+        catalog_hash = CATALOG_HASH
         pending_chance = None
         for token in chunks[2:]:
             if re.match(r"^[a-h][1-8]:", token):
@@ -730,12 +731,31 @@ class GameSession:
                                       "status": status, "uses": uses.split("=",1)[-1] if "=" in uses else uses,
                                       "name": CATALOG_BY_ID.get(card_id, {}).get("name", card_id)})
             elif token.startswith("installation="):
-                parts = token[len("installation="):].split(":")
-                if len(parts) >= 4: installations.append({"id": parts[0], "type": parts[1], "square": parts[2], "owner": parts[3]})
+                payload = token[len("installation="):]
+                prefix, _, attrs_raw = payload.partition(":attrs=")
+                parts = prefix.split(":")
+                if len(parts) >= 4:
+                    extra = {}
+                    for item in parts[4:]:
+                        if "=" in item:
+                            key, value = item.split("=", 1)
+                            extra[key] = value
+                    try:
+                        installation_attributes = json.loads(attrs_raw) if attrs_raw else {}
+                    except (TypeError, ValueError):
+                        installation_attributes = {}
+                    installations.append({
+                        "id": parts[0], "type": parts[1], "square": parts[2], "owner": parts[3],
+                        "sourceCardInstanceId": extra.get("source", "") or None,
+                        "statuses": [value for value in extra.get("statuses", "").split(",") if value],
+                        "attributes": installation_attributes if isinstance(installation_attributes, dict) else {},
+                    })
             elif token.startswith("global="):
-                globals_.append(token[7:])
+                globals_.append(token[len("global="):])
             elif token.startswith("colorEffect="):
-                color_effects.append(token[12:])
+                color_effects.append(token[len("colorEffect="):])
+            elif token.startswith("catalogHash="):
+                catalog_hash = token.split("=", 1)[1]
             elif token.startswith("pendingChance="):
                 pending_chance = token[len("pendingChance="):]
 
@@ -783,7 +803,7 @@ class GameSession:
             if token.startswith("winner="): winner = int(token.split("=",1)[1])
             elif token.startswith("termination="): termination = token.split("=",1)[1]
         return {
-            "sessionId": self.session_id, "fen": fen, "board": board,
+            "sessionId": self.session_id, "fen": fen, "board": board, "catalogHash": catalog_hash,
             "currentPlayer": current, "viewer": viewer,
             "turn": "chance" if current == -1 else ("white" if current == 0 else "black"),
             "terminal": terminal, "winner": winner, "termination": termination,
