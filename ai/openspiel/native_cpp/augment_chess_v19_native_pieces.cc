@@ -23435,6 +23435,7 @@ class NativeState final : public State {
     std::ostringstream out;
     out << player << "|" << ToFenForViewer(pos_, player) << "|terminal=" << (pos_.terminal?1:0)
         << "|winner=" << pos_.winner << "|termination=" << pos_.termination
+        << "|catalogHash=" << pos_.schema.catalog_hash
         << "|collapseDepth=" << CollapseDepth(pos_);
     if (pos_.pending_chance) {
       out << "|pendingChance=" << pos_.pending_chance->kind
@@ -23683,9 +23684,17 @@ class NativeState final : public State {
         for (int cell : LargeFootprint(pos_,sq)) out << Square(cell) << ",";
       }
     }
-    for (int sq=0;sq<64;++sq) for (const auto& installation : pos_.schema.installations[sq])
+    for (int sq=0;sq<64;++sq) for (const auto& installation : pos_.schema.installations[sq]) {
       out << "|installation=" << installation.installation_id << ":" << installation.kind
-          << ":" << Square(sq) << ":" << installation.owner.value_or("neutral");
+          << ":" << Square(sq) << ":" << installation.owner.value_or("neutral")
+          << ":source=" << installation.source_card_instance_id.value_or("")
+          << ":statuses=";
+      for (std::size_t status_index = 0; status_index < installation.statuses.size(); ++status_index) {
+        if (status_index) out << ",";
+        out << installation.statuses[status_index];
+      }
+      out << ":attrs=" << installation.attributes.dump();
+    }
     for (const auto& effect : pos_.schema.global_effects) {
       out << "|global=" << effect.kind << ":source=" << effect.source_card_instance_id.value_or("")
           << ":attrs=" << effect.attributes.dump();
