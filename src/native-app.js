@@ -212,11 +212,17 @@ function normalizeNativePieceAttributes(raw = {}) {
       if (Number.isFinite(parsed)) attributes[key] = parsed;
     }
   }
-  for (const key of NATIVE_JSON_ATTRIBUTES) {
-    const value = attributes[key];
-    if (typeof value === 'string' && value.startsWith('[')) {
-      try { attributes[key] = JSON.parse(value); } catch { /* preserve source string */ }
+  for (const [key, value] of Object.entries(attributes)) {
+    if (typeof value !== 'string') continue;
+    const trimmed = value.trim();
+    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+        (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+      try { attributes[key] = JSON.parse(trimmed); } catch { /* Keep malformed source text visible. */ }
     }
+  }
+  const multiPositions = attributes.multiPositions;
+  if (typeof multiPositions === 'string') {
+    attributes.multiPositions = multiPositions.split(',').map(value => value.trim()).filter(Boolean);
   }
   if (!attributes.wanted && typeof attributes.wantedBy === 'string' && attributes.wantedBy) {
     attributes.wanted = {by: attributes.wantedBy};
@@ -375,6 +381,155 @@ function appendNativeExpansionSquareEffects(cell, visualContext, row, col) {
   }
 }
 
+function nativeCanonicalPieceType(piece) {
+  const raw = piece?.typeOverride ?? piece?.baseType ?? piece?.type;
+  return typeof raw === 'string' ? raw.replace(/-([a-z])/gu, (_, letter) => letter.toUpperCase()) : '';
+}
+
+function nativePieceHasVisualAbility(piece, ability) {
+  const attributes = {...piece, ...(piece?.attributes && typeof piece.attributes === 'object' ? piece.attributes : {})};
+  const rawAbilities = attributes.abilities;
+  const abilities = Array.isArray(rawAbilities) ? rawAbilities :
+    Object.entries(rawAbilities ?? {}).filter(([, enabled]) => enabled === true).map(([name]) => name);
+  return nativeCanonicalPieceType(piece) === ability || attributes.tricksterMoveType === ability ||
+    abilities.includes(ability) || attributes[ability] === true;
+}
+
+function nativePieceHiddenFromViewer(piece, viewerColor) {
+  const hiddenFrom = piece?.attributes?.hiddenFrom ?? piece?.hiddenFrom;
+  return Boolean(hiddenFrom && hiddenFrom === viewerColor);
+}
+
+function renderNativeAuraOverlays(snapshot, visualContext) {
+  const auraTypes = [
+    ['knightmaster', 'knightmaster-aura-area'], ['clockwork', 'clockwork-aura-area'],
+    ['paladin', 'paladin-aura-area'], ['idol', 'idol-aura-area'],
+    ['siren', 'siren-aura-area'], ['reaper', 'reaper-aura-area'],
+  ];
+  const pieces = visualContext.cardState.pieces;
+  const identities = visualContext.pieceIdentity.board;
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const id = identities[row]?.[col]?.instanceId;
+    if (!id || !snapshot.board?.[row]?.[col]) continue;
+    const piece = pieces[id];
+    if (!piece || nativePieceHiddenFromViewer(piece, visualContext.viewerColor)) continue;
+    for (const [ability, className] of auraTypes) {
+      if (!nativePieceHasVisualAbility(piece, ability)) continue;
+      if (ability === 'paladin' && (row + col) % 2 !== 0) continue;
+      const minRow = Math.max(0, row - 1), maxRow = Math.min(7, row + 1);
+      const minCol = Math.max(0, col - 1), maxCol = Math.min(7, col + 1);
+      const overlay = document.createElement('span');
+      overlay.className = className;
+      overlay.dataset.auraSourcePieceId = id;
+      overlay.dataset.auraType = ability;
+      overlay.style.left = `${minCol * 12.5}%`;
+      overlay.style.top = `${minRow * 12.5}%`;
+      overlay.style.width = `${(maxCol - minCol + 1) * 12.5}%`;
+      overlay.style.height = `${(maxRow - minRow + 1) * 12.5}%`;
+      overlay.setAttribute('aria-hidden', 'true');
+      boardNode.append(overlay);
+    }
+  }
+}
+
+function nativeBoardCell(value) {
+  if (typeof value === 'string') {
+    const match = /^([a-h])([1-8])$/u.exec(value);
+    return match ? {row: 8 - Number(match[2]), col: match[1].charCodeAt(0) - 97} : null;
+  }
+  const row = Number(value?.row), col = Number(value?.col);
+  return Number.isInteger(row) && Number.isInteger(col) && row >= 0 && row < 8 && col >= 0 && col < 8
+    ? {row, col} : null;
+}
+
+function renderNativeBlackHoleOverlay(snapshot, visualContext) {
+  const cells = new Map();
+  for (const effect of visualContext.cardState.effects.global) {
+    if (effect.kind !== 'black-hole' || !Array.isArray(effect.attributes?.cells)) continue;
+    for (const raw of effect.attributes.cells) { const cell = nativeBoardCell(raw); if (cell) cells.set(`${cell.row},${cell.col}`, cell); }
+  }
+  for (const installation of snapshot.installations ?? []) {
+    if (installation.type !== 'black-hole' || !installationIsActive(installation)) continue;
+    const cell = nativeBoardCell(installation.square); if (cell) cells.set(`${cell.row},${cell.col}`, cell);
+  }
+  if (!cells.size) return;
+  const values = [...cells.values()];
+  const minRow = Math.min(...values.map(cell => cell.row)), maxRow = Math.max(...values.map(cell => cell.row));
+  const minCol = Math.min(...values.map(cell => cell.col)), maxCol = Math.max(...values.map(cell => cell.col));
+  const overlay = document.createElement('span');
+  overlay.className = 'black-hole-overlay';
+  overlay.style.left = `${minCol * 12.5}%`; overlay.style.top = `${minRow * 12.5}%`;
+  overlay.style.width = `${(maxCol - minCol + 1) * 12.5}%`; overlay.style.height = `${(maxRow - minRow + 1) * 12.5}%`;
+  const image = getPieceImageUrl('neutral', 'blackHole');
+  if (image) overlay.style.backgroundImage = `url("${image.replaceAll('"', '%22')}")`;
+  overlay.setAttribute('aria-hidden', 'true'); boardNode.append(overlay);
+}
+
+function nativeSvgRect(parent, className, width, height, radius) {
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.classList.add(className);
+  rect.setAttribute('x', String(-width / 2)); rect.setAttribute('y', String(-height / 2));
+  rect.setAttribute('width', String(width)); rect.setAttribute('height', String(height)); rect.setAttribute('rx', String(radius));
+  parent.append(rect); return rect;
+}
+
+function renderNativeChainBonds(visualContext) {
+  const bonds = visualContext.cardState.effects.global.filter(effect => effect.kind === 'chain-bond').map(effect => ({
+    id: effect.effectId, aId: effect.attributes?.aId, bId: effect.attributes?.bId, by: effect.attributes?.by,
+  }));
+  const unique = new Map();
+  for (const bond of bonds) {
+    if (!bond.aId || !bond.bId || bond.aId === bond.bId) continue;
+    const key = [String(bond.aId), String(bond.bId)].sort().join('\u0000');
+    if (!unique.has(key)) unique.set(key, bond);
+  }
+  if (!unique.size) return;
+  const locations = new Map();
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const id = visualContext.pieceIdentity.board[row]?.[col]?.instanceId;
+    if (id && visualContext.position.board[row]?.[col]) locations.set(id, {row, col, piece: visualContext.cardState.pieces[id]});
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('chain-bond-layer'); svg.setAttribute('viewBox', '0 0 800 800'); svg.setAttribute('aria-hidden', 'true');
+  const profileFor = (a, b) => {
+    const dr = Math.abs(a.row - b.row), dc = Math.abs(a.col - b.col), major = Math.max(dr, dc), minor = Math.min(dr, dc);
+    return ({'1:0':['one',4], '1:1':['sqrt2',5], '2:0':['two',8], '2:1':['sqrt5',9], '2:2':['two-sqrt2',11]})[`${major}:${minor}`] ?? ['offset',9];
+  };
+  for (const bond of [...unique.values()].slice(0, 64)) {
+    const first = locations.get(bond.aId), second = locations.get(bond.bId);
+    if (!first || !second || nativePieceHiddenFromViewer(first.piece, visualContext.viewerColor) || nativePieceHiddenFromViewer(second.piece, visualContext.viewerColor)) continue;
+    const spanOf = piece => piece?.attributes?.omegaChesstron === true || piece?.omegaChesstron === true ? 3 :
+      (Array.isArray(piece?.attributes?.largeFootprint) && piece.attributes.largeFootprint.length > 1) ||
+      ['colossus','bigRook','bigBishop'].includes(nativeCanonicalPieceType(piece)) ? 2 : 1;
+    const startSpan = spanOf(first.piece), endSpan = spanOf(second.piece);
+    const start = {x:(first.col + .5) * 100 + (startSpan - 1) * 50, y:(first.row + .5) * 100 + (startSpan - 1) * 50};
+    const end = {x:(second.col + .5) * 100 + (endSpan - 1) * 50, y:(second.row + .5) * 100 + (endSpan - 1) * 50};
+    const dx = end.x - start.x, dy = end.y - start.y, distance = Math.hypot(dx, dy);
+    if (!distance) continue;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI, ux = dx / distance, uy = dy / distance, inset = Math.min(24, distance * .18);
+    const [lengthKind, linkCount] = profileFor(first, second);
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const owner = bond.by === 'black' ? 'black' : 'white';
+    group.classList.add('chain-bond', `chain-owner-${owner}`, `chain-length-${lengthKind}`);
+    group.dataset.chainOwner = owner; group.dataset.chainLength = lengthKind; group.dataset.chainBondId = String(bond.id ?? '');
+    const appendShackle = point => {
+      const shackle = document.createElementNS('http://www.w3.org/2000/svg', 'g'); shackle.classList.add('chain-bond-shackle');
+      shackle.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle})`);
+      nativeSvgRect(shackle, 'chain-bond-shackle-outline', 42, 27, 13.5); nativeSvgRect(shackle, 'chain-bond-shackle-metal', 42, 27, 13.5); group.append(shackle);
+    };
+    appendShackle(start);
+    for (let index = 0; index < linkCount; index++) {
+      const ratio = linkCount === 1 ? .5 : index / (linkCount - 1), along = inset + (distance - inset * 2) * ratio;
+      const link = document.createElementNS('http://www.w3.org/2000/svg', 'g'), crossed = index % 2 === 1;
+      link.classList.add('chain-bond-link', crossed ? 'crossed' : 'flat');
+      link.setAttribute('transform', `translate(${start.x + ux * along} ${start.y + uy * along}) rotate(${angle + (crossed ? 90 : 0)})`);
+      nativeSvgRect(link, 'chain-bond-link-outline', 30, 18, 9); nativeSvgRect(link, 'chain-bond-link-metal', 30, 18, 9); group.append(link);
+    }
+    appendShackle(end); svg.append(group);
+  }
+  if (svg.children.length) boardNode.append(svg);
+}
+
 function renderBoard() {
   const snapshot = state.snapshot;
   if (!snapshot) return;
@@ -407,6 +562,7 @@ function renderBoard() {
       cell.type = 'button';
       cell.className = `square native-square ${(row+col)%2 ? 'dark':'light'}`;
       cell.dataset.square = square;
+      cell.dataset.row = String(row); cell.dataset.col = String(col);
       cell.setAttribute('role','gridcell');
       cell.setAttribute('aria-label', `${square}${piece ? ` ${piece.color} ${piece.type}` : ' 빈 칸'}`);
       if (selected === square) cell.classList.add('selected');
@@ -464,6 +620,10 @@ function renderBoard() {
     appendNativePieceEffects(overlay,piece,visualContext);
     boardNode.append(overlay);
   }
+  boardNode.style.position = 'relative';
+  renderNativeAuraOverlays(snapshot, visualContext);
+  renderNativeBlackHoleOverlay(snapshot, visualContext);
+  renderNativeChainBonds(visualContext);
 }
 
 function renderSelectedPieceInfo() {
