@@ -25,15 +25,17 @@ test('Windows build compiles the Native game registration into the pyspiel modul
   assert.match(script, /npm.*dist:win/);
 });
 
-test('Windows portable packaging has a single-file target and a Windows CI workflow', () => {
-  const pkg = JSON.parse(read('windows/desktop-shell/package.json'));
-  assert.equal(pkg.build.win.target[0].target, 'portable');
-  assert.equal(pkg.build.win.target[0].arch[0], 'x64');
-  assert.ok(pkg.build.win.artifactName.startsWith('AugmentChess-Native-Portable.'));
-  const workflow = read('.github/workflows/build-windows-portable.yml');
-  assert.match(workflow, /runs-on: windows-2022/);
-  assert.match(workflow, /build_windows_portable\.ps1/);
-  assert.match(workflow, /AugmentChess-Native-Portable\.exe/);
+test('Windows portable packaging is built locally through PowerShell without a GitHub Actions workflow', () => {
+  const desktop = JSON.parse(read('windows/desktop-shell/package.json'));
+  const rootPackage = JSON.parse(read('package.json'));
+  const script = read('windows/build_windows_portable.ps1');
+  assert.equal(desktop.build.win.target[0].target, 'portable');
+  assert.equal(desktop.build.win.target[0].arch[0], 'x64');
+  assert.ok(desktop.build.win.artifactName.startsWith('AugmentChess-Native-Portable.'));
+  assert.match(rootPackage.scripts['build:windows:portable'], /powershell\.exe/);
+  assert.match(script, /Join-Path \\$HOME "\.acw"/);
+  assert.match(script, /pyspiel/);
+  assert.equal(fs.existsSync(path.join(root, '.github', 'workflows', 'build-windows-portable.yml')), false);
 });
 
 test('Windows loader checks registration inside pyspiel instead of loading a Linux shared object', () => {
