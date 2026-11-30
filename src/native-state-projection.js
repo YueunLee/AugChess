@@ -68,7 +68,7 @@ export function createNativeVisualContext(snapshot, projectPiece = piece => piec
     moveCount,
     position: {turn, fullmoveNumber, board: snapshot?.board},
     pieceIdentity: {board: identityBoard},
-    viewerColor: snapshot?.currentPlayer === 1 ? 'black' : 'white',
+    viewerColor: (snapshot?.viewer ?? snapshot?.currentPlayer) === 1 ? 'black' : 'white',
     cardState: {
       profile: {catalogHash: snapshot?.catalogHash ?? ''},
       pieces,
