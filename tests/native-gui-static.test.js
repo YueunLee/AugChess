@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createNativeVisualContext, parseNativeColorEffect, parseNativeGlobalEffect } from '../src/native-state-projection.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = relative => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -80,4 +81,34 @@ test('Native GUI uses V19-style board clicks for card target sequences and move 
   assert.match(server, /anchor_raw = attrs\.get\("largeAnchor"/);
   assert.match(css, /\.native-inventory-card\.selected/);
   assert.match(css, /\.native-selection-summary/);
+});
+
+test('Native visual projection preserves V19 global/color effects, source identities, catalog profile and turn counters', () => {
+  const global = parseNativeGlobalEffect('pending-bombardment:source=ci1_source:attrs={"target":"d4","nested":{"label":"a:b"}}');
+  assert.equal(global.kind, 'pending-bombardment');
+  assert.equal(global.sourceCardInstanceId, 'ci1_source');
+  assert.deepEqual(global.attributes, {target:'d4',nested:{label:'a:b'}});
+  const color = parseNativeColorEffect('white:radical-charge:{"remaining":2}');
+  assert.deepEqual(color, {color:'white',kind:'radical-charge',attributes:{remaining:2}});
+
+  const board = Array.from({length:8}, () => Array(8).fill(null));
+  board[7][4] = {id:'piece-white-e1',color:'white',type:'king',baseType:'king',moved:true,statuses:[],attributes:{}};
+  const snapshot = {
+    sessionId:'session-test', fen:'8/8/8/8/8/8/8/4K3 b - - 0 12', currentPlayer:1,
+    catalogHash:'catalog-hash-test', board, cards:[{color:'white',cardId:'bombardment',status:'AVAILABLE'}],
+    globalEffects:['pending-bombardment:source=ci1_source:attrs={"target":"d4"}'],
+    colorEffects:['white:radical-charge:{"remaining":2}','black:dice-lock:{"active":true}'],
+  };
+  const context = createNativeVisualContext(snapshot, piece => ({...piece,instanceId:piece.id,attributes:{...piece.attributes}}));
+  assert.equal(context.viewerColor, 'black');
+  assert.equal(context.position.turn, 'black');
+  assert.deepEqual(context.cardState.turnsTaken, {white:12,black:11});
+  assert.equal(context.moveCount, 23);
+  assert.equal(context.cardState.profile.catalogHash, 'catalog-hash-test');
+  assert.equal(context.cardState.effects.global[0].attributes.target, 'd4');
+  assert.equal(context.cardState.effects.global[0].sourceCardInstanceId, 'ci1_source');
+  assert.equal(context.cardState.effects.colors.white[0].attributes.remaining, 2);
+  assert.equal(context.cardState.effects.colors.black[0].attributes.active, true);
+  assert.equal(context.cardState.inventories.white[0].cardId, 'bombardment');
+  assert.equal(context.pieceIdentity.board[7][4].instanceId, 'piece-white-e1');
 });
