@@ -305,6 +305,26 @@ def test_assassin_royal_line_capture():
     assert "d4d8" not in blocked
     return {"assassin": "knight movement plus unobstructed enemy-king ray capture", "result": "PASS"}
 
+def test_dark_wizard_v19_movement_and_dark_magic_circle():
+    # V19 darkWizard defaults to king-step movement in all eight directions.
+    fen = "k7/8/8/8/3q4/8/8/7K b - - 0 1"
+    normal_spec = [{"square": "d4", "baseType": "dark-wizard", "attributes": {"moved": True}}]
+    normal = legal_uci_from(load_game(fen, normal_spec).new_initial_state(), "d4")
+    expected_king_steps = {"d4c5", "d4d5", "d4e5", "d4c4", "d4e4", "d4c3", "d4d3", "d4e3"}
+    assert expected_king_steps.issubset(normal), {"missing_dark_wizard_moves": sorted(expected_king_steps - normal), "moves": sorted(normal)}
+    assert not ({"d4d6", "d4f4", "d4b6"} & normal), sorted(normal)
+
+    # V19 darkMagicCircle changes the profile to one orthogonal step and
+    # restricts destinations to the 3x3 domain around its stored center.
+    circle_spec = [{"square": "d4", "baseType": "dark-wizard", "attributes": {
+        "moved": True, "darkMagicCircle": "e4",
+    }}]
+    circle = legal_uci_from(load_game(fen, circle_spec).new_initial_state(), "d4")
+    expected_circle_moves = {"d4d5", "d4c4", "d4e4", "d4d3"}
+    assert expected_circle_moves.issubset(circle), {"missing_circle_moves": sorted(expected_circle_moves - circle), "moves": sorted(circle)}
+    assert not ({"d4c5", "d4e5", "d4c3", "d4e3", "d4d6", "d4f4"} & circle), sorted(circle)
+    return {"dark_wizard": "king-step normally; orthogonal one-step inside dark-magic 3x3 when active", "result": "PASS"}
+
 def test_bat_and_beacon_movement_contracts():
     # V19 batMoves: orthogonal rays up to distance two, not a Queen or Rook.
     bat_fen = "k7/8/8/8/3q4/8/8/7K b - - 0 1"
@@ -341,6 +361,7 @@ def main():
     results.append(test_attribute_dependent_movement(all_fixtures))
     results.append(test_protestant_three_diagonal_jump())
     results.append(test_assassin_royal_line_capture())
+    results.append(test_dark_wizard_v19_movement_and_dark_magic_circle())
     results.append(test_bat_and_beacon_movement_contracts())
     # Base position and clone smoke.
     base = load_game().new_initial_state()
