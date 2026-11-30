@@ -10,6 +10,16 @@ An offline, local hot-seat implementation of the Augment Chess game. It has no o
 
 The first launch bootstraps `.venv-native` from the selected CPython 3.13 base interpreter using the included OpenSpiel 2.0.2 / `dm-tree` / `ml_collections` wheels, then builds the Native C++ plugin if needed. NumPy and a C++20 compiler are external prerequisites; NumPy is not included in the bundled wheelhouse. Set `PYTHON_BASE=/path/to/python3.13-with-numpy` when the base interpreter is not available as `python3.13`. No npm package install is required.
 
+## Windows portable desktop build
+
+The Windows portable executable is built **locally in PowerShell**; GitHub Actions packaging has been withdrawn. On a Windows 10/11 x64 build machine, install Visual Studio 2022 with the x64 C++ build tools, Git, CMake, CPython 3.13 x64, Node.js 22 and npm. From the repository root, run:
+
+```powershell
+.\windows\build_windows_portable.ps1 -Clean
+```
+
+The equivalent npm entry point is `npm run build:windows:portable`. The first build downloads pinned OpenSpiel/dependency sources and installs pinned packaging dependencies, so the build machine needs internet access. The output is `release\AugmentChess-Native-Portable.exe`; the end-user machine needs only Windows 10/11 x64. See [`windows/PORTABLE_WINDOWS.md`](windows/PORTABLE_WINDOWS.md) for the build contract.
+
 Run the Native GUI adapter checks with `npm run test:native-gui`; run the maintained Node suite with `npm test`. See [`NATIVE_GUI_GUIDE.md`](NATIVE_GUI_GUIDE.md) for the editor workflow, supported initial-state scope and limitations.
 
 ## Updating from augmentchess.org
