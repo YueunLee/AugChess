@@ -1,5 +1,5 @@
 import { createBoardEditor, createDefaultEditorSetup } from './native-board-editor.js';
-import { resolvePieceDisplayState, resolvePieceEffects } from './piece-effects.js';
+import { resolveExpansionSquareEffects, resolvePieceDisplayState, resolvePieceEffects } from './piece-effects.js';
 import { getCardImageUrl, getPieceImageUrl } from './asset-resolver.js';
 import { largeBodyClipPath } from './large-piece-geometry.js';
 import { findNativeLargePieceAt, nativeLargePieceDescriptor, parseNativeSquare } from './native-board-geometry.js';
@@ -172,11 +172,53 @@ function finishCardSelection(option = null) {
   applyAction(chosen.action);
 }
 
+function parseNativeEffectAttributes(raw) {
+  if (typeof raw !== 'string' || !raw) return {};
+  try {
+    const value = JSON.parse(raw);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+
+function parseNativeGlobalEffect(raw) {
+  const value = String(raw ?? '');
+  const marker = value.indexOf(':attrs=');
+  const prefix = marker < 0 ? value : value.slice(0, marker);
+  const sourceMarker = prefix.indexOf(':source=');
+  return {
+    kind: sourceMarker < 0 ? prefix : prefix.slice(0, sourceMarker),
+    sourceCardInstanceId: sourceMarker < 0 ? null : (prefix.slice(sourceMarker + 8) || null),
+    attributes: marker < 0 ? {} : parseNativeEffectAttributes(value.slice(marker + 7)),
+  };
+}
+
+function parseNativeColorEffect(raw) {
+  const value = String(raw ?? '');
+  const first = value.indexOf(':');
+  const second = first < 0 ? -1 : value.indexOf(':', first + 1);
+  if (first < 0 || second < 0) return null;
+  return {
+    color: value.slice(0, first),
+    kind: value.slice(first + 1, second),
+    attributes: parseNativeEffectAttributes(value.slice(second + 1)),
+  };
+}
+
 function nativePieceVisualContext(snapshot) {
   const fen = String(snapshot?.fen ?? '').split(/\s+/u);
   const fullmoveNumber = Math.max(1, Number(fen[5]) || 1);
   const turn = fen[1] === 'b' ? 'black' : 'white';
   const moveCount = (fullmoveNumber - 1) * 2 + (turn === 'black' ? 1 : 0);
+  const turnsTaken = {
+    white: fullmoveNumber - 1 + (turn === 'black' ? 1 : 0),
+    black: fullmoveNumber - 1,
+  };
+  const globalEffects = (snapshot.globalEffects ?? []).map(parseNativeGlobalEffect);
+  const colorEffects = {white: [], black: []};
+  for (const raw of snapshot.colorEffects ?? []) {
+    const effect = parseNativeColorEffect(raw);
+    if (effect && Object.hasOwn(colorEffects, effect.color)) colorEffects[effect.color].push(effect);
+  }
   const pieces = {};
   const identityBoard = Array.from({length:8}, () => Array(8).fill(null));
   for (let row = 0; row < 8; row++) {
@@ -197,12 +239,12 @@ function nativePieceVisualContext(snapshot) {
     cardState: {
       profile: {catalogHash: snapshot.catalogHash ?? ''},
       pieces,
-      turnsTaken: {white: Math.floor(moveCount / 2), black: Math.floor(moveCount / 2)},
+      turnsTaken,
       inventories: {
         white: (snapshot.cards ?? []).filter(card => card.color === 'white'),
         black: (snapshot.cards ?? []).filter(card => card.color === 'black'),
       },
-      effects: {global: [], colors: {white: [], black: []}},
+      effects: {global: globalEffects, colors: colorEffects},
     },
   };
 }
