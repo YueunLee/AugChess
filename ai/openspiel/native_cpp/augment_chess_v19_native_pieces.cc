@@ -6040,6 +6040,15 @@ bool GeometricallyLegal(const Position& p, int actor, int from, int to,
     } else {
       valid = OffsetMatches(dr,dc,knight) && !promotion;
     }
+  } else if (type == "bat") {
+    // V19 batMoves: orthogonal sliding rays capped at two squares.
+    // The Blood Moon override is a RULE mode; NORMAL Native GUI movement
+    // uses this default two-square orthogonal profile.
+    valid = RayMatches(p, from, to, orth, 2) && !promotion;
+  } else if (type == "beacon") {
+    // V19 beacon moves one square in any queen direction, and only to an
+    // empty destination (the source leap(..., {quiet:true}) contract).
+    valid = target == '.' && std::max(adr, adc) == 1 && !promotion;
   } else if (type == "bishop") {
     valid = RayMatches(p,from,to,diag) && !promotion;
   } else if (type == "missionary") {
