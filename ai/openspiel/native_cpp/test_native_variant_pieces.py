@@ -305,6 +305,32 @@ def test_assassin_royal_line_capture():
     assert "d4d8" not in blocked
     return {"assassin": "knight movement plus unobstructed enemy-king ray capture", "result": "PASS"}
 
+def test_bat_and_beacon_movement_contracts():
+    # V19 batMoves: orthogonal rays up to distance two, not a Queen or Rook.
+    bat_fen = "k7/8/8/8/3q4/8/8/7K b - - 0 1"
+    bat_spec = [{"square": "d4", "baseType": "queen", "typeOverride": "bat", "attributes": {"moved": True}}]
+    bat = legal_uci_from(load_game(bat_fen, bat_spec).new_initial_state(), "d4")
+    expected_bat = {"d4d5", "d4d6", "d4d3", "d4d2", "d4c4", "d4b4", "d4e4", "d4f4"}
+    assert expected_bat.issubset(bat), {"missing_bat_moves": sorted(expected_bat - bat), "moves": sorted(bat)}
+    assert not ({"d4c5", "d4e5", "d4d7", "d4a4"} & bat), sorted(bat)
+
+    # Friendly intermediate occupancy blocks the two-square ray.
+    blocked_bat_fen = "k7/8/8/3p4/3q4/8/8/7K b - - 0 1"
+    blocked_bat = legal_uci_from(load_game(blocked_bat_fen, bat_spec).new_initial_state(), "d4")
+    assert "d4d6" not in blocked_bat, sorted(blocked_bat)
+
+    # V19 beacon is a one-square queen-direction leap with quiet-only targets.
+    beacon_fen = "k7/8/8/8/3qp3/8/8/7K b - - 0 1"
+    beacon_spec = [{"square": "d4", "baseType": "queen", "typeOverride": "beacon", "attributes": {"moved": True}}]
+    beacon = legal_uci_from(load_game(beacon_fen, beacon_spec).new_initial_state(), "d4")
+    adjacent_empty = {"d4c5", "d4d5", "d4e5", "d4c4", "d4c3", "d4d3", "d4e3"}
+    assert adjacent_empty.issubset(beacon), {"missing_beacon_moves": sorted(adjacent_empty - beacon), "moves": sorted(beacon)}
+    assert "d4e4" not in beacon, "Beacon must not capture an occupied destination"
+    assert not ({"d4d6", "d4f4", "d4b6"} & beacon), sorted(beacon)
+    return {"bat": "two-square orthogonal rays with blocker checks", "beacon": "one-square queen-direction quiet-only movement", "result": "PASS"}
+
+
+
 def main():
     data = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
     all_fixtures = {x["cardId"]: x for x in data["fixtures"]}
@@ -315,6 +341,7 @@ def main():
     results.append(test_attribute_dependent_movement(all_fixtures))
     results.append(test_protestant_three_diagonal_jump())
     results.append(test_assassin_royal_line_capture())
+    results.append(test_bat_and_beacon_movement_contracts())
     # Base position and clone smoke.
     base = load_game().new_initial_state()
     clone = base.clone()
