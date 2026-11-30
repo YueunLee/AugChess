@@ -20,15 +20,8 @@ function Invoke-Checked {
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
-# Keep upstream OpenSpiel's deeply nested paths under a very short root.
-# On GitHub-hosted runners RUNNER_TEMP is typically D:\a\_temp; use its
-# parent (D:\a) rather than nesting another directory beneath _temp.
-# Locally, use a short directory directly under the current user's profile.
-$WorkRoot = if (-not [string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
-    Join-Path (Split-Path $env:RUNNER_TEMP -Parent) "_acw"
-} else {
-    Join-Path $HOME ".acw"
-}
+# Keep deeply nested OpenSpiel paths under a short local build root.
+$WorkRoot = Join-Path $HOME ".acw"
 $LegacyWorkRoot = Join-Path $RepoRoot ".build-windows-portable"
 $OpenSpielRoot = Join-Path $WorkRoot "os"
 $OpenSpielSource = Join-Path $OpenSpielRoot "open_spiel"
@@ -38,22 +31,46 @@ $BackendDist = Join-Path $RepoRoot "dist\backend"
 $NativeCpp = Join-Path $RepoRoot "ai\openspiel\native_cpp"
 $NativeSource = Join-Path $NativeCpp "augment_chess_v19_native_pieces.cc"
 
+# Validate all local build prerequisites before cleaning any previous output.
+Write-Host "[Preflight] Checking local Windows build tools..."
+if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw "This script must run on Windows x64." }
+if (-not [Environment]::Is64BitOperatingSystem) { throw "A 64-bit Windows operating system is required." }
+$Git = Get-Command git -ErrorAction SilentlyContinue
+if (-not $Git) { throw "Git for Windows is required. Install Git and reopen PowerShell." }
+$CMake = Get-Command cmake -ErrorAction SilentlyContinue
+if (-not $CMake) { throw "CMake is required. Install CMake and reopen PowerShell." }
+$NodeCommand = Get-Command node -ErrorAction SilentlyContinue
+if (-not $NodeCommand) { throw "Node.js 22 x64 is required. Install Node.js 22 and reopen PowerShell." }
+$NpmCommand = Get-Command npm -ErrorAction SilentlyContinue
+if (-not $NpmCommand) { throw "npm is required; install the Node.js 22 distribution that includes npm." }
+$NodeMajor = (& $NodeCommand.Source -p "process.versions.node.split('.')[0]").Trim()
+if ($LASTEXITCODE -ne 0 -or $NodeMajor -ne "22") { throw "Node.js 22 is required; found major version $NodeMajor." }
+$PythonCommand = Get-Command python -ErrorAction SilentlyContinue
+if (-not $PythonCommand) { throw "CPython 3.13 x64 is required. Install it and make python available on PATH." }
+$Python = $PythonCommand.Source
+$PythonInfo = & $Python -c "import platform,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}|{platform.architecture()[0]}')"
+if ($LASTEXITCODE -ne 0 -or $PythonInfo.Trim() -ne "3.13|64bit") { throw "CPython 3.13 x64 is required; found $($PythonInfo.Trim())." }
+$VsWhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+if (-not (Test-Path $VsWhere)) { throw "Visual Studio 2022 Build Tools with the C++ workload are required (vswhere.exe was not found)." }
+$VisualStudioPath = (& $VsWhere -latest -products * -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath).Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($VisualStudioPath)) { throw "Visual Studio 2022 with the x64 C++ build tools component is required." }
+$VsDevCmd = Join-Path $VisualStudioPath "Common7\Tools\VsDevCmd.bat"
+if (-not (Test-Path $VsDevCmd)) { throw "Visual Studio 2022 developer command script was not found: $VsDevCmd" }
+Write-Host "  Git: $($Git.Source)"
+Write-Host "  CMake: $($CMake.Source)"
+Write-Host "  Python: $Python ($($PythonInfo.Trim()))"
+Write-Host "  Node.js: $NodeMajor"
+Write-Host "  Visual Studio 2022: $VisualStudioPath"
+
 if ($Clean) {
     foreach ($PathToClean in @($WorkRoot, $LegacyWorkRoot)) {
-        if (Test-Path $PathToClean) {
-            Remove-Item -Recurse -Force $PathToClean
-        }
+        if (Test-Path $PathToClean) { Remove-Item -Recurse -Force $PathToClean }
     }
 }
 New-Item -ItemType Directory -Force -Path $WorkRoot | Out-Null
 
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Git is required on the build machine (GitHub Actions runner already includes it)." }
-if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) { throw "CMake is required on the build machine (GitHub Actions runner already includes it)." }
-
 Write-Host "[1/7] Preparing CPython and GUI dependencies..."
-$Python = (Get-Command python).Source
-$PyVersion = & $Python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
-if ($PyVersion -ne "3.13") { throw "CPython 3.13 is required; found $PyVersion" }
+$PyVersion = "3.13"
 Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pip-version-check", "--upgrade", "pip")
 Invoke-Checked -Command $Python -CmdArgs @("-m", "pip", "install", "--disable-pip-version-check", "-r", (Join-Path $PSScriptRoot "requirements-portable.txt"))
 
@@ -170,7 +187,7 @@ $env:OPEN_SPIEL_ENABLE_JAX = "OFF"
 $env:OPEN_SPIEL_ENABLE_PYTORCH = "OFF"
 $env:OPEN_SPIEL_ENABLE_PYTHON_MISC = "OFF"
 $CMakeArgs = @(
-    "-S", $OpenSpielSource, "-B", $CMakeBuild, "-A", "x64",
+    "-S", $OpenSpielSource, "-B", $CMakeBuild, "-G", "Visual Studio 17 2022", "-A", "x64",
     "-DPython3_EXECUTABLE=$Python",
     "-DOPEN_SPIEL_BUILD_WITH_PYTHON=ON",
     "-DOPEN_SPIEL_ENABLE_JAX=OFF",
@@ -192,6 +209,10 @@ $SitePackages = (& $Python -c "import sysconfig; print(sysconfig.get_paths()['pl
 Get-ChildItem -Path $SitePackages -Filter "pyspiel*.pyd" -ErrorAction SilentlyContinue | Remove-Item -Force
 Copy-Item -Force $BuiltPyspiel.FullName (Join-Path $SitePackages "pyspiel.pyd")
 
+Write-Host "[4b/7] Running local packaging contract tests..."
+Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--test", (Join-Path $RepoRoot "tests\windows-portable-packaging.test.js"))
+Invoke-Checked -Command $NodeCommand.Source -CmdArgs @("--check", (Join-Path $RepoRoot "windows\desktop-shell\main.cjs"))
+
 Write-Host "[5/7] Verifying the Native game registration and initial state..."
 $Smoke = @'
 import pyspiel
@@ -212,7 +233,9 @@ Invoke-Checked -Command $Python -CmdArgs @($SmokeFile)
 # Run integration and V19 movement-oracle tests against the exact Windows pyspiel.pyd
 # that will be bundled. This catches backend regressions before PyInstaller hides the runtime.
 Invoke-Checked -Command $Python -CmdArgs @((Join-Path $RepoRoot "tools\test_native_gui.py"))
+Invoke-Checked -Command $Python -CmdArgs @((Join-Path $NativeCpp "test_native_v19_base.py"))
 Invoke-Checked -Command $Python -CmdArgs @((Join-Path $NativeCpp "test_native_variant_pieces.py"))
+Invoke-Checked -Command $Python -CmdArgs @((Join-Path $NativeCpp "test_native_large_effects.py"))
 
 Write-Host "[6/7] Freezing the Python backend and GUI resources..."
 if (Test-Path $BackendDist) { Remove-Item -Recurse -Force $BackendDist }
