@@ -351,6 +351,102 @@ function appendNativePieceEffects(host, piece, context) {
   host.append(badges);
 }
 
+function installationIsActive(installation) {
+  const statuses = Array.isArray(installation?.statuses) ? installation.statuses : [];
+  return !statuses.some(status => ['inactive', 'removed', 'destroyed', 'expired'].includes(status)) &&
+    (statuses.length === 0 || statuses.includes('active'));
+}
+
+function appendNativeInstallations(cell, snapshot, square) {
+  const active = (snapshot.installations ?? []).filter(item => item?.square === square && installationIsActive(item));
+  const walls = active.filter(item => item.type === 'wall');
+  if (walls.length) {
+    cell.classList.add('has-barricade-installation');
+    cell.setAttribute('aria-label', [cell.getAttribute('aria-label') ?? '', `바리케이드 엄폐물 ${walls.length}개`].filter(Boolean).join(' · '));
+    walls.forEach((installation, index) => {
+      const direction = installation.attributes?.direction ?? 'horizontal';
+      const orientation = direction === 'vertical' ? 'vertical' : 'horizontal';
+      const node = document.createElement('span');
+      node.className = `native-installation-wall ${orientation}`;
+      node.dataset.installationKind = 'wall';
+      node.dataset.installationDirection = orientation;
+      node.dataset.installationIndex = String(index);
+      if (installation.id) node.dataset.installationId = String(installation.id);
+      if (installation.sourceCardInstanceId) node.dataset.sourceCardInstanceId = String(installation.sourceCardInstanceId);
+      node.setAttribute('role', 'img');
+      node.setAttribute('aria-label', '엄폐물');
+      node.title = `바리케이드 · ${orientation === 'horizontal' ? '가로' : '세로'} 엄폐물`;
+      cell.append(node);
+    });
+  }
+  for (const installation of active.filter(item => ['scarecrow', 'football', 'monster'].includes(item.type))) {
+    const owner = installation.owner === 'white' || installation.owner === 'black' ? installation.owner : 'neutral';
+    const type = installation.type;
+    const imageUrl = type === 'football' ? getPieceImageUrl('neutral', 'football') : getPieceImageUrl(owner, type);
+    const wrap = document.createElement('span');
+    wrap.className = `native-installation-piece ${type}${type === 'football' ? ' football' : ''}`;
+    wrap.dataset.installationKind = type;
+    if (installation.id) wrap.dataset.installationId = String(installation.id);
+    if (installation.sourceCardInstanceId) wrap.dataset.sourceCardInstanceId = String(installation.sourceCardInstanceId);
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', type === 'football' ? '축구공 장애물' : type === 'monster' ? '괴물 장애물' : '허수아비 장애물');
+    const image = document.createElement('img');
+    image.className = 'native-installation-token';
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    if (imageUrl) {
+      image.src = imageUrl;
+      image.onerror = () => { image.remove(); wrap.textContent = PIECE_SYMBOL[type] || type.slice(0, 1).toUpperCase(); };
+      wrap.append(image);
+    } else wrap.textContent = PIECE_SYMBOL[type] || type.slice(0, 1).toUpperCase();
+    cell.append(wrap);
+  }
+  for (const installation of active.filter(item => !['wall', 'scarecrow', 'football', 'monster'].includes(item.type))) {
+    const marker = document.createElement('span');
+    marker.className = `native-installation-mark native-installation-${String(installation.type).replace(/[^a-z0-9-]/giu, '-')}`;
+    marker.dataset.installationKind = installation.type;
+    if (installation.id) marker.dataset.installationId = String(installation.id);
+    marker.title = `${installation.type} 설치물`;
+    marker.setAttribute('aria-label', marker.title);
+    marker.textContent = installation.type === 'collapsed' ? '×' : installation.type.slice(0, 2).toUpperCase();
+    cell.append(marker);
+  }
+}
+
+function appendNativeExpansionSquareEffects(cell, visualContext, row, col) {
+  const marks = resolveExpansionSquareEffects(visualContext, row, col, {
+    viewerColor: visualContext.viewerColor, flipped: state.flipped,
+  });
+  for (const mark of marks) {
+    if (mark.kind === 'highway') {
+      cell.classList.add('highway', 'highway-connected');
+      const network = document.createElement('span');
+      network.className = 'highway-network';
+      network.setAttribute('aria-label', mark.label);
+      const center = document.createElement('i'); center.className = 'highway-center'; network.append(center);
+      for (const direction of mark.directions ?? []) {
+        const arm = document.createElement('i'); arm.className = `highway-arm ${direction}`; network.append(arm);
+      }
+      cell.append(network);
+      continue;
+    }
+    if (mark.kind === 'revolving-door') {
+      const marker = document.createElement('span');
+      marker.className = 'conveyor-marker revolving-door-marker';
+      marker.title = mark.label;
+      marker.style.setProperty('--rotation', `${mark.rotation}deg`);
+      cell.append(marker);
+      continue;
+    }
+    const overlay = document.createElement('span');
+    overlay.className = `expansion-square-effect expansion-${mark.kind}`;
+    overlay.textContent = mark.text ?? '';
+    overlay.title = mark.label ?? mark.kind;
+    overlay.setAttribute('aria-label', overlay.title);
+    cell.append(overlay);
+  }
+}
+
 function renderBoard() {
   const snapshot = state.snapshot;
   if (!snapshot) return;
@@ -395,6 +491,8 @@ function renderBoard() {
       if (visualRow === 7) {
         const file = document.createElement('span'); file.className = 'native-square-label native-file-label'; file.textContent = 'abcdefgh'[col]; cell.append(file);
       }
+      appendNativeInstallations(cell, snapshot, square);
+      appendNativeExpansionSquareEffects(cell, visualContext, row, col);
       if (piece) {
         const descriptor = nativeLargePieceDescriptor(piece, square);
         if (descriptor) largePieces.push(descriptor);
