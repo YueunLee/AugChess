@@ -1,8 +1,0 @@
-/mnt/data/task43_work/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc:2789:96: warning: add explicit braces to avoid dangling else [-Wdangling-else]
- 2789 |   if(auto* rev=Task27FindRule(p,"reversal"))if(rev->attributes.value("expiresAtPly",now)>now){}else p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(),p.schema.global_effects.end(),[](const auto&e){return e.kind=="task27-rule"&&e.attributes.value("cardId",std::string())=="reversal";}),p.schema.global_effects.end());
-      |                                                                                                ^
-/mnt/data/task43_work/ai/openspiel/native_cpp/augment_chess_v19_native_pieces.cc:2790:98: warning: add explicit braces to avoid dangling else [-Wdangling-else]
- 2790 |   if(auto* sol=Task27FindRule(p,"solidarity"))if(sol->attributes.value("expiresAtPly",now)>now){}else p.schema.global_effects.erase(std::remove_if(p.schema.global_effects.begin(),p.schema.global_effects.end(),[](const auto&e){return e.kind=="task27-rule"&&e.attributes.value("cardId",std::string())=="solidarity";}),p.schema.global_effects.end());
-      |                                                                                                  ^
-2 warnings generated.
-/mnt/data/task43_work/ai/openspiel/native_cpp/libaugment_chess_v19_native_large_effects_dev.so

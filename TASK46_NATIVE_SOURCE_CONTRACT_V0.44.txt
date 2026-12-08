@@ -1,8 +1,0 @@
-Task46 static source-contract tests — v0.44
-Command:
-  python -m pytest -q ai/openspiel/native_cpp/test_native_passive_acquisition_task46_source_contract.py
-
-Result:
-  8 passed
-
-These tests are static checks against the source and fixed V19 catalog. They do not execute Native game transitions and do not replace the blocked C++ build/runtime tests.

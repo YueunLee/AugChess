@@ -1,7 +1,0 @@
-AugmentChess Native OpenSpiel v0.61
-Base: v0.60 Native GUI
-Change: Windows x64 portable desktop packaging pipeline
-Runtime target: single-click AugmentChess-Native-Portable.exe
-Native semantics: OpenSpiel Game/State; Native C++ game source compiled into Windows pyspiel.pyd
-Linux runtime: preserved unchanged (separate .so plugin)
-Verification: Node 205/205; Windows binary build/launch pending a Windows x64 runner
