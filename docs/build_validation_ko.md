@@ -1,34 +1,37 @@
-# 빌드 및 검증 기록
+# G0–G4 빌드 및 회귀 검증 기록
 
 검증일: 2026-12-08
-기준 upstream: Fairy-Stockfish 4779441312a5ddfbee5e340ce46a6b95d23cd421
 
-## 컴파일
+## Upstream / patch 기준
 
-| Toolchain | 명령 설정 | 결과 |
-|---|---|---|
-| GCC 14.2.0 | make -j4 ARCH=x86-64 COMP=gcc build | PASS |
-| Clang 17 + LLD 17 | make -j4 ARCH=x86-64 COMP=clang EXTRALDFLAGS=-fuse-ld=lld build | PASS |
+- Fairy-Stockfish upstream commit: `4779441312a5ddfbee5e340ce46a6b95d23cd421`
+- Aggregate patch: `patches/augmentchess_v19_g0_g4.patch.gz`
+- Patch는 upstream Git tree의 수정 대상 16개 파일에 대해 base blob ID가 일치하는지 비교했습니다.
+- Clean checkout에 patch 적용 후 빌드 및 테스트를 수행했습니다.
+- 전체 소스 ZIP의 patched source에서도 GCC 빌드 후 동일 테스트를 별도 실행했습니다.
 
-이 환경의 Clang 기본 linker 경로에는 LLVMgold plugin이 없어 기본 LTO 링크가 실패했다. 설치된 LLD를 linker로 지정하면 Release LTO 빌드가 완료된다. tools/build_and_test.sh는 COMP=clang일 때 LLD를 지정한다.
+## 컴파일 환경
 
-## Augment Chess 회귀 테스트
+| 항목 | 값 |
+|---|---|
+| OS / Architecture | Linux x86_64 |
+| GCC | 14.2.0 |
+| Clang installed | 17.0.0 (이번 최종 검증에는 사용하지 않음) |
+| Optimization | `optimize=no` |
+| NNUE embedding | disabled; named-piece variant는 classical evaluation |
+| Link | GNU linker, pthread |
 
-GCC와 Clang 빌드 각각에 대해 Fairy-Stockfish variant parser, 20개 정적 이동 프로필의 목적지 집합, Grasshopper hurdle, Berolina의 첫 이동 2칸 대각선 및 포획 방향, Beacon/Missionary quiet-only 이동 검사가 통과했다.
+## 테스트 결과
 
-총 26개 integration checks: **26 PASS, 0 FAIL**.
+최신 패키지 실행 파일 및 clean patch 적용 checkout에서 **48 PASS 출력 항목, 0 FAIL**을 확인했습니다.
 
-## 엔진 smoke test
+검사 범위에는 75 identity × 2 colors, 150 named-FEN round trips, 75 기본 이동 프로필, G2 상태 의존 이동·기억·Aura, G3 특수 경로 및 attack detection, G4 Thief 이동 이력·강제 후속 이동·FEN persistence·search smoke test, perft/hash/undo가 포함됩니다.
 
-GCC Release 바이너리에서 upstream stockfish bench가 정상 종료했다.
+테스트 스크립트의 48개 PASS 출력은 현재 회귀 항목의 통과이지, 전체 V19 게임 규칙의 완전한 parity 증명은 아닙니다.
 
-- Nodes searched: 6,180,480
-- Elapsed time: 약 5.6 s (현재 빌드 환경 기준)
+## 제한
 
-이는 실행 및 기본 search smoke test이지, Augment Chess 플레이 강도 또는 V19 parity 검증이 아니다.
-
-## 변경 범위
-
-- Fairy-Stockfish C++ 소스 파일에는 변경을 가하지 않았다.
-- Augment Chess 전용 변경은 외부 variant 설정, 테스트, 문서, 빌드 스크립트다.
-- 빌드 오브젝트 파일은 배포 ZIP에 넣지 않는다. GCC Release 실행 파일은 engine/src/stockfish에 포함한다.
+- `optimize=no`는 기능 검증용이며 성능 benchmark가 아닙니다.
+- 신규 named identity용 NNUE 학습은 이루어지지 않았습니다.
+- Self-play, Elo, search strength, full-game V19 parity는 검증하지 않았습니다.
+- Chance, 비이동 action, 자동 이벤트, 중립 행위자, multi-cell/HP 및 전체 terminal semantics는 미구현입니다.

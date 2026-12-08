@@ -1,37 +1,94 @@
-# 구현 상태
+# 구현 현황 — G0 through G4
 
-기준 자료: Augment Chess V19 Task97 runtime package의 기물 명세와 Native 이동/전이 코드. 표준 체스 6종을 제외한 변형 기물은 75종입니다.
+기준 규칙: 사용자가 제공한 Augment Chess V19 Task97 runtime package의 `src/engine-v19-source.js` 및 Native C++ 구현. 75개 변형 기물의 세부 설명과 Fairy-Stockfish 매핑은 `full_piece_porting_plan_ko.md`를 기준으로 합니다.
 
-## 현재 범위
+## 완료 및 검증 범위
 
-- Fairy-Stockfish upstream commit 4779441312a5ddfbee5e340ce46a6b95d23cd421을 submodule로 고정했습니다.
-- 정적 이동 프로필 20개(기본 제공 6개 + custom Betza 14개)를 설정했습니다.
-- Offering/Knightmaster는 Fers, Reaper/VIP는 KA 기본 행마를 공유하므로 V19 이름 22개를 매핑합니다.
-- 파서 및 UCI/perft 기반 26개 integration checks가 통과합니다.
-- 이번 단계에서 upstream C++ 코드는 수정하지 않았습니다. 이 범위의 기본 이동 기하는 설정만으로 표현 가능했습니다.
+| 단계 | 범위 | 상태 |
+|---|---|---|
+| G0 | 75개 독립 기물 identity, PieceType 확장, PieceSet 확장, named FEN | 구현 및 테스트 완료 |
+| G1 | 75개 기물 기본 이동 프로필 | 구현 및 기본 이동 생성 테스트 완료 |
+| G2 | 일부 상태 의존 이동 및 기억 | 아래 명시한 항목 구현 |
+| G3 | 일부 특수 경로·공격 판정 | 아래 명시한 항목 구현 |
+| G4 | Thief 이력·강제 후속 이동 | 구현 및 search 테스트 완료 |
+| G5–G9 | 추가 행동, 일반 특수 포획, Chance/이벤트, multi-cell, 전체 terminal/search/eval | 미완료 |
 
-## 매핑과 빠진 능력
+### G0 — identity와 직렬화
 
-- Alfil, Chancellor, Archbishop, Fers, Wazir, Amazon: 기본 이동 기하.
-- Berolina Pawn: 전진 대각선 quiet step, 첫 이동 2칸 대각선, 전진 직선 capture. 추가 카드/특수 규칙은 미검증.
-- Reaper/VIP: KA 기본 기하만. 자동 처형·상태·개별 정체성 미구현.
-- Grasshopper: 기본 hurdle 이동.
-- Missionary: mF quiet 이동만. 제자리 진영 전환과 대상 자격/왕 처리 미구현.
-- Slime: H 기본 이동만. 이동 후 생성/잠금 미구현.
-- Standard Bearer: 기본 이동만. 오라 및 조건부 포획 미구현.
-- Beacon: mK quiet 이동만. 활성/지속 효과 미구현.
-- Paladin: mN quiet 이동만. 오라 효과 미구현.
-- Camel, Eagle, Bat: 기본 이동 기하.
-- Killer: B2 기하만. 자동 왕 추적/처형 미구현.
-- Herald: mR3 기본 이동만. 상태 해제 시 점유 통과 미구현.
-- Fanatic: fR2 기본 이동만. Retreat 상태 미구현.
+- `PIECE_TYPE_BITS` 6→7, `PIECE_TYPE_NB` 64→128, King sentinel을 새 범위에 맞게 변경.
+- `PieceSet`을 64-bit 단일 값에서 2×64-bit로 확장하고 관련 bitset 연산·Piece/Move 인코딩·board arrays를 갱신.
+- 75개 V19 기물을 `customPiece1`–`customPiece75`로 독립 등록.
+- `{BerolinaPawn}` / `{berolinaPawn}` 형식의 색상별 이름 FEN token을 parser, position, UCI 및 관련 출력 경로에 연결.
+- named-piece variant에서 기존 orthodox NNUE를 사용하지 않도록 classical evaluation으로 전환.
 
-75종 중 22개 이름만 위 20개 프로필에 연결되어 있습니다. 다른 53종은 이동 경로 꺾임/반사, 상태 의존 이동, 조건부 포획, 보드 객체, 비이동 행동, Chance, 다중 칸 footprint/HP 등의 별도 구현 검토가 필요합니다.
+### G1 — 75개 기본 이동 프로필
 
-## 구조적 제한과 다음 작업
+75개 identity 모두에 기본 Betza profile 또는 이동하지 않는 기본 profile을 지정하고, 빈 보드에서 실제 합법 수 생성 결과를 테스트했습니다. 이는 해당 기물의 V19 능력 전체 구현을 의미하지 않습니다.
 
-현재 variant는 표준 체스 기물 외 FEN 문자를 20개 모두 사용하므로, 이 한 variant에 독립적인 변형 기물 identity를 더 추가할 수 없습니다. 전체 75종을 단일 상태에서 구별하려면 Fairy-Stockfish의 FEN 문자 및 PieceType 용량, 저장/검색/평가 경로를 C++로 확장해야 합니다.
+특히 조건이 필요한 측면 이동·포획은 조건부 로직 구현 전까지 무조건 허용하지 않도록 기본 profile에서 제외했습니다. Big Rook/Big Bishop 등은 아직 단일 칸 기본 기하에 불과하며 footprint/HP는 없습니다.
 
-다음 단계는 단일 칸·단일 상태의 능력부터 V19 전이 명세에 맞춰 구현하는 것입니다. 우선 후보는 Missionary 전향, Beacon/Paladin 상태 효과, Herald 상태 의존 점프, Killer/Reaper 자동 후속 전이입니다. 모든 추가 구현은 실제 midgame 상태 parity fixture를 붙여 검증해야 합니다.
+### G2 — 구현한 상태 의존 규칙
 
-이 결과는 정적 이동 prototype이며, 전체 Augment Chess 규칙 엔진이나 V19 수준으로 조정된 AI가 아닙니다.
+- **Berserker:** 아군 piece identity 수에 따른 3단계 이동 profile 전환(5 이하 Q+N, 6–9 R+King-step, 10 이상 King-step).
+- **Clockwork:** 주변 인접 점유 조건을 만족할 때 이동 허용.
+- **Princess:** 아군 Queen 존재 여부에 따른 Fers/Queen 이동 profile 전환 및 Regency-Heir 예외 구분.
+- **Windmill:** Bishop/Rook 모드 전환, 이동 후 토글, FEN/hash/undo/color-flip 보존.
+- **Parrot / Medium:** 기물 instance ID 기반 마지막 이동/마지막 포획 movement memory 저장 및 FEN 복원.
+- **Standard Bearer:** 동일 rank 아군 Pawn Aura, capture-ready 및 보호 조건을 Pawn move generation과 attack/check 판정에 연결.
+- **Herald:** jump-unlock 상태에서 직선 경로의 중간 점유 칸 통과.
+- **Trickster:** piece instance별 동적 movement profile(Rook/Pawn 및 미설정 기본 Queen) 저장·이동·직렬화.
+- **Royal Knight:** 진영별 효과에 따른 King-step 추가 및 FEN/color flip 보존.
+
+여기서 G2는 전체 상태 효과 프레임워크가 완성되었다는 뜻이 아닙니다. 위에 열거한 기능만 실제로 연결했습니다.
+
+### G3 — 구현한 특수 경로
+
+- **Protestant:** 대각선 최대 3칸의 중간 점유 통과 경로.
+- **Prime Minister:** 빈 중간 칸을 거치는 두 단계 King-step 경로.
+- **Hook / Brutus:** 직교 경로의 한 번 꺾임.
+- **Cardinal:** 보드 경계에서의 방향 반사.
+- **Cannon:** 정확히 하나의 screen 뒤 이동/포획 경로.
+- **Pegasus:** 빈 칸 전체에 대한 quiet 이동과 Knight-pattern 포획을 분리.
+
+경로 후보 생성과 왕 안전/attack detection이 같은 경로 규칙을 사용하도록 연결하고 회귀 테스트했습니다.
+
+### G4 — Thief
+
+- 직교 1–3칸 이동.
+- 현재 default V19 quiet-jump 정책에서 중간 점유 칸을 넘어 빈 칸으로 이동 가능.
+- 포획은 목적지 이전 경로가 비어 있을 때만 허용.
+- 같은 턴에 연속 이동할 때 이전 방향의 즉시 역행과 방문 칸 재방문 금지.
+- 조용한 점프 후 동일 Thief에 합법 후속 수가 있으면 해당 Thief만 한 번 더 움직이고, 그동안 상대 턴으로 넘어가지 않음.
+- 두 번째 이동 후 continuation 소비 및 정상 turn change.
+- FEN에 piece ID, 방향, 방문 칸, continuation ID 저장·복원.
+- 완성된 turn boundary에서 Thief 기억 초기화.
+- alpha-beta search에서 강제 continuation은 quiet move를 생략하는 qsearch로 빠지지 않게 하고, same-player continuation에서는 minimax 값의 관점을 뒤집지 않음.
+
+Thief의 오래된 catalog별 arrest/legacy 정책 전체를 포팅했다는 뜻은 아닙니다. 이 variant는 V19 default/current quiet-jump 및 remake memory semantics를 기준으로 구성했습니다.
+
+## 검증 결과
+
+`tests/augmentchess/test_v19_catalogue.py`의 최신 실행에서 **48 PASS 출력 항목, 0 FAIL**을 확인했습니다. 이 집합에는 다음 검사가 포함됩니다.
+
+- variant parser / material value
+- 75 identity × 2 colors를 3개 chunk로 나눈 named-FEN parser validation
+- 색상별 named-FEN round trip 150개
+- 75개 기본 이동 목적지 집합
+- Berolina, Grasshopper, Cannon, Squire, Beacon, Missionary, Paladin 특수 이동 제약
+- depth-2 perft 및 incremental hash / make-undo
+- G2 상태 이동·memory·Aura·color flip
+- G3 경로 및 check detection
+- G4 Thief capture/quiet-jump/history/forced continuation/FEN/search
+- named-piece classical alpha-beta search smoke test
+
+검증은 GCC 14.2.0, Linux x86-64, `optimize=no`, NNUE embedding disabled build에서 수행했습니다. 이 결과는 기능 회귀 검증이지 최적화 성능, self-play 강도 또는 전체 V19 parity 검증이 아닙니다.
+
+## 남은 구현 순서
+
+1. G5 — Grappler pull/swap/reposition, Log, Merchant, Wizard 등 비이동 Action API 및 강제 추가 행동.
+2. G6 — 일반 특수 포획/후속 효과: Missionary conversion, Assassin/Jester 대상 제한, Bear/Hedgehog retaliation, Killer/Reaper 처형 및 승리 판정.
+3. G7 — 자동 이벤트·turn timer·capture ledger·Chance outcomes 및 reversible event journal.
+4. G8 — neutral actor, royal-role/crown semantics, board objects와 보호/targetability.
+5. G9 — multi-cell footprint/HP/core linking, Chance-aware search, evaluation/NNUE 및 전체 V19 terminal semantics.
+
+각 항목은 해당 기물의 중반 상태를 직접 주입한 V19-vs-Fairy 회귀 fixture와 make/undo/hash/FEN 테스트가 있어야 완료 처리합니다.

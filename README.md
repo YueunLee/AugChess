@@ -1,79 +1,59 @@
-# Augment Chess × Fairy-Stockfish
+# Augment Chess V19 × Fairy-Stockfish
 
-Fairy-Stockfish 기반 Augment Chess V19 변형 기물 이식 프로젝트입니다.
+Fairy-Stockfish를 확장해 Augment Chess V19의 **변형 기물 75종을 독립 identity로 등록**하고, 현재 확인 가능한 기본 이동 및 일부 상태 의존·특수 경로 규칙을 구현한 프로젝트입니다.
 
-현재 구현 범위는 **20개 정적 이동 프로필(22개 V19 기물 이름)** 입니다. 합법 수 생성은 Fairy-Stockfish variants.ini Betza 설정으로 표현하고 UCI/perft 테스트로 검증합니다. 이것은 전체 V19 게임 규칙 포트가 아닙니다.
+현재 엔진 구현 범위는 G0–G4입니다. 이는 전체 V19 게임 규칙 포트가 아닙니다. 미구현된 특수 행동, 카드, Chance, 자동 이벤트, 다중 칸 기물 및 완전한 V19 terminal semantics는 구현 상태 문서에 구분했습니다.
 
-## 소스와 빌드
+## 현재 구현 범위
 
-Fairy-Stockfish는 engine/ submodule로 고정합니다.
+- **G0 — 75종 identity / PieceType / FEN:** 7-bit PieceType, 128 타입 공간, 2×64-bit PieceSet, 이름 기반 FEN token
+- **G1 — 정적 이동 프로필:** 75개 기물의 기본 Betza 프로필 및 합법 수 생성
+- **G2 — 상태 의존 이동/기억 일부:** Berserker, Clockwork, Princess, Windmill, Parrot, Medium, Standard Bearer Aura, Herald unlock, Trickster 프로필, Royal Knight 효과
+- **G3 — 특수 경로 일부:** Protestant, Prime Minister, Hook/Brutus, Cardinal, Cannon, Pegasus
+- **G4 — Thief:** 이동 이력, 포획 경로 조건, 강제 same-piece continuation, same-player search
 
-~~~bash
+자세한 내용은 `docs/implementation_status_ko.md`, 엔진 변경은 `docs/g0_g4_engine_changes_ko.md`, 75종별 분석은 `docs/full_piece_porting_plan_ko.md`를 확인하십시오.
+
+## GitHub에서 설치
+
+```bash
 git clone https://github.com/YueunLee/AugChess.git
 cd AugChess
 git submodule update --init --recursive
-bash tools/build_and_test.sh
-~~~
+bash bootstrap.sh
+```
 
-기본 빌드는 GCC Release, ARCH=x86-64입니다. Clang과 LLD를 사용할 경우:
+`bootstrap.sh`는 `release/`에 저장된 버전 고정 payload를 복원하고, 고정된 Fairy-Stockfish submodule에 G0–G4 패치를 적용한 뒤 엔진을 빌드하고 회귀 테스트를 실행합니다. Linux 또는 WSL2 환경을 대상으로 합니다.
 
-~~~bash
-COMP=clang JOBS=8 bash tools/build_and_test.sh
-~~~
+## 전체 소스 ZIP
 
-빌드 뒤 엔진은 engine/src/stockfish에 있습니다. 테스트만 재실행하려면:
+전체 소스 ZIP에는 수정된 Fairy-Stockfish source snapshot과 Linux x86-64 실행 파일이 포함됩니다. 압축 해제 후 `bash tools/build_and_test.sh`로 다시 빌드하고 테스트할 수 있습니다.
 
-~~~bash
-python3 tests/augmentchess/test_static_geometry.py
-~~~
+## 빌드 설정 및 제한
 
-컴파일러별 빌드 및 테스트 기록은 docs/build_validation_ko.md에 있습니다.
+기본 빌드는 GCC, x86-64, `optimize=no`입니다. 이는 재현 및 기능 회귀 검증용이며 성능 benchmark용 Release 최적화 설정이 아닙니다. `OPTIMIZE=yes JOBS=4 bash tools/build_and_test.sh`로 최적화 빌드를 요청할 수 있습니다.
 
-## Variant
+- 새 named-piece identity에는 학습된 NNUE feature가 없으므로 classical evaluation을 사용합니다.
+- Chance node, non-move action, 자동 이벤트, 전체 특수 포획, neutral actor, multi-cell/HP, 전체 terminal semantics는 아직 구현되지 않았습니다.
+- 48개 PASS 항목은 현재 회귀 테스트 집합의 통과를 뜻하며, 전체 V19 parity나 플레이 강도 검증이 아닙니다.
 
-설정 파일: variants/augmentchess_variants.ini
+## FEN / UCI 예시
 
-UCI 실행 후:
+```text
+4k3/8/8/8/3{BerolinaPawn}4/8/8/4K3 w - - 0 1
+```
 
-~~~text
+```text
 uci
-setoption name VariantPath value /absolute/path/to/variants/augmentchess_variants.ini
-setoption name UCI_Variant value augmentchess-v19-static-geometry
+setoption name VariantPath value /absolute/path/to/variants/augmentchess_v19.ini
+setoption name UCI_Variant value augmentchess-v19
 isready
-position startpos
-go depth 12
-~~~
+position fen 4k3/8/8/8/3{BerolinaPawn}4/8/8/4K3 w - - 0 1
+go depth 8
+```
 
-백 기물 FEN 문자는 대문자, 흑 기물은 소문자입니다.
+표준 FEN 문자가 아닌 중괄호 named token은 이 fork의 확장 문법입니다. 임의의 Fairy-Stockfish GUI가 이 문법을 지원한다고 가정하면 안 됩니다.
 
-| FEN | V19 identity / basic geometry |
-|---|---|
-| A | Alfil |
-| C | Chancellor |
-| H | Archbishop |
-| F | Offering / Knightmaster (Fers) |
-| U | Wanderer (Wazir) |
-| Z | Amazon |
-| D | Berolina Pawn |
-| E | Reaper / VIP (KA profile) |
-| G | Grasshopper |
-| I | Missionary |
-| L | Slime |
-| M | Standard Bearer |
-| O | Beacon |
-| S | Paladin |
-| T | Camel |
-| V | Killer |
-| W | Herald |
-| Y | Fanatic |
-| X | Eagle |
-| J | Bat |
+## 라이선스
 
-## 제한
-
-- 구현된 것은 정적 이동 기하와 일부 정적 quiet/capture modality뿐입니다.
-- Offering의 지연 Chance 효과, Missionary의 진영 전환, Killer/Reaper 자동 처형, Beacon/Paladin 상태 효과, Slime 생성/잠금, Herald의 상태 의존 점프 등은 아직 구현되지 않았습니다.
-- 표준 체스 기물 외에 추가 FEN 문자를 20개 사용하므로, 한 variant에서 이보다 많은 추가 독립 piece identity를 동시에 표현할 수 없습니다.
-- 기물 평가값과 NNUE는 V19 강도에 맞춰 학습/조정하지 않았습니다.
-
-현재 구현 범위와 남은 작업은 docs/implementation_status_ko.md에 기록합니다. Fairy-Stockfish upstream commit과 GPL-3.0 라이선스는 UPSTREAM.md를 확인하십시오.
+Fairy-Stockfish upstream은 GPL-3.0입니다. `engine/Copying.txt`를 보존하고 수정 소스 재배포 시 GPL 의무를 준수하십시오.
