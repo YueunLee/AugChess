@@ -27,6 +27,8 @@ COMP=clang JOBS=8 bash tools/build_and_test.sh
 python3 tests/augmentchess/test_static_geometry.py
 ~~~
 
+컴파일러별 빌드 및 테스트 기록은 docs/build_validation_ko.md에 있습니다.
+
 ## Variant
 
 설정 파일: variants/augmentchess_variants.ini
