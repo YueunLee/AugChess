@@ -1,0 +1,7 @@
+engine/src/*.o
+engine/src/*.d
+engine/src/.depend
+engine/src/stockfish
+engine/src/stockfish.exe
+__pycache__/
+*.pyc
