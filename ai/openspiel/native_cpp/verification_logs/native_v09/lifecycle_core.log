@@ -1,3 +1,0 @@
-native_lifecycle_v1_test: PASS
-effects=1 pending_triggers=3 action_windows=0
-{'schema_import': 'PASS', 'clone': 'PASS', 'pending_effect_response_context': 'retained then fail-closed', 'orphan_timer_binding': 'rejected', 'result': 'PASS'}

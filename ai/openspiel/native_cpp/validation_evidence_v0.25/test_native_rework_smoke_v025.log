@@ -1,1 +1,0 @@
-{'game': 'augment_chess_v19_native_large_effects_dev', 'initial_legal_actions': 20, 'observation_tensor_size': 36309, 'information_state_tensor_size': 36309, 'clone': 'PASS', 'result': 'PASS'}
