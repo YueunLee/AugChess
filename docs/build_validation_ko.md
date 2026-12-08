@@ -1,24 +1,28 @@
-# G5a build and regression validation
+# G5b build and regression validation
 
-Date: 2026-12-08. Upstream: Fairy-Stockfish `4779441312a5ddfbee5e340ce46a6b95d23cd421`.
+검증일: 2026-12-08. Upstream: Fairy-Stockfish `4779441312a5ddfbee5e340ce46a6b95d23cd421`.
 
 ## Build configuration
 
 - Linux x86-64, GCC 14.2.0, GNU Make, `optimize=no`
 - NNUE embedding disabled; named-piece variant uses classical evaluation
-- G0–G4 patch followed by G5a incremental patch
-- G5a patch SHA-256: `07544442f98ad15b01a6de17c6aff202add3c8905eec0d484717ac8f79c739dc`
-- G0–G5a payload XZ SHA-256: `f65a33c2f925eea6aa93ca6eeac8d147fb752fc293a9afe00bfb3165d17af592`
-- G0–G5a payload Base64 SHA-256: `8c63f9b42a6839b1528a048947dfbd5030761f926b7cfd6d4eead0a6650da8d4`
+- G0–G4 patch → G5a Grappler patch → G5b Log patch
+- G5b patch SHA-256: `8e5143f21500ac33921143295e4462030d40e5dc6059a5352453794b53246c78`
+- G5b compressed patch SHA-256: `1dfdb58f9553602a1e07caa33fe1ee530934b9e746d1cd813a4358f9b57c939c`
+- G0–G5b payload XZ SHA-256: `fab16d651af4bb761ca138fba5020de56dd6cc7cd81c64ea01eb6a268649296f`
+- G0–G5b payload Base64 SHA-256: `ed2f88f03e862086222ac3c912d9f8e9c0cc177b527f6e8d2df38dc335f1c775`
 
-## Results
+## Regression results
 
 - `tests/augmentchess/test_v19_catalogue.py`: **48 PASS, 0 FAIL**
 - `tests/augmentchess/test_g5_grappler.py`: **10 PASS, 0 FAIL**
-- G5a-only debug build/test: **10 PASS**
-- `bash bootstrap.sh`: payload SHA checks, XZ validation, full-source detection, build entry point, both test suites: exit code 0
-- Full-source ZIP extracted to a clean directory; source compile and both test suites passed separately.
+- `tests/augmentchess/test_g5_log.py`: **10 PASS, 0 FAIL**
+- G5b Log-specific debug build/test: **10 PASS**
 
-The pre-existing G0–G4 full debug suite has a Standard Bearer `pseudo_legal` assertion, also reproduced on the original v0.3.0 G0–G4 checkpoint. The G5a-specific debug suite passes. The release G0–G4 suite passes.
+The three release test files were run separately against the same freshly built binary; each completed with the PASS totals above. In this container, a single long-lived build-runner invocation did not reliably return after chaining the three suites (the process orchestration reached the command time limit), while the individual test commands completed. Therefore the PASS totals are based on separate completed invocations; this session does not claim a clean aggregate bootstrap exit code.
 
-These results validate only the scoped behavior above. They do not establish full V19 parity, self-play strength, or optimized performance. Fresh network `git clone` was not part of this local validation.
+The G5b patch was applied to the distributed G5a source snapshot in a clean staging copy. All five changed engine files (`types.h`, `position.h`, `position.cpp`, `movegen.cpp`, `uci.cpp`) were byte-identical to the working G5b source after application.
+
+## Scope and limitations
+
+These tests validate scoped movement/action behavior only. They do not establish full V19 parity, self-play strength or optimized performance. Log king-capture terminal handling, high-ground/collapsed terrain, multi-cell/HP targets, capture-triggered follow-up events, and exact V19 identity-sorted ordering remain unimplemented. The GitHub bootstrap applies the existing G0–G4 payload followed by G5a and G5b incremental patches. A fresh network `git clone` from this session was not part of validation.
