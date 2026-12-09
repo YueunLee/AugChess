@@ -110,7 +110,7 @@ Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기�
 
     git pull --ff-only origin main
     bash scripts/verify_m1_runtime.sh
-    bash scripts/train_m1_nnue.sh smoke
+    M1_DATA_DIR=training_data/m1/smoke bash scripts/train_m1_nnue.sh smoke
 
 `verify_m1_runtime.sh`는 재컴파일하지 않고 pinned revision, PieceType enum ordering, M1 Variant 로딩 및 8개 train/validation position의 perft parity만 검사한다. 이미 생성된 train/validation .bin은 `pieceToCharTable` 수정의 영향을 받지 않으므로 다시 만들 필요가 없다.
 
@@ -132,7 +132,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
 먼저 작은 파일로 generator와 packed format을 확인한다.
 
-    TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
+    M1_DATA_DIR=training_data/m1/smoke TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
 Generator는 CPU에서 M1 Variant의 실제 게임을 진행하며 position을 저장한다. 첫 bootstrap에서는 `Use NNUE=false`로 Classical M1 search가 게임의 move-selection policy를 제공한다. 그러나 새 training script의 기본 `LAMBDA=0.0`에서는 저장된 `search_value`가 loss target으로 사용되지 않는다. 학습 target은 각 position에 게임 종료 후 역으로 부여된 `game_result`다. trainer는 이를 side-to-move 관점의 0=패, 0.5=무, 1=승으로 바꾸어 value NNUE를 학습한다. 이후 bootstrap NNUE가 준비되면 `SEARCH_USE_NNUE=true`와 해당 `EvalFile`로 실제 M1 NNUE가 수 선택에 영향을 주는 self-play 데이터를 생성한다. 이전 `lambda=1.0` baseline처럼 Classical depth-search score를 모방하는 절차와 구분해야 한다. 자세한 설정, 종료 판정, 반복 학습 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
 
@@ -157,8 +157,8 @@ train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에
 
 Smoke test가 모두 통과한 후 아래를 실행한다.
 
-    TRAIN_COUNT=100000000 VAL_COUNT=5000000 DEPTH=8 bash scripts/generate_m1_nnue_data.sh
-    EPOCHS=5 BATCH_SIZE=8192 bash scripts/train_m1_nnue.sh full
+    M1_DATA_DIR=training_data/m1/outcome_full TRAIN_COUNT=100000000 VAL_COUNT=5000000 DEPTH=8 bash scripts/generate_m1_nnue_data.sh
+    M1_DATA_DIR=training_data/m1/outcome_full EPOCHS=5 BATCH_SIZE=8192 LAMBDA=0.0 bash scripts/train_m1_nnue.sh full
 
 기본 full 설정은 train 1억 entries, validation 500만 entries, 2천만 positions/epoch, 5 epochs다. 현재 기본 loss는 `lambda=0.0`이므로 validation `val_loss`는 game-result의 scalar expected-score MSE다. 학습 스크립트는 TensorBoard validation loss가 가장 낮은 epoch checkpoint를 자동 선택해 serialize한다. 데이터 생성 시간은 CPU 수와 search depth에 좌우된다. GPU 메모리 부족 시 BATCH_SIZE를 낮춘다. 각 round는 `M1_DATA_DIR`을 별도로 지정하여 datasets/checkpoints/NNUE를 분리 보존할 수 있다.
 
@@ -170,7 +170,7 @@ Smoke test가 모두 통과한 후 아래를 실행한다.
 
 ## 초기 material values
 
-M1-specific pieceValueMg/Eg는 teacher search 시작값으로만 설정했다. Chancellor, Archbishop, Amazon 등 알려진 Fairy-Stockfish 기본값을 일부 재사용하고, Eagle/Camel/Grasshopper/Bat/Lobster 등은 초기 근사값을 둔다. 이 수치가 V19의 확정 전략 가치이거나 학습된 값이라는 뜻은 아니다. 학습 데이터 품질과 이후 self-play strength 결과에 따라 조정해야 한다.
+M1-specific pieceValueMg/Eg는 첫 bootstrap 단계에서 Classical M1 search가 **수를 선택할 때** 쓰는 시작값으로 설정했다. `LAMBDA=0.0` 결과 학습에서는 이 값이 loss target이 아니며, 결과 기반 모델의 직접적인 supervised target도 아니다. Chancellor, Archbishop, Amazon 등 알려진 Fairy-Stockfish 기본값을 일부 재사용하고, Eagle/Camel/Grasshopper/Bat/Lobster 등은 초기 근사값을 둔다. 이 수치가 V19의 확정 전략 가치이거나 학습된 값이라는 뜻은 아니다. 학습 데이터 품질과 이후 self-play strength 결과에 따라 조정해야 한다.
 
 ## 현재 이 실행 환경에서 검증하지 못한 항목
 
