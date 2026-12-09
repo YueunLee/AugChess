@@ -81,12 +81,21 @@ def canonical_layout(placement: str) -> str:
 
 def make_candidate_layout(rng: random.Random) -> str:
     """Return one color-symmetric 8x8 layout with all 18 types per side."""
-    pieces = list(NON_PAWN_TYPES)
+    pieces = [piece for piece in NON_PAWN_TYPES if piece != "k"]
     rng.shuffle(pieces)
 
-    back_rank = pieces[:8]
-    pawn_rank_nonpawns = pieces[8:13]
-    third_rank_pieces = pieces[13:16]
+    # King always remains on the back rank. Its file is randomized; the
+    # remaining seven back-rank pieces are independently permuted.
+    back_rank: list[str | None] = [None] * 8
+    king_file = rng.randrange(8)
+    back_rank[king_file] = "k"
+    other_back_files = [file for file in range(8) if file != king_file]
+    rng.shuffle(other_back_files)
+    for file, piece in zip(other_back_files, pieces[:7]):
+        back_rank[file] = piece
+
+    pawn_rank_nonpawns = pieces[7:12]
+    third_rank_pieces = pieces[12:15]
 
     pawn_rank: list[str | None] = [None] * 8
     pawn_files = rng.sample(range(8), 2)
@@ -147,6 +156,12 @@ def validate_layout_piece_contract(placement: str) -> None:
                 if rank_index != expected_rank:
                     raise ValueError(
                         f"{piece} must stay on its home pawn rank, found on FEN rank {8-rank_index}"
+                    )
+            elif lower == "k":
+                expected_rank = 7 if piece.isupper() else 0
+                if rank_index != expected_rank:
+                    raise ValueError(
+                        f"{piece} King must stay on its back rank, found on FEN rank {8-rank_index}"
                     )
 
     for side, values in counts.items():
