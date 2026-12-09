@@ -218,7 +218,13 @@ def parse_engine_validation(
     for start in range(0, len(fen_results), 4):
         group = fen_results[start:start + 4]
         reasons = [reason for valid, reason in group if not valid]
-        layout_results.append((not reasons, "; ".join(reasons) if reasons else "ok"))
+        if reasons:
+            layout_results.append((False, "; ".join(reasons)))
+        else:
+            # Retain all four root-move signatures so generator/runtime checks
+            # compare the actual legal start moves, not only move counts.
+            details = " | ".join(reason for _valid, reason in group)
+            layout_results.append((True, details))
     return layout_results
 
 def run_engine_validation(
