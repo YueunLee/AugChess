@@ -8,15 +8,15 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 STAMP=${M1_PIPELINE_STAMP:-}
-if [[ -z "$STAMP" ]]; then STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$"; fi
+if [[ -z "$STAMP" ]]; then STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID"; fi
 [[ "$STAMP" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid M1_PIPELINE_STAMP: $STAMP" >&2; exit 2; }
 
 TRAIN_BOOK=${TRAIN_BOOK:-data/m1_train.epd}
 VALIDATION_BOOK=${VALIDATION_BOOK:-$TRAIN_BOOK}
 OOD_TEST_BOOK=${OOD_TEST_BOOK:-data/m1_validation.epd}
-BOOTSTRAP_DATA_DIR=${BOOTSTRAP_DATA_DIR:-training_data/m1/retrain_$STAMP\_bootstrap}
-OUTCOME_DATA_DIR=${OUTCOME_DATA_DIR:-training_data/m1/retrain_$STAMP\_outcome}
-OOD_DATA_DIR=${OOD_DATA_DIR:-training_data/m1/retrain_$STAMP\_ood}
+BOOTSTRAP_DATA_DIR=${BOOTSTRAP_DATA_DIR:-training_data/m1/retrain_$STAMP-bootstrap}
+OUTCOME_DATA_DIR=${OUTCOME_DATA_DIR:-training_data/m1/retrain_$STAMP-outcome}
+OOD_DATA_DIR=${OOD_DATA_DIR:-training_data/m1/retrain_$STAMP-ood}
 LAYOUT_BOOK_MANIFEST=${LAYOUT_BOOK_MANIFEST:-}
 
 BOOTSTRAP_TRAIN_COUNT=${BOOTSTRAP_TRAIN_COUNT:-1000000}
