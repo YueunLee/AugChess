@@ -71,7 +71,7 @@ Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다
 
 두 book 파일은 data/m1_train.epd와 data/m1_validation.epd에 있다. tests/nnue/test_m1_variant.py는 두 position에서 각 색별로 18개 type이 각각 정확히 한 번씩 존재하는지 검사한다. 서로 다른 book을 사용해 초기 position leakage를 줄인다. 각 self-play game은 모든 M1 type이 등장한 position에서 시작하지만, 진행 중 포획으로 특정 type이 사라질 수는 있다.
 
-## Linux / Docker / WSL2에서 실행
+## Linux / Docker 환경에서 실행
 
 SSH로 접속한 원격 Docker 컨테이너에서 실행하는 경우에는 **컨테이너 내부의 저장소 루트**에서 아래 명령을 실행한다. 호스트 PC나 WSL2의 경로를 혼용하지 않는다.
 
@@ -134,7 +134,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
     TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
-Generator는 CPU에서 fixed-depth search를 수행한다. 초기 모델이 없으므로 데이터 생성 명령에서 `Use NNUE=false`로 두어 Classical evaluator를 사용하는 search를 teacher로 사용한다. 중요한 점은 각 training record의 target이 Classical evaluator의 단순 정적 평가값이 아니라, 해당 position에서 fixed depth로 실행한 Search::search의 search_value라는 것이다. 현재 DEPTH=6이므로 각 position의 label은 Classical engine의 depth-6 search score다. M1의 초기 pieceValueMg/Eg는 이 teacher search가 사용하는 초기 material/PSQT 평가 설정이며, NNUE는 그 search target을 정적 평가 함수로 근사하는 bootstrap model이다. 이후 성능이 확인된 M1 NNUE를 teacher로 이용하는 self-distillation/iterative data generation은 별도의 후속 단계다.
+Generator는 CPU에서 M1 Variant의 실제 게임을 진행하며 position을 저장한다. 첫 bootstrap에서는 `Use NNUE=false`로 Classical M1 search가 게임의 move-selection policy를 제공한다. 그러나 새 training script의 기본 `LAMBDA=0.0`에서는 저장된 `search_value`가 loss target으로 사용되지 않는다. 학습 target은 각 position에 게임 종료 후 역으로 부여된 `game_result`다. trainer는 이를 side-to-move 관점의 0=패, 0.5=무, 1=승으로 바꾸어 value NNUE를 학습한다. 이후 bootstrap NNUE가 준비되면 `SEARCH_USE_NNUE=true`와 해당 `EvalFile`로 실제 M1 NNUE가 수 선택에 영향을 주는 self-play 데이터를 생성한다. 이전 `lambda=1.0` baseline처럼 Classical depth-search score를 모방하는 절차와 구분해야 한다. 자세한 설정, 종료 판정, 반복 학습 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
 
 train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에서 각각 64개 batch를 읽도록 patched trainer C++ DataLoader preflight를 수행한다. 여기서 packed-SFEN의 18종 type index가 실제 trainer decoder를 거쳐 tensor로 변환되고, batch shape와 유한값 및 side-to-move encoding을 확인한다. 고정한 upstream revision에서는 `validate_training_data` 명령 자체가 제거되어 있으므로 사용하지 않는다.
 
@@ -160,7 +160,7 @@ Smoke test가 모두 통과한 후 아래를 실행한다.
     TRAIN_COUNT=100000000 VAL_COUNT=5000000 DEPTH=8 bash scripts/generate_m1_nnue_data.sh
     EPOCHS=5 BATCH_SIZE=8192 bash scripts/train_m1_nnue.sh full
 
-기본 full 설정은 train 1억 entries, validation 500만 entries, 2천만 positions/epoch, 5 epochs다. 데이터 생성 시간은 CPU 수와 search depth에 좌우된다. GPU 메모리 부족 시 BATCH_SIZE를 낮춘다. 생성 데이터와 checkpoint, NNUE 파일은 training_data/m1 아래에 저장되며 Git에는 추가하지 않는다.
+기본 full 설정은 train 1억 entries, validation 500만 entries, 2천만 positions/epoch, 5 epochs다. 현재 기본 loss는 `lambda=0.0`이므로 validation `val_loss`는 game-result의 scalar expected-score MSE다. 학습 스크립트는 TensorBoard validation loss가 가장 낮은 epoch checkpoint를 자동 선택해 serialize한다. 데이터 생성 시간은 CPU 수와 search depth에 좌우된다. GPU 메모리 부족 시 BATCH_SIZE를 낮춘다. 각 round는 `M1_DATA_DIR`을 별도로 지정하여 datasets/checkpoints/NNUE를 분리 보존할 수 있다.
 
 ## 왜 DATA_SIZE=512인가?
 
