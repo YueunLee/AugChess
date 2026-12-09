@@ -22,6 +22,8 @@ KEEP_DRAWS="${KEEP_DRAWS:-1}"
 ADJUDICATE_DRAWS_BY_SCORE="${ADJUDICATE_DRAWS_BY_SCORE:-0}"
 ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL="${ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL:-0}"
 FILTER_CAPTURES="${FILTER_CAPTURES:-0}"
+TRAIN_BOOK="${TRAIN_BOOK:-data/m1_train.epd}"
+VALIDATION_BOOK="${VALIDATION_BOOK:-$TRAIN_BOOK}"
 case "$SEARCH_USE_NNUE" in
   true|false) ;;
   *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;;
@@ -38,8 +40,8 @@ fi
   echo "Generator missing. Run bash scripts/setup_m1_nnue.sh first." >&2
   exit 1
 }
-[[ -f "$ROOT/data/m1_train.epd" && -f "$ROOT/data/m1_validation.epd" ]] || {
-  echo "M1 opening book files are missing." >&2
+[[ -f "$ROOT/$TRAIN_BOOK" && -f "$ROOT/$VALIDATION_BOOK" ]] || {
+  echo "M1 opening book is missing: train=$TRAIN_BOOK validation=$VALIDATION_BOOK" >&2
   exit 1
 }
 mkdir -p "$DATA_DIR"
@@ -72,9 +74,9 @@ generate_one() {
 }
 
 generate_one train "$TRAIN_COUNT" "${DATASET_SEED_TAG}-train" \
-  data/m1_train.epd "$M1_DATA_DIR/train"
+  "$TRAIN_BOOK" "$M1_DATA_DIR/train"
 generate_one validation "$VAL_COUNT" "${DATASET_SEED_TAG}-validation" \
-  data/m1_validation.epd "$M1_DATA_DIR/validation"
+  "$VALIDATION_BOOK" "$M1_DATA_DIR/validation"
 
 TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
@@ -107,8 +109,8 @@ train_count_requested=$TRAIN_COUNT
 validation_count_requested=$VAL_COUNT
 depth=$DEPTH
 threads=$THREADS
-train_book=data/m1_train.epd
-validation_book=data/m1_validation.epd
+train_book=$TRAIN_BOOK
+validation_book=$VALIDATION_BOOK
 dataset_seed_tag=$DATASET_SEED_TAG
 search_policy_use_nnue=$SEARCH_USE_NNUE
 search_eval_file=$SEARCH_EVAL_FILE
