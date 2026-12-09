@@ -64,7 +64,7 @@ setoption name UCI_Variant value augmentchess-m1
 setoption name Threads value 1
 setoption name Use NNUE value false
 isready
-quit'
+'
 
 NNUE_LOAD='load variants/augmentchess_m1_nnue.ini
 setoption name UCI_Variant value augmentchess-m1
@@ -72,7 +72,7 @@ setoption name Threads value 1
 setoption name EvalFile value NETWORK_PATH
 setoption name Use NNUE value true
 isready
-quit'
+'
 
 NNUE_SEARCH='load variants/augmentchess_m1_nnue.ini
 setoption name UCI_Variant value augmentchess-m1
@@ -82,7 +82,7 @@ setoption name Use NNUE value true
 isready
 position fen rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1
 go depth 1
-quit'
+'
 
 NNUE_LOAD="${NNUE_LOAD//NETWORK_PATH/$NETWORK_REL}"
 NNUE_SEARCH="${NNUE_SEARCH//NETWORK_PATH/$NETWORK_REL}"
