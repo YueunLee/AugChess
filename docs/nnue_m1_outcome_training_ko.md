@@ -209,7 +209,7 @@ Git에는 코드·문서·작은 EPD만 저장하고 packed datasets와 checkpoi
 
 
 
-### 7.1 Structural check of the serialized network
+## 7. NNUE 파일 구조 검증
 
 A clean exit from a UCI test that only sends `isready` does **not** prove that the network was loaded. In the pinned engine, `NNUE::verify()` is called when evaluation/search begins, and that is where a failed load is reported. The diagnostic's `nnue_load_only` case is therefore only an initialization probe; its exit status alone is not a pass.
 
@@ -223,7 +223,7 @@ build/variant-nnue-pytorch/env/bin/python \
 
 The inspector checks the NNUE format version, top-level architecture hash, feature-transformer hash, all eight FC stack hashes, and exact serialized length. It derives the feature dimensions from the generated trainer schema. A structural pass does not replace a C++ evaluation test, but it localizes a loader failure before changing the engine or rebuilding it.
 
-## 7. Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
+## 8. Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
 
 `arena.c:.*get_free_list.*attached_threads == 0`는 glibc allocator 내부의 arena/thread bookkeeping assertion입니다. 이 오류가 발생하면 NNUE 파일을 손상 또는 비호환으로 판정하면 안 됩니다. 엔진 프로세스가 abort했는지와 엔진이 네트워크를 명시적으로 거부했는지를 분리해야 합니다.
 
