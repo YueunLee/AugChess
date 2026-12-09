@@ -50,6 +50,13 @@ echo "[nnue-preflight] sha256=$(sha256sum "$ROOT/$NETWORK_REL" | awk '{print $1}
     exit 70
   fi
 
+  # Runtime crashes take precedence even if the log also contains a
+  # network-related message: an abort is not a trustworthy load diagnosis.
+  if grep -Eqi 'arena\\.c:.*Assertion|Assertion .*failed|Segmentation fault|malloc\\(\\):|double free|corrupted (size|double-linked list)' "$LOG_FILE"; then
+    echo "[nnue-preflight] Engine hit an allocator/runtime assertion; this is not an NNUE-repair signal." >&2
+    exit 70
+  fi
+
   # Only a cleanly reported NNUE compatibility/load rejection justifies
   # rebuilding the network. A crash or allocator assertion does not.
   if grep -Eqi 'network evaluation parameters compatible|network file .*not loaded successfully|network .*could not be loaded' "$LOG_FILE"; then
