@@ -183,7 +183,7 @@ bash scripts/train_m1_nnue.sh full
 
 현재 pinned trainer의 stream은 train/validation 각각 단일 filename을 받는다. 서로 다른 round의 .bin을 임의로 \`cat\`하지 않는다. 장기 replay가 필요하면 여러 파일을 명시적으로 읽는 DataLoader 지원이나 검증된 merge 도구를 별도로 구현한다.
 
-## 4. 결과 검증 기준
+## 5. 결과 검증 기준
 
 Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준이 아니다. Result metric은 `q ∈ [0,1]`이 scalar expected score `y ∈ {0, 0.5, 1}`를 예측하는 squared error이며, 3-class W/D/L probability를 출력하는 표준 3-class Brier score와는 다르다.
 
@@ -196,7 +196,7 @@ Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준
 
 result MSE가 낮다는 것은 현재 rollout distribution에서 value prediction이 개선되었다는 뜻이지 Elo 상승을 증명하지 않는다. 모델 승격은 독립 대국 결과를 기준으로 결정한다.
 
-## 5. 파일 및 provenance
+## 6. 파일 및 provenance
 
 각 round는 서로 다른 \`M1_DATA_DIR\`을 사용한다. 예: \`training_data/m1/outcome_r1\`, \`outcome_r2\`.
 
