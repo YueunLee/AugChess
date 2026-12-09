@@ -55,6 +55,8 @@ esac
 
 echo "========== GENERATE M1 NNUE SELF-PLAY DATA =========="
 M1_DATA_DIR="$SMOKE_DATA" \
+TRAIN_BOOK="${TRAIN_BOOK:-data/m1_train.epd}" \
+VALIDATION_BOOK="${VALIDATION_BOOK:-data/m1_validation.epd}" \
 DATASET_SEED_TAG="$SEED_TAG" \
 TRAIN_COUNT="${TRAIN_COUNT:-20000}" \
 VAL_COUNT="${VAL_COUNT:-5000}" \
@@ -69,6 +71,17 @@ bash scripts/generate_m1_nnue_data.sh
   exit 1
 }
 
+echo "========== FROZEN INITIAL NETWORK ON THE SAME DATA =========="
+"$PYTHON" scripts/evaluate_m1_nnue_targets.py \
+  --model serialized \
+  --network "$NETWORK_REL" \
+  --train-bin "$SMOKE_DATA/train.bin" \
+  --validation-bin "$SMOKE_DATA/validation.bin" \
+  --train-limit "${TRAIN_COUNT:-20000}" \
+  --validation-limit "${VAL_COUNT:-5000}" \
+  --batch-size "${BATCH_SIZE:-256}" \
+  | tee "$SMOKE_DATA/initial_network_eval.log"
+
 echo "========== OUTCOME-ONLY TRAINING SMOKE =========="
 M1_DATA_DIR="$SMOKE_DATA" \
 LAMBDA=0.0 \
@@ -76,7 +89,7 @@ RANDOM_FEN_SKIP=0 \
 RESUME_FROM_NET="$NETWORK_REL" \
 BATCH_SIZE="${BATCH_SIZE:-256}" \
 EPOCH_SIZE="${EPOCH_SIZE:-4096}" \
-VALIDATION_SIZE="${VALIDATION_SIZE:-1024}" \
+VALIDATION_SIZE="${VALIDATION_SIZE:-${VAL_COUNT:-5000}}" \
 EPOCHS="${EPOCHS:-1}" \
 TORCH_THREADS="${TORCH_THREADS:-4}" \
 bash scripts/train_m1_nnue.sh smoke
@@ -103,7 +116,8 @@ echo "========== OUTCOME TARGET EVALUATION =========="
   --train-limit "${TRAIN_COUNT:-20000}" \
   --validation-limit "${VAL_COUNT:-5000}" \
   --batch-size "${BATCH_SIZE:-256}" \
-  --model both
+  --model both \
+  | tee "$SMOKE_DATA/fine_tuned_network_eval.log"
 
 echo "SMOKE_DATA=$SMOKE_DATA"
 echo "RUN_SMOKE=$RUN_SMOKE"
