@@ -130,40 +130,19 @@ echo "[6/7] Build trainer C++ DataLoader"
   CXX="$COMPILER" sh compile_data_loader.bat
 )
 
-echo "[7/7] Build AugChess inference engine with largeboards=yes (game board remains 8x8)"
-if [[ ! -f "$ROOT/engine/src/Makefile" ]]; then
-  git -C "$ROOT" submodule update --init --recursive
-fi
+echo "[7/7] Build M1-only inference engine with largeboards=yes (game board remains 8x8)"
 
-# A fresh Git clone has the pinned engine submodule but does not yet have the
-# unpacked G0-G4 patch. bootstrap.sh verifies and restores that release payload,
-# then applies G0-G5c and runs the engine regression suites. Avoid invoking the
-# lower-level runner before this bootstrap has materialized its patch inputs.
-PATCHSET_READY=yes
-for patch in \
-  augmentchess_v19_g0_g4.patch \
-  augmentchess_v19_g5a_grappler.patch.gz \
-  augmentchess_v19_g5b_log.patch.gz \
-  augmentchess_v19_g5c_merchant.patch.gz; do
-  [[ -s "$ROOT/patches/$patch" ]] || PATCHSET_READY=no
-done
-if [[ "$PATCHSET_READY" == yes ]]; then
-  CLEAN_BUILD=yes bash "$ROOT/tools/build_and_test.sh"
-else
-  echo "[bootstrap] Restoring checksum-verified G0-G4 payload and applying G0-G5c."
-  bash "$ROOT/bootstrap.sh"
-fi
-
-for patch in \
-  augmentchess_v19_g0_g4.patch \
-  augmentchess_v19_g5a_grappler.patch.gz \
-  augmentchess_v19_g5b_log.patch.gz \
-  augmentchess_v19_g5c_merchant.patch.gz; do
-  [[ -s "$ROOT/patches/$patch" ]] || {
-    echo "Bootstrap did not restore required engine patch: $patch" >&2
-    exit 1
-  }
-done
+# M1 is a movement-profile-only subset represented entirely by upstream
+# Fairy-Stockfish built-in piece types plus custom Betza slots. The V19 G0-G5c
+# patches implement unrelated full-V19 identities/state/action features and
+# must not be applied or tested as a prerequisite for this M1-only pipeline.
+git -C "$ROOT" submodule update --init --recursive
+EXPECTED_ENGINE_REV="$(git -C "$ROOT" ls-tree HEAD engine | awk '{print $3}')"
+ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"
+[[ -n "$EXPECTED_ENGINE_REV" && "$ACTUAL_ENGINE_REV" == "$EXPECTED_ENGINE_REV" ]] || {
+  echo "Fairy-Stockfish submodule revision mismatch: $ACTUAL_ENGINE_REV (expected $EXPECTED_ENGINE_REV)" >&2
+  exit 1
+}
 
 make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
