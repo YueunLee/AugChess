@@ -92,8 +92,8 @@ Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기�
 7. trainer C++ DataLoader build
 8. pinned Fairy-Stockfish submodule을 초기화하고 M1 전용 inference engine을 largeboards=yes로 빌드
 9. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
-11. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
-12. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
+10. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
+11. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
 
 선택한 컴파일러 정보는 `build/m1-compiler.txt`에 기록된다. GPU 준비 스크립트는 Python package freeze, GPU/driver, CUDA availability를 각각 `build/m1-python-freeze.txt`, `build/m1-gpu-environment.txt`, `build/m1-cuda-check.txt`에 남긴다. 데이터 생성 후에는 사용한 repository revisions와 train/validation 파일 SHA-256이 `training_data/m1/manifest.txt` 및 `dataset.sha256`에 저장된다.
 
