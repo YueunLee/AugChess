@@ -85,7 +85,12 @@ python3 "$ROOT/tools/extend_nnue_piece_types.py" \
 
 echo "[4/7] Build CPU training-data generator"
 make -C "$TOOLS_DIR/src" clean
-make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" build
+# M1 stays an 8x8 variant, but its 143,360 NNUE features exceed the
+# small-board build's static transformer capacity (64*64*19 = 77,824).
+# largeboards=yes raises that capacity to 120*120*19 = 273,600 without
+# changing the variant's configured 8x8 geometry. Keep largedata=no so
+# the packed training-data record remains 512 bits.
+make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes largedata=no build
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 [[ -x "$TOOLS_BIN" ]] || { echo "Generator binary missing: $TOOLS_BIN" >&2; exit 1; }
 "$TOOLS_BIN" check "$VARIANT_CONFIG"
@@ -151,7 +156,7 @@ bash "$ROOT/scripts/verify_m1_runtime.sh"
 
 echo
 echo "M1 NNUE setup complete."
-echo "Generator: $TOOLS_BIN"
+echo "Generator: $TOOLS_BIN (largeboards=yes, largedata=no)"
 echo "Trainer:   $TRAINER_DIR"
 echo "Inference: $ROOT/engine/src/stockfish (largeboards=yes; M1 variant still 8x8)"
 echo "Schema:    $VARIANT_H / $VARIANT_PY"

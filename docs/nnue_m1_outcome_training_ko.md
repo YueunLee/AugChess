@@ -223,26 +223,60 @@ build/variant-nnue-pytorch/env/bin/python \
 
 The inspector checks the NNUE format version, top-level architecture hash, feature-transformer hash, all eight FC stack hashes, and exact serialized length. It derives the feature dimensions from the generated trainer schema. A structural pass does not replace a C++ evaluation test, but it localizes a loader failure before changing the engine or rebuilding it.
 
-## 8. Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
 
-`arena.c:.*get_free_list.*attached_threads == 0`는 glibc allocator 내부의 arena/thread bookkeeping assertion입니다. 이 오류가 발생하면 NNUE 파일을 손상 또는 비호환으로 판정하면 안 됩니다. 엔진 프로세스가 abort했는지와 엔진이 네트워크를 명시적으로 거부했는지를 분리해야 합니다.
+## 8. Generator와 runtime의 NNUE feature-transformer 용량
 
-최신 `verify_m1_nnue_file.sh`는 네트워크가 명시적으로 거부된 경우에만 복구 대상으로 분류합니다. 엔진 abort 및 기타 런타임 실패는 exit status 70으로 처리하고, `run_m1_outcome_smoke.sh`는 이 경우 체크포인트 재직렬화를 반복하지 않고 아래 진단을 실행합니다.
+이번 dual-binary 진단에서 원인이 확인되었다. .nnue 파일과 runtime 엔진은 정상이며, **기존 generator가 largeboards=no로 빌드되어 M1 NNUE feature-transformer 배열 용량이 부족했다.**
 
-```bash
+Pinned Fairy-Stockfish 소스의 src/nnue/nnue_feature_transformer.h는 정적 배열 크기를 FeatureSet::Dimensions로 정한다. src/nnue/features/half_ka_v2_variants.h에서 이는 다음과 같다.
+
+~~~cpp
+Dimensions = SQUARE_NB * SQUARE_NB * 19
+~~~
+
+반면 로더는 현재 variant에서 계산된 동적 크기 FeatureSet::get_dimensions()만큼 feature-transformer parameter를 읽는다. M1의 동적 크기는 다음과 같다.
+
+~~~text
+64 king squares * (2 * 18 piece types - 1 king type) * 64 piece squares
+= 143,360 features
+~~~
+
+빌드별 정적 용량은 다음과 같다.
+
+| Build setting | SQUARE_NB | Static FeatureSet::Dimensions | M1 적합성 |
+|---|---:|---:|---|
+| largeboards=no | 64 | 77,824 | 불충분 |
+| largeboards=yes | 120 | 273,600 | 충분 |
+
+기존 generator는 77,824개짜리 배열에 143,360개 parameter를 읽으려 했다. 이는 배열 경계를 넘어서는 메모리 쓰기이며, generator의 NNUE load 실패 및 기본 allocator에서 관찰된 arena.c:770 assertion과 일치한다. MALLOC_ARENA_MAX=1로 assertion이 사라져도 배열 용량 부족은 해결되지 않는다.
+
+해결은 **generator와 runtime을 모두 largeboards=yes로 빌드**하는 것이다. 이 설정은 컴파일 타임의 최대 내부 배열 용량을 확장할 뿐, variant의 maxFile과 maxRank 설정을 변경하지 않는다. 따라서 M1 실제 게임판은 계속 8×8이다.
+
+Generator 빌드에는 largedata=no도 명시한다. variant-nnue-tools Makefile에서 largedata는 NNUE 보드 용량과 별개로 packed training record 크기를 결정하므로, 이 설정으로 기존 **512-bit M1 record format**을 유지한다.
+
+수정된 scripts/setup_m1_nnue.sh는 generator를 다음과 같이 빌드한다.
+
+~~~bash
+make -C "$TOOLS_DIR/src" -j"$JOBS" \
+  ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" \
+  largeboards=yes largedata=no build
+~~~
+
+재빌드 후에는 다음으로 generator 자체에서 network load와 실제 평가를 확인한다.
+
+~~~bash
+bash scripts/verify_m1_nnue_file.sh training_data/m1/augmentchess-m1.nnue
+~~~
+
+이 검사는 NNUE evaluation using ... enabled와 bestmove를 모두 확인한다. isready만 성공하는 것은 network load의 증거가 아니다.
+
+dual-binary 진단은 여전히 다음 명령으로 실행할 수 있다.
+
+~~~bash
 bash scripts/diagnose_m1_engine_runtime.sh training_data/m1/augmentchess-m1.nnue
-```
+~~~
 
-진단은 **서로 다른 두 실행 파일**을 각각 검사합니다.
+- build/variant-nnue-tools/src/stockfish: 학습 데이터 생성용 generator. 수정 후 largeboards=yes, largedata=no.
+- engine/src/stockfish: 학습 후 추론용 runtime engine. largeboards=yes.
 
-- `build/variant-nnue-tools/src/stockfish`: 학습 데이터 생성용 엔진. `setup_m1_nnue.sh`의 기본 `largeboards=no` 빌드입니다.
-- `engine/src/stockfish`: 학습 후 추론용 엔진. `setup_m1_nnue.sh`에서 `largeboards=yes`로 빌드합니다.
-
-각 바이너리에서 다음을 비교합니다.
-
-- NNUE를 끈 variant 로드와 Classical evaluator depth-1 검색
-- NNUE 로드 설정만 한 경우와 NNUE depth-1 검색
-- 기본 allocator 설정과 `MALLOC_ARENA_MAX=1` 설정
-- 각 바이너리의 ELF 정보, 동적 라이브러리, 엔진 submodule revision
-
-`MALLOC_ARENA_MAX=1`은 원인을 확정하는 설정이 아니라 allocator arena 수에 따른 재현성 차이를 확인하기 위한 진단 조건입니다. 단일 arena에서만 통과하더라도 그것만으로 근본 원인이 확정되는 것은 아닙니다.
+두 binary가 모두 NNUE search 단계에서 NNUE evaluation using과 bestmove를 출력해야 M1 generator/runtime 호환성 검증이 완료된다.

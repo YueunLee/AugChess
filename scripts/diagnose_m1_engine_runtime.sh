@@ -40,7 +40,7 @@ run_binary_matrix() {
   file "$binary" 2>&1 || true
   ldd "$binary" 2>&1 | tee "$OUT_DIR/${role}_ldd.txt" || true
   if [[ "$role" == "generator" ]]; then
-    echo "build_role=variant-nnue-tools data-generation engine (setup default largeboards=no)"
+    echo "build_role=variant-nnue-tools data-generation engine (largeboards=yes; required for M1 NNUE feature capacity)"
   else
     echo "build_role=AugChess inference/runtime engine (setup largeboards=yes)"
     if [[ -e "$ROOT/engine/.git" ]]; then

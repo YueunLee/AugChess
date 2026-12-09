@@ -117,6 +117,32 @@ class M1VariantTests(unittest.TestCase):
         self.assertEqual(estimated_bits, 510)
         self.assertLessEqual(estimated_bits, 512)
 
+
+    def test_generator_build_allocates_sufficient_m1_nnue_feature_capacity(self):
+        # HalfKAv2Variants::Dimensions is SQUARE_NB * SQUARE_NB * 19.
+        # M1's 18 piece types produce 35 non-king piece slots over 64 king squares.
+        m1_dimensions = 64 * (2 * (len(STANDARD) + len(M1)) - 1) * 64
+        small_board_capacity = 64 * 64 * 19
+        large_board_capacity = 120 * 120 * 19
+        self.assertEqual(m1_dimensions, 143360)
+        self.assertGreater(m1_dimensions, small_board_capacity)
+        self.assertLessEqual(m1_dimensions, large_board_capacity)
+
+        setup = (ROOT / "scripts" / "setup_m1_nnue.sh").read_text(encoding="utf-8")
+        diagnostic = (ROOT / "scripts" / "diagnose_m1_engine_runtime.sh").read_text(encoding="utf-8")
+        self.assertIn(
+            'make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes largedata=no build',
+            setup,
+        )
+        self.assertIn(
+            'make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build',
+            setup,
+        )
+        self.assertIn(
+            'build_role=variant-nnue-tools data-generation engine (largeboards=yes; required for M1 NNUE feature capacity)',
+            diagnostic,
+        )
+
     def test_exact_piece_order_contract(self):
         expected_non_king_order = [
             "Pawn", "Knight", "Bishop", "Rook", "Queen",
