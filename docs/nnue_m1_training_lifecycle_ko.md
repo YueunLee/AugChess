@@ -66,7 +66,7 @@ Validation objective MSE는 Train의 약 14.33배다. Train과 Validation target
 
 Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pieceCount - 1) * 8 / 36, 0, 7)이다. Validation bucket 6(28–32개)과 bucket 7(33–36개)에서 objective MSE가 특히 높았다. Checkpoint와 serialized NNUE 간 차이는 매우 작아서 현재 주원인을 serialization/quantization으로 볼 근거는 없다.
 
-현재 Train과 Validation EPD는 각각 하나의 기본 배치와 그 수평 반사 배치, 양쪽 side-to-move를 사용한다. 따라서 독립 배치 family 일반화를 일부 확인할 수는 있지만 split마다 layout family가 하나뿐이다. 서로 다른 book과 seed가 동시에 바뀌었으므로 layout과 trajectory seed 효과는 아직 분리되지 않았다.
+위 baseline 및 2026-12-09 outcome run은 Train/Validation 각각 하나의 canonical layout family만 사용한 과거 실험이다. 해당 OOD 결과는 여러 M1 배치에 대한 일반화를 평가하기에 충분하지 않았다. 이를 수정하기 위해 현재 full retraining entry point인 `scripts/run_m1_retrain_diverse.sh`는 매 실행에서 Train/in-domain validation용 128개 layout families와 완전히 분리된 OOD용 32개 layout families를 생성한다. Train과 in-domain validation은 같은 128-family book을 쓰되 독립 seed의 게임을 사용하며, OOD는 checkpoint 선택이 끝난 후에만 평가한다.
 
 > **학습 목표 업데이트 (2026-12-09):** 이전 baseline은 `lambda=1.0` Classical search-score distillation이다. 새 M1 outcome experiment는 Fairy-Stockfish trainer의 `lambda=0.0` game-result loss를 사용하고, bootstrap 이후 학습된 M1 NNUE로 self-play 데이터를 생성한다. 단, 이 방식은 value learning이며 policy-gradient 학습이 아니므로 실제 대국 검증을 별도로 거친다. 상세 절차: [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md).
 
@@ -103,7 +103,7 @@ Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pi
 7. Search-score target을 함께 사용하는 실험(`lambda>0`)이면 score clipping, side-to-move 부호, pawn-value scaling도 확인한다.
 7. Position 단계/기물 수/재료 구성/각 M1 기물의 존재 여부에 따른 분포를 확인한다. 현재 evaluator 진단의 PSQT bucket은 기물 수 기반 proxy이지, 체스의 game phase를 완전히 나타내는 값은 아니다.
 
-Train/validation book이 각각 두 개 layout만 갖는 현재 설정은 초기 bootstrap으로는 쓸 수 있지만, 그 자체로 폭넓은 M1 배치 일반화를 보장하지 않는다. 별도의 **holdout test EPD book**을 추가하고, 학습 중 hyperparameter 선택에는 사용하지 않는다. 이후 train book은 여러 합법적이고 다양한 layout으로 넓히되 validation과 test layout은 고정·분리한다.
+현재 정식 retraining은 `run_m1_retrain_diverse.sh`로 layout book을 생성한다. 기본 Train/in-domain validation은 128 canonical families, OOD는 32개의 unseen families다. 각 candidate는 양쪽 side-to-move에서 generator/runtime 두 엔진의 King-check 및 perft(1) 검사를 통과해야 한다. 네 EPD line(기본/좌우 반사 × White/Black to move)은 한 family로 계산한다. Train과 in-domain validation은 동일 book을 서로 다른 seed로 생성하며, OOD family는 학습과 checkpoint 선택에 사용하지 않는다. Layout book SHA-256 및 seed는 manifest로 기록한다.
 
 **통과 조건:** target 생성 규칙이 고정되어 있고, split leakage가 없으며, 데이터 분포의 한계가 수치로 보고되어야 한다. target 분포가 비정상적이면 모델 학습보다 generator/teacher부터 수정한다.
 
@@ -201,35 +201,39 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 ## 3. 현재 진행 단계와 다음 작업
 
-### 완료된 작업
+### 완료된 분석
 
-1. Train 1,000,000개와 Validation 100,000개 전체에 대한 direct target-fit 평가.
-2. Score 분포, score-bin별 오차, piece-count bucket별 오차 감사.
-3. Pinned C++ DataLoader의 piece bucket 계산식 확인.
-4. Checkpoint와 serialized NNUE의 target-fit 결과가 거의 같다는 점 확인.
-5. Train/Validation EPD가 각각 하나의 기본 layout family에 의존한다는 점 확인.
+1. 기존 M1 classical-score baseline의 train/validation target-fit을 전체 1M/100k positions에서 감사했다.
+2. 기존 단일-layout outcome run의 packed labels, train/validation 분포, calibration, checkpoint/serialized NNUE를 비교했다.
+3. 기존 outcome fine-tuning은 frozen bootstrap보다 validation MSE를 약 24.3% 줄였지만, constant-mean baseline보다 약 2.25배 나빠 모델 승격은 거부했다.
+4. 기존 EPD가 각각 하나의 canonical layout family에 불과하다는 점을 확인했다. 상세 수치 및 근거는 [outcome audit](nnue_m1_outcome_audit_20261209_ko.md)에 남겼다.
 
-전체 결과는 [baseline 감사 보고서](nnue_m1_baseline_audit_20261209_ko.md)에 남겼다.
+### 구현 완료 — diverse-layout retraining pipeline
 
-### 다음 작업 A — 기존 데이터의 game-result label 감사
+- `scripts/generate_m1_layout_books.py`: 18개 type의 개별 출현, Pawn/Squire 홈 rank, 8×8 FEN, 좌우 대칭 및 side-to-move book 구성을 생성한다.
+- Layout 후보는 generator와 runtime 엔진에서 양쪽 side-to-move의 King-check와 legal move를 확인한 경우만 채택한다.
+- 기본 128 train/in-domain validation families와 32 unseen OOD families를 생성한다.
+- `scripts/run_m1_retrain_pipeline.sh`: clean bootstrap, diverse outcome generation, `lambda=0.0` fine-tuning, in-domain 평가, OOD 데이터 생성 및 평가까지 수행한다.
+- `scripts/run_m1_retrain_diverse.sh`: 위 단계를 한 명령으로 실행하고 diagnostic archive까지 생성한다.
+- `scripts/package_m1_retrain_diagnostics.sh`: packed data와 재현 로그를 묶고 checkpoint 및 network binary는 제외한다.
 
-기존 packed dataset에는 score와 함께 각 position의 최종 game result도 저장되어 있다. 수정된 `scripts/evaluate_m1_nnue_targets.py`로 train/validation의 loss/draw/win label 비율, scalar result MSE, constant-mean baseline, calibration 및 기물별 outcome error를 확인한다. 이전 모델은 `lambda=1.0`으로 학습했으므로 이 검사는 기존 데이터의 label 품질을 확인하는 것이며, 이전 모델을 결과 학습 모델로 간주하지 않는다.
+### 다음 실행 — 사용자의 Docker/GPU 환경
 
-### 다음 작업 B — M1 NNUE self-play outcome fine-tuning
+저장소 루트에서 다음 명령을 실행한다.
 
-첫 결과 기반 실험부터 기존 18-type M1 NNUE를 \`SEARCH_USE_NNUE=true\`와 해당 \`EvalFile\`로 고정해 M1 게임을 생성한다. 같은 네트워크를 train/validation 생성에 사용하고 seed만 분리한다. \`LAMBDA=0.0\`으로 packed game-result만 학습하고, \`RESUME_FROM_NET\`으로 기존 네트워크를 초기 weight로 사용한다. 기존 모델이 Classical score distillation에서 출발했다는 사실은 initialization provenance로 기록하되, 새 run의 objective는 M1 self-play 결과다. 다른 시작 배치는 별도 OOD test로 분리한다.
+```bash
+git pull --ff-only origin main
+bash scripts/run_m1_retrain_diverse.sh
+```
 
-Generator의 score-draw 및 insufficient-material adjudication은 끄고, draw와 capture position을 보존한다. 다만 write_max_ply draw와 eval_limit/known-win adjudication은 남으므로 종료 원인 분포는 별도 감사 대상이다.
+기본 실행은 1M/100k bootstrap, 1M/100k outcome, 10k/100k OOD records 및 5 epochs를 사용한다. 완료되면 `m1_retrain_<stamp>-diagnostics.tar.gz` 하나를 분석에 사용한다.
 
-### 다음 작업 C — M1 NNUE-driven self-play
+### 승격 기준
 
-Outcome-only bootstrap 모델이 runtime 검증을 통과하면, 해당 `.nnue`를 frozen EvalFile로 지정해 새로운 M1 games를 생성한다. Train/validation 모두 같은 network SHA-256을 사용하고 서로 다른 seed를 쓴다. `RESUME_FROM_NET`으로 이전 모델을 trainer 형식으로 변환해 초기 weight로 사용하고 `LAMBDA=0.0`으로 결과 학습을 이어간다.
-
-각 round의 dataset/model/log를 서로 다른 `M1_DATA_DIR`에 저장한다. 현재 pinned DataLoader는 단일 filename을 받으므로 binary를 확인 없이 연결하지 않는다. 결과 기반 value learning이 policy optimization 자체는 아니므로 각 round는 동일 opening suite의 실제 대국으로 승격 여부를 판정한다.
-
-### 다음 작업 D — 결과 예측·runtime parity·playing strength
-
-scalar result MSE와 calibration을 train/validation 및 18개 기물 presence strata에서 확인한다. 그 후 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 비교한다. 마지막으로 Classical baseline 및 이전 M1 NNUE와 색을 교차해 대국하고 Elo confidence interval을 보고한다. Elo를 측정하지 않았다면 실전 강도는 미검증이다.
+1. In-domain validation result MSE가 frozen bootstrap 및 constant-mean baseline 모두보다 낮아야 한다.
+2. OOD layout validation 결과를 별도로 보고한다. OOD 수치가 나쁘면 일반화 실패로 판단하고, in-domain 숫자만으로 승격하지 않는다.
+3. Packed target label 비율, calibration, epoch history, per-layout book coverage 및 generator manifests에 이상이 없어야 한다.
+4. 위 기준을 만족한 뒤 Classical baseline 및 이전 승인 network와 matched-color engine match를 실행한다. MSE 개선만으로 playing strength가 올랐다고 결론 내리지 않는다.
 
 ## 4. 작업 수행 및 보고 규칙
 
