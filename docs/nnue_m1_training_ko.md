@@ -118,7 +118,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
 Generator는 CPU에서 fixed-depth search를 수행한다. 초기 모델이 없으므로 데이터 생성 명령에서 `Use NNUE=false`로 두어 classical evaluator와 M1의 초기 material values를 teacher target으로 사용한다. 따라서 첫 네트워크는 우선 이 evaluator를 근사하는 bootstrap model이다. 이후 이미 학습된 M1 NNUE를 teacher로 이용하는 self-distillation/iterative data generation은 별도의 후속 단계다.
 
-train/validation .bin 파일을 생성한 뒤 Fairy-Stockfish의 validate_training_data 명령으로 각각 검사한다. 이 단계는 dataset의 구조적 유효성을 확인한다. 실제 reader-side type index 복원은 다음 PyTorch smoke training의 DataLoader가 수행한다.
+train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에서 각각 64개 batch를 읽도록 patched trainer C++ DataLoader preflight를 수행한다. 여기서 packed-SFEN의 18종 type index가 실제 trainer decoder를 거쳐 tensor로 변환되고, batch shape와 유한값 및 side-to-move encoding을 확인한다. 고정한 upstream revision에서는 `validate_training_data` 명령 자체가 제거되어 있으므로 사용하지 않는다.
 
 ### 4. GPU smoke training, serialization, engine load
 
@@ -127,7 +127,8 @@ train/validation .bin 파일을 생성한 뒤 Fairy-Stockfish의 validate_traini
 이 스크립트는 다음을 연속 검증한다.
 
 - 사용자 GPU가 PyTorch trainer에서 사용되는지
-- 두 packed .bin 파일을 C++ DataLoader가 읽는지
+- train/validation 각 .bin의 첫 64개 record가 patched C++ DataLoader에서 정상 decode되는지
+- 학습 본체가 epoch-size에 맞는 train/validation batches를 계속 읽는지
 - checkpoint 생성
 - checkpoint를 .nnue로 serialize
 - .nnue → .pt → .nnue round-trip byte equality
