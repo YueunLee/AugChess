@@ -71,9 +71,9 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 | Split | Canonical layout families | EPD lines | 용도 |
 |---|---:|---:|---|
-| Train | 128 | 512 | Bootstrap 및 outcome training |
-| In-domain validation | 동일한 128 | 512 | 다른 seed로 생성한 독립 게임, checkpoint 선택 |
-| OOD validation | 32개의 완전히 다른 layout | 128 | 학습 종료 후 robustness 평가 |
+| Train | 256 | 1,024 | Bootstrap 및 outcome training |
+| In-domain validation | 동일한 256 | 1,024 | 다른 seed로 생성한 독립 게임, checkpoint 선택 |
+| OOD validation | 64개의 완전히 다른 layout | 256 | 학습 종료 후 robustness 평가 |
 
 각 canonical layout은 기본 배치/좌우 반사와 White-to-move/Black-to-move의 네 EPD line으로 표현한다. 각 family 안에서 네 line은 동일한 piece arrangement를 공유하므로 네 개의 독립 layout으로 세지 않는다.
 
@@ -81,7 +81,7 @@ Layout 생성기는 16개 non-pawn piece types를 back rank 8칸, pawn rank의 5
 
 무작위로 만들었다는 이유만으로 position을 곧바로 사용하지 않는다. 각 candidate에 대해 generator와 runtime 두 엔진에서 네 FEN 모두를 검사한다. 양쪽 side-to-move에서 모두 King이 check 상태가 아니고 `perft 1`에서 합법수가 존재하는 candidate만 채택한다. generator와 runtime 간 legality 결과가 다르면 즉시 중단한다. 충분한 수의 유효 layout을 생성하지 못해도 training은 시작하지 않는다.
 
-Train과 in-domain validation은 같은 128-family book을 사용하지만 서로 다른 `DATASET_SEED_TAG`로 독립 게임을 만든다. 따라서 layout pool의 분포는 일치하고, 같은 게임이나 같은 position을 공유하지 않는다. OOD book은 32개의 unseen family로 별도 생성하며, checkpoint 선택에는 사용하지 않는다.
+Train과 in-domain validation은 같은 256-family book을 사용하지만 서로 다른 `DATASET_SEED_TAG`로 독립 게임을 만든다. 따라서 layout pool의 분포는 일치하고, 같은 게임이나 같은 position을 공유하지 않는다. OOD book은 64개의 unseen family로 별도 생성하며, checkpoint 선택에는 사용하지 않는다.
 
 기존 `data/m1_train.epd`와 `data/m1_validation.epd`는 각각 한 family만 갖는 초기 smoke/compatibility fixture로 보존한다. 새 full retraining pipeline은 최소 64 train families와 32 OOD families를 요구하므로 이 fixture를 그대로 사용하면 preflight에서 중단된다.
 
@@ -94,7 +94,7 @@ git pull --ff-only origin main
 bash scripts/run_m1_retrain_diverse.sh
 ```
 
-기본값은 train/in-domain validation 128 families, OOD 32 families, bootstrap 1,000,000/100,000 records, outcome 1,000,000/100,000 records, OOD 10,000/100,000 records, depth 6, batch size 2,048, 5 epochs다.
+기본값은 train/in-domain validation 256 families, OOD 64 families, bootstrap 1,000,000/100,000 records, outcome 1,000,000/100,000 records, OOD 10,000/100,000 records, depth 6, batch size 2,048, 5 epochs다.
 
 파이프라인은 다음을 순서대로 수행한다.
 
@@ -104,7 +104,7 @@ bash scripts/run_m1_retrain_diverse.sh
 4. 같은 frozen bootstrap NNUE로 독립 seed의 in-domain outcome train/validation 게임을 생성한다.
 5. `lambda=0.0`으로 outcome-only fine-tuning을 수행한다.
 6. Bootstrap과 outcome candidate를 in-domain validation에 평가한다.
-7. 학습에 사용하지 않은 32개 layout family로 OOD 데이터를 생성하고 두 모델을 평가한다.
+7. 학습에 사용하지 않은 64개 layout family로 OOD 데이터를 생성하고 두 모델을 평가한다.
 8. EPD books, manifests, packed data, generator/training logs, TensorBoard metrics를 하나의 진단 archive로 묶는다. Checkpoint와 `.nnue`는 archive에서 제외한다.
 
 기본 생성 layout 수와 seed를 바꾸는 예시는 다음과 같다.
