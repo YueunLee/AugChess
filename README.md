@@ -56,4 +56,4 @@ TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 bash scripts/train_m1_nnue.sh smoke
 ```
 
-See docs/nnue_m1_training_ko.md for the full workflow and the transition to 100M/5M positions. The scripts and schema checks are committed, but upstream C++ build, actual .bin generation, CUDA training and large-board network loading still need to be run in the user's local environment; this tool environment could not resolve github.com or access the user's GPU.
+See docs/nnue_m1_training_ko.md for the full workflow and the transition to 100M/5M positions. The scripts and schema checks are committed, but upstream C++ build, actual .bin generation, CUDA training and large-board network loading still need to be run in the user's local environment; this tool environment could not resolve github.com or access the user's GPU. The resulting network is tied to the dedicated `augmentchess-m1` Variant and is not a drop-in network for the full 75-piece V19 Variant.
