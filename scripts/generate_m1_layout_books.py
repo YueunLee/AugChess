@@ -169,7 +169,7 @@ def parse_engine_validation(
     output: str,
     expected_fens: Sequence[str],
 ) -> list[tuple[bool, str]]:
-    """Parse d/perft(1) output and return one validity result per layout."""
+    """Parse d/perft(1) output, including perft counts and complete root-move output."""
     sections = [
         section for section in re.split(r"(?m)(?=^Fen:)", output)
         if re.search(r"(?m)^Fen:", section)
@@ -188,12 +188,31 @@ def parse_engine_validation(
             raise RuntimeError(
                 f"Missing Checkers field for FEN {expected_fens[index]}."
             )
+        nodes_match = re.search(r"(?m)^Nodes searched:\s*(\d+)\s*$", section)
+        if nodes_match is None:
+            raise RuntimeError(
+                f"Missing perft(1) summary for FEN {expected_fens[index]}."
+            )
+
+        node_count = int(nodes_match.group(1))
+        root_moves = tuple(sorted(MOVE_LINE.findall(section)))
         reasons: list[str] = []
         if checkers.group(1).strip():
             reasons.append(f"side to move is in check ({checkers.group(1).strip()})")
-        if not MOVE_LINE.search(section):
+        if node_count != len(root_moves):
+            reasons.append(
+                f"perft output mismatch: summary={node_count}, root_move_lines={len(root_moves)}"
+            )
+        if node_count == 0:
             reasons.append("perft(1) has no legal root move")
-        fen_results.append((not reasons, "; ".join(reasons) if reasons else "ok"))
+
+        if reasons:
+            fen_results.append((False, "; ".join(reasons)))
+        else:
+            signature = hashlib.sha256("\n".join(root_moves).encode("utf-8")).hexdigest()[:16]
+            fen_results.append(
+                (True, f"ok; legal_moves={node_count}; signature={signature}")
+            )
 
     layout_results: list[tuple[bool, str]] = []
     for start in range(0, len(fen_results), 4):
@@ -201,7 +220,6 @@ def parse_engine_validation(
         reasons = [reason for valid, reason in group if not valid]
         layout_results.append((not reasons, "; ".join(reasons) if reasons else "ok"))
     return layout_results
-
 
 def run_engine_validation(
     engine: Path,
@@ -392,9 +410,11 @@ def main() -> int:
                 for index, (reference, current) in enumerate(
                     zip(reference_results, results)
                 ):
-                    if reference[0] != current[0]:
+                    if reference[0] != current[0] or (
+                        reference[0] and reference[1] != current[1]
+                    ):
                         raise RuntimeError(
-                            "Generator/runtime legality disagreement for candidate "
+                            "Generator/runtime legal-move disagreement for candidate "
                             f"{index}: {reference} versus {current}"
                         )
 
