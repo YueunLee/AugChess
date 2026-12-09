@@ -143,6 +143,11 @@ def main() -> int:
         failures.append(
             f"trainer dimensions disagree: feature_set={real_features}, formula={trainer_expected_dimensions}"
         )
+    if (real_features, virtual_features) != (143360, 2304):
+        failures.append(
+            f"unexpected M1 HalfKAv2^ feature counts: real={real_features}, "
+            f"virtual={virtual_features}; expected real=143360, virtual=2304"
+        )
 
     feature_data_bytes = (
         l1 * 2 + l1 * real_features * 2 + psqt_buckets * real_features * 4
