@@ -208,7 +208,7 @@ result MSE가 낮다는 것은 현재 rollout distribution에서 value predictio
 Git에는 코드·문서·작은 EPD만 저장하고 packed datasets와 checkpoint는 저장하지 않는다. GPU training 및 generator build는 사용자 Docker environment에서 실행하며 GitHub Actions는 사용하지 않는다.
 
 
-### 7.1 Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
+## 7. Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
 
 `arena.c:.*get_free_list.*attached_threads == 0`는 glibc allocator 내부의 arena/thread bookkeeping assertion입니다. 이 오류가 발생하면 NNUE 파일을 손상 또는 비호환으로 판정하면 안 됩니다. 엔진 프로세스가 abort했는지와 엔진이 네트워크를 명시적으로 거부했는지를 분리해야 합니다.
 
