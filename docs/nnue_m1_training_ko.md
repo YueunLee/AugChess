@@ -90,9 +90,8 @@ Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기�
 5. M1 Variant로 trainer variant.h / variant.py 생성
 6. 8×8 / 18 types / 36 pieces / 512 bits schema assertion
 7. trainer C++ DataLoader build
-8. AugChess G0–G5c build/regression runner 실행
-9. inference engine을 largeboards=yes로 재빌드
-10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
+8. pinned Fairy-Stockfish submodule을 초기화하고 M1 전용 inference engine을 largeboards=yes로 빌드
+9. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
 11. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
 12. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
 
