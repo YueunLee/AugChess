@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-NETWORK_REL="\${1:-training_data/m1/augmentchess-m1.nnue}"
-TOOLS_BIN="\${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
-RUNTIME_BIN="\${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
-OUT_DIR="\${2:-$ROOT/build/m1_engine_diagnostic}"
-WAIT_SECONDS="\${M1_DIAG_WAIT_SECONDS:-2}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NETWORK_REL="${1:-training_data/m1/augmentchess-m1.nnue}"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
+RUNTIME_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
+OUT_DIR="${2:-$ROOT/build/m1_engine_diagnostic}"
+WAIT_SECONDS="${M1_DIAG_WAIT_SECONDS:-2}"
 
 mkdir -p "$OUT_DIR"
 
@@ -21,8 +21,8 @@ fi
 
 echo "========== HOST / NETWORK =========="
 getconf GNU_LIBC_VERSION 2>&1 || true
-echo "MALLOC_ARENA_MAX=\${MALLOC_ARENA_MAX-<unset>}"
-echo "LD_PRELOAD=\${LD_PRELOAD-<unset>}"
+echo "MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX-<unset>}"
+echo "LD_PRELOAD=${LD_PRELOAD-<unset>}"
 sha256sum "$ROOT/$NETWORK_REL"
 
 run_binary_matrix() {
@@ -38,7 +38,7 @@ run_binary_matrix() {
   echo "========== BINARY $role =========="
   echo "binary=$binary"
   file "$binary" 2>&1 || true
-  ldd "$binary" 2>&1 | tee "$OUT_DIR/\${role}_ldd.txt" || true
+  ldd "$binary" 2>&1 | tee "$OUT_DIR/${role}_ldd.txt" || true
   if [[ "$role" == "generator" ]]; then
     echo "build_role=variant-nnue-tools data-generation engine (setup default largeboards=no)"
   else
@@ -52,7 +52,7 @@ run_binary_matrix() {
     local label="$1"
     local arena_mode="$2"
     local commands="$3"
-    local log="$OUT_DIR/\${role}_\${label}.log"
+    local log="$OUT_DIR/${role}_${label}.log"
     local status
 
     echo
