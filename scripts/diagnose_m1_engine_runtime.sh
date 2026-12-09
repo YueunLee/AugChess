@@ -28,17 +28,29 @@ fi
 
 run_case() {
   local label="$1"
-  local arena_max="$2"
+  local arena_mode="$2"
   local commands="$3"
   local log="$OUT_DIR/$label.log"
   local status
 
   echo
-  echo "========== CASE $label (MALLOC_ARENA_MAX=$arena_max) =========="
+  echo "========== CASE $label (allocator=$arena_mode) =========="
   set +e
   (
     cd "$ROOT"
-    printf '%b\n' "$commands" | env MALLOC_ARENA_MAX="$arena_max" "$TOOLS_BIN"
+    {
+      if [[ -n "$commands" ]]; then
+        printf '%b\n' "$commands"
+      fi
+      sleep "${M1_DIAG_WAIT_SECONDS:-2}"
+      echo "quit"
+    } | {
+      if [[ "$arena_mode" == "single" ]]; then
+        env MALLOC_ARENA_MAX=1 "$TOOLS_BIN"
+      else
+        "$TOOLS_BIN"
+      fi
+    }
   ) >"$log" 2>&1
   status=$?
   set -e
@@ -75,15 +87,15 @@ quit'
 NNUE_LOAD="${NNUE_LOAD//NETWORK_PATH/$NETWORK_REL}"
 NNUE_SEARCH="${NNUE_SEARCH//NETWORK_PATH/$NETWORK_REL}"
 
-run_case bare_quit_default 0 'quit'
-run_case classical_variant_default 0 "$CLASSICAL"
-run_case nnue_load_only_default 0 "$NNUE_LOAD"
-run_case nnue_search_default 0 "$NNUE_SEARCH"
+run_case bare_quit_default inherit ''
+run_case classical_variant_default inherit "$CLASSICAL"
+run_case nnue_load_only_default inherit "$NNUE_LOAD"
+run_case nnue_search_default inherit "$NNUE_SEARCH"
 
-run_case bare_quit_single_arena 1 'quit'
-run_case classical_variant_single_arena 1 "$CLASSICAL"
-run_case nnue_load_only_single_arena 1 "$NNUE_LOAD"
-run_case nnue_search_single_arena 1 "$NNUE_SEARCH"
+run_case bare_quit_single_arena single ''
+run_case classical_variant_single_arena single "$CLASSICAL"
+run_case nnue_load_only_single_arena single "$NNUE_LOAD"
+run_case nnue_search_single_arena single "$NNUE_SEARCH"
 
 echo
 echo "[diagnostic] Complete. Compare default vs single-arena logs in: $OUT_DIR"
