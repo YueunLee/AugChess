@@ -32,7 +32,7 @@ generate_one() {
     echo "setoption name Threads value $THREADS"
     echo "setoption name Use NNUE value false"
     echo "setoption name PruneAtShallowDepth value false"
-    echo "generate_training_data depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply 200 eval_limit 10000 seed $seed output_file_name $output"
+    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply 200 eval_limit 10000 seed $seed output_file_name $output"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$DATA_DIR/generate_$label.log"
 
