@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from pathlib import Path
-from statistics import mean
 
 import torch
 
@@ -85,16 +83,15 @@ def evaluate_dataset(
     objective_loss_sum = 0.0
     baseline_loss_sum = 0.0
 
-    # The trainer wraps the requested epoch size in ceil(size / batch_size)
-    # full batches. Round the diagnostic limit the same way.
-    effective_limit = ((limit + batch_size - 1) // batch_size) * batch_size
+    # Use the exact requested number of records. The final diagnostic batch
+    # may be smaller; both model formats consume the same deterministic stream.
 
     with torch.inference_mode():
         for batch in dataset:
             if len(batch) != 10:
                 raise RuntimeError(f"Unexpected batch tuple length {len(batch)} in {filename}")
 
-            remaining = effective_limit - count
+            remaining = limit - count
             if remaining <= 0:
                 break
             if batch[0].shape[0] > remaining:
@@ -125,7 +122,7 @@ def evaluate_dataset(
             )
 
             count += int(score.shape[0])
-            if count >= effective_limit:
+            if count >= limit:
                 break
 
     if count == 0:
@@ -189,7 +186,7 @@ def main() -> int:
     parser.add_argument("--train-limit", type=int, default=100000)
     parser.add_argument("--validation-limit", type=int, default=100000)
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--random-fen-skipping", type=int, default=3)
+    parser.add_argument("--random-fen-skipping", type=int, default=0)
     parser.add_argument("--no-filtered", action="store_true")
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     parser.add_argument("--pawn-value-eg", type=float, default=208.0)
