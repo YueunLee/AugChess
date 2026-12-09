@@ -115,7 +115,10 @@ def test_engine_legality_parser_rejects_check_and_stalemate() -> None:
         return "".join(chunks)
 
     valid = parse_engine_validation(engine_output(("", "", "", ""), (True, True, True, True)), fens)
-    assert valid == [(True, "ok")]
+    assert len(valid) == 1
+    assert valid[0][0] is True
+    assert "legal_moves=1" in valid[0][1]
+    assert "signature=" in valid[0][1]
 
     in_check = parse_engine_validation(engine_output(("", "e4", "", ""), (True, True, True, True)), fens)
     assert in_check[0][0] is False
