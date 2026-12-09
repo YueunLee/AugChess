@@ -40,17 +40,44 @@ def find_checkpoint(run_dir: Path) -> Path:
             raise RuntimeError(f"Selected checkpoint is missing or empty: {selected}")
         return selected
 
-    # Legacy runs have no selection manifest; preserve their previous behavior.
-    candidates = sorted(run_dir.rglob("last.ckpt"))
-    if len(candidates) != 1:
-        raise RuntimeError(
-            f"Expected one best_checkpoint_path.txt or exactly one last.ckpt under {run_dir}, "
-            f"found {len(candidates)} legacy last.ckpt files. Pass --checkpoint explicitly."
+    # For legacy runs, select the epoch checkpoint matching the lowest
+    # TensorBoard val_loss. This avoids hard-coding step numbers that can vary.
+    selector = Path(__file__).with_name("select_m1_best_checkpoint.py")
+    if selector.is_file():
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(selector), str(run_dir)],
+            check=False,
+            capture_output=True,
+            text=True,
         )
-    return candidates[0]
+        if result.returncode == 0:
+            selected = Path(result.stdout.strip()).resolve()
+            if selected.is_file() and selected.stat().st_size:
+                return selected
+        selector_error = result.stderr.strip()
+    else:
+        selector_error = "select_m1_best_checkpoint.py is missing"
+
+    # Last-resort fallback for runs without TensorBoard validation history.
+    candidates = sorted(run_dir.rglob("last.ckpt"))
+    if len(candidates) == 1 and candidates[0].is_file() and candidates[0].stat().st_size:
+        return candidates[0]
+    raise RuntimeError(
+        f"Could not select a checkpoint under {run_dir}. "
+        f"Validation-best selector: {selector_error}. "
+        f"Legacy last.ckpt candidates: {len(candidates)}. "
+        "Pass an existing --checkpoint path explicitly."
+    )
 
 
-def load_models(trainer_dir: Path, checkpoint: Path, network: Path, feature_name: str, device):
+def load_models(
+    trainer_dir: Path,
+    checkpoint: Path | None,
+    network: Path | None,
+    feature_name: str,
+    device,
+):
     sys.path.insert(0, str(trainer_dir))
     try:
         import features
@@ -64,16 +91,20 @@ def load_models(trainer_dir: Path, checkpoint: Path, network: Path, feature_name
     training_feature_set = features.get_feature_set_from_name(feature_name)
     serialized_feature_set = features.get_feature_set_from_name("HalfKAv2")
 
-    checkpoint_model = M.NNUE.load_from_checkpoint(
-        str(checkpoint), feature_set=training_feature_set
-    )
-    checkpoint_model.eval()
-    checkpoint_model.to(device)
+    checkpoint_model = None
+    if checkpoint is not None:
+        checkpoint_model = M.NNUE.load_from_checkpoint(
+            str(checkpoint), feature_set=training_feature_set
+        )
+        checkpoint_model.eval()
+        checkpoint_model.to(device)
 
-    with network.open("rb") as handle:
-        serialized_model = NNUEReader(handle, serialized_feature_set).model
-    serialized_model.eval()
-    serialized_model.to(device)
+    serialized_model = None
+    if network is not None:
+        with network.open("rb") as handle:
+            serialized_model = NNUEReader(handle, serialized_feature_set).model
+        serialized_model.eval()
+        serialized_model.to(device)
 
     return training_feature_set, serialized_feature_set, checkpoint_model, serialized_model
 
@@ -426,7 +457,12 @@ def evaluate_dataset(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--run-dir", type=Path, required=True, help="Training run directory containing last.ckpt")
+    parser.add_argument(
+        "--run-dir",
+        type=Path,
+        default=Path("."),
+        help="Training run directory; required when --model includes checkpoint",
+    )
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--network", type=Path, default=Path("training_data/m1/augmentchess-m1.nnue"))
     parser.add_argument("--train-bin", type=Path, default=Path("training_data/m1/train.bin"))
@@ -457,19 +493,31 @@ def main() -> int:
     root = args.root.resolve()
     run_dir = resolve(root, args.run_dir)
     trainer_dir = resolve(root, args.trainer_dir)
-    checkpoint = resolve(root, args.checkpoint) if args.checkpoint else find_checkpoint(run_dir)
-    network = resolve(root, args.network)
+    need_checkpoint = args.model in ("both", "checkpoint")
+    need_network = args.model in ("both", "serialized")
+
+    if need_checkpoint and not run_dir.is_dir() and args.checkpoint is None:
+        raise FileNotFoundError(f"run directory does not exist: {run_dir}")
+    checkpoint = (
+        resolve(root, args.checkpoint)
+        if args.checkpoint is not None
+        else find_checkpoint(run_dir)
+        if need_checkpoint
+        else None
+    )
+    network = resolve(root, args.network) if need_network else None
     train_bin = resolve(root, args.train_bin)
     validation_bin = resolve(root, args.validation_bin)
 
-    for path, name in (
-        (trainer_dir, "trainer directory"),
-        (checkpoint, "checkpoint"),
-        (network, "serialized NNUE"),
-        (train_bin, "train.bin"),
-        (validation_bin, "validation.bin"),
-    ):
-        if not path.exists():
+    required_paths = [(trainer_dir, "trainer directory"), (train_bin, "train.bin"), (validation_bin, "validation.bin")]
+    if checkpoint is not None:
+        required_paths.append((checkpoint, "checkpoint"))
+    if network is not None:
+        required_paths.append((network, "serialized NNUE"))
+    for path, name in required_paths:
+        if not path.is_file() and name != "trainer directory":
+            raise FileNotFoundError(f"{name} does not exist: {path}")
+        if name == "trainer directory" and not path.is_dir():
             raise FileNotFoundError(f"{name} does not exist: {path}")
 
     if args.device == "auto":
@@ -508,17 +556,13 @@ def main() -> int:
     print(f"[evaluate] checkpoint={checkpoint}")
     print(f"[evaluate] network={network}")
 
-    all_model_specs = (
-        ("checkpoint", training_feature_set, checkpoint_model),
-        ("serialized_nnue", serialized_feature_set, serialized_model),
-    )
-    model_specs = (
-        all_model_specs
-        if args.model == "both"
-        else (all_model_specs[0],)
-        if args.model == "checkpoint"
-        else (all_model_specs[1],)
-    )
+    model_specs = []
+    if checkpoint_model is not None:
+        model_specs.append(("checkpoint", training_feature_set, checkpoint_model))
+    if serialized_model is not None:
+        model_specs.append(("serialized_nnue", serialized_feature_set, serialized_model))
+    if not model_specs:
+        raise RuntimeError(f"No model was loaded for --model={args.model}")
     for label, filename, limit in (
         ("train", train_bin, args.train_limit),
         ("validation", validation_bin, args.validation_limit),
