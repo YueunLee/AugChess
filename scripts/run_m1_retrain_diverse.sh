@@ -11,14 +11,22 @@ if [[ -z "$STAMP" ]]; then STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID"; fi
 
 TRAIN_LAYOUTS=${TRAIN_LAYOUTS:-256}
 OOD_LAYOUTS=${OOD_LAYOUTS:-64}
-LAYOUT_SEED=${LAYOUT_SEED:-20261209}
+LAYOUT_SEED=${LAYOUT_SEED:-}
+if [[ -z "$LAYOUT_SEED" ]]; then
+  LAYOUT_SEED="$(python3 - "$STAMP" <<'PY'
+import hashlib
+import sys
+print(int.from_bytes(hashlib.sha256(sys.argv[1].encode("utf-8")).digest()[:8], "big"))
+PY
+)"
+fi
 MAX_CANDIDATES_PER_LAYOUT=${MAX_CANDIDATES_PER_LAYOUT:-100}
 LAYOUT_DIR=${M1_LAYOUT_BOOK_DIR:-training_data/m1/layout_books/$STAMP}
 GENERATOR_BIN=${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}
 RUNTIME_BIN=${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}
 VARIANT_CONFIG=variants/augmentchess_m1_nnue.ini
 
-for value in "$TRAIN_LAYOUTS" "$OOD_LAYOUTS" "$MAX_CANDIDATES_PER_LAYOUT"; do
+for value in "$TRAIN_LAYOUTS" "$OOD_LAYOUTS" "$LAYOUT_SEED" "$MAX_CANDIDATES_PER_LAYOUT"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
 done
 [[ "$TRAIN_LAYOUTS" -ge 64 ]] || {
