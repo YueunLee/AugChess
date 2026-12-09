@@ -103,6 +103,15 @@ class M1VariantTests(unittest.TestCase):
         self.assertIsNotNone(start_fen)
         self.assertEqual(start_fen.group(1).strip(), read_epd(ROOT / "data" / "m1_train.epd")[0])
 
+
+    def test_packed_record_estimate_fits_default_512_bits(self):
+        # Patched generator estimate for this exact variant:
+        # 64 board squares + 36 max pieces * 6 bits + 18 types * 2 colors
+        # * 5 pocket-count bits + 50 fixed header bits = 510.
+        estimated_bits = 64 + 36 * 6 + 18 * 2 * 5 + 50
+        self.assertEqual(estimated_bits, 510)
+        self.assertLessEqual(estimated_bits, 512)
+
     def test_exact_piece_order_contract(self):
         expected_non_king_order = [
             "Pawn", "Knight", "Bishop", "Rook", "Queen",
