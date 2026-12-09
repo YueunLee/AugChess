@@ -1,0 +1,150 @@
+# M1 18종 NNUE 학습 파이프라인
+
+## 목표와 범위
+
+이 pipeline은 표준 체스 6종과 M1 기물 12종을 합친 총 18 piece types만 학습한다.
+
+- M1: Chancellor, Archbishop, Eagle, Amazon, Camel, Grasshopper, Man, Knightmaster, Alfil, Bat, Lobster, Squire
+- Don Quixote, Campfire, M2/M3 및 기타 기물은 제외한다.
+- 실제 게임 보드는 8×8이다.
+- 고유 King을 사용하는 HalfKAv2 feature dimension은 64 × 64 × (2 × 18 − 1) = 143,360이다.
+- packed-SFEN은 가변 폭 piece code를 사용하며, 이 Variant의 DATA_SIZE는 512 bit다.
+- 학습 데이터 생성은 CPU, PyTorch NNUE 학습은 사용자 CUDA GPU에서 수행한다.
+- 추론 엔진은 largeboards=yes로 빌드하지만, Variant의 실제 보드 크기는 8×8로 유지한다.
+
+## 규칙 및 type-index 동기화
+
+Generator와 AugChess inference engine은 모두 variants/augmentchess_m1_nnue.ini를 그대로 로드한다. 따라서 양쪽이 동일한 PieceSet을 구성하고, 각 실행 파일의 PieceType enum 순서로 동일한 pieceIndex를 계산한다.
+
+M1은 정적 이동 profile 집합이므로, NNUE-tools 쪽에 V19 전체 G0–G4 상태/Action 시스템을 복제하지 않는다. Fairy-Stockfish의 built-in piece types와 custom Betza slots를 사용해 M1 이동만 동일하게 표현한다. 이 설정 파일을 두 엔진에서 공유하는 것이 규칙 일치의 기준이다.
+
+| M1 기물 | Fairy-Stockfish type | 기호 및 profile |
+|---|---|---|
+| Chancellor | built-in Chancellor | c, RN |
+| Archbishop | built-in Archbishop | h, BN |
+| Eagle | customPiece1 | e, AD |
+| Amazon | built-in Amazon | z, QN |
+| Camel | customPiece2 | m, L (3,1 leaper) |
+| Grasshopper | customPiece3 | g, gRgB |
+| Man | built-in Commoner | u, K-step; non-royal |
+| Knightmaster | built-in Fers | f, F |
+| Alfil | built-in Alfil | a, A |
+| Bat | customPiece4 | t, W2 |
+| Lobster | customPiece5 | l, fWfsF |
+| Squire | customPiece6 | s, Pawn profile; pawnTypes에 포함 |
+
+Squire는 단순히 조용한 이동과 포획 geometry만 Pawn과 같게 만들지 않는다. pawnTypes, promotionPawnTypes, enPassantTypes, nMoveRuleTypes에 p와 s를 함께 넣어 Pawn 계열 전이를 적용한다. Squire는 초기 position에서 Pawn과 같은 rank에 배치한다.
+
+NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. setup script는 다음 매크로를 정확히 확인하고 하나라도 다르면 중단한다.
+
+    #define FILES 8
+    #define RANKS 8
+    #define PIECE_TYPES 18
+    #define PIECE_COUNT 36
+    #define POCKETS false
+    #define KING_SQUARES 64
+    #define HAS_KING 1
+    #define DATA_SIZE 512
+
+이 Variant의 non-king type 순서는 Fairy-Stockfish의 PieceType ordering에 따라 Pawn, Knight, Bishop, Rook, Queen, Fers, Alfil, Archbishop, Chancellor, Amazon, Commoner, customPiece1–6 순서이며, unique King은 마지막이다. 실제 config 파일이 generator와 inference engine 양쪽에서 동일하게 사용되며, generated variant.h / variant.py가 type-count와 King bucket을 확정한다.
+
+## 학습 시작 position
+
+각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다.
+
+Train book:
+
+    rnbqkcha/pezmgus1/ftl5/8/8/FTL5/PEZMGUS1/RNBQKCHA w - - 0 1
+
+Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다.
+
+    rnbqkezm/pgustlf1/cha5/8/8/CHA5/PGUSTLF1/RNBQKEZM w - - 0 1
+
+두 book 파일은 data/m1_train.epd와 data/m1_validation.epd에 있다. tests/nnue/test_m1_variant.py는 두 position에서 각 색별로 18개 type이 각각 정확히 한 번씩 존재하는지 검사한다. 서로 다른 book을 사용해 초기 position leakage를 줄인다. 각 self-play game은 모든 M1 type이 등장한 position에서 시작하지만, 진행 중 포획으로 특정 type이 사라질 수는 있다.
+
+## Linux / WSL2에서 실행
+
+### 1. Engine, generator, trainer 준비
+
+저장소를 받은 뒤 다음을 실행한다.
+
+    git clone https://github.com/YueunLee/AugChess.git
+    cd AugChess
+    bash scripts/setup_m1_nnue.sh
+
+이 스크립트는 다음 fixed upstream revisions를 사용한다.
+
+- variant-nnue-tools: f638781c68c532180a791aa61f384721e9f00d19
+- variant-nnue-pytorch: bd580917f4efb65fe4f4f60cfc466f6c7b4d93b6
+
+수행 작업:
+
+1. M1 membership/FEN Python tests
+2. 두 upstream checkout의 pinned revision 확인
+3. generator packed-SFEN writer와 trainer decoder에 공통 type-code patch 적용
+4. CPU training-data generator C++ build
+5. M1 Variant로 trainer variant.h / variant.py 생성
+6. 8×8 / 18 types / 36 pieces / 512 bits schema assertion
+7. trainer C++ DataLoader build
+8. AugChess G0–G5c build/regression runner 실행
+9. inference engine을 largeboards=yes로 재빌드
+10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
+
+GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU/WSL2 환경에서 실행한다.
+
+### 2. GPU Python 환경
+
+    bash scripts/setup_m1_nnue_python.sh
+
+기본 upstream requirements는 CUDA 11.8 PyTorch/CuPy wheel을 설치한다. Python 3.9 이상을 사용하고, CUDA 12.8 wheel 구성이 맞는 환경에서는 다음처럼 변경할 수 있다.
+
+    NNUE_REQUIREMENTS=requirements-CUDA128.txt bash scripts/setup_m1_nnue_python.sh
+
+설치 마지막에 torch.cuda.is_available()과 GPU 이름을 확인한다. CUDA가 인식되지 않으면 학습을 시작하지 말고 NVIDIA driver/PyTorch wheel 조합부터 해결한다.
+
+### 3. Small smoke dataset 생성
+
+먼저 작은 파일로 generator와 packed format을 확인한다.
+
+    TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
+
+Generator는 CPU에서 fixed-depth search를 수행한다. train/validation .bin 파일을 생성한 뒤 Fairy-Stockfish의 validate_training_data 명령으로 각각 검사한다. 이 단계는 dataset의 구조적 유효성을 확인한다. 실제 reader-side type index 복원은 다음 PyTorch smoke training의 DataLoader가 수행한다.
+
+### 4. GPU smoke training, serialization, engine load
+
+    bash scripts/train_m1_nnue.sh smoke
+
+이 스크립트는 다음을 연속 검증한다.
+
+- 사용자 GPU가 PyTorch trainer에서 사용되는지
+- 두 packed .bin 파일을 C++ DataLoader가 읽는지
+- checkpoint 생성
+- checkpoint를 .nnue로 serialize
+- .nnue → .pt → .nnue round-trip byte equality
+- largeboards=yes AugChess engine에서 18-type network load
+- 실제 M1 Variant의 8×8 position에서 search 및 bestmove 출력
+
+### 5. Full data generation 및 training
+
+Smoke test가 모두 통과한 후 아래를 실행한다.
+
+    TRAIN_COUNT=100000000 VAL_COUNT=5000000 DEPTH=8 bash scripts/generate_m1_nnue_data.sh
+    EPOCHS=5 BATCH_SIZE=8192 bash scripts/train_m1_nnue.sh full
+
+기본 full 설정은 train 1억 entries, validation 500만 entries, 2천만 positions/epoch, 5 epochs다. 데이터 생성 시간은 CPU 수와 search depth에 좌우된다. GPU 메모리 부족 시 BATCH_SIZE를 낮춘다. 생성 데이터와 checkpoint, NNUE 파일은 training_data/m1 아래에 저장되며 Git에는 추가하지 않는다.
+
+## 왜 DATA_SIZE=512인가?
+
+18개 total piece types 중 unique King은 packed board stream에서 King square header로 별도 저장된다. 따라서 board-stream에서 encode하는 non-king types는 17개다. 기존 5-bit code는 16개 type까지이므로 17개를 구별하려면 code 폭을 6 bit로 늘려야 한다. 여기서 6 bit는 occupied/empty marker 1 bit와 type index 5 bit를 포함하며 color bit는 별도다.
+
+이 시작 position은 36개 piece를 갖는다. generator의 packed-size estimate는 8×8 board squares, 36-piece 상한, 18 types에 대한 two-color hand counts 및 고정 header를 반영한다. patched estimator에서 계산한 510 bit가 512-bit DATA_SIZE 안에 들어간다. 실제 generator의 trainer_config가 DATA_SIZE=512를 출력하지 않으면 setup script가 실패하도록 해 두었다. 경고를 피하려고 무조건 largedata=yes로 바꾸지 않는다.
+
+## 초기 material values
+
+M1-specific pieceValueMg/Eg는 teacher search 시작값으로만 설정했다. Chancellor, Archbishop, Amazon 등 알려진 Fairy-Stockfish 기본값을 일부 재사용하고, Eagle/Camel/Grasshopper/Bat/Lobster 등은 초기 근사값을 둔다. 이 수치가 V19의 확정 전략 가치이거나 학습된 값이라는 뜻은 아니다. 학습 데이터 품질과 이후 self-play strength 결과에 따라 조정해야 한다.
+
+## 현재 이 실행 환경에서 검증하지 못한 항목
+
+이 실행 환경에서 github.com DNS 조회가 실패해 upstream repositories를 clone할 수 없었고, local C++ build나 사용자 CUDA GPU에 접근할 수 없었다. 따라서 지금 시점에 C++ build, 실제 .bin 생성, GPU smoke, .nnue runtime load가 이미 성공했다고 주장하지 않는다. 이번 task에서는 그 모든 단계를 사용자의 local environment에서 재현하도록 config, scripts, assertions 및 runbook을 GitHub에 추가했다. setup/smoke 실행 log를 보존하면 실패 단계별로 원인을 좁힐 수 있다.
+
+이 pipeline은 M1 movement-only Variant에 한정된다. M2/M3, Don Quixote, Campfire 및 기타 54종의 별도 능력은 포함하지 않는다. Loss 감소만으로 playing strength 향상을 판단하지 말고, 학습 후 별도 self-play 또는 engine match로 평가해야 한다.
