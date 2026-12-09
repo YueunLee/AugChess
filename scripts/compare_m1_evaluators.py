@@ -220,19 +220,19 @@ def add_random_walkouts(engine: UciEngine, roots: list[Position], walkouts: int,
             rng = random.Random(seed + root_index * 100_003 + walkout * 10_007)
             moves: list[str] = []
             targets = set(milestones)
+            legal = engine.legal_moves(root.command)
             for ply in range(1, max_ply + 1):
-                command = root.command
-                if moves:
-                    command += " moves " + " ".join(moves)
-                legal = engine.legal_moves(command)
                 if not legal:
                     break
                 moves.append(rng.choice(legal))
-                if ply in targets:
+                command = root.command + " moves " + " ".join(moves)
+                # Filter terminal positions before adding a comparison sample.
+                legal = engine.legal_moves(command)
+                if ply in targets and legal:
                     generated.append(Position(
                         label=f"{root.label}_walk{walkout + 1}_ply{ply}",
                         source=f"random_{root.source}",
-                        command=root.command + " moves " + " ".join(moves),
+                        command=command,
                         base_fen=root.base_fen,
                         moves=tuple(moves),
                     ))
