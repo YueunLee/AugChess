@@ -222,6 +222,7 @@ bash scripts/diagnose_m1_engine_runtime.sh training_data/m1/augmentchess-m1.nnue
 
 - 바이너리 및 glibc 버전 / 동적 라이브러리 링크
 - NNUE를 끈 variant 로드와 `isready`
+- NNUE를 끈 Classical evaluator의 depth-1 검색
 - NNUE 로드만 수행한 경우
 - NNUE를 실제로 평가하는 depth-1 검색
 - 기본 allocator 설정과 `MALLOC_ARENA_MAX=1` 설정의 차이
