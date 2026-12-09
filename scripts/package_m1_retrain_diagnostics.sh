@@ -12,7 +12,7 @@ if [[ -z "$STAMP" ]]; then
 fi
 [[ "$STAMP" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid pipeline stamp: $STAMP" >&2; exit 2; }
 
-LAYOUT_DIR="training_data/m1/layout_books/$STAMP"
+LAYOUT_DIR="${M1_LAYOUT_BOOK_DIR:-training_data/m1/layout_books/$STAMP}"
 BOOTSTRAP_DIR="training_data/m1/retrain_$STAMP-bootstrap"
 OUTCOME_DIR="training_data/m1/retrain_$STAMP-outcome"
 PIPELINE_LOG="training_data/m1/pipeline_$STAMP.log"
