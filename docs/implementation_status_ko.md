@@ -47,5 +47,5 @@ Release 회귀는 동일한 최종 바이너리에서 스위트별 독립 실행
 - 이동 전용 기물 분류: M1 12종, M2 2종, M3 7종. 표준 6종을 포함한 첫 M1 모델은 총 18 piece types다.
 - Don Quixote와 Campfire는 각각 턴 시작 무작위 이동 및 인접 보호 Aura 때문에 M1에서 제외했다.
 - Checker는 마지막 랭크에서 Checker King으로 승격한다.
-- NNUE codec 확장 스크립트는 generator와 trainer 양쪽의 packed-SFEN type index를 가변 폭으로 바꾼다. Python codec/source-layout 검사는 통과했지만, upstream C++ compile, 실제 데이터 생성·학습 및 엔진 inference 검증은 아직 수행하지 않았다.
+- NNUE codec 확장 스크립트는 generator와 trainer 양쪽의 packed-SFEN type index를 가변 폭으로 바꾼다. Python codec 및 그룹 분류 검사는 통과했고, 패치 스크립트의 source-anchor 정합성은 pinned upstream 파일에서 확인했다. upstream C++ compile, 실제 데이터 생성·학습 및 엔진 inference 검증은 아직 수행하지 않았다.
 - 현재 pinned NNUE generator의 64-type capacity는 M1–M3 최대 27종에는 충분하다. 81종 전체를 한 variant에 등록하려면 generator의 PieceType/PieceSet 64→128 확장이 별도 필요하다.
