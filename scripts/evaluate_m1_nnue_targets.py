@@ -116,6 +116,11 @@ def evaluate_dataset(
     type_instance_count = torch.zeros(num_piece_types, dtype=torch.int64, device=device)
     type_objective_sum = torch.zeros(num_piece_types, dtype=torch.float64, device=device)
     type_absolute_sum = torch.zeros(num_piece_types, dtype=torch.float64, device=device)
+    type_result_sum = torch.zeros(num_piece_types, dtype=torch.float64, device=device)
+    outcome_count = torch.zeros(3, dtype=torch.int64, device=device)  # loss, draw, win
+    outcome_loss_sum = 0.0
+    outcome_log_loss_sum = 0.0
+    outcome_parts = []
 
     # Use the exact requested number of records. The final diagnostic batch
     # may be smaller; both model formats consume the same deterministic stream.
@@ -144,9 +149,24 @@ def evaluate_dataset(
 
             target_prob_flat = target_prob.flatten()
             prediction_prob_flat = prediction_prob.flatten()
+            outcome_flat = outcome.flatten().float()
+            valid_outcome = (outcome_flat == 0.0) | (outcome_flat == 0.5) | (outcome_flat == 1.0)
+            if not bool(valid_outcome.all().item()):
+                bad_values = torch.unique(outcome_flat[~valid_outcome]).detach().cpu().tolist()
+                raise RuntimeError(f"Unexpected game-result labels in packed data: {bad_values}")
+
             objective_error = (target_prob_flat - prediction_prob_flat).square()
             objective_loss_sum += float(objective_error.sum().item())
             baseline_loss_sum += float((target_prob_flat - 0.5).square().sum().item())
+            outcome_error = (prediction_prob_flat - outcome_flat).square()
+            outcome_loss_sum += float(outcome_error.sum().item())
+            clipped_prediction = prediction_prob_flat.clamp(1e-6, 1.0 - 1e-6)
+            outcome_log_loss_sum += float((-(outcome_flat * clipped_prediction.log() + (1.0 - outcome_flat) * torch.log1p(-clipped_prediction))).sum().item())
+            outcome_count += torch.stack([
+                (outcome_flat == 0.0).sum(),
+                (outcome_flat == 0.5).sum(),
+                (outcome_flat == 1.0).sum(),
+            ]).to(torch.int64)
 
             # Invert the exact sigmoid scaling used by train.py. These values
             # are converted from Fairy-Stockfish Value units to UCI centipawns.
@@ -177,7 +197,7 @@ def evaluate_dataset(
             )
             type_counts.scatter_add_(
                 1,
-                piece_type_indices.clamp(min=0, max=num_piece_types - 1),
+                piece_type_indices.clamp(min=0, max=num_piece_types - 1).to(torch.int64),
                 valid_piece.to(torch.int32),
             )
 
@@ -204,11 +224,14 @@ def evaluate_dataset(
             type_absolute_sum += (
                 present.to(torch.float64) * absolute_error_batch.unsqueeze(1).to(torch.float64)
             ).sum(dim=0)
-
+            type_result_sum += (
+                present.to(torch.float64) * outcome_error.unsqueeze(1).to(torch.float64)
+            ).sum(dim=0)
             target_cp_parts.append(target_cp_batch.detach().cpu())
             prediction_cp_parts.append(prediction_cp_batch.detach().cpu())
             target_prob_parts.append(target_prob_flat.detach().cpu())
             prediction_prob_parts.append(prediction_prob_flat.detach().cpu())
+            outcome_parts.append(outcome_flat.detach().cpu())
             bucket_parts.append(actual_bucket.detach().cpu())
 
             count += int(score.shape[0])
@@ -222,11 +245,18 @@ def evaluate_dataset(
     prediction_cp = torch.cat(prediction_cp_parts)
     target_prob_all = torch.cat(target_prob_parts)
     prediction_prob_all = torch.cat(prediction_prob_parts)
+    outcome_all = torch.cat(outcome_parts)
     bucket_all = torch.cat(bucket_parts)
     error = prediction_cp - target_cp
     absolute = error.abs()
     objective_mse = objective_loss_sum / count
     baseline_mse = baseline_loss_sum / count
+    outcome_brier = outcome_loss_sum / count
+    outcome_mean = float(outcome_all.mean().item())
+    outcome_baseline_brier = float((outcome_all - outcome_mean).square().mean().item())
+    outcome_half_baseline_brier = float((outcome_all - 0.5).square().mean().item())
+    outcome_mae = float((prediction_prob_all - outcome_all).abs().mean().item())
+    outcome_soft_log_loss = outcome_log_loss_sum / count
     target_centered = target_cp - target_cp.mean()
     pred_centered = prediction_cp - prediction_cp.mean()
     denom = target_centered.square().sum().sqrt() * pred_centered.square().sum().sqrt()
@@ -255,6 +285,10 @@ def evaluate_dataset(
         "prediction_mean_cp": float(prediction_cp.mean().item()),
         "prediction_std_cp": float(prediction_cp.std(unbiased=False).item()),
         "score_correlation": correlation,
+        "outcome_brier": outcome_brier,
+        "outcome_baseline_brier": outcome_baseline_brier,
+        "outcome_mae": outcome_mae,
+        "outcome_soft_log_loss": outcome_soft_log_loss,
     }
     target_quantiles = torch.quantile(
         target_cp, torch.tensor([0.05, 0.25, 0.50, 0.75, 0.95])
@@ -276,6 +310,31 @@ def evaluate_dataset(
         + f"; prediction mean={metrics['prediction_mean_cp']:.1f}, "
         f"std={metrics['prediction_std_cp']:.1f}"
     )
+    loss_n, draw_n, win_n = [int(x) for x in outcome_count.detach().cpu().tolist()]
+    print(
+        f"    game_result labels: loss={loss_n} ({100*loss_n/count:.1f}%), "
+        f"draw={draw_n} ({100*draw_n/count:.1f}%), "
+        f"win={win_n} ({100*win_n/count:.1f}%); expected_score_mean={outcome_mean:.4f}"
+    )
+    print(
+        f"    outcome_Brier={outcome_brier:.6f}, "
+        f"constant_mean_baseline={outcome_baseline_brier:.6f}, "
+        f"constant_0.5_baseline={outcome_half_baseline_brier:.6f}, "
+        f"outcome_MAE={outcome_mae:.4f}, soft_log_loss={outcome_soft_log_loss:.6f}"
+    )
+    for bin_id in range(10):
+        lower = bin_id / 10.0
+        upper = (bin_id + 1) / 10.0
+        calibration_mask = (prediction_prob_all >= lower) & (
+            (prediction_prob_all < upper) if bin_id < 9 else (prediction_prob_all <= 1.0)
+        )
+        calibration_n = int(calibration_mask.sum().item())
+        if calibration_n:
+            print(
+                f"    outcome_calibration[{lower:.1f},{upper:.1f}{')' if bin_id < 9 else ']'}: "
+                f"n={calibration_n}, predicted_mean={prediction_prob_all[calibration_mask].mean().item():.4f}, "
+                f"observed_mean={outcome_all[calibration_mask].mean().item():.4f}"
+            )
 
     # Per-type presence metrics are conditional diagnostics, not causal
     # piece-value estimates: different types co-occur in the same positions.
@@ -291,7 +350,8 @@ def evaluate_dataset(
             f"    piece_type={piece_name}: present_positions={present_count} "
             f"({100.0 * present_count / count:.1f}%), "
             f"mean_count_when_present={total_instances / present_count:.2f}, "
-            f"objective_mse={type_loss:.6f}, score_MAE={type_mae:.1f}cp"
+            f"score_objective_mse={type_loss:.6f}, score_MAE={type_mae:.1f}cp, "
+            f"outcome_Brier={(type_result_sum[type_id] / present_count).item():.6f}"
         )
 
     # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / 36, 0, 7).
@@ -464,8 +524,9 @@ def main() -> int:
             )
 
     print("\n=== Interpretation ===")
-    print("objective_mse exactly uses the trainer's lambda=1 evaluation loss in sigmoid space.")
-    print("zero_prediction_baseline_mse is the same loss for a constant zero-score prediction (q=0.5).")
+    print("score objective_mse is the lambda=1 search-score component, reported as a diagnostic regardless of training lambda.")
+    print("outcome_Brier is the lambda=0 game-result component; labels are 0=loss, 0.5=draw, 1=win from side-to-move perspective.")
+    print("constant_mean_baseline uses the observed mean outcome; constant_0.5_baseline predicts a draw for every position.")
     print("score_MAE/RMSE are inverse-sigmoid score-equivalent errors, converted to UCI centipawns.")
     print("checkpoint vs serialized_nnue isolates the effect of NNUE serialization/quantization.")
     print("Per-type metrics condition on the presence of each type; they are overlapping strata, not causal piece-value estimates.")
