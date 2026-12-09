@@ -68,6 +68,6 @@ git pull --ff-only origin main
 bash scripts/run_m1_retrain_diverse.sh
 ```
 
-By default it generates 128 legal train/in-domain-validation layout families and 32 disjoint OOD families. Train and in-domain validation share the same layout pool but use independent game-generation seeds; OOD is evaluated only after training. Candidate layouts are validated by both generator and runtime engines. The pipeline retrains a clean classical-search bootstrap, performs NNUE-driven outcome-only fine-tuning, evaluates in-domain and OOD result prediction, and packages logs plus packed data into one diagnostic archive. It uses the user's local CPU/GPU; no GitHub Actions are used.
+By default it generates 256 legal train/in-domain-validation layout families and 64 disjoint OOD families. Train and in-domain validation share the same layout pool but use independent game-generation seeds; OOD is evaluated only after training. Candidate layouts are validated by both generator and runtime engines. The pipeline retrains a clean classical-search bootstrap, performs NNUE-driven outcome-only fine-tuning, evaluates in-domain and OOD result prediction, and packages logs plus packed data into one diagnostic archive. It uses the user's local CPU/GPU; no GitHub Actions are used.
 
 See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_outcome_training_ko.md](docs/nnue_m1_outcome_training_ko.md), and [docs/nnue_m1_training_lifecycle_ko.md](docs/nnue_m1_training_lifecycle_ko.md) for the full procedure and promotion criteria.
