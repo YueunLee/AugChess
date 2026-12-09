@@ -89,7 +89,7 @@ class M1VariantTests(unittest.TestCase):
         for token in (
             "chancellor = c", "archbishop = h", "amazon = z", "alfil = a",
             "commoner = u", "fers = f",
-            "customPiece1 = e:AD", "customPiece2 = m:Z",
+            "customPiece1 = e:AD", "customPiece2 = m:L",
             "customPiece3 = g:gRgB", "customPiece4 = t:W2",
             "customPiece5 = l:fWfsF", "customPiece6 = s:fmWfceF",
             "pawnTypes = p s", "promotionPawnTypes = p s",
