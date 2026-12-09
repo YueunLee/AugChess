@@ -59,7 +59,10 @@ AUGCHESS_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 ENGINE_BASE_COMMIT="$(git -C "$ROOT/engine" rev-parse HEAD)"
 TOOLS_COMMIT="$(git -C "$TOOLS_DIR" rev-parse HEAD)"
 TRAINER_COMMIT="$(git -C "$TRAINER_DIR" rev-parse HEAD)"
-COMPILER_ID="${COMPILER:-${CXX:-default}}"
+COMPILER_ID="unknown"
+if [[ -f "$ROOT/build/m1-compiler.txt" ]]; then
+  COMPILER_ID="$(tr '\n' ' ' < "$ROOT/build/m1-compiler.txt" | sed 's/[[:space:]]*$//')"
+fi
 sha256sum "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" > "$DATA_DIR/dataset.sha256"
 
 cat > "$DATA_DIR/manifest.txt" <<EOF
