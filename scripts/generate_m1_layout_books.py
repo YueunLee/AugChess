@@ -477,7 +477,7 @@ def main() -> int:
         "candidate_attempts": attempted,
         "rejected_invalid_layouts": rejected,
         "accepted_layout_families": len(accepted),
-        "piece_contract": "18 unique piece types per color; p/s on home pawn ranks",
+        "piece_contract": "18 unique piece types per color; king on back rank; p/s on home pawn ranks",
         "legality": "both sides not in check and each side has legal moves",
         "engine_binaries": [str(path) for path in engines],
         "variant_config": args.variant_config,
