@@ -253,8 +253,8 @@ def evaluate_dataset(
     baseline_mse = baseline_loss_sum / count
     result_mse = outcome_loss_sum / count
     outcome_mean = float(outcome_all.mean().item())
-    outcome_baseline_brier = float((outcome_all - outcome_mean).square().mean().item())
-    outcome_half_baseline_brier = float((outcome_all - 0.5).square().mean().item())
+    result_constant_mean_mse = float((outcome_all - outcome_mean).square().mean().item())
+    result_draw_only_mse = float((outcome_all - 0.5).square().mean().item())
     outcome_mae = float((prediction_prob_all - outcome_all).abs().mean().item())
     outcome_soft_log_loss = outcome_log_loss_sum / count
     target_centered = target_cp - target_cp.mean()
@@ -286,7 +286,8 @@ def evaluate_dataset(
         "prediction_std_cp": float(prediction_cp.std(unbiased=False).item()),
         "score_correlation": correlation,
         "result_mse": result_mse,
-        "outcome_baseline_brier": outcome_baseline_brier,
+        "result_constant_mean_mse": result_constant_mean_mse,
+        "result_draw_only_mse": result_draw_only_mse,
         "outcome_mae": outcome_mae,
         "outcome_soft_log_loss": outcome_soft_log_loss,
     }
@@ -318,8 +319,8 @@ def evaluate_dataset(
     )
     print(
         f"    result_MSE={result_mse:.6f}, 
-        f"constant_mean_baseline={outcome_baseline_brier:.6f}, "
-        f"constant_0.5_baseline={outcome_half_baseline_brier:.6f}, "
+        f"constant_mean_baseline={result_constant_mean_mse:.6f}, "
+        f"draw_only_baseline={result_draw_only_mse:.6f}, "
         f"outcome_MAE={outcome_mae:.4f}, soft_log_loss={outcome_soft_log_loss:.6f}"
     )
     for bin_id in range(10):
