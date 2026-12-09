@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-RUN_DIR="\${1:-}"
-OUTPUT_REL="\${2:-training_data/m1/augmentchess-m1.nnue}"
-TRAINER_DIR="\${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
-PYTHON="\${PYTHON:-$TRAINER_DIR/env/bin/python}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUN_DIR="${1:-}"
+OUTPUT_REL="${2:-training_data/m1/augmentchess-m1.nnue}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
+PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 
 [[ -n "$RUN_DIR" ]] || {
   echo "Usage: $0 <training-run-directory> [output-network-relative-path]" >&2
