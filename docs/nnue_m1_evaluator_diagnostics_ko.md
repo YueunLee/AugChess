@@ -73,7 +73,8 @@ Elo/playing strength는 별도의 matched engine match로 측정해야 한다. e
     "$PYTHON" scripts/evaluate_m1_nnue_targets.py \
       --run-dir "$RUN" \
       --train-limit 1000000 \
-      --validation-limit 100000
+      --validation-limit 100000 \
+      --model checkpoint
 
 스크립트는 다음 네 결과를 출력한다.
 
@@ -83,6 +84,8 @@ Elo/playing strength는 별도의 matched engine match로 측정해야 한다. e
 - serialized_nnue on validation.bin
 
 Checkpoint는 training feature set HalfKAv2^로, 직렬화된 .nnue는 coalesced real features인 HalfKAv2로 각각 DataLoader를 구성한다. 따라서 두 모델에 서로 다른 feature index layout을 잘못 전달하지 않는다.
+
+--model checkpoint는 checkpoint만 평가해 중복된 serialized NNUE forward pass를 생략한다. 직렬화 차이까지 다시 확인하려면 --model both를 사용한다.
 
 이 진단에서는 random_fen_skipping=0을 기본으로 사용한다. C++ DataLoader의 random skipping은 std::random_device로 seed되므로, skip을 켜면 checkpoint와 serialized NNUE가 서로 다른 표본을 볼 수 있다. skip을 끄면 두 모델이 동일한 파일 순서의 동일한 position을 평가한다. 기본 filtered 설정은 trainer와 동일하게 유지한다.
 
