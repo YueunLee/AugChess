@@ -5,7 +5,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODE="${1:-full}"
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
 TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
-DATA_DIR="$ROOT/training_data/m1"
+M1_DATA_DIR="${M1_DATA_DIR:-training_data/m1}"
+[[ "$M1_DATA_DIR" != /* && "$M1_DATA_DIR" != *[[:space:]]* ]] || {
+  echo "M1_DATA_DIR must be a repository-relative path without whitespace." >&2
+  exit 1
+}
+DATA_DIR="$ROOT/$M1_DATA_DIR"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 LOG_DIR="$DATA_DIR/logs"
@@ -42,6 +47,17 @@ case "$MODE" in
     ;;
 esac
 
+LAMBDA="${LAMBDA:-0.0}"
+if ! awk -v v="$LAMBDA" 'BEGIN { if (v !~ /^[0-9]+([.][0-9]+)?$/ || v+0 < 0 || v+0 > 1) exit 1 }' ; then
+  echo "LAMBDA must be a numeric value in [0, 1]." >&2
+  exit 2
+fi
+RESUME_FROM_NET="${RESUME_FROM_NET:-}"
+if [[ -n "$RESUME_FROM_NET" && ! -s "$RESUME_FROM_NET" ]]; then
+  echo "RESUME_FROM_NET does not exist or is empty: $RESUME_FROM_NET" >&2
+  exit 1
+fi
+
 # Validate both packed files with the exact patched C++ reader before training.
 (
   cd "$TRAINER_DIR"
@@ -72,7 +88,7 @@ validation_bin_sha256=$VALIDATION_SHA256
 train_bin_bytes=$(stat -c %s "$DATA_DIR/train.bin")
 validation_bin_bytes=$(stat -c %s "$DATA_DIR/validation.bin")
 feature_set=HalfKAv2^
-lambda=1.0
+lambda=$LAMBDA
 torch_seed=42
 batch_size=$BATCH_SIZE
 epoch_size=$EPOCH_SIZE
@@ -80,6 +96,7 @@ validation_size=$VALIDATION_SIZE
 epochs=$EPOCHS
 torch_threads=$THREADS
 random_fen_skipping=$RANDOM_SKIP
+resume_from_net=$RESUME_FROM_NET
 smart_fen_skipping=true
 num_workers=1
 gpus=1
@@ -97,12 +114,12 @@ if torch.cuda.is_available():
     print(f"gpu_count={torch.cuda.device_count()}")
 PY
 
-echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS random_fen_skip=$RANDOM_SKIP"
+echo "[train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS random_fen_skip=$RANDOM_SKIP"
 echo "[train] run metadata: $RUN_DIR/run_manifest.txt"
 
 (
   cd "$TRAINER_DIR"
-  "$PYTHON" train.py "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" \
+  TRAIN_ARGS=(train.py "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" \
     --threads "$THREADS" \
     --num-workers 1 \
     --gpus 1 \
@@ -110,11 +127,17 @@ echo "[train] run metadata: $RUN_DIR/run_manifest.txt"
     --epoch-size "$EPOCH_SIZE" \
     --validation-size "$VALIDATION_SIZE" \
     --max_epochs "$EPOCHS" \
-    --lambda 1.0 \
+    --lambda "$LAMBDA" \
     --seed 42 \
     --features "HalfKAv2^" \
     --random-fen-skipping "$RANDOM_SKIP" \
-    --default_root_dir "$RUN_DIR"
+    --default_root_dir "$RUN_DIR")
+  if [[ -n "$RESUME_FROM_NET" ]]; then
+    echo "[resume] converting $RESUME_FROM_NET to trainer model format"
+    "$PYTHON" serialize.py --features=HalfKAv2 "$RESUME_FROM_NET" "$RUN_DIR/resume_from_net.pt"
+    TRAIN_ARGS+=(--resume-from-model "$RUN_DIR/resume_from_net.pt")
+  fi
+  "$PYTHON" "${TRAIN_ARGS[@]}"
 ) 2>&1 | tee "$RUN_DIR/train.log"
 
 CKPT="$(find "$RUN_DIR" -name last.ckpt -type f -print | head -n 1)"
@@ -143,7 +166,7 @@ echo "[engine] load 18-type net with large-board binary on an 8x8 M1 board"
   {
     echo "load variants/augmentchess_m1_nnue.ini"
     echo "setoption name UCI_Variant value augmentchess-m1"
-    echo "setoption name EvalFile value training_data/m1/augmentchess-m1.nnue"
+    echo "setoption name EvalFile value $M1_DATA_DIR/augmentchess-m1.nnue"
     echo "isready"
     echo "position fen rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1"
     echo "go depth 3"
