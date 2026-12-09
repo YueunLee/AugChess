@@ -29,7 +29,7 @@ def test_training_book_contains_the_variant_default_start_layout() -> None:
     variant_ini = ROOT / "variants" / "augmentchess_m1_nnue.ini"
 
     match = re.search(
-        r"(?m)^\\s*startFen\\s*=\\s*(\\S+)",
+        r"(?m)^\s*startFen\s*=\s*(\S+)",
         variant_ini.read_text(encoding="utf-8"),
     )
     assert match is not None, "M1 Variant INI must declare startFen"
