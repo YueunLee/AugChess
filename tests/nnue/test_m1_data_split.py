@@ -20,6 +20,7 @@ from generate_m1_layout_books import (
     mirror_placement,
     parse_engine_validation,
     validate_layout_piece_contract,
+    write_book,
 )
 
 
@@ -81,6 +82,21 @@ def test_book_entries_keep_four_orientation_and_side_variants_per_family() -> No
     assert placements[1] == mirror_placement(placements[0])
     assert all(canonical_layout(item) == canonical_layout(placements[0]) for item in placements)
     assert all(split_canonical_layout(item) == split_canonical_layout(placements[0]) for item in placements)
+
+
+def test_generated_epd_book_contains_fen_lines_only(tmp_path: Path) -> None:
+    placements = [
+        make_candidate_layout(random.Random(100 + index))
+        for index in range(4)
+    ]
+    path = tmp_path / "train.epd"
+    write_book(path, placements)
+
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line]
+    assert len(lines) == 4 * len(placements)
+    assert all(not line.startswith("#") for line in lines)
+    assert all(len(line.split()) == 6 for line in lines)
+    assert len(load_layout_families(path)) == len(placements)
 
 
 def test_engine_legality_parser_rejects_check_and_stalemate() -> None:
