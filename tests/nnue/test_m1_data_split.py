@@ -81,7 +81,7 @@ def test_generated_layout_pool_has_distinct_canonical_families() -> None:
 
 
 def test_layout_contract_rejects_king_outside_back_rank() -> None:
-    invalid = "1rbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQCHA1"
+    invalid = "rnbqecha/pkzmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA"
     with pytest.raises(ValueError, match="King must stay on its back rank"):
         validate_layout_piece_contract(invalid)
 
