@@ -91,7 +91,7 @@ class M1VariantTests(unittest.TestCase):
             "commoner = u", "fers = f",
             "customPiece1 = e:AD", "customPiece2 = m:Z",
             "customPiece3 = g:gRgB", "customPiece4 = t:W2",
-            "customPiece5 = l:fWsF", "customPiece6 = s:fmWfceF",
+            "customPiece5 = l:fWfsF", "customPiece6 = s:fmWfceF",
             "pawnTypes = p s", "promotionPawnTypes = p s",
             "enPassantTypes = p s", "nMoveRuleTypes = p s",
             "castling = false",
