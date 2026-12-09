@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS_HEAD="f638781c68c532180a791aa61f384721e9f00d19"
-TOOLS_DIR="\${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
+TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
 ENGINE_DIR="$ROOT/engine"
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
-ENGINE_BIN="\${AUGCHESS_ENGINE_BIN:-$ENGINE_DIR/src/stockfish}"
+ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ENGINE_DIR/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
 
 [[ -x "$TOOLS_BIN" ]] || {
@@ -44,8 +44,8 @@ echo "[verify] Load M1 config in generator and inference engine"
 
 run_m1_perft() {
   local binary="$1" label="$2" fen="$3"
-  local raw="$ROOT/build/\${label}.raw"
-  local moves="$ROOT/build/\${label}.moves"
+  local raw="$ROOT/build/${label}.raw"
+  local moves="$ROOT/build/${label}.moves"
   (
     cd "$ROOT"
     {
@@ -68,11 +68,11 @@ compare_book() {
   local label="$1" path="$2" count=0 fen
   while IFS= read -r fen; do
     [[ -n "$fen" ]] || continue
-    run_m1_perft "$TOOLS_BIN" "generator_\${label}_\${count}" "$fen"
-    run_m1_perft "$ENGINE_BIN" "runtime_\${label}_\${count}" "$fen"
+    run_m1_perft "$TOOLS_BIN" "generator_${label}_${count}" "$fen"
+    run_m1_perft "$ENGINE_BIN" "runtime_${label}_${count}" "$fen"
     diff -u \
-      "$ROOT/build/generator_\${label}_\${count}.moves" \
-      "$ROOT/build/runtime_\${label}_\${count}.moves"
+      "$ROOT/build/generator_${label}_${count}.moves" \
+      "$ROOT/build/runtime_${label}_${count}.moves"
     count=$((count + 1))
   done < "$path"
   [[ "$count" -eq 4 ]] || {
