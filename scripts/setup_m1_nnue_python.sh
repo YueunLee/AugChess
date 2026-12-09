@@ -16,6 +16,14 @@ ENV_DIR="${NNUE_ENV_DIR:-$TRAINER_DIR/env}"
   exit 1
 }
 command -v "$PYTHON" >/dev/null 2>&1 || { echo "Python not found: $PYTHON" >&2; exit 1; }
+"$PYTHON" - <<'PY'
+import sys
+if sys.version_info < (3, 9):
+    raise SystemExit("Python 3.9 or newer is required.")
+if sys.version_info >= (3, 14):
+    raise SystemExit("The pinned CUDA wheels do not currently target Python 3.14+. Use Python 3.9–3.13.")
+print("Python:", sys.version.split()[0])
+PY
 
 "$PYTHON" -m venv "$ENV_DIR"
 # shellcheck disable=SC1091
