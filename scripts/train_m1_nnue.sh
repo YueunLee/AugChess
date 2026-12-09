@@ -149,6 +149,12 @@ CKPT="$("$PYTHON" "$ROOT/scripts/select_m1_best_checkpoint.py" "$RUN_DIR")"
   echo "Could not select a non-empty validation-best checkpoint under $RUN_DIR" >&2
   exit 1
 }
+BEST_CKPT_REL="${CKPT#"$RUN_DIR"/}"
+[[ "$BEST_CKPT_REL" != "$CKPT" ]] || {
+  echo "Selected checkpoint is outside the run directory: $CKPT" >&2
+  exit 1
+}
+printf '%s\\n' "$BEST_CKPT_REL" > "$RUN_DIR/best_checkpoint_path.txt"
 
 echo "[serialize] validation-best checkpoint $CKPT -> $NET"
 (
