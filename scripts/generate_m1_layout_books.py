@@ -168,95 +168,6 @@ def layout_fens(placement: str) -> list[str]:
     ]
 
 
-def parse_engine_validation(output: str, expected_positions: int) -> tuple[bool, str]:
-    sections = [
-        section for section in re.split(r"(?m)(?=^Fen:)", output)
-        if re.search(r"(?m)^Fen:", section)
-    ]
-    if len(sections) != expected_positions:
-        return False, (
-            f"engine returned {len(sections)} debug positions; "
-            f"expected {expected_positions}"
-        )
-
-    for index, section in enumerate(sections):
-        checkers = re.search(r"(?m)^Checkers:[ \t]*(.*)$", section)
-        if checkers is None:
-            return False, f"position {index}: missing Checkers field"
-        if checkers.group(1).strip():
-            return False, f"position {index}: side to move is in check ({checkers.group(1).strip()})"
-        if not MOVE_LINE.search(section):
-            return False, f"position {index}: no legal root move in perft(1)"
-    return True, "ok"
-
-
-def validate_with_engine(
-    engine: Path,
-    variant_config: str,
-    fens: Sequence[str],
-    repo_root: Path,
-    timeout_seconds: int,
-) -> tuple[bool, str]:
-    if not engine.is_file():
-        raise FileNotFoundError(f"M1 validation engine does not exist: {engine}")
-
-    commands = [
-        f"load {variant_config}",
-        "setoption name UCI_Variant value augmentchess-m1",
-    ]
-    for fen in fens:
-        commands.extend((f"position fen {fen}", "d", "go perft 1"))
-    commands.append("quit")
-
-    completed = subprocess.run(
-        [str(engine)],
-        input="\n".join(commands) + "\n",
-        text=True,
-        capture_output=True,
-        cwd=repo_root,
-        timeout=timeout_seconds,
-        check=False,
-    )
-    output = completed.stdout + "\n" + completed.stderr
-    if completed.returncode != 0:
-        raise RuntimeError(
-            f"Engine validation failed for {engine} (exit={completed.returncode}):\n"
-            f"{output[-6000:]}"
-        )
-    return parse_engine_validation(output, len(fens))
-
-
-def validate_batch_on_all_engines(
-    placements: Sequence[str],
-    engines: Sequence[Path],
-    variant_config: str,
-    repo_root: Path,
-    timeout_seconds: int,
-) -> list[tuple[bool, str]]:
-    all_fens = [fen for placement in placements for fen in layout_fens(placement)]
-    reference: list[tuple[bool, str]] | None = None
-
-    for engine in engines:
-        output = run_engine_validation(
-            engine, variant_config, all_fens, repo_root, timeout_seconds
-        )
-        current = [
-            (output[i * 4][0], output[i * 4][1])
-            for i in range(len(placements))
-        ]
-        if reference is None:
-            reference = current
-        else:
-            for index, (left, right) in enumerate(zip(reference, current, strict=True)):
-                if left[0] != right[0]:
-                    raise RuntimeError(
-                        "Generator/runtime legality disagreement for candidate "
-                        f"{index}: {engines[0]}={left}, {engine}={right}"
-                    )
-    assert reference is not None
-    return reference
-
-
 def run_engine_validation(
     engine: Path,
     variant_config: str,
@@ -302,7 +213,7 @@ def run_engine_validation(
         )
 
     result: list[tuple[bool, str]] = []
-    for index in range(len(placements := fens) // 4):
+    for index in range(len(fens) // 4):
         subset = sections[index * 4:(index + 1) * 4]
         valid = True
         reasons: list[str] = []
