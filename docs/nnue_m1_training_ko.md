@@ -89,6 +89,8 @@ Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다
 8. AugChess G0–G5c build/regression runner 실행
 9. inference engine을 largeboards=yes로 재빌드
 10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
+11. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
+12. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
 
 GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU/WSL2 환경에서 실행한다.
 
