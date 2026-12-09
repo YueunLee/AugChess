@@ -99,6 +99,17 @@ generate_one() {
     echo "Expected generated file not found: $ROOT/$output.bin" >&2
     exit 1
   }
+  [[ "$count" =~ ^[1-9][0-9]*$ ]] || {
+    echo "Invalid requested record count: $count" >&2
+    exit 2
+  }
+  local expected_bytes=$((count * 72))
+  local actual_bytes
+  actual_bytes="$(stat -c %s "$ROOT/$output.bin")"
+  [[ "$actual_bytes" -eq "$expected_bytes" ]] || {
+    echo "Generated $label dataset has $actual_bytes bytes; expected $expected_bytes bytes ($count records × 72 bytes)." >&2
+    exit 1
+  }
   if [[ "$SEARCH_USE_NNUE" == true ]]; then
     grep -q "NNUE evaluation using" "$DATA_DIR/generate_$label.log" || {
       echo "SEARCH_USE_NNUE=true but generator log does not confirm NNUE evaluation; refusing this dataset." >&2
@@ -144,7 +155,10 @@ piece_count_max=36
 board=8x8
 data_size_bits=512
 train_count_requested=$TRAIN_COUNT
+train_count_actual=$(($(stat -c %s "$DATA_DIR/train.bin") / 72))
 validation_count_requested=$VAL_COUNT
+validation_count_actual=$(($(stat -c %s "$DATA_DIR/validation.bin") / 72))
+packed_record_bytes=72
 depth=$DEPTH
 threads=$THREADS
 train_book=$TRAIN_BOOK
