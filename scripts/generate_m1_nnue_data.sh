@@ -41,6 +41,8 @@ generate_one() {
     exit 1
   }
   {
+    echo "load variants/augmentchess_m1_nnue.ini"
+    echo "setoption name UCI_Variant value augmentchess-m1"
     echo "validate_training_data $output.bin"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$DATA_DIR/validate_$label.log"
