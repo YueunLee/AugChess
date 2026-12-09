@@ -161,14 +161,17 @@ run_m1_perft() {
   local binary="$1" label="$2" fen="$3"
   local raw="$ROOT/build/${label}.raw"
   local moves="$ROOT/build/${label}.moves"
-  {
-    echo "load variants/augmentchess_m1_nnue.ini"
-    echo "setoption name UCI_Variant value augmentchess-m1"
-    echo "position fen $fen"
-    echo "go perft 2"
-    sleep 2
-    echo "quit"
-  } | "$binary" > "$raw" 2>&1
+  (
+    cd "$ROOT"
+    {
+      echo "load variants/augmentchess_m1_nnue.ini"
+      echo "setoption name UCI_Variant value augmentchess-m1"
+      echo "position fen $fen"
+      echo "go perft 2"
+      sleep 2
+      echo "quit"
+    } | "$binary" > "$raw" 2>&1
+  )
   if ! grep -E '^[a-h][1-8][a-h][1-8]: ' "$raw" | sort > "$moves"; then
     echo "No perft root moves captured from $label" >&2
     cat "$raw" >&2
