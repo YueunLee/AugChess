@@ -110,8 +110,12 @@ def test_engine_legality_parser_rejects_check_and_stalemate() -> None:
     def engine_output(checkers: tuple[str, ...], move_lines: tuple[bool, ...]) -> str:
         chunks = []
         for fen, check, has_move in zip(fens, checkers, move_lines):
-            move_block = "a1a2: 1\n" if has_move else "Nodes searched: 0\n"
-            chunks.append(f"Fen: {fen}\nCheckers: {check}\nChased:\n{move_block}")
+            move_block = "a1a2: 1\n" if has_move else ""
+            node_count = 1 if has_move else 0
+            chunks.append(
+                f"Fen: {fen}\nCheckers: {check}\nChased:\n"
+                f"{move_block}Nodes searched: {node_count}\n"
+            )
         return "".join(chunks)
 
     valid = parse_engine_validation(engine_output(("", "", "", ""), (True, True, True, True)), fens)
