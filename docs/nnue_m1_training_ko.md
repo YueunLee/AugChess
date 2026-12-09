@@ -108,7 +108,9 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
     TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
-Generator는 CPU에서 fixed-depth search를 수행한다. train/validation .bin 파일을 생성한 뒤 Fairy-Stockfish의 validate_training_data 명령으로 각각 검사한다. 이 단계는 dataset의 구조적 유효성을 확인한다. 실제 reader-side type index 복원은 다음 PyTorch smoke training의 DataLoader가 수행한다.
+Generator는 CPU에서 fixed-depth search를 수행한다. 초기 모델이 없으므로 데이터 생성 명령에서 `Use NNUE=false`로 두어 classical evaluator와 M1의 초기 material values를 teacher target으로 사용한다. 따라서 첫 네트워크는 우선 이 evaluator를 근사하는 bootstrap model이다. 이후 이미 학습된 M1 NNUE를 teacher로 이용하는 self-distillation/iterative data generation은 별도의 후속 단계다.
+
+train/validation .bin 파일을 생성한 뒤 Fairy-Stockfish의 validate_training_data 명령으로 각각 검사한다. 이 단계는 dataset의 구조적 유효성을 확인한다. 실제 reader-side type index 복원은 다음 PyTorch smoke training의 DataLoader가 수행한다.
 
 ### 4. GPU smoke training, serialization, engine load
 
