@@ -54,7 +54,7 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 Train book:
 
-    rnbqkcha/pezmgus1/ftl5/8/8/FTL5/PEZMGUS1/RNBQKCHA w - - 0 1
+    rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1
 
 Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다.
 
