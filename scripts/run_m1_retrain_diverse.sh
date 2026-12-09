@@ -63,7 +63,7 @@ MIN_OOD_LAYOUTS="$OOD_LAYOUTS" \
 bash scripts/run_m1_retrain_pipeline.sh
 
 echo "========== PACKAGE M1 RETRAIN DIAGNOSTICS =========="
-bash scripts/package_m1_retrain_diagnostics.sh "$STAMP"
+M1_LAYOUT_BOOK_DIR="$LAYOUT_DIR" bash scripts/package_m1_retrain_diagnostics.sh "$STAMP"
 
 echo
 echo "M1 diverse-layout retraining and validation pipeline completed."
