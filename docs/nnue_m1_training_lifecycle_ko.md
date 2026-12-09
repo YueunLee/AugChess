@@ -14,27 +14,33 @@
 - Trainer feature set은 `HalfKAv2^`, serialized runtime network는 coalesced `HalfKAv2`.
 - Engine은 `largeboards=yes`로 빌드하지만 M1 실제 보드는 8×8이다.
 
-### 1.2 Teacher와 학습 target
+### 1.2 이전 baseline과 현재 학습 target
 
-현재 M1 bootstrap 데이터의 teacher는 **NNUE를 끈 Classical Fairy-Stockfish의 fixed-depth search**다. 각 학습 record의 score는 정적 Classical evaluation이 아니라 generator가 실행한 `Search::search(pos, depth, 1, ...)`의 `search_value`다. 현재 실험의 `DEPTH=6`은 depth-6 Classical search score를 target으로 사용했다는 뜻이다.
+이전 M1 baseline은 **NNUE를 끈 Classical Fairy-Stockfish search**로 게임 수를 선택하고, 각 저장 position의 depth-search \`search_value\`를 \`lambda=1.0\`으로 모방한 모델이었다. 그 score는 정적 Classical evaluation이 아니라 generator의 \`Search::search(pos, depth, 1, ...)\` 결과다.
 
-Pinned trainer의 기본 `lambda=1.0`에서는 다음의 sigmoid probability-space objective를 최소화한다.
+현재 결과 기반 실험은 pinned trainer의 loss
 
 \`\`\`text
-p = sigmoid(score / 410)
 q = sigmoid(nnue_output * 600 / 361)
-loss = mean((p - q)^2)
+p = sigmoid(search_score / 410)
+loss = lambda * mean((p - q)^2) + (1-lambda) * mean((outcome - q)^2)
 \`\`\`
 
-따라서 TensorBoard의 loss 또는 진단 스크립트의 `objective_mse`를 centipawn MSE로 읽으면 안 된다. 역 sigmoid 후의 score MAE/RMSE도 tail clipping의 영향을 받는 보조 지표다. 이 teacher-target fitting은 evaluator의 품질을 검사하지만, 그 자체가 Elo나 실전 승률을 뜻하지 않는다.
+에서 \`lambda=0.0\`을 사용한다. \`outcome\`은 generator가 게임이 끝난 뒤 해당 게임에서 저장한 각 position에 역으로 부여한 결과이며, side-to-move 관점의 0=패, 0.5=무, 1=승으로 DataLoader가 변환한다. 따라서 depth-search score는 packed record에 계속 저장되지만 결과 기반 loss에는 기여하지 않는다.
+
+Generator의 \`Use NNUE\` 옵션은 **게임을 진행할 때의 move-selection policy**를 정한다. \`false\`는 Classical M1 search bootstrap, \`true\`와 M1 EvalFile은 M1 NNUE-driven self-play다. Trainer의 \`lambda\`는 **학습 target**을 정하므로 둘은 별개다. 현재 고정한 engine revision에서 \`Use NNUE\`는 boolean Check 옵션(true/false)이며, 다른 revision 문서의 \`pure\` 문자열을 이 엔진에 전달하지 않는다.
+
+결과 기반 학습은 value learning이지 policy head 또는 policy-gradient RL이 아니다. 동일 정책 self-play만으로 playing strength 개선을 보장하지 않으므로 매 iteration을 독립 engine match로 검증한다.
 
 ### 1.3 현재 baseline run
 
 사용자가 실행한 기준 run:
 
 - Run: training_data/m1/logs/20261209-150546-full-89872
-- Train records: 1,000,000 전체 감사 완료
-- Validation records: 100,000 전체 감사 완료
+- Train records: 1,000,000개. 이전 search-score target-fit은 전체 감사 완료
+- Validation records: 100,000개. 이전 search-score target-fit은 전체 감사 완료
+- 기존 run에는 run_manifest / train.log / hyperparameters가 없어 모든 CLI override를 소급 복원할 수 없음
+- TensorBoard validation loss 최저는 epoch 2, step 1466이며, last.ckpt가 validation 최선 checkpoint는 아니었음
 - 생성 depth: 6
 - Batch size: 2,048
 - Epochs: 5
@@ -92,8 +98,9 @@ Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pi
 2. 양쪽 색에서 18개 type이 의도한 초기 layout에 존재하는지, 진행 중 어떤 type이 실제로 관측되는지 확인한다.
 3. Train/validation/test는 position 단위 무작위 분할이 아니라 **게임 또는 시작 EPD 그룹 단위**로 분리한다. 같은 게임의 인접 position이 서로 다른 split에 들어가서는 안 된다.
 4. 중복 FEN, 중복 게임, 동일 시작 EPD의 과도한 재사용 여부를 측정한다.
-5. Teacher가 매 record에서 동일한 Classical mode와 명시한 search depth를 사용했는지 확인한다. mate/terminal score, score clipping, side-to-move 부호 처리, pawn-value 환산을 별도로 검사한다.
-6. Target score의 평균·표준편차·quantile 및 양/음 score 비율을 split별로 비교한다.
+5. 각 게임에서 어느 evaluator가 수를 선택했는지(`Use NNUE=false/true`), generator search depth, random MultiPV policy, opening book/seed를 기록한다.
+6. Outcome label의 loss/draw/win 분포, side-to-move 부호, generator의 종료/adjudication 원인을 감사한다. score 기반 `eval_limit` resignation과 `write_max_ply` draw는 순수한 규칙 종료 결과와 구분한다.
+7. Search-score target을 함께 사용하는 실험(`lambda>0`)이면 score clipping, side-to-move 부호, pawn-value scaling도 확인한다.
 7. Position 단계/기물 수/재료 구성/각 M1 기물의 존재 여부에 따른 분포를 확인한다. 현재 evaluator 진단의 PSQT bucket은 기물 수 기반 proxy이지, 체스의 game phase를 완전히 나타내는 값은 아니다.
 
 Train/validation book이 각각 두 개 layout만 갖는 현재 설정은 초기 bootstrap으로는 쓸 수 있지만, 그 자체로 폭넓은 M1 배치 일반화를 보장하지 않는다. 별도의 **holdout test EPD book**을 추가하고, 학습 중 hyperparameter 선택에는 사용하지 않는다. 이후 train book은 여러 합법적이고 다양한 layout으로 넓히되 validation과 test layout은 고정·분리한다.
@@ -106,8 +113,9 @@ Train/validation book이 각각 두 개 layout만 갖는 현재 설정은 초기
 
 - loss가 finite인지, NaN/Inf나 gradient 폭주가 없는지 확인한다.
 - train loss와 validation loss의 변화 시점 및 최저 validation checkpoint를 확인한다.
+- 결과 기반 `lambda=0` run에서는 validation loss가 scalar expected-score 결과 MSE다. Calibration도 함께 본다.
 - learning rate, optimizer state, 실제 처리 record/batch 수, epoch 완료 여부를 기록한다.
-- `last.ckpt`만 무조건 최종 모델로 간주하지 않는다. validation 기준 best checkpoint가 별도로 있다면 이를 선택하고, 선택 근거를 기록한다.
+- `last.ckpt`를 자동 채택하지 않는다. `scripts/select_m1_best_checkpoint.py`가 validation loss가 가장 낮은 epoch checkpoint를 선택해 serialize한다.
 - checkpoint가 의도한 feature set(`HalfKAv2^`)으로 로드되는지 확인한다.
 
 Train 성능만 좋아지고 validation이 나빠지면 epoch를 무작정 늘리지 않는다. 데이터 분포·중복·split·표본 난이도부터 진단한다.
@@ -116,16 +124,21 @@ Train 성능만 좋아지고 validation이 나빠지면 epoch를 무작정 늘�
 
 ### Gate 3 — 실제 packed dataset target fit 및 일반화 진단
 
-현재 스크립트 `scripts/evaluate_m1_nnue_targets.py`로 checkpoint와 serialized network를 실제 `.bin` target에 직접 비교한다.
+현재 스크립트 \`scripts/evaluate_m1_nnue_targets.py\`로 checkpoint와 serialized network를 실제 \`.bin\` record에 직접 비교한다.
 
-기본 지표:
+결과 기반 run의 기본 지표:
 
-- trainer와 동일한 sigmoid objective MSE.
-- 항상 (q=0.5)를 예측하는 zero-score baseline과 그 대비 감소율.
-- score-equivalent MAE/RMSE, bias, p95 absolute error, correlation.
-- target/prediction의 평균·표준편차·quantile.
-- piece-count-derived PSQT bucket별 objective 및 score MAE.
-- teacher target score bin별 objective 및 score MAE.
+- 각 position의 game-result label loss/draw/win 비율.
+- Scalar expected-score 결과 MSE: prediction \(q\)와 label \(y\in\{0,0.5,1\}\)의 squared error.
+- 항상 validation label 평균만 예측하는 constant-mean baseline과 draw-only \(q=0.5\) baseline.
+- Predicted expected score와 observed result 평균의 calibration.
+- M1 piece type별 presence strata의 결과 오차.
+
+Search-score diagnostics (score target이 저장된 경우):
+
+- trainer와 동일한 sigmoid score objective MSE.
+- zero-score baseline과 그 대비 감소율.
+- score-equivalent MAE/RMSE, bias, p95 absolute error, correlation 및 target/prediction 분포.
 
 최초 전체 audit은 train 전체와 validation 전체를 사용한다. 부분 `--train-limit` 결과를 전체 train 지표라고 부르지 않는다.
 
