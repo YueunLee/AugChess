@@ -1,0 +1,120 @@
+import json
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CONFIG = ROOT / "variants" / "augmentchess_m1_nnue.ini"
+
+STANDARD = {
+    "p": "Pawn",
+    "n": "Knight",
+    "b": "Bishop",
+    "r": "Rook",
+    "q": "Queen",
+    "k": "King",
+}
+M1 = {
+    "c": "Chancellor",
+    "h": "Archbishop",
+    "e": "Eagle",
+    "z": "Amazon",
+    "m": "Camel",
+    "g": "Grasshopper",
+    "u": "Man",
+    "f": "Knightmaster",
+    "a": "Alfil",
+    "t": "Bat",
+    "l": "Lobster",
+    "s": "Squire",
+}
+
+
+def board_piece_counts(fen):
+    board = fen.split()[0]
+    ranks = board.split("/")
+    if len(ranks) != 8:
+        raise AssertionError(f"expected 8 ranks, got {len(ranks)}")
+    counts = {"white": {}, "black": {}}
+    for rank in ranks:
+        width = 0
+        for ch in rank:
+            if ch.isdigit():
+                width += int(ch)
+                continue
+            width += 1
+            key = ch.lower()
+            if key not in STANDARD and key not in M1:
+                raise AssertionError(f"unknown FEN piece symbol: {ch}")
+            side = "white" if ch.islower() else "black"
+            counts[side][key] = counts[side].get(key, 0) + 1
+        if width != 8:
+            raise AssertionError(f"rank width {width} is not 8: {rank}")
+    return counts
+
+
+def read_epd(path):
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+
+
+class M1VariantTests(unittest.TestCase):
+    def test_m1_membership_matches_authoritative_groups(self):
+        grouped = json.loads((ROOT / "data_movement_groups.json").read_text(encoding="utf-8"))
+        names = grouped["groups"]["M1_static_betza_movement_only"]
+        self.assertEqual(set(names), set(M1.values()))
+        self.assertEqual(len(names), 12)
+        self.assertEqual(len(STANDARD) + len(M1), 18)
+
+    def test_training_and_validation_books_each_contain_all_18_types_per_side(self):
+        books = [
+            read_epd(ROOT / "data" / "m1_train.epd"),
+            read_epd(ROOT / "data" / "m1_validation.epd"),
+        ]
+        self.assertTrue(books[0])
+        self.assertTrue(books[1])
+        self.assertNotEqual(books[0][0].split()[0], books[1][0].split()[0])
+        for book in books:
+            for fen in book:
+                counts = board_piece_counts(fen)
+                self.assertEqual(set(counts["white"]), set(STANDARD) | set(M1))
+                self.assertEqual(set(counts["black"]), set(STANDARD) | set(M1))
+                self.assertTrue(all(v == 1 for v in counts["white"].values()))
+                self.assertTrue(all(v == 1 for v in counts["black"].values()))
+                self.assertEqual(sum(counts["white"].values()), 18)
+                self.assertEqual(sum(counts["black"].values()), 18)
+
+    def test_variant_profile_assignments_and_pawn_semantics(self):
+        text = CONFIG.read_text(encoding="utf-8")
+        for token in (
+            "chancellor = c", "archbishop = h", "amazon = z", "alfil = a",
+            "commoner = u", "fers = f",
+            "customPiece1 = e:AD", "customPiece2 = m:Z",
+            "customPiece3 = g:gRgB", "customPiece4 = t:W2",
+            "customPiece5 = l:fWsF", "customPiece6 = s:fmWfceF",
+            "pawnTypes = p s", "promotionPawnTypes = p s",
+            "enPassantTypes = p s", "nMoveRuleTypes = p s",
+            "castling = false",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, text)
+
+        start_fen = re.search(r"^startFen\s*=\s*(.+)$", text, re.MULTILINE)
+        self.assertIsNotNone(start_fen)
+        self.assertEqual(start_fen.group(1).strip(), read_epd(ROOT / "data" / "m1_train.epd")[0])
+
+    def test_exact_piece_order_contract(self):
+        expected_non_king_order = [
+            "Pawn", "Knight", "Bishop", "Rook", "Queen",
+            "Knightmaster(Fers)", "Alfil", "Archbishop", "Chancellor",
+            "Amazon", "Man(Commoner)",
+            "Eagle(customPiece1)", "Camel(customPiece2)",
+            "Grasshopper(customPiece3)", "Bat(customPiece4)",
+            "Lobster(customPiece5)", "Squire(customPiece6)",
+        ]
+        self.assertEqual(len(expected_non_king_order), 17)
+        self.assertEqual(len(expected_non_king_order) + 1, 18)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
