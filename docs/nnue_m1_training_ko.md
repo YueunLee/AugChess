@@ -57,19 +57,23 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 이 Variant의 non-king type 순서는 Fairy-Stockfish의 PieceType ordering에 따라 Pawn, Knight, Bishop, Rook, Queen, Fers, Alfil, Archbishop, Chancellor, Amazon, Commoner, customPiece1–6 순서이며, unique King은 마지막이다. trainer schema는 generator가 생성하고, runtime 호환성은 두 소스의 `PieceType` enum 일치 검사와 runtime `check` / `perft 2` 검사로 확인한다.
 
-## 학습 시작 position
+## 학습 시작 position과 validation split
 
-각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다. train book과 validation book은 각각 두 개의 서로 다른 piece 배치(기본 배치 및 좌우 반사 배치)를 포함하며, 각 배치에서 White-to-move와 Black-to-move를 각각 하나씩 둔다. 따라서 각 book은 총 4개 EPD position으로 구성된다. Fairy-Stockfish opening-book reader는 이 EPD line들을 shuffle해 self-play game의 시작 position으로 사용한다.
+각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다.
 
-Train book:
+`variants/augmentchess_m1_nnue.ini`의 기본 `startFen`은 다음 배치다.
 
     rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1
 
-Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다.
+`data/m1_train.epd`에는 이 기본 배치와 좌우 반사 배치, 그리고 양쪽 side-to-move가 들어 있다. 네 줄이지만 대칭을 정규화하면 **하나의 canonical layout family**다. Fairy-Stockfish opening-book reader는 EPD line들을 shuffle해 self-play 게임의 시작 position으로 사용한다.
 
-    rnbqkezm/pgustlf1/cha5/8/8/CHA5/PGUSTLF1/RNBQKEZM w - - 0 1
+`data/m1_validation.epd`는 기물 배치를 바꾼 **별도의 하나의 layout family**다. 이 파일은 primary validation이 아니라 unseen-layout OOD robustness test 용도다.
 
-두 book 파일은 data/m1_train.epd와 data/m1_validation.epd에 있다. tests/nnue/test_m1_variant.py는 두 position에서 각 색별로 18개 type이 각각 정확히 한 번씩 존재하는지 검사한다. 서로 다른 book을 사용해 초기 position leakage를 줄인다. 각 self-play game은 모든 M1 type이 등장한 position에서 시작하지만, 진행 중 포획으로 특정 type이 사라질 수는 있다.
+고정된 기본 M1 시작 배치가 제품 실행 목표라면 train과 primary validation은 같은 `data/m1_train.epd`를 사용하되, 서로 다른 dataset seed tag로 독립 self-play 게임을 생성해야 한다. 같은 시작 EPD를 사용한다는 사실 자체는 leakage가 아니다. 같은 게임 또는 같은 게임의 position이 split을 가로질러서는 안 된다. 독립 seed로 생성한 게임을 split하면 실제 배치에서의 일반화 성능을 평가할 수 있다.
+
+다른 layout family는 checkpoint 선택에 사용하는 validation에 섞지 않는다. `data/m1_validation.epd`는 별도 OOD test로 남겨 결과를 따로 기록한다. `scripts/run_m1_retrain_pipeline.sh`는 `VALIDATION_BOOK`을 기본적으로 `TRAIN_BOOK`과 동일하게 설정하고, 다른 book을 primary validation으로 지정하면 중단한다. OOD book은 `OOD_TEST_BOOK`으로 별도 전달한다.
+
+여러 M1 초기 배치에 일반화하는 것이 실제 제품 목표라면 현재 EPD 두 개만으로는 부족하다. Train에는 다수의 canonical layout family와 독립 seed를 포함하고, same-layout validation, unseen-layout validation, locked test를 각각 별도 구성해야 한다.
 
 ## Linux / Docker 환경에서 실행
 
