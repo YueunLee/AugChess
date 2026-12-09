@@ -58,6 +58,44 @@ Pinned variant-nnue-tools의 generate_training_data는 각 position에서 Search
 
 Elo/playing strength는 별도의 matched engine match로 측정해야 한다. eval trace가 해당 position을 check 또는 immediate variant end로 판단하면 정적 평가값이 비어 있을 수 있으며, mate search score는 cp residual 집계에서 제외한다.
 
+
+
+## 실제 train.bin / validation.bin target 적합도 평가
+
+앞의 UCI 비교는 고정된 소수 포지션에서 엔진 행동을 비교하는 probe다. 학습 자체가 teacher target을 얼마나 근사하는지는 실제 packed dataset의 score와 모델 출력으로 직접 측정하는 편이 더 적절하다.
+
+이번 run의 checkpoint와 직렬화된 .nnue를 모두 평가하려면 다음을 실행한다.
+
+    RUN=training_data/m1/logs/20261209-150546-full-89872
+    PYTHON=build/variant-nnue-pytorch/env/bin/python
+    "$PYTHON" scripts/evaluate_m1_nnue_targets.py \
+      --run-dir "$RUN" \
+      --train-limit 100000 \
+      --validation-limit 100000
+
+스크립트는 다음 네 결과를 출력한다.
+
+- checkpoint on train.bin
+- serialized_nnue on train.bin
+- checkpoint on validation.bin
+- serialized_nnue on validation.bin
+
+Checkpoint는 training feature set HalfKAv2^로, 직렬화된 .nnue는 coalesced real features인 HalfKAv2로 각각 DataLoader를 구성한다. 따라서 두 모델에 서로 다른 feature index layout을 잘못 전달하지 않는다.
+
+이 진단에서는 random_fen_skipping=0을 기본으로 사용한다. C++ DataLoader의 random skipping은 std::random_device로 seed되므로, skip을 켜면 checkpoint와 serialized NNUE가 서로 다른 표본을 볼 수 있다. skip을 끄면 두 모델이 동일한 파일 순서의 동일한 position을 평가한다. 기본 filtered 설정은 trainer와 동일하게 유지한다.
+
+출력 지표:
+
+- objective_mse: trainer의 lambda=1 loss와 동일한 sigmoid probability-space MSE.
+- zero_prediction_baseline_mse: 항상 score 0, 즉 q=0.5를 예측하는 기준선.
+- objective_reduction_pct: 기준선 대비 objective MSE 감소율.
+- score_MAE/RMSE/bias 및 p95: sigmoid를 역변환해 teacher score scale로 복원한 뒤 UCI centipawn으로 환산한 오차.
+- score_correlation: 복원한 예측 score와 target score의 상관계수.
+
+이 결과는 실제 .bin의 target fit을 직접 측정한다. 특히 validation의 objective_mse가 zero-prediction baseline보다 얼마나 낮은지, train과 validation 사이의 격차가 얼마나 큰지, checkpoint와 serialized_nnue 사이에 양자화로 인한 차이가 있는지를 확인한다. 이것은 Elo 측정은 아니지만, 무작위 walkout probe보다 학습 일반화 여부를 판단하기에 더 직접적인 진단이다.
+
+train-limit은 계산량을 조절한다. 전체 1M train records를 사용하려면 --train-limit 1000000으로 설정한다. validation-limit은 현재 validation.bin의 100k 전체를 평가하려면 100000으로 둔다.
+
 ## Trainer loss의 단위
 
 Pinned variant-nnue-pytorch trainer는 raw centipawn MSE를 계산하지 않는다. model.py의 step_()에서
