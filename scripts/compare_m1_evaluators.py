@@ -422,7 +422,9 @@ def main() -> int:
                 f"[{index:>3}/{len(positions)}] {position.label:<34} "
                 f"classical={classical['score_kind']} {classical['score']:>5} "
                 f"NNUE={nnue['score_kind']} {nnue['score']:>5} "
-                f"static_delta={str(static_delta):>7} search_delta={str(delta):>5} "
+                f"raw_static_gap={raw_static_gap_cp if finite_number(raw_static_gap_cp) else 'n/a'}cp "
+                f"teacher_resid={teacher_target_residual_cp if finite_number(teacher_target_residual_cp) else 'n/a'}cp "
+                f"search_gap={delta if finite_number(delta) else 'n/a'}cp "
                 f"bestmove={'=' if record['bestmove_match'] else '!='}"
             )
 
