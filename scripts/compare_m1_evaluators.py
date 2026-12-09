@@ -49,13 +49,28 @@ class UciEngine:
             self._send(f"setoption name Use NNUE value {'true' if use_nnue else 'false'}")
             self._send(f"setoption name Threads value {threads}")
             self._send(f"setoption name Hash value {hash_mb}")
-            setup_lines = self._ready()
+            self._ready()
+
+            # Fairy-Stockfish emits the evaluation-mode confirmation from
+            # Eval::NNUE::verify(), which is called when a search starts,
+            # not when setoption/isready is processed. Probe one depth and
+            # validate the actual active evaluator/network rather than
+            # expecting this message during option setup.
+            self._send("position startpos")
+            self._send("go depth 1")
+            probe_lines = self._wait_for(
+                lambda line: line.startswith("bestmove "),
+                self.timeout,
+            )
             expected = "NNUE evaluation using" if use_nnue else "classical evaluation enabled"
-            if not any(expected in line for line in setup_lines):
+            if not any(expected in line for line in probe_lines):
                 raise UciError(
-                    f"Engine did not confirm {'NNUE' if use_nnue else 'Classical'} evaluation. "
-                    f"Expected log fragment: {expected!r}. Setup output: {setup_lines[-20:]}"
+                    f"Engine did not confirm {'NNUE' if use_nnue else 'Classical'} evaluation "
+                    f"during the startup probe. Expected log fragment: {expected!r}. "
+                    f"Probe output: {probe_lines[-25:]}"
                 )
+            # Do not let the bootstrap search influence any measured search.
+            self._send("ucinewgame")
         except Exception:
             self.close()
             raise
