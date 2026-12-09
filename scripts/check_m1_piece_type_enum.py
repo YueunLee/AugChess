@@ -14,11 +14,11 @@ def piece_type_contract(path: Path) -> tuple[int, str]:
     source = path.read_text(encoding="utf-8")
 
     bits_match = re.search(
-        r"\\bconstexpr\\s+int\\s+PIECE_TYPE_BITS\\s*=\\s*(\\d+)\\s*;",
+        r"\bconstexpr\s+int\s+PIECE_TYPE_BITS\s*=\s*(\d+)\s*;",
         source,
     )
     enum_match = re.search(
-        r"\\benum\\s+PieceType\\s*\\{(?P<body>.*?)\\n\\s*\\};",
+        r"\benum\s+PieceType\s*\{(?P<body>.*?)\n\s*\};",
         source,
         flags=re.DOTALL,
     )
@@ -26,9 +26,9 @@ def piece_type_contract(path: Path) -> tuple[int, str]:
         raise ValueError(f"{path}: could not find PIECE_TYPE_BITS or enum PieceType")
 
     body = enum_match.group("body")
-    body = re.sub(r"/\\*.*?\\*/", "", body, flags=re.DOTALL)
-    body = re.sub(r"//[^\\n]*", "", body)
-    normalized = re.sub(r"\\s+", " ", body).strip()
+    body = re.sub(r"/\*.*?\*/", "", body, flags=re.DOTALL)
+    body = re.sub(r"//[^\n]*", "", body)
+    normalized = re.sub(r"\s+", " ", body).strip()
     return int(bits_match.group(1)), normalized
 
 
