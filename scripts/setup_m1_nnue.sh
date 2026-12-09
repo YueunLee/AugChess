@@ -13,7 +13,6 @@ ARCH="${ARCH:-x86-64}"
 # Select one compiler consistently for the generator, trainer DataLoader and
 # AugChess runtime engine. COMPILER may be a versioned executable such as
 # clang++-17; COMP selects the Fairy-Stockfish Makefile flag family.
-USER_COMP_SET="${COMP+x}"
 COMPILER="${COMPILER:-${CXX:-}}"
 COMP="${COMP:-}"
 
