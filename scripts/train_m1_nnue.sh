@@ -144,13 +144,13 @@ echo "[train] run metadata: $RUN_DIR/run_manifest.txt"
   "$PYTHON" "${TRAIN_ARGS[@]}"
 ) 2>&1 | tee "$RUN_DIR/train.log"
 
-CKPT="$(find "$RUN_DIR" -name last.ckpt -type f -print | head -n 1)"
+CKPT="$("$PYTHON" "$ROOT/scripts/select_m1_best_checkpoint.py" "$RUN_DIR")"
 [[ -n "$CKPT" && -s "$CKPT" ]] || {
-  echo "Could not find a non-empty last.ckpt under $RUN_DIR" >&2
+  echo "Could not select a non-empty validation-best checkpoint under $RUN_DIR" >&2
   exit 1
 }
 
-echo "[serialize] $CKPT -> $NET"
+echo "[serialize] validation-best checkpoint $CKPT -> $NET"
 (
   cd "$TRAINER_DIR"
   "$PYTHON" serialize.py "$CKPT" "$NET"
