@@ -353,6 +353,12 @@ def main() -> int:
     parser.add_argument("--validation-bin", type=Path, default=Path("training_data/m1/validation.bin"))
     parser.add_argument("--trainer-dir", type=Path, default=Path("build/variant-nnue-pytorch"))
     parser.add_argument("--feature-set", default="HalfKAv2^")
+    parser.add_argument(
+        "--model",
+        choices=("both", "checkpoint", "serialized"),
+        default="both",
+        help="Which model representation to evaluate (default: both)",
+    )
     parser.add_argument("--batch-size", type=int, default=2048)
     parser.add_argument("--train-limit", type=int, default=100000)
     parser.add_argument("--validation-limit", type=int, default=100000)
@@ -422,9 +428,16 @@ def main() -> int:
     print(f"[evaluate] checkpoint={checkpoint}")
     print(f"[evaluate] network={network}")
 
-    model_specs = (
+    all_model_specs = (
         ("checkpoint", training_feature_set, checkpoint_model),
         ("serialized_nnue", serialized_feature_set, serialized_model),
+    )
+    model_specs = (
+        all_model_specs
+        if args.model == "both"
+        else (all_model_specs[0],)
+        if args.model == "checkpoint"
+        else (all_model_specs[1],)
     )
     for label, filename, limit in (
         ("train", train_bin, args.train_limit),
