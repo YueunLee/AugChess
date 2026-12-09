@@ -79,7 +79,7 @@ echo "[engine] load 18-type net with large-board binary on an 8x8 M1 board"
     echo "setoption name UCI_Variant value augmentchess-m1"
     echo "setoption name EvalFile value training_data/m1/augmentchess-m1.nnue"
     echo "isready"
-    echo "position fen rnbqkcha/pezmgus1/ftl5/8/8/FTL5/PEZMGUS1/RNBQKCHA w - - 0 1"
+    echo "position fen rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1"
     echo "go depth 3"
     sleep 5
     echo "quit"
