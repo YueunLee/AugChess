@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "scope": "75 V19 variant pieces; standard chess pieces are excluded",
+  "groups": {
+    "M1_static_betza_movement_only": ["Chancellor","Archbishop","Eagle","Amazon","Camel","Grasshopper","Man","Knightmaster","Alfil","Bat","Lobster","Squire"],
+    "M2_special_destination_or_pawn_semantics": ["Berolina Pawn","Pegasus"],
+    "M3_custom_path_or_jump_capture": ["Protestant","Prime Minister","Cardinal","Cannon","Hook","Checker","Checker King"],
+    "other_state_memory_aura_or_turn_effect": ["Wanderer","Don Quixote","Medium","Beacon","Herald","Fanatic","Royal Knight","Standard Bearer","Windmill","Baby Bear","Bear","VIP","Magic Girl","Berserker","Slime","Siren","Trickster","Hedgehog","Princess","Clockwork","Parrot","Paladin","Octopus","Campfire"],
+    "other_action_target_capture_royal_or_chance": ["Offering","Crown","Grappler","Revolving Door","Killer","Transmission Tower","Barrier","Missionary","Log","Merchant","Dragon","Jester","Assassin","Reaper","Guard","Recruiter","Scarecrow","Wizard","Dark Wizard","Idol","Siege Ram","Undead","Monster","Thief","Brutus"],
+    "other_multicell_hp_or_linked_body": ["Big Rook","Core","Colossus","Omega Chesstron","Big Bishop"]
+  },
+  "user_confirmed_rules": {
+    "Don Quixote": "At the start of its owner's turn, makes a random Knight move; it cannot capture allied pieces.",
+    "Campfire": "Has quiet-only Rook movement and grants protection to orthogonally adjacent squares/pieces.",
+    "Checker": "Promotes to Checker King on reaching its final rank, analogous to Pawn promotion.",
+    "Checker King": "Promotion target of Checker; moves and jump-captures diagonally in all four directions."
+  },
+  "counts": {"M1":12,"M2":2,"M3":7,"other":54,"total":75}
+}

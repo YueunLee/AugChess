@@ -41,3 +41,11 @@ Merchant는 stationary `m` action으로 적 단일 칸 기물을 매수한다. �
 Release 회귀는 동일한 최종 바이너리에서 스위트별 독립 실행으로 확인했다. Debug에서는 G5a, G5b, G5c 전용 스위트를 각각 독립 실행해 통과했다. 기존 G0–G4 전체 Debug 스위트에서는 이전 체크포인트와 동일하게 Standard Bearer `pseudo_legal` assertion이 재현될 수 있어, 전체 Debug suite 통과를 주장하지 않는다. 테스트들을 한 번에 잇는 장시간 orchestration은 이 실행 환경에서 시간 제한에 걸린 사례가 있으므로, clean aggregate bootstrap exit code 역시 주장하지 않는다.
 
 48+10+10+15 PASS는 해당 회귀 집합의 결과이며 전체 V19 parity, self-play 강도 또는 최적화 성능 검증이 아니다.
+
+## 다음 AI 학습 범위
+
+- 이동 전용 기물 분류: M1 12종, M2 2종, M3 7종. 표준 6종을 포함한 첫 M1 모델은 총 18 piece types다.
+- Don Quixote와 Campfire는 각각 턴 시작 무작위 이동 및 인접 보호 Aura 때문에 M1에서 제외했다.
+- Checker는 마지막 랭크에서 Checker King으로 승격한다.
+- NNUE codec 확장 스크립트는 generator와 trainer 양쪽의 packed-SFEN type index를 가변 폭으로 바꾼다. Python codec/source-layout 검사는 통과했지만, upstream C++ compile, 실제 데이터 생성·학습 및 엔진 inference 검증은 아직 수행하지 않았다.
+- 현재 pinned NNUE generator의 64-type capacity는 M1–M3 최대 27종에는 충분하다. 81종 전체를 한 variant에 등록하려면 generator의 PieceType/PieceSet 64→128 확장이 별도 필요하다.

@@ -4,6 +4,8 @@
 - Fairy-Stockfish 기준: upstream commit `4779441312a5ddfbee5e340ce46a6b95d23cd421` (2026-12-04)
 - 범위: 표준 체스 6종을 제외한 V19 에디터 변형 기물 75종
 - 목적: 기물별 동작 요구를 Fairy-Stockfish 구조에 대응시키고, 같은 엔진 변경을 요구하는 기물은 그룹화
+- 이동 전용 AI의 75종 전체 분류: docs/movement_only_piece_groups_ko.md
+- NNUE packed-SFEN piece-index 확장: docs/nnue_piece_type_extension_ko.md
 
 ## 1. 결론
 
@@ -102,7 +104,7 @@ V19의 표준 6종과 변형 75종을 모두 독립 identity로 표현하려면 
 | 6 | **Crown** | 현재 Task97 October-7 balance에서는 일반 이동 생성 차단. Royal-role/생존 상태는 별도 | G0, G8 | 정지 piece로 둘 수 있으나 왕 역할·terminal semantics가 필요. 과거 King-step 프로필과 혼동 금지 |
 | 7 | **Grappler** | Queen 이동 + 정렬된 적을 자기 옆으로 끌어오는 pull. 양쪽 bound; 대형 기물은 footprint 전체 이동 | G0, G3, G5, G6, G7 | 일반 행마는 단순. pull action과 두 기물 상태 변경은 대규모 특수 전이 |
 | 8 | **Revolving Door** | Rook 이동/포획. 소유자 턴 경계에서 주변 8칸 점유 기물을 시계방향 회전; 설치물·대형 기물은 고정 장벽 | G0, G1, G6, G7 | Rook 행마는 단순. 턴 경계의 chain/footprint 재배치·충돌 해결은 큰 수정 |
-| 9 | **Don Quixote** | Knight leap. 이동 기억/identity 처리에서 별도 타입 정체성 보존 | G0, G1, G2 | 기본 행마는 단순. movement memory에서 identity를 보존해야 하는 경로를 확인 |
+| 9 | **Don Quixote** | 소유자 턴 시작 시 무작위 Knight 이동; 아군 기물은 포획할 수 없음 | G0, G1, G4, G6, G9 | 자동 턴 시작 이벤트, 무작위 이동 결과, 아군 대상 제외가 필요. Knight 행마만으로는 전체 동작을 구현할 수 없음 |
 | 10 | **Medium** | 마지막으로 포획된 기물의 이동 profile 복사. 유효한 기억이 없으면 이동 불가 | G0, G2, G6 | 런타임 profile memory가 필요. 전역 PieceMap을 수정하면 다른 Medium 인스턴스/검색 branch가 오염되므로 per-piece state 필수 |
 | 11 | **Killer** | B2 대각선 이동. 행동 후 합법 경로상 적 King-role을 자동 추적·포획하고 승리 처리 | G0, G1, G4, G6, G8, G9 | 기본 행마는 단순. 자동 후속 전이와 왕 역할/terminal 처리가 필요 |
 | 12 | **Beacon** | 빈 인접 칸으로만 King-step. 활성화 및 지속 효과 별도 | G0, G1, G2, G6 | quiet-only 행마는 Betza 가능. active/timer는 per-piece effect state 필요 |
@@ -139,8 +141,8 @@ V19의 표준 6종과 변형 75종을 모두 독립 identity로 표현하려면 
 | 43 | **Recruiter** | King-step. 기본적으로 포획 불가 또는 제한; 카드·효과 예외와 conscription/spawn 연계 | G0, G4, G5, G8 | capture policy + 별도 생성/영입 action 연결 필요 |
 | 44 | **Scarecrow** | immobile. 아군 희생 후 pending install; 대기 중 무적, 3 owner-turn 후 설치 | G0, G5, G6, G8 | 설치 객체와 pending event/timer를 분리 저장해야 함 |
 | 45 | **Squire** | 기본 Pawn과 같은 이동/포획 | G0, G1 | 기본 Pawn geometry. 독립 identity/카드 효과는 별도 |
-| 46 | **Checker** | 전진 대각선 빈 칸 이동, 적을 뛰어넘어 뒤 빈 칸에 착지하는 점프 포획 | G0, G3, G4 | checker jump는 hurdle과 landing을 묶는 특수 capture action |
-| 47 | **Checker King** | Checker의 이동/점프를 네 대각선 방향으로 수행 | G0, G3, G4 | Checker와 공통 jump generator를 재사용 가능 |
+| 46 | **Checker** | 전진 대각선 빈 칸 이동 및 적 점프 포획; 마지막 랭크 도달 시 Checker King으로 자동 승격 | G0, G3, G4 | hurdle과 착지 칸을 묶는 jump-capture action 및 Pawn과 같은 승격 전이 필요 |
+| 47 | **Checker King** | Checker의 승격 대상; 네 대각선 방향 이동 및 점프 포획 | G0, G3, G4 | Checker jump generator를 네 방향으로 확장하고 승격 직후 새 이동 규칙 적용 |
 | 48 | **Wizard** | 빈 인접 칸 King-step + mana 비용이 다른 Lightning/Shield/Meteor/Time Stop 주문 action | G0, G5, G6, G9 | 주문별 resource validation, effect transition, turn-stop semantics 필요 |
 | 49 | **Dark Wizard** | 특수 King-role/royal identity. 기준 Native importer의 일반 이동 경로에서 표준 기하를 확정하지 못함 | G0, G8 | 이동을 King-step으로 가정하면 안 됨. 정확한 importer/role path 추적 후 별도 결론 |
 | 50 | **Alfil** | (2,2) diagonal leap | G0, G1 | 정적 leaper. 낮은 난도 |
@@ -158,7 +160,7 @@ V19의 표준 6종과 변형 75종을 모두 독립 identity로 표현하려면 
 | 62 | **Siren** | King-step. 소유자 turn 시작 시 적 identity별 연속 인접을 기록; 두 번 연속이면 전향, 대상 whitelist/royal win | G0, G4, G6, G8 | identity-based exposure ledger와 scheduled conversion 필요 |
 | 63 | **Trickster** | `tricksterMoveType` 상태로 profile 선택(없으면 Queen); 카드/무작위 선택으로 변경 | G0, G2, G6, G9 | 런타임 profile selection과 Chance/action 전이가 필요 |
 | 64 | **Undead** | King-step. 제거 후 Chance/상태에 따라 부활·재생성 | G0, G6, G9 | capture event와 resurrection Chance node 필요 |
-| 65 | **Campfire** | 현재 October-13 reform에서 quiet-only Rook ray (구형 profile은 다름) | G0, G1 | 현재 고정 profile은 Betza 가능. 버전 profile을 섞지 말 것 |
+| 65 | **Campfire** | Quiet-only Rook ray 및 상하좌우 인접 칸/기물 보호 Aura | G0, G1, G2, G4 | 정적 Rook 이동 외에 인접 보호 대상 판정이 필요하므로 순수 이동 기물이 아님 |
 | 66 | **Hedgehog** | King-step. Bear와 같은 retaliation charge; 공격자 제거, 왕 역할 제거 시 승리, 이후 lock | G0, G4, G6, G8 | Bear의 retaliation event pipeline을 공유 가능하나 개별 state/geometry 보존 |
 | 67 | **Princess** | 상태에 따라 Fers 한 칸 또는 Queen ray | G0, G2 | per-instance profile state 필요 |
 | 68 | **Big Bishop** | Bishop 계열 다중 칸 footprint와 HP/손상 상태 | G0, G7 | Big Rook/Colossus와 같은 occupancy/HP 기반 필요 |

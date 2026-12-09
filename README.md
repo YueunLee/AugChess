@@ -36,3 +36,9 @@ To run the engine: `bash tools/run_engine.sh`. The executable is `engine/src/sto
 Latest GCC 14.2.0 Release results: G0–G4 **48 PASS**, G5a **10 PASS**, G5b **10 PASS**, G5c **15 PASS**. G5a, G5b and G5c focused suites also pass in Debug builds. These are scoped regressions, not full V19 parity, playing-strength evidence or optimized-performance measurements. Named-piece evaluation uses classical evaluation; no NNUE was trained.
 
 See `docs/implementation_status_ko.md`, `docs/g5_grappler_slice_ko.md`, `docs/g5_log_slice_ko.md`, `docs/g5_merchant_slice_ko.md` and `docs/build_validation_ko.md` for exact scope and limitations. Fairy-Stockfish is GPL-3.0; preserve `engine/Copying.txt` and comply with the license.
+
+## Staged movement-only AI / NNUE work
+
+The first learning scope is intentionally smaller than all 75 V19 pieces: M1 12, M2 2, M3 7, with the other 54 excluded until their abilities/state systems are implemented. Don Quixote and Campfire are excluded from M1 because of their turn-start random move and protection aura; Checker promotes to Checker King on the final rank. See docs/movement_only_piece_groups_ko.md.
+
+The NNUE training-data type-code extension script targets pinned upstream revisions of variant-nnue-tools and variant-nnue-pytorch. It has Python codec/source-layout tests but has not yet been applied to a local upstream checkout, compiled, or used to train a network. See docs/nnue_piece_type_extension_ko.md and tools/extend_nnue_piece_types.py.
