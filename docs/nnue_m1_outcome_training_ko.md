@@ -233,13 +233,16 @@ The inspector checks the NNUE format version, top-level architecture hash, featu
 bash scripts/diagnose_m1_engine_runtime.sh training_data/m1/augmentchess-m1.nnue
 ```
 
-진단은 다음을 분리합니다.
+진단은 **서로 다른 두 실행 파일**을 각각 검사합니다.
 
-- 바이너리 및 glibc 버전 / 동적 라이브러리 링크
-- NNUE를 끈 variant 로드와 `isready`
-- NNUE를 끈 Classical evaluator의 depth-1 검색
-- NNUE 로드만 수행한 경우
-- NNUE를 실제로 평가하는 depth-1 검색
-- 기본 allocator 설정과 `MALLOC_ARENA_MAX=1` 설정의 차이
+- `build/variant-nnue-tools/src/stockfish`: 학습 데이터 생성용 엔진. `setup_m1_nnue.sh`의 기본 `largeboards=no` 빌드입니다.
+- `engine/src/stockfish`: 학습 후 추론용 엔진. `setup_m1_nnue.sh`에서 `largeboards=yes`로 빌드합니다.
+
+각 바이너리에서 다음을 비교합니다.
+
+- NNUE를 끈 variant 로드와 Classical evaluator depth-1 검색
+- NNUE 로드 설정만 한 경우와 NNUE depth-1 검색
+- 기본 allocator 설정과 `MALLOC_ARENA_MAX=1` 설정
+- 각 바이너리의 ELF 정보, 동적 라이브러리, 엔진 submodule revision
 
 `MALLOC_ARENA_MAX=1`은 원인을 확정하는 설정이 아니라 allocator arena 수에 따른 재현성 차이를 확인하기 위한 진단 조건입니다. 단일 arena에서만 통과하더라도 그것만으로 근본 원인이 확정되는 것은 아닙니다.
