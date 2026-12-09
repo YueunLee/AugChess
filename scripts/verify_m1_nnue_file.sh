@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-NETWORK_REL="\${1:-training_data/m1/augmentchess-m1.nnue}"
-TOOLS_BIN="\${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
-LOG_FILE="\${2:-$ROOT/build/m1_nnue_preflight.log}"
-WAIT_SECONDS="\${PREFLIGHT_WAIT_SECONDS:-3}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NETWORK_REL="${1:-training_data/m1/augmentchess-m1.nnue}"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
+LOG_FILE="${2:-$ROOT/build/m1_nnue_preflight.log}"
+WAIT_SECONDS="${PREFLIGHT_WAIT_SECONDS:-3}"
 
 [[ "$NETWORK_REL" != /* && "$NETWORK_REL" != *[[:space:]]* ]] || { echo "Network path must be repository-relative and contain no whitespace: $NETWORK_REL" >&2; exit 2; }
 [[ -s "$ROOT/$NETWORK_REL" ]] || { echo "NNUE file is missing or empty: $ROOT/$NETWORK_REL" >&2; exit 1; }
