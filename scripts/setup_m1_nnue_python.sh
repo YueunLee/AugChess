@@ -34,7 +34,19 @@ pip install -r "$TRAINER_DIR/$REQUIREMENTS"
 # The fast C++ DataLoader is compiled by setup_m1_nnue.sh. This script only
 # installs the CUDA-enabled Python environment and verifies the selected GPU.
 
-python - <<'PY'
+mkdir -p "$ROOT/build"
+pip freeze > "$ROOT/build/m1-python-freeze.txt"
+{
+  echo "python=$("$PYTHON" --version 2>&1)"
+  echo "torch=$("$PYTHON" -c 'import torch; print(torch.__version__)')"
+  if command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+  else
+    echo "nvidia-smi=unavailable"
+  fi
+} > "$ROOT/build/m1-gpu-environment.txt"
+
+python - <<'PY' | tee "$ROOT/build/m1-cuda-check.txt"
 import torch
 print("PyTorch:", torch.__version__)
 print("CUDA available:", torch.cuda.is_available())
@@ -44,3 +56,4 @@ print("GPU:", torch.cuda.get_device_name(0))
 PY
 
 echo "M1 NNUE Python/CUDA environment is ready: $ENV_DIR"
+echo "Frozen Python package list: $ROOT/build/m1-python-freeze.txt"
