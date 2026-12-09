@@ -50,7 +50,7 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 ## 학습 시작 position
 
-각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다.
+각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다. train book과 validation book은 각각 기본 배치 및 좌우 반사 배치의 두 position을 포함한다. Fairy-Stockfish opening-book reader는 이 EPD line들을 shuffle해 self-play game의 시작 position으로 사용한다.
 
 Train book:
 
