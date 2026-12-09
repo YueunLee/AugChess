@@ -22,11 +22,30 @@ def resolve(root: Path, path: Path) -> Path:
 
 
 def find_checkpoint(run_dir: Path) -> Path:
+    # New training runs record the validation-best epoch checkpoint without
+    # copying a multi-gigabyte file. Resolve that relative path first so the
+    # checkpoint and serialized NNUE are guaranteed to refer to the same epoch.
+    selection_file = run_dir / "best_checkpoint_path.txt"
+    if selection_file.is_file():
+        relative = Path(selection_file.read_text(encoding="utf-8").strip())
+        if not str(relative) or relative.is_absolute():
+            raise RuntimeError(f"Invalid checkpoint path in {selection_file}")
+        root = run_dir.resolve()
+        selected = (root / relative).resolve()
+        try:
+            selected.relative_to(root)
+        except ValueError as exc:
+            raise RuntimeError(f"Selected checkpoint escapes run directory: {selected}") from exc
+        if not selected.is_file() or selected.stat().st_size == 0:
+            raise RuntimeError(f"Selected checkpoint is missing or empty: {selected}")
+        return selected
+
+    # Legacy runs have no selection manifest; preserve their previous behavior.
     candidates = sorted(run_dir.rglob("last.ckpt"))
     if len(candidates) != 1:
         raise RuntimeError(
-            f"Expected exactly one last.ckpt under {run_dir}, found {len(candidates)}. "
-            "Pass --checkpoint explicitly."
+            f"Expected one best_checkpoint_path.txt or exactly one last.ckpt under {run_dir}, "
+            f"found {len(candidates)} legacy last.ckpt files. Pass --checkpoint explicitly."
         )
     return candidates[0]
 
