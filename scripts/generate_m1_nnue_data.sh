@@ -31,9 +31,11 @@ esac
 for flag in "$KEEP_DRAWS" "$ADJUDICATE_DRAWS_BY_SCORE" "$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL" "$FILTER_CAPTURES"; do
   [[ "$flag" == 0 || "$flag" == 1 ]] || { echo "Generator boolean options must be 0 or 1." >&2; exit 2; }
 done
+SEARCH_EVAL_SHA256=none
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
   [[ "$SEARCH_EVAL_FILE" != /* && "$SEARCH_EVAL_FILE" != *[[:space:]]* ]] || { echo "SEARCH_EVAL_FILE must be a repository-relative path without whitespace." >&2; exit 2; }
   [[ -s "$ROOT/$SEARCH_EVAL_FILE" ]] || { echo "SEARCH_EVAL_FILE not found: $SEARCH_EVAL_FILE" >&2; exit 1; }
+  SEARCH_EVAL_SHA256="$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')"
 fi
 
 [[ -x "$TOOLS_BIN" ]] || {
@@ -96,9 +98,12 @@ if [[ -f "$ROOT/build/m1-compiler.txt" ]]; then
   COMPILER_ID="$(tr '\n' ' ' < "$ROOT/build/m1-compiler.txt" | sed 's/[[:space:]]*$//')"
 fi
 sha256sum "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" > "$DATA_DIR/dataset.sha256"
-SEARCH_EVAL_SHA256=none
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
-  SEARCH_EVAL_SHA256="$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')"
+  SEARCH_EVAL_SHA256_AFTER="$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')"
+  [[ "$SEARCH_EVAL_SHA256_AFTER" == "$SEARCH_EVAL_SHA256" ]] || {
+    echo "Search NNUE file changed while train/validation data were being generated." >&2
+    exit 1
+  }
 fi
 
 cat > "$DATA_DIR/manifest.txt" <<EOF
