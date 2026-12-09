@@ -57,35 +57,64 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 이 Variant의 non-king type 순서는 Fairy-Stockfish의 PieceType ordering에 따라 Pawn, Knight, Bishop, Rook, Queen, Fers, Alfil, Archbishop, Chancellor, Amazon, Commoner, customPiece1–6 순서이며, unique King은 마지막이다. trainer schema는 generator가 생성하고, runtime 호환성은 두 소스의 `PieceType` enum 일치 검사와 runtime `check` / `perft 2` 검사로 확인한다.
 
-## 학습 시작 position과 validation split
+## 학습 시작 position과 diverse layout books
 
-각 EPD position에는 백과 흑 양쪽 모두 표준 6종과 M1 12종을 하나씩 둔다. 즉, 각 색에 18개, 총 36개 기물이 있고 18개 piece type이 양쪽에서 모두 등장한다.
+각 시작 position에는 백과 흑 양쪽 모두 표준 체스 6종과 M1 12종을 하나씩 둔다. 각 색에 18개, 총 36개 기물이 존재한다. Pawn(`p`)과 Squire(`s`)는 각 진영의 홈 pawn rank에 배치해 첫 이동 2칸, en-passant 및 promotion semantics를 유지한다.
 
-`variants/augmentchess_m1_nnue.ini`의 기본 `startFen`은 다음 배치다.
+`variants/augmentchess_m1_nnue.ini`의 `startFen`은 엔진의 기본 position이다.
 
     rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1
 
-`data/m1_train.epd`에는 이 기본 배치와 좌우 반사 배치, 그리고 양쪽 side-to-move가 들어 있다. 네 줄이지만 대칭을 정규화하면 **하나의 canonical layout family**다. Fairy-Stockfish opening-book reader는 EPD line들을 shuffle해 self-play 게임의 시작 position으로 사용한다.
+하지만 **full training은 이 단일 FEN 또는 기존의 4-line EPD fixture를 학습 데이터로 사용하지 않는다.** `scripts/run_m1_retrain_diverse.sh`가 실행 때마다 seeded permutation으로 새로운 opening book을 생성한다.
 
-`data/m1_validation.epd`는 기물 배치를 바꾼 **별도의 하나의 layout family**다. 이 파일은 primary validation이 아니라 unseen-layout OOD robustness test 용도다.
+기본 구성은 다음과 같다.
 
-고정된 기본 M1 시작 배치가 제품 실행 목표라면 train과 primary validation은 같은 `data/m1_train.epd`를 사용하되, 서로 다른 dataset seed tag로 독립 self-play 게임을 생성해야 한다. 같은 시작 EPD를 사용한다는 사실 자체는 leakage가 아니다. 같은 게임 또는 같은 게임의 position이 split을 가로질러서는 안 된다. 독립 seed로 생성한 게임을 split하면 실제 배치에서의 일반화 성능을 평가할 수 있다.
+| Split | Canonical layout families | EPD lines | 용도 |
+|---|---:|---:|---|
+| Train | 128 | 512 | Bootstrap 및 outcome training |
+| In-domain validation | 동일한 128 | 512 | 다른 seed로 생성한 독립 게임, checkpoint 선택 |
+| OOD validation | 32개의 완전히 다른 layout | 128 | 학습 종료 후 robustness 평가 |
 
-다른 layout family는 checkpoint 선택에 사용하는 validation에 섞지 않는다. `data/m1_validation.epd`는 별도 OOD test로 남겨 결과를 따로 기록한다. `scripts/run_m1_retrain_pipeline.sh`는 `VALIDATION_BOOK`을 기본적으로 `TRAIN_BOOK`과 동일하게 설정하고, 다른 book을 primary validation으로 지정하면 중단한다. OOD book은 `OOD_TEST_BOOK`으로 별도 전달한다.
+각 canonical layout은 기본 배치/좌우 반사와 White-to-move/Black-to-move의 네 EPD line으로 표현한다. 각 family 안에서 네 line은 동일한 piece arrangement를 공유하므로 네 개의 독립 layout으로 세지 않는다.
 
-여러 M1 초기 배치에 일반화하는 것이 실제 제품 목표라면 현재 EPD 두 개만으로는 부족하다. Train에는 다수의 canonical layout family와 독립 seed를 포함하고, same-layout validation, unseen-layout validation, locked test를 각각 별도 구성해야 한다.
+Layout 생성기는 16개 non-pawn piece types를 back rank 8칸, pawn rank의 5칸, 그 앞 rank의 3칸에 무작위 배치한다. Pawn과 Squire는 pawn rank의 서로 다른 두 file에 두고, 나머지 한 칸은 비운다. 양쪽 진영은 색상 대칭으로 구성하며, 각 색에서 18개 type이 정확히 한 번 나타나는지 검사한다.
 
-## 기존 outcome 모델의 in-domain 재평가
+무작위로 만들었다는 이유만으로 position을 곧바로 사용하지 않는다. 각 candidate에 대해 generator와 runtime 두 엔진에서 네 FEN 모두를 검사한다. 양쪽 side-to-move에서 모두 King이 check 상태가 아니고 `perft 1`에서 합법수가 존재하는 candidate만 채택한다. generator와 runtime 간 legality 결과가 다르면 즉시 중단한다. 충분한 수의 유효 layout을 생성하지 못해도 training은 시작하지 않는다.
 
-이미 생성된 outcome candidate를 재학습 없이 실제 기본 시작 배치에서 평가하려면 pipeline stamp를 전달한다.
+Train과 in-domain validation은 같은 128-family book을 사용하지만 서로 다른 `DATASET_SEED_TAG`로 독립 게임을 만든다. 따라서 layout pool의 분포는 일치하고, 같은 게임이나 같은 position을 공유하지 않는다. OOD book은 32개의 unseen family로 별도 생성하며, checkpoint 선택에는 사용하지 않는다.
+
+기존 `data/m1_train.epd`와 `data/m1_validation.epd`는 각각 한 family만 갖는 초기 smoke/compatibility fixture로 보존한다. 새 full retraining pipeline은 최소 64 train families와 32 OOD families를 요구하므로 이 fixture를 그대로 사용하면 preflight에서 중단된다.
+
+## Diverse M1 retraining 및 검증 실행
+
+전체 작업은 다음 한 명령으로 수행한다.
 
 ```bash
-bash scripts/audit_m1_outcome_in_domain.sh 20261209T120237Z-201447
+git pull --ff-only origin main
+bash scripts/run_m1_retrain_diverse.sh
 ```
 
-이 감사는 pipeline manifest의 SHA-256을 확인하고, 기존 OOD validation 결과와 packed data를 보존한 뒤, 같은 deployment layout family에서 새로운 seed로 독립 게임을 생성한다. 기본값은 train 100,000 records와 validation 100,000 records이며, 기존 run의 search depth, generator thread 수, frozen bootstrap NNUE를 그대로 사용한다. Bootstrap과 outcome candidate의 checkpoint/serialized network를 같은 in-domain 데이터에 평가한다. 이전 OOD 결과도 archive에 함께 포함한다.
+기본값은 train/in-domain validation 128 families, OOD 32 families, bootstrap 1,000,000/100,000 records, outcome 1,000,000/100,000 records, OOD 10,000/100,000 records, depth 6, batch size 2,048, 5 epochs다.
 
-생성 파일은 `m1_outcome_in_domain_audit_20261209T120237Z-201447.tar.gz`이며, 이 작업은 학습·checkpoint 선택·모델 승격을 수행하지 않는다. 검증 결과가 constant-mean baseline보다 나은지, frozen bootstrap보다 개선되는지를 확인한 다음 별도 대국 평가 여부를 결정한다.
+파이프라인은 다음을 순서대로 수행한다.
+
+1. 기존 generator/runtime revision 및 M1 Variant를 확인한다.
+2. 두 엔진에서 legal position 검사를 통과한 train/OOD layout book을 생성한다.
+3. Diverse train book으로 Classical-search bootstrap을 처음부터 학습한다.
+4. 같은 frozen bootstrap NNUE로 독립 seed의 in-domain outcome train/validation 게임을 생성한다.
+5. `lambda=0.0`으로 outcome-only fine-tuning을 수행한다.
+6. Bootstrap과 outcome candidate를 in-domain validation에 평가한다.
+7. 학습에 사용하지 않은 32개 layout family로 OOD 데이터를 생성하고 두 모델을 평가한다.
+8. EPD books, manifests, packed data, generator/training logs, TensorBoard metrics를 하나의 진단 archive로 묶는다. Checkpoint와 `.nnue`는 archive에서 제외한다.
+
+기본 생성 layout 수와 seed를 바꾸는 예시는 다음과 같다.
+
+```bash
+TRAIN_LAYOUTS=192 OOD_LAYOUTS=48 LAYOUT_SEED=20261210 \
+  bash scripts/run_m1_retrain_diverse.sh
+```
+
+완료 후 생성되는 `m1_retrain_<stamp>-diagnostics.tar.gz`를 전달하면 in-domain 및 OOD 성능, label/calibration, layout별 분포와 학습 곡선을 함께 분석할 수 있다. 모델 승격은 in-domain result MSE가 frozen bootstrap과 constant-mean baseline을 모두 이기고, OOD 결과 및 matched-color engine match까지 검토한 뒤에만 결정한다.
 
 ## Linux / Docker 환경에서 실행
 
