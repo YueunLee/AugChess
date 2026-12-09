@@ -68,7 +68,9 @@ Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다
 
 두 book 파일은 data/m1_train.epd와 data/m1_validation.epd에 있다. tests/nnue/test_m1_variant.py는 두 position에서 각 색별로 18개 type이 각각 정확히 한 번씩 존재하는지 검사한다. 서로 다른 book을 사용해 초기 position leakage를 줄인다. 각 self-play game은 모든 M1 type이 등장한 position에서 시작하지만, 진행 중 포획으로 특정 type이 사라질 수는 있다.
 
-## Linux / WSL2에서 실행
+## Linux / Docker / WSL2에서 실행
+
+SSH로 접속한 원격 Docker 컨테이너에서 실행하는 경우에는 **컨테이너 내부의 저장소 루트**에서 아래 명령을 실행한다. 호스트 PC나 WSL2의 경로를 혼용하지 않는다.
 
 ### 1. Engine, generator, trainer 준비
 
