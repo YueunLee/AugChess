@@ -62,6 +62,8 @@ Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pi
 
 현재 Train과 Validation EPD는 각각 하나의 기본 배치와 그 수평 반사 배치, 양쪽 side-to-move를 사용한다. 따라서 독립 배치 family 일반화를 일부 확인할 수는 있지만 split마다 layout family가 하나뿐이다. 서로 다른 book과 seed가 동시에 바뀌었으므로 layout과 trajectory seed 효과는 아직 분리되지 않았다.
 
+> **학습 목표 업데이트 (2026-12-09):** 이전 baseline은 `lambda=1.0` Classical search-score distillation이다. 새 M1 outcome experiment는 Fairy-Stockfish trainer의 `lambda=0.0` game-result loss를 사용하고, bootstrap 이후 학습된 M1 NNUE로 self-play 데이터를 생성한다. 단, 이 방식은 value learning이며 policy-gradient 학습이 아니므로 실제 대국 검증을 별도로 거친다. 상세 절차: [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md).
+
 ## 2. 운영 단계 및 통과 조건
 
 ### Gate 0 — 실험 식별·재현성 고정
@@ -196,34 +198,25 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 전체 결과는 [baseline 감사 보고서](nnue_m1_baseline_audit_20261209_ko.md)에 남겼다.
 
-### 다음 작업 A — 18개 기물별 coverage / conditional error
+### 다음 작업 A — 기존 데이터의 game-result label 감사
 
-업데이트된 scripts/evaluate_m1_nnue_targets.py는 HalfKAv2 real feature indices를 통해 각 record에 존재하는 18개 기물 유형을 복원하고, 유형별 출현 비율과 조건부 target-fit 지표를 출력한다. 현재 데이터에서 특정 M1 기물의 coverage가 부족하거나 그 기물이 등장하는 포지션에서 오차가 커지는지 확인한다. 이 통계는 여러 기물이 함께 존재하는 포지션을 공유하므로 인과적 기물 가치 추정으로 해석하지 않는다.
+기존 packed dataset에는 score와 함께 각 position의 최종 game result도 저장되어 있다. 수정된 `scripts/evaluate_m1_nnue_targets.py`로 train/validation의 loss/draw/win label 비율, outcome Brier, constant-mean baseline, calibration 및 기물별 outcome error를 확인한다. 이전 모델은 `lambda=1.0`으로 학습했으므로 이 검사는 기존 데이터의 label 품질을 확인하는 것이며, 이전 모델을 결과 학습 모델로 간주하지 않는다.
 
-### 다음 작업 B — 기존 run의 학습 과정 복원
+### 다음 작업 B — Outcome-only bootstrap
 
-scripts/inspect_m1_training_run.py로 checkpoint 목록, epoch/global_step, optimizer learning rate, TensorBoard train/validation scalar 추이를 확인한다. 아울러 training_data/m1/manifest.txt와 generate_train.log / generate_validation.log를 확인해 실제 데이터 생성 설정을 확정한다. 특히 train_m1_nnue.sh 실행 당시 RANDOM_FEN_SKIP 등 환경변수 override는 현재 제공된 target-fit 결과만으로 확인되지 않았다.
+새 실험은 `LAMBDA=0.0`으로 시작한다. 첫 데이터는 `SEARCH_USE_NNUE=false`로 생성해 Classical M1 search가 행동 정책을 제공하게 하되, training loss는 packed game-result label만 사용한다. Train/validation은 같은 opening book과 서로 다른 seed로 독립 게임을 생성한다. 다른 시작 배치는 별도 OOD test로 분리한다.
 
-이 단계에서 validation loss가 어느 epoch에서 최저였는지 확인하고, last.ckpt 외에 더 나은 epoch checkpoint가 저장되어 있는지 판단한다. 필요하면 해당 checkpoint를 --checkpoint로 지정해 동일한 full target audit를 수행한다.
+Generator의 score-draw 및 insufficient-material adjudication은 끄고, draw와 capture position을 보존한다. 다만 write_max_ply draw와 eval_limit/known-win adjudication은 남으므로 종료 원인 분포는 별도 감사 대상이다.
 
-### 다음 작업 C — layout 효과와 seed 효과 분리
+### 다음 작업 C — M1 NNUE-driven self-play
 
-새로운 모델을 바로 재학습하지 않는다. 현재는 Train과 Validation 각각 사실상 하나의 layout family뿐이고, layout과 seed가 동시에 바뀌어 일반화 격차의 원인을 분리할 수 없다.
+Outcome-only bootstrap 모델이 runtime 검증을 통과하면, 해당 `.nnue`를 frozen EvalFile로 지정해 새로운 M1 games를 생성한다. Train/validation 모두 같은 network SHA-256을 사용하고 서로 다른 seed를 쓴다. `RESUME_FROM_NET`으로 이전 모델을 trainer 형식으로 변환해 초기 weight로 사용하고 `LAMBDA=0.0`으로 결과 학습을 이어간다.
 
-후속 dataset은 다음을 별도로 구성한다.
+각 round의 dataset/model/log를 서로 다른 `M1_DATA_DIR`에 저장한다. 현재 pinned DataLoader는 단일 filename을 받으므로 binary를 확인 없이 연결하지 않는다. 결과 기반 value learning이 policy optimization 자체는 아니므로 각 round는 동일 opening suite의 실제 대국으로 승격 여부를 판정한다.
 
-- Train: 여러 고유 layout family와 각 layout의 독립 seed/game.
-- Validation-seen-layout: Train과 같은 layout family지만 다른 seed 및 독립 game.
-- Validation-unseen-layout: Train에서 사용하지 않은 layout family.
-- Locked Test: 학습 및 hyperparameter 선택에 사용하지 않을 추가 layout family와 seed.
+### 다음 작업 D — 결과 예측·runtime parity·playing strength
 
-수평 반사 배치는 독립 layout으로 나누지 않고 동일 layout family로 묶는다. 가능한 경우 layout family마다 packed file을 분리 생성하여 원본 layout과 seed lineage를 보존한다. 여러 packed file을 합쳐 학습할 때에는 fixed-record 형식과 DataLoader가 올바르게 읽는지 preflight를 통과시킨다.
-
-첫 후속 학습에서는 네트워크 구조, loss, optimizer, depth-6 Classical Teacher 및 move-generation policy를 고정하고 layout/seed coverage만 바꾼다. 그래야 데이터 다양성의 효과를 모델 변경 효과와 혼동하지 않는다. 그 다음에만 필요에 따라 학습률, regularization, capacity, score-tail weighting ablation을 수행한다.
-
-### 다음 작업 D — 엔진 통합과 실제 playing strength
-
-18개 기물별 coverage와 학습 곡선 감사 후, 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 대조한다. 이 검증이 통과하면 Classical evaluator와 matched-color engine match를 수행하고 Elo 및 confidence interval을 추정한다. 아직 Elo 측정 결과는 없으므로 현재 M1 AI의 실전 강도는 미검증이다.
+Outcome Brier와 calibration을 train/validation 및 18개 기물 presence strata에서 확인한다. 그 후 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 비교한다. 마지막으로 Classical baseline 및 이전 M1 NNUE와 색을 교차해 대국하고 Elo confidence interval을 보고한다. Elo를 측정하지 않았다면 실전 강도는 미검증이다.
 
 ## 4. 작업 수행 및 보고 규칙
 
