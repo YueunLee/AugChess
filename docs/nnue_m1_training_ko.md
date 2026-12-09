@@ -4,6 +4,9 @@
 
 ## 목표와 범위
 
+> **학습 목표 업데이트:** 기존 baseline run은 `lambda=1.0`의 Classical search-score distillation이었다. 이제 M1 경기 결과 기반 학습을 별도 실험으로 추가하고, 새 training script 기본값은 `LAMBDA=0.0`이다. 첫 outcome bootstrap 후 학습된 M1 NNUE를 게임 생성기의 평가기로 사용해 self-play를 반복한다. 자세한 절차와 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
+
+
 이 pipeline은 표준 체스 6종과 M1 기물 12종을 합친 총 18 piece types만 학습한다.
 
 - M1: Chancellor, Archbishop, Eagle, Amazon, Camel, Grasshopper, Man, Knightmaster, Alfil, Bat, Lobster, Squire
