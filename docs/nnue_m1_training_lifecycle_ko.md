@@ -78,6 +78,8 @@ Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pi
 
 기존 run의 데이터/모델 파일을 덮어쓰지 않는다. 실험마다 고유한 run directory를 사용한다. Git에는 코드·설정·문서·작은 EPD만 넣고 대용량 bin/checkpoint/network는 넣지 않는다.
 
+향후 `scripts/train_m1_nnue.sh`는 run directory마다 `run_manifest.txt`, `environment.txt`, `train.log`, `artifacts.sha256`를 저장하고 해당 run의 serialized `.nnue`도 복사한다. `scripts/inspect_m1_training_run.py`는 이 정보와 TensorBoard validation history 및 checkpoint 목록을 함께 출력한다. 이 기능은 이후 생성되는 run에 적용되며, 과거 run에 존재하지 않는 metadata를 소급해서 만들어내지는 않는다.
+
 **통과 조건:** 결과를 만든 코드·설정·데이터·모델 버전을 역으로 식별할 수 있어야 한다.
 
 ### Gate 1 — 데이터 생성과 target 품질
