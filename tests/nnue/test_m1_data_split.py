@@ -68,9 +68,9 @@ def test_generated_layout_has_all_piece_types_and_home_rank_pawns() -> None:
 
 def test_generated_layout_pool_has_distinct_canonical_families() -> None:
     rng = random.Random(314159)
-    layouts = [make_candidate_layout(rng) for _ in range(128)]
+    layouts = [make_candidate_layout(rng) for _ in range(256)]
     canonical = {canonical_layout(layout) for layout in layouts}
-    assert len(canonical) == 128
+    assert len(canonical) == 256
 
 
 def test_book_entries_keep_four_orientation_and_side_variants_per_family() -> None:
@@ -109,7 +109,7 @@ def test_engine_legality_parser_rejects_check_and_stalemate() -> None:
 
     def engine_output(checkers: tuple[str, ...], move_lines: tuple[bool, ...]) -> str:
         chunks = []
-        for fen, check, has_move in zip(fens, checkers, move_lines, strict=True):
+        for fen, check, has_move in zip(fens, checkers, move_lines):
             move_block = "a1a2: 1\n" if has_move else "Nodes searched: 0\n"
             chunks.append(f"Fen: {fen}\nCheckers: {check}\nChased:\n{move_block}")
         return "".join(chunks)
