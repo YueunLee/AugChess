@@ -24,6 +24,7 @@ ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL="${ADJUDICATE_DRAWS_BY_INSUFFICIENT_MA
 FILTER_CAPTURES="${FILTER_CAPTURES:-0}"
 TRAIN_BOOK="${TRAIN_BOOK:-data/m1_train.epd}"
 VALIDATION_BOOK="${VALIDATION_BOOK:-data/m1_validation.epd}"
+LAYOUT_SPLIT_MODE="${LAYOUT_SPLIT_MODE:-disjoint}"
 case "$SEARCH_USE_NNUE" in
   true|false) ;;
   *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;;
@@ -46,7 +47,22 @@ fi
   echo "M1 opening book is missing: train=$TRAIN_BOOK validation=$VALIDATION_BOOK" >&2
   exit 1
 }
-python3 "$ROOT/scripts/check_m1_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+case "$LAYOUT_SPLIT_MODE" in
+  disjoint)
+    python3 "$ROOT/scripts/check_m1_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+    ;;
+  same_family_internal)
+    [[ "$TRAIN_BOOK" == "$VALIDATION_BOOK" ]] || {
+      echo "same_family_internal is allowed only when train and validation use the exact same book path." >&2
+      exit 2
+    }
+    echo "[m1-split] INTERNAL ONLY: same layout family with independent seed tags; not a held-out validation split."
+    ;;
+  *)
+    echo "LAYOUT_SPLIT_MODE must be disjoint or same_family_internal." >&2
+    exit 2
+    ;;
+esac
 TRAIN_BOOK_SHA256="$(sha256sum "$ROOT/$TRAIN_BOOK" | awk '{print $1}')"
 VALIDATION_BOOK_SHA256="$(sha256sum "$ROOT/$VALIDATION_BOOK" | awk '{print $1}')"
 mkdir -p "$DATA_DIR"
@@ -135,6 +151,7 @@ train_book=$TRAIN_BOOK
 train_book_sha256=$TRAIN_BOOK_SHA256
 validation_book=$VALIDATION_BOOK
 validation_book_sha256=$VALIDATION_BOOK_SHA256
+layout_split_mode=$LAYOUT_SPLIT_MODE
 dataset_seed_tag=$DATASET_SEED_TAG
 search_policy_use_nnue=$SEARCH_USE_NNUE
 search_eval_file=$SEARCH_EVAL_FILE
