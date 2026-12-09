@@ -71,10 +71,12 @@ class M1VariantTests(unittest.TestCase):
             read_epd(ROOT / "data" / "m1_train.epd"),
             read_epd(ROOT / "data" / "m1_validation.epd"),
         ]
-        self.assertGreaterEqual(len(books[0]), 2)
-        self.assertGreaterEqual(len(books[1]), 2)
-        self.assertEqual(len(set(fen.split()[0] for fen in books[0])), len(books[0]))
-        self.assertEqual(len(set(fen.split()[0] for fen in books[1])), len(books[1]))
+        for book in books:
+            self.assertEqual(len(book), 4)
+            self.assertEqual(len(set(book)), 4)
+            self.assertEqual(len(set(fen.split()[0] for fen in book)), 2)
+            self.assertEqual([fen.split()[1] for fen in book].count("w"), 2)
+            self.assertEqual([fen.split()[1] for fen in book].count("b"), 2)
         self.assertNotEqual(books[0][0].split()[0], books[1][0].split()[0])
         for book in books:
             for fen in book:
