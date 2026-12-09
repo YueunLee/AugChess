@@ -80,6 +80,9 @@ def evaluate_dataset(
 
     target_cp_parts = []
     prediction_cp_parts = []
+    target_prob_parts = []
+    prediction_prob_parts = []
+    bucket_parts = []
     count = 0
     objective_loss_sum = 0.0
     baseline_loss_sum = 0.0
@@ -121,6 +124,9 @@ def evaluate_dataset(
             prediction_cp_parts.append(
                 (prediction_value.flatten() * (100.0 / pawn_value_eg)).detach().cpu()
             )
+            target_prob_parts.append(target_prob.flatten().detach().cpu())
+            prediction_prob_parts.append(prediction_prob.flatten().detach().cpu())
+            bucket_parts.append(psqt.flatten().long().detach().cpu())
 
             count += int(score.shape[0])
             if count >= limit:
@@ -131,6 +137,9 @@ def evaluate_dataset(
 
     target_cp = torch.cat(target_cp_parts)
     prediction_cp = torch.cat(prediction_cp_parts)
+    target_prob_all = torch.cat(target_prob_parts)
+    prediction_prob_all = torch.cat(prediction_prob_parts)
+    bucket_all = torch.cat(bucket_parts)
     error = prediction_cp - target_cp
     absolute = error.abs()
     objective_mse = objective_loss_sum / count
@@ -164,13 +173,72 @@ def evaluate_dataset(
         "prediction_std_cp": float(prediction_cp.std(unbiased=False).item()),
         "score_correlation": correlation,
     }
+    target_quantiles = torch.quantile(
+        target_cp, torch.tensor([0.05, 0.25, 0.50, 0.75, 0.95])
+    ).tolist()
     print(
         f"[{data_label}] {model_label} ({feature_set_name}): positions={count}, "
         f"objective_mse={objective_mse:.6f}, zero_baseline={baseline_mse:.6f}, "
         f"reduction={metrics['objective_reduction_pct']:.1f}%, "
         f"score_MAE={metrics['score_mae_cp']:.1f}cp, "
-        f"score_bias={metrics['score_bias_cp']:.1f}cp, corr={correlation:.4f}"
+        f"score_RMSE={metrics['score_rmse_cp']:.1f}cp, "
+        f"p95_abs_error={metrics['score_p95_abs_error_cp']:.1f}cp, "
+        f"bias={metrics['score_bias_cp']:.1f}cp, corr={correlation:.4f}"
     )
+    print(
+        f"    target_cp mean={metrics['target_mean_cp']:.1f}, "
+        f"std={metrics['target_std_cp']:.1f}, "
+        f"q05/q25/q50/q75/q95="
+        + "/".join(f"{x:.0f}" for x in target_quantiles)
+        + f"; prediction mean={metrics['prediction_mean_cp']:.1f}, "
+        f"std={metrics['prediction_std_cp']:.1f}"
+    )
+
+    # The PSQT/layer-stack bucket is a deterministic function of the number
+    # of pieces on the board. Per-bucket metrics help identify phase-dependent
+    # or material-count-dependent generalization gaps.
+    for bucket in range(8):
+        mask = bucket_all == bucket
+        bucket_count = int(mask.sum().item())
+        if not bucket_count:
+            continue
+        bucket_loss = float(
+            (target_prob_all[mask] - prediction_prob_all[mask]).square().mean().item()
+        )
+        bucket_mae = float(absolute[mask].mean().item())
+        print(
+            f"    piece_bucket={bucket}: n={bucket_count}, "
+            f"objective_mse={bucket_loss:.6f}, score_MAE={bucket_mae:.1f}cp"
+        )
+
+    # Group by target search-score range to expose failures at high-advantage
+    # positions that can be obscured by a single global average.
+    score_bins = [
+        ("<-1000", None, -1000.0),
+        ("[-1000,-500)", -1000.0, -500.0),
+        ("[-500,-200)", -500.0, -200.0),
+        ("[-200,200]", -200.0, 200.0),
+        ("(200,500]", 200.0, 500.0),
+        ("(500,1000]", 500.0, 1000.0),
+        (">1000", 1000.0, None),
+    ]
+    for bin_label, lower, upper in score_bins:
+        mask = torch.ones_like(target_cp, dtype=torch.bool)
+        if lower is not None:
+            mask &= target_cp >= lower
+        if upper is not None:
+            mask &= target_cp < upper
+        bin_count = int(mask.sum().item())
+        if not bin_count:
+            continue
+        bin_loss = float(
+            (target_prob_all[mask] - prediction_prob_all[mask]).square().mean().item()
+        )
+        bin_mae = float(absolute[mask].mean().item())
+        print(
+            f"    target_score_bin={bin_label}: n={bin_count}, "
+            f"objective_mse={bin_loss:.6f}, score_MAE={bin_mae:.1f}cp"
+        )
     return metrics
 
 def main() -> int:
