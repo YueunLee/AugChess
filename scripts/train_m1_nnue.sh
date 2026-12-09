@@ -53,6 +53,7 @@ echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS
     --epoch-size "$EPOCH_SIZE" \
     --validation-size "$VALIDATION_SIZE" \
     --max_epochs "$EPOCHS" \
+    --random-fen-skipping "$RANDOM_SKIP" \\
     --default_root_dir "$LOG_DIR"
 )
 
