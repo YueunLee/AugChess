@@ -251,7 +251,7 @@ def evaluate_dataset(
     absolute = error.abs()
     objective_mse = objective_loss_sum / count
     baseline_mse = baseline_loss_sum / count
-    outcome_brier = outcome_loss_sum / count
+    result_mse = outcome_loss_sum / count
     outcome_mean = float(outcome_all.mean().item())
     outcome_baseline_brier = float((outcome_all - outcome_mean).square().mean().item())
     outcome_half_baseline_brier = float((outcome_all - 0.5).square().mean().item())
@@ -285,7 +285,7 @@ def evaluate_dataset(
         "prediction_mean_cp": float(prediction_cp.mean().item()),
         "prediction_std_cp": float(prediction_cp.std(unbiased=False).item()),
         "score_correlation": correlation,
-        "outcome_brier": outcome_brier,
+        "result_mse": result_mse,
         "outcome_baseline_brier": outcome_baseline_brier,
         "outcome_mae": outcome_mae,
         "outcome_soft_log_loss": outcome_soft_log_loss,
@@ -317,7 +317,7 @@ def evaluate_dataset(
         f"win={win_n} ({100*win_n/count:.1f}%); expected_score_mean={outcome_mean:.4f}"
     )
     print(
-        f"    outcome_Brier={outcome_brier:.6f}, "
+        f"    result_MSE={result_mse:.6f}, 
         f"constant_mean_baseline={outcome_baseline_brier:.6f}, "
         f"constant_0.5_baseline={outcome_half_baseline_brier:.6f}, "
         f"outcome_MAE={outcome_mae:.4f}, soft_log_loss={outcome_soft_log_loss:.6f}"
@@ -351,7 +351,7 @@ def evaluate_dataset(
             f"({100.0 * present_count / count:.1f}%), "
             f"mean_count_when_present={total_instances / present_count:.2f}, "
             f"score_objective_mse={type_loss:.6f}, score_MAE={type_mae:.1f}cp, "
-            f"outcome_Brier={(type_result_sum[type_id] / present_count).item():.6f}"
+            f"result_MSE={(type_result_sum[type_id] / present_count).item():.6f}"
         )
 
     # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / 36, 0, 7).
@@ -525,7 +525,7 @@ def main() -> int:
 
     print("\n=== Interpretation ===")
     print("score objective_mse is the lambda=1 search-score component, reported as a diagnostic regardless of training lambda.")
-    print("outcome_Brier is the lambda=0 game-result component; labels are 0=loss, 0.5=draw, 1=win from side-to-move perspective.")
+    print("result_MSE is the scalar expected-score squared error; labels are 0=loss, 0.5=draw, 1=win from side-to-move perspective.")
     print("constant_mean_baseline uses the observed mean outcome; constant_0.5_baseline predicts a draw for every position.")
     print("score_MAE/RMSE are inverse-sigmoid score-equivalent errors, converted to UCI centipawns.")
     print("checkpoint vs serialized_nnue isolates the effect of NNUE serialization/quantization.")
