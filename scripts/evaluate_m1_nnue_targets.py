@@ -459,9 +459,8 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument(
         "--run-dir",
-        type=Path,
-        default=Path("."),
-        help="Training run directory; required when --model includes checkpoint",
+        default=None,
+        help="Training run directory; required when --model includes checkpoint unless --checkpoint is explicit",
     )
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--network", type=Path, default=Path("training_data/m1/augmentchess-m1.nnue"))
@@ -491,12 +490,16 @@ def main() -> int:
         parser.error("--random-fen-skipping must be nonnegative")
 
     root = args.root.resolve()
-    run_dir = resolve(root, args.run_dir)
     trainer_dir = resolve(root, args.trainer_dir)
     need_checkpoint = args.model in ("both", "checkpoint")
     need_network = args.model in ("both", "serialized")
+    if args.run_dir is not None and not str(args.run_dir).strip():
+        parser.error("--run-dir cannot be empty")
+    run_dir = resolve(root, Path(args.run_dir)) if args.run_dir is not None else None
 
-    if need_checkpoint and not run_dir.is_dir() and args.checkpoint is None:
+    if need_checkpoint and args.checkpoint is None and run_dir is None:
+        parser.error("--run-dir is required when no explicit --checkpoint is given")
+    if need_checkpoint and args.checkpoint is None and not run_dir.is_dir():
         raise FileNotFoundError(f"run directory does not exist: {run_dir}")
     checkpoint = (
         resolve(root, args.checkpoint)
