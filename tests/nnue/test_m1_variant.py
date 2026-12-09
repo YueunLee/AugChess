@@ -99,6 +99,7 @@ class M1VariantTests(unittest.TestCase):
             "pawnTypes = p s", "promotionPawnTypes = p s",
             "enPassantTypes = p s", "nMoveRuleTypes = p s",
             "castling = false",
+            "pieceToCharTable = -",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, text)
