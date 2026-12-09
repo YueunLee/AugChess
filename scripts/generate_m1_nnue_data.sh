@@ -52,6 +52,13 @@ mkdir -p "$DATA_DIR"
 # path contains spaces (for example under a Windows user directory).
 cd "$ROOT"
 
+# Fail before writing either dataset if EvalFile exists but is not a usable
+# 18-type M1 network for this exact generator/variant build.
+if [[ "$SEARCH_USE_NNUE" == true ]]; then
+  bash "$ROOT/scripts/verify_m1_nnue_file.sh" \
+    "$SEARCH_EVAL_FILE" "$DATA_DIR/nnue_preflight.log"
+fi
+
 generate_one() {
   local label="$1" count="$2" seed="$3" book="$4" output="$5"
   echo "[data] $label: count=$count depth=$DEPTH seed=$seed"
