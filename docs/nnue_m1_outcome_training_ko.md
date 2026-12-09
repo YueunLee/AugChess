@@ -88,7 +88,7 @@ M1의 비표준 기물에 대한 insufficient-material 판정은 별도로 검�
 - loss/draw/win label 개수와 비율.
 - 현재 checkpoint의 scalar result MSE 및 constant-mean / draw-only baseline.
 - prediction calibration.
-- 각 piece type 존재 여부에 따른 outcome Brier.
+- 각 piece type 존재 여부에 따른 scalar result MSE.
 - 기존 score-target fitting metrics.
 
 이는 기존 모델을 결과 학습 모델로 취급하는 절차가 아니다. 기존 packed label의 상태를 확인하는 감사다.
@@ -145,16 +145,16 @@ bash scripts/train_m1_nnue.sh full
 
 ## 4. 결과 검증 기준
 
-Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준이 아니다. Result metric은 (qin[0,1])이 scalar expected score (yin{0,0.5,1})를 예측하는 squared error이며, 3-class W/D/L probability를 출력하는 표준 3-class Brier score와는 다르다.
+Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준이 아니다. Result metric은 `q ∈ [0,1]`이 scalar expected score `y ∈ {0, 0.5, 1}`를 예측하는 squared error이며, 3-class W/D/L probability를 출력하는 표준 3-class Brier score와는 다르다.
 
 1. Train/validation 양쪽의 loss/draw/win label이 유효하고, 한 결과 class에 과도하게 몰리지 않는가?
-2. Validation outcome Brier가 validation label의 constant-mean predictor보다 낮은가?
+2. Validation scalar result MSE가 validation label의 constant-mean predictor보다 낮은가?
 3. Calibration bin에서 predicted expected score와 observed expected score가 대체로 일치하는가?
 4. 특정 M1 piece type이 포함된 position에서 outcome prediction error가 유난히 큰가?
 5. Train/validation이 같은 시작-position distribution 및 같은 frozen generation policy로 생성되었는가?
 6. 동일 M1 opening suite에서 Classical baseline 및 이전 NNUE를 상대로 실제 대국 점수/Elo confidence interval이 개선되는가?
 
-Brier가 낮다는 것은 현재 rollout distribution에서 value prediction이 개선되었다는 뜻이지 Elo 상승을 증명하지 않는다. 모델 승격은 독립 대국 결과를 기준으로 결정한다.
+result MSE가 낮다는 것은 현재 rollout distribution에서 value prediction이 개선되었다는 뜻이지 Elo 상승을 증명하지 않는다. 모델 승격은 독립 대국 결과를 기준으로 결정한다.
 
 ## 5. 파일 및 provenance
 
