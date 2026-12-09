@@ -154,6 +154,37 @@ mkdir -p "$RUNTIME_SCHEMA"
 diff -u "$VARIANT_H" "$RUNTIME_SCHEMA/variant.h"
 diff -u "$VARIANT_PY" "$RUNTIME_SCHEMA/variant.py"
 
+# Compare legal move generation in the data generator and runtime engine.
+# Perft(2) checks each root move and its legal replies from both M1 opening
+# layouts, so mismatched Betza/profile interpretation fails setup immediately.
+run_m1_perft() {
+  local binary="$1" label="$2" fen="$3"
+  local raw="$ROOT/build/${label}.raw"
+  local moves="$ROOT/build/${label}.moves"
+  {
+    echo "load variants/augmentchess_m1_nnue.ini"
+    echo "setoption name UCI_Variant value augmentchess-m1"
+    echo "position fen $fen"
+    echo "go perft 2"
+    sleep 2
+    echo "quit"
+  } | "$binary" > "$raw" 2>&1
+  if ! grep -E '^[a-h][1-8][a-h][1-8]: ' "$raw" > "$moves"; then
+    echo "No perft root moves captured from $label" >&2
+    cat "$raw" >&2
+    exit 1
+  fi
+}
+
+TRAIN_FEN="$(head -n 1 "$ROOT/data/m1_train.epd")"
+VAL_FEN="$(head -n 1 "$ROOT/data/m1_validation.epd")"
+run_m1_perft "$TOOLS_BIN" generator_train "$TRAIN_FEN"
+run_m1_perft "$ROOT/engine/src/stockfish" runtime_train "$TRAIN_FEN"
+diff -u "$ROOT/build/generator_train.moves" "$ROOT/build/runtime_train.moves"
+run_m1_perft "$TOOLS_BIN" generator_validation "$VAL_FEN"
+run_m1_perft "$ROOT/engine/src/stockfish" runtime_validation "$VAL_FEN"
+diff -u "$ROOT/build/generator_validation.moves" "$ROOT/build/runtime_validation.moves"
+
 echo
 echo "M1 NNUE setup complete."
 echo "Generator: $TOOLS_BIN"
