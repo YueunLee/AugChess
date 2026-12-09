@@ -77,7 +77,7 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 각 canonical layout은 기본 배치/좌우 반사와 White-to-move/Black-to-move의 네 EPD line으로 표현한다. 각 family 안에서 네 line은 동일한 piece arrangement를 공유하므로 네 개의 독립 layout으로 세지 않는다.
 
-Layout 생성기는 16개 non-pawn piece types를 back rank 8칸, pawn rank의 5칸, 그 앞 rank의 3칸에 무작위 배치한다. Pawn과 Squire는 pawn rank의 서로 다른 두 file에 두고, 나머지 한 칸은 비운다. 양쪽 진영은 색상 대칭으로 구성하며, 각 색에서 18개 type이 정확히 한 번 나타나는지 검사한다.
+Layout 생성기는 King을 항상 back rank에 고정하되 file을 무작위로 선택한다. 나머지 15개 non-pawn piece types 중 7개는 back rank의 남은 칸, 5개는 pawn rank, 3개는 그 앞 rank에 무작위 배치한다. Pawn과 Squire는 pawn rank의 서로 다른 두 file에 두고, 나머지 한 칸은 비운다. 양쪽 진영은 색상 대칭으로 구성하며, 각 색에서 King이 back rank에 있고 18개 type이 정확히 한 번 나타나는지 검사한다.
 
 무작위로 만들었다는 이유만으로 position을 곧바로 사용하지 않는다. 각 candidate에 대해 generator와 runtime 두 엔진에서 네 FEN 모두를 검사한다. 양쪽 side-to-move에서 모두 King이 check 상태가 아니고 `perft 1`에서 합법수가 존재하는 candidate만 채택한다. generator와 runtime 간 legality 결과가 다르면 즉시 중단한다. 충분한 수의 유효 layout을 생성하지 못해도 training은 시작하지 않는다.
 
