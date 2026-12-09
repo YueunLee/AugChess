@@ -25,18 +25,38 @@ M1 engine과 학습된 network가 준비된 저장소 루트에서 실행한다.
 
 --walkouts 0은 8개 book FEN만 비교한다. --walkout-plies의 수는 시작 FEN부터 진행한 half-move 수다.
 
-## 결과 해석
+## 결과 해석 및 단위
 
-CSV에는 두 종류의 비교가 별도로 기록된다.
+Fairy-Stockfish Eval::trace의 수치 출력은 v / PawnValueEg이며 pawn 단위다. UCI centipawn은 100 * v / PawnValueEg이므로 trace 수치에 100을 곱해야 cp가 된다. 스크립트는 원래 trace 값도 *_pawns 필드로 보존하고, 환산한 값을 *_cp 필드로 기록한다.
 
-- classical_static_white_cp, nnue_static_white_cp: NNUE 활성화 상태의 Fairy-Stockfish eval trace가 한 position에서 직접 출력한 두 정적 평가값이다. 둘 다 White 관점 centipawn이다. nnue_minus_classical_static_cp가 정적 평가 함수 자체의 차이다.
-- classical_score, nnue_score: 각각 별도 process에서 수행한 depth-limited search의 UCI score다. 같은 FEN의 side-to-move 관점 centipawn이며, nnue_minus_classical_search_cp가 탐색 결과 차이다.
+CSV의 정적 평가 필드는 다음과 같다.
 
-정적 평가 차이가 NNUE가 Classical evaluator를 얼마나 직접적으로 근사하는지 확인하는 데 더 적절하다. Search score와 best move는 평가 함수 차이가 탐색 경로에 미치는 영향을 보여주지만, 이것만으로 strength를 판정할 수는 없다.
+- classical_static_white_pawns / classical_static_white_cp: Classical 정적 평가.
+- nnue_raw_static_white_pawns / nnue_raw_static_white_cp: NNUE::evaluate(pos, false)의 raw 네트워크 출력.
+- nnue_applied_static_white_pawns / nnue_applied_static_white_cp: Eval::trace의 Final evaluation. M1 검색이 실제 사용하는 scaled/adjusted NNUE 정적 평가다.
 
-Random walkout positions는 합법 수로 만든 재현 가능한 coverage probes다. train.bin 또는 validation.bin에서 실제 추출한 샘플이라고 간주하면 안 된다. 실력 비교(Elo)는 별도의 matched engine match로 수행해야 한다.
+nnue_raw_minus_classical_static_cp는 raw 네트워크와 Classical 정적 평가의 차이다. 이것은 참고용 비교이지, 이 학습의 직접적인 teacher-target 오차가 아니다.
 
-eval trace가 해당 position을 check 또는 immediate variant end로 판단하면 정적 평가값이 비어 있을 수 있다.
+## 학습 target과 더 직접적인 비교
+
+Pinned variant-nnue-tools의 generate_training_data는 각 position에서 Search::search(pos, depth, 1, ...)를 실행하고 반환된 search_value를 packed record의 score에 저장한다. 현재 데이터 생성은 DEPTH=6이므로 학습 target은 Classical static evaluation이 아니라 **NNUE를 끈 Classical engine의 depth-6 search score**다. Trainer는 이 score를 sigmoid probability space에서 근사한다.
+
+따라서 스크립트는 Classical depth-limited search score를 side-to-move 관점에서 White 관점으로 변환한 뒤, nnue_applied_static_white_cp와의 차이도 기록한다.
+
+- classical_search_white_cp: Classical depth-6 search score를 White 관점으로 변환한 값.
+- nnue_applied_static_minus_classical_depth_search_cp: NNUE engine의 실제 적용 정적 평가와 Classical depth-6 search target 간 signed residual.
+- absolute_teacher_target_residual_cp: 위 residual의 절댓값.
+- absolute_search_gap_cp: Classical engine과 NNUE engine이 각각 depth 6으로 탐색한 최종 UCI score 간 차이. 이는 탐색 경로 차이를 포함하므로 teacher-target fitting error와는 다른 지표다.
+
+정적 NNUE 대 Classical static 차이만으로 학습 성공 여부를 판단하지 않는다. 또한 depth-search target residual 역시 소규모 probe에서의 근사 지표이며, trainer가 계산하는 sigmoid loss와 동일하지 않다.
+
+## 포지션 분포의 한계
+
+기본 walkout은 모든 합법 수 중 uniform random으로 선택하는 coverage probe다. 반면 현재 training-data generator는 random_move_count=8, random_multi_pv=4, random_multi_pv_diff=100, random_move_min_ply=1, random_move_max_ply=32를 사용한다. 즉, 대부분의 진행은 Classical search의 최선 수를 따르고 일부만 상위 4개 후보 중 최선 수에서 100 cp 이내의 수로 무작위 선택한다.
+
+또한 write_min_ply=5이므로 EPD book의 시작 포지션 자체는 training record로 저장되지 않는다. 따라서 기본 24개 비교 포지션은 .bin에서 추출한 held-out validation sample이 아니며, 실제 학습 분포에 대한 일반화 성능을 확정하지 못한다. 그 목적에는 동일 generator 설정으로 독립적인 seed/book에서 생성한 별도 test corpus 또는 실제 .bin의 target-score를 이용한 평가가 필요하다.
+
+Elo/playing strength는 별도의 matched engine match로 측정해야 한다. eval trace가 해당 position을 check 또는 immediate variant end로 판단하면 정적 평가값이 비어 있을 수 있으며, mate search score는 cp residual 집계에서 제외한다.
 
 ## Trainer loss의 단위
 
