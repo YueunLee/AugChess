@@ -51,8 +51,22 @@ generate_one train "$TRAIN_COUNT" "m1-train-20261209" \
 generate_one validation "$VAL_COUNT" "m1-validation-20261209" \
   data/m1_validation.epd "training_data/m1/validation"
 
+TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
+AUGCHESS_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
+ENGINE_BASE_COMMIT="$(git -C "$ROOT/engine" rev-parse HEAD)"
+TOOLS_COMMIT="$(git -C "$TOOLS_DIR" rev-parse HEAD)"
+TRAINER_COMMIT="$(git -C "$TRAINER_DIR" rev-parse HEAD)"
+COMPILER_ID="${COMPILER:-${CXX:-default}}"
+sha256sum "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" > "$DATA_DIR/dataset.sha256"
+
 cat > "$DATA_DIR/manifest.txt" <<EOF
 variant=augmentchess-m1
+augchess_commit=$AUGCHESS_COMMIT
+engine_submodule_base=$ENGINE_BASE_COMMIT
+nnue_tools_commit=$TOOLS_COMMIT
+nnue_trainer_commit=$TRAINER_COMMIT
+compiler=$COMPILER_ID
 piece_types=18
 piece_count_max=36
 board=8x8
