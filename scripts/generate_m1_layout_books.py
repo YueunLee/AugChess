@@ -239,7 +239,7 @@ def run_engine_validation(
         raise RuntimeError(f"{engine}: {exc}\nOutput tail:\n{output[-6000:]}") from exc
 
 
-def write_book(path: Path, placements: Sequence[str], title: str) -> None:
+def write_book(path: Path, placements: Sequence[str]) -> None:
     # The pinned EpdOpeningBook treats every non-empty line as a FEN.
     # Do not put comments or layout labels in these files.
     lines = [fen for placement in placements for fen in layout_fens(placement)]
@@ -351,8 +351,8 @@ def main() -> int:
 
     train_path = output_dir / "train.epd"
     ood_path = output_dir / "ood.epd"
-    write_book(train_path, train, "M1 diverse training/primary-validation layouts")
-    write_book(ood_path, ood, "M1 held-out OOD layout families")
+    write_book(train_path, train)
+    write_book(ood_path, ood)
 
     manifest = {
         "seed": args.seed,
