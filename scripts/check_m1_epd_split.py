@@ -54,9 +54,28 @@ def load_layout_families(path: Path) -> set[str]:
     return layouts
 
 
-def check_disjoint(train_book: Path, validation_book: Path) -> tuple[set[str], set[str]]:
+def check_disjoint(
+    train_book: Path,
+    validation_book: Path,
+    *,
+    min_train_layouts: int = 1,
+    min_validation_layouts: int = 1,
+) -> tuple[set[str], set[str]]:
+    if min_train_layouts < 1 or min_validation_layouts < 1:
+        raise ValueError("Minimum layout-family counts must be positive")
+
     train_layouts = load_layout_families(train_book)
     validation_layouts = load_layout_families(validation_book)
+    if len(train_layouts) < min_train_layouts:
+        raise ValueError(
+            f"Training book has only {len(train_layouts)} layout family(ies); "
+            f"at least {min_train_layouts} are required."
+        )
+    if len(validation_layouts) < min_validation_layouts:
+        raise ValueError(
+            f"Validation/OOD book has only {len(validation_layouts)} layout family(ies); "
+            f"at least {min_validation_layouts} are required."
+        )
     overlap = train_layouts & validation_layouts
     if overlap:
         examples = "\n".join(f"  {item}" for item in sorted(overlap)[:5])
@@ -70,11 +89,18 @@ def check_disjoint(train_book: Path, validation_book: Path) -> tuple[set[str], s
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--min-train-layouts", type=int, default=1)
+    parser.add_argument("--min-validation-layouts", type=int, default=1)
     parser.add_argument("train_book", type=Path)
     parser.add_argument("validation_book", type=Path)
     args = parser.parse_args()
 
-    train_layouts, validation_layouts = check_disjoint(args.train_book, args.validation_book)
+    train_layouts, validation_layouts = check_disjoint(
+        args.train_book,
+        args.validation_book,
+        min_train_layouts=args.min_train_layouts,
+        min_validation_layouts=args.min_validation_layouts,
+    )
     print(
         "[m1-split] PASS: "
         f"{len(train_layouts)} train layout family(ies), "
