@@ -10,6 +10,13 @@ from pathlib import Path
 import torch
 
 
+M1_PIECE_NAMES = (
+    "Pawn", "Knight", "Bishop", "Rook", "Queen",
+    "Fers", "Alfil", "Archbishop", "Chancellor", "Amazon", "Commoner",
+    "Eagle", "Camel", "Grasshopper", "Bat", "Lobster", "Squire", "King",
+)
+
+
 def resolve(root: Path, path: Path) -> Path:
     return path.resolve() if path.is_absolute() else (root / path).resolve()
 
@@ -54,7 +61,7 @@ def load_models(trainer_dir: Path, checkpoint: Path, network: Path, feature_name
 
 def evaluate_dataset(
     nnue_dataset,
-    feature_set_name: str,
+    feature_set,
     filename: Path,
     model,
     device: str,
@@ -66,7 +73,26 @@ def evaluate_dataset(
     pawn_value_eg: float,
     data_label: str,
     model_label: str,
+    num_squares: int,
+    num_king_squares: int,
+    max_pieces: int,
 ):
+    feature_set_name = feature_set.name
+    plane_denominator = num_squares * num_king_squares
+    if plane_denominator <= 0 or feature_set.num_real_features % plane_denominator:
+        raise RuntimeError(
+            f"Cannot infer HalfKAv2 plane layout from {feature_set.num_real_features} real features"
+        )
+    num_planes = feature_set.num_real_features // plane_denominator
+    num_piece_types = (num_planes + 1) // 2
+    if num_planes != 2 * len(M1_PIECE_NAMES) - 1 or num_piece_types != len(M1_PIECE_NAMES):
+        raise RuntimeError(
+            f"Unexpected M1 HalfKAv2 layout: num_planes={num_planes}, "
+            f"num_piece_types={num_piece_types}, names={len(M1_PIECE_NAMES)}"
+        )
+    if num_planes % 2 != 1:
+        raise RuntimeError(f"Expected an odd HalfKAv2 plane count, got {num_planes}")
+
     dataset = nnue_dataset.SparseBatchDataset(
         feature_set_name,
         str(filename),
@@ -86,6 +112,10 @@ def evaluate_dataset(
     count = 0
     objective_loss_sum = 0.0
     baseline_loss_sum = 0.0
+    type_presence_count = torch.zeros(num_piece_types, dtype=torch.int64, device=device)
+    type_instance_count = torch.zeros(num_piece_types, dtype=torch.int64, device=device)
+    type_objective_sum = torch.zeros(num_piece_types, dtype=torch.float64, device=device)
+    type_absolute_sum = torch.zeros(num_piece_types, dtype=torch.float64, device=device)
 
     # Use the exact requested number of records. The final diagnostic batch
     # may be smaller; both model formats consume the same deterministic stream.
@@ -112,21 +142,74 @@ def evaluate_dataset(
             )
             prediction_prob = torch.sigmoid(output * (600.0 / 361.0))
 
-            objective_loss_sum += float((target_prob - prediction_prob).square().sum().item())
-            baseline_loss_sum += float((target_prob - 0.5).square().sum().item())
+            target_prob_flat = target_prob.flatten()
+            prediction_prob_flat = prediction_prob.flatten()
+            objective_error = (target_prob_flat - prediction_prob_flat).square()
+            objective_loss_sum += float(objective_error.sum().item())
+            baseline_loss_sum += float((target_prob_flat - 0.5).square().sum().item())
 
             # Invert the exact sigmoid scaling used by train.py. These values
             # are converted from Fairy-Stockfish Value units to UCI centipawns.
             prediction_value = 410.0 * torch.logit(
                 prediction_prob.clamp(1e-6, 1.0 - 1e-6)
             )
-            target_cp_parts.append((score.flatten() * (100.0 / pawn_value_eg)).detach().cpu())
-            prediction_cp_parts.append(
-                (prediction_value.flatten() * (100.0 / pawn_value_eg)).detach().cpu()
+            target_cp_batch = score.flatten() * (100.0 / pawn_value_eg)
+            prediction_cp_batch = prediction_value.flatten() * (100.0 / pawn_value_eg)
+            absolute_error_batch = (prediction_cp_batch - target_cp_batch).abs()
+
+            # Decode piece types from the real HalfKAv2 feature block. In
+            # HalfKAv2^, virtual factor features live after num_real_features,
+            # so they are excluded. Each remaining active feature represents
+            # one board piece. The type plane is (feature_index % plane_block)
+            # // num_squares, followed by the two-color type pairing.
+            real_mask = (white_indices >= 0) & (white_indices < feature_set.num_real_features)
+            safe_indices = white_indices.clamp(min=0, max=feature_set.num_real_features - 1)
+            plane_block = num_planes * num_squares
+            local_indices = torch.remainder(safe_indices, plane_block)
+            piece_planes = torch.div(local_indices, num_squares, rounding_mode="floor")
+            piece_type_indices = torch.div(piece_planes, 2, rounding_mode="floor")
+            valid_piece = real_mask & (piece_type_indices < num_piece_types)
+
+            type_counts = torch.zeros(
+                (white_indices.shape[0], num_piece_types),
+                dtype=torch.int32,
+                device=white_indices.device,
             )
-            target_prob_parts.append(target_prob.flatten().detach().cpu())
-            prediction_prob_parts.append(prediction_prob.flatten().detach().cpu())
-            bucket_parts.append(psqt.flatten().long().detach().cpu())
+            type_counts.scatter_add_(
+                1,
+                piece_type_indices.clamp(min=0, max=num_piece_types - 1),
+                valid_piece.to(torch.int32),
+            )
+
+            # M1 has no pockets. The count decoded from real piece features
+            # must therefore reproduce the DataLoader's PSQT bucket exactly.
+            decoded_piece_count = type_counts.sum(dim=1).long()
+            expected_bucket = torch.clamp(
+                ((decoded_piece_count - 1) * 8) // max_pieces, min=0, max=7
+            )
+            actual_bucket = psqt.flatten().long()
+            if not torch.equal(expected_bucket, actual_bucket):
+                mismatches = int((expected_bucket != actual_bucket).sum().item())
+                raise RuntimeError(
+                    f"Decoded piece counts disagree with DataLoader PSQT buckets "
+                    f"for {mismatches}/{len(actual_bucket)} positions; check feature layout"
+                )
+
+            present = type_counts > 0
+            type_presence_count += present.sum(dim=0)
+            type_instance_count += type_counts.sum(dim=0).long()
+            type_objective_sum += (
+                present.to(torch.float64) * objective_error.unsqueeze(1).to(torch.float64)
+            ).sum(dim=0)
+            type_absolute_sum += (
+                present.to(torch.float64) * absolute_error_batch.unsqueeze(1).to(torch.float64)
+            ).sum(dim=0)
+
+            target_cp_parts.append(target_cp_batch.detach().cpu())
+            prediction_cp_parts.append(prediction_cp_batch.detach().cpu())
+            target_prob_parts.append(target_prob_flat.detach().cpu())
+            prediction_prob_parts.append(prediction_prob_flat.detach().cpu())
+            bucket_parts.append(actual_bucket.detach().cpu())
 
             count += int(score.shape[0])
             if count >= limit:
@@ -194,9 +277,27 @@ def evaluate_dataset(
         f"std={metrics['prediction_std_cp']:.1f}"
     )
 
-    # The PSQT/layer-stack bucket is a deterministic function of the number
-    # of pieces on the board. Per-bucket metrics help identify phase-dependent
-    # or material-count-dependent generalization gaps.
+    # Per-type presence metrics are conditional diagnostics, not causal
+    # piece-value estimates: different types co-occur in the same positions.
+    for type_id, piece_name in enumerate(M1_PIECE_NAMES):
+        present_count = int(type_presence_count[type_id].item())
+        if not present_count:
+            print(f"    piece_type={piece_name}: absent from all {count} positions")
+            continue
+        total_instances = int(type_instance_count[type_id].item())
+        type_loss = float((type_objective_sum[type_id] / present_count).item())
+        type_mae = float((type_absolute_sum[type_id] / present_count).item())
+        print(
+            f"    piece_type={piece_name}: present_positions={present_count} "
+            f"({100.0 * present_count / count:.1f}%), "
+            f"mean_count_when_present={total_instances / present_count:.2f}, "
+            f"objective_mse={type_loss:.6f}, score_MAE={type_mae:.1f}cp"
+        )
+
+    # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / 36, 0, 7).
+    # For M1's 36-piece maximum, buckets 0..7 cover 2-5, 6-9, 10-14,
+    # 15-18, 19-23, 24-27, 28-32, and 33-36 board pieces respectively.
+    bucket_piece_ranges = ("2-5", "6-9", "10-14", "15-18", "19-23", "24-27", "28-32", "33-36")
     for bucket in range(8):
         mask = bucket_all == bucket
         bucket_count = int(mask.sum().item())
@@ -207,8 +308,9 @@ def evaluate_dataset(
         )
         bucket_mae = float(absolute[mask].mean().item())
         print(
-            f"    piece_bucket={bucket}: n={bucket_count}, "
-            f"objective_mse={bucket_loss:.6f}, score_MAE={bucket_mae:.1f}cp"
+            f"    piece_bucket={bucket} ({bucket_piece_ranges[bucket]} pieces): "
+            f"n={bucket_count}, objective_mse={bucket_loss:.6f}, "
+            f"score_MAE={bucket_mae:.1f}cp"
         )
 
     # Group by target search-score range to expose failures at high-advantage
@@ -297,8 +399,17 @@ def main() -> int:
     sys.path.insert(0, str(trainer_dir))
     try:
         import nnue_dataset
+        import variant
     except Exception as exc:
-        raise RuntimeError(f"Could not import nnue_dataset from {trainer_dir}: {exc}") from exc
+        raise RuntimeError(f"Could not import the pinned trainer modules from {trainer_dir}: {exc}") from exc
+
+    if variant.PIECE_TYPES != len(M1_PIECE_NAMES):
+        raise RuntimeError(
+            f"Trainer variant has {variant.PIECE_TYPES} piece types; "
+            f"expected {len(M1_PIECE_NAMES)} for M1"
+        )
+    if variant.POCKETS:
+        raise RuntimeError("Per-type board-piece decoding currently assumes the M1 no-pocket variant")
 
     training_feature_set, serialized_feature_set, checkpoint_model, serialized_model = load_models(
         trainer_dir, checkpoint, network, args.feature_set, device
@@ -312,17 +423,17 @@ def main() -> int:
     print(f"[evaluate] network={network}")
 
     model_specs = (
-        ("checkpoint", training_feature_set.name, checkpoint_model),
-        ("serialized_nnue", serialized_feature_set.name, serialized_model),
+        ("checkpoint", training_feature_set, checkpoint_model),
+        ("serialized_nnue", serialized_feature_set, serialized_model),
     )
     for label, filename, limit in (
         ("train", train_bin, args.train_limit),
         ("validation", validation_bin, args.validation_limit),
     ):
-        for model_label, feature_name, model in model_specs:
+        for model_label, feature_set, model in model_specs:
             evaluate_dataset(
                 nnue_dataset,
-                feature_name,
+                feature_set,
                 filename,
                 model,
                 device,
@@ -334,6 +445,9 @@ def main() -> int:
                 args.pawn_value_eg,
                 label,
                 model_label,
+                variant.SQUARES,
+                variant.KING_SQUARES,
+                variant.PIECES,
             )
 
     print("\n=== Interpretation ===")
@@ -341,6 +455,8 @@ def main() -> int:
     print("zero_prediction_baseline_mse is the same loss for a constant zero-score prediction (q=0.5).")
     print("score_MAE/RMSE are inverse-sigmoid score-equivalent errors, converted to UCI centipawns.")
     print("checkpoint vs serialized_nnue isolates the effect of NNUE serialization/quantization.")
+    print("Per-type metrics condition on the presence of each type; they are overlapping strata, not causal piece-value estimates.")
+    print("Piece buckets use the pinned DataLoader formula and count board pieces, including kings.")
     print("These are direct train.bin/validation.bin target-fit diagnostics, not Elo measurements.")
     return 0
 
