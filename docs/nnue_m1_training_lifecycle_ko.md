@@ -213,7 +213,7 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 ### 다음 작업 A — 기존 데이터의 game-result label 감사
 
-기존 packed dataset에는 score와 함께 각 position의 최종 game result도 저장되어 있다. 수정된 `scripts/evaluate_m1_nnue_targets.py`로 train/validation의 loss/draw/win label 비율, outcome Brier, constant-mean baseline, calibration 및 기물별 outcome error를 확인한다. 이전 모델은 `lambda=1.0`으로 학습했으므로 이 검사는 기존 데이터의 label 품질을 확인하는 것이며, 이전 모델을 결과 학습 모델로 간주하지 않는다.
+기존 packed dataset에는 score와 함께 각 position의 최종 game result도 저장되어 있다. 수정된 `scripts/evaluate_m1_nnue_targets.py`로 train/validation의 loss/draw/win label 비율, scalar result MSE, constant-mean baseline, calibration 및 기물별 outcome error를 확인한다. 이전 모델은 `lambda=1.0`으로 학습했으므로 이 검사는 기존 데이터의 label 품질을 확인하는 것이며, 이전 모델을 결과 학습 모델로 간주하지 않는다.
 
 ### 다음 작업 B — Outcome-only bootstrap
 
@@ -229,7 +229,7 @@ Outcome-only bootstrap 모델이 runtime 검증을 통과하면, 해당 `.nnue`�
 
 ### 다음 작업 D — 결과 예측·runtime parity·playing strength
 
-Outcome Brier와 calibration을 train/validation 및 18개 기물 presence strata에서 확인한다. 그 후 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 비교한다. 마지막으로 Classical baseline 및 이전 M1 NNUE와 색을 교차해 대국하고 Elo confidence interval을 보고한다. Elo를 측정하지 않았다면 실전 강도는 미검증이다.
+scalar result MSE와 calibration을 train/validation 및 18개 기물 presence strata에서 확인한다. 그 후 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 비교한다. 마지막으로 Classical baseline 및 이전 M1 NNUE와 색을 교차해 대국하고 Elo confidence interval을 보고한다. Elo를 측정하지 않았다면 실전 강도는 미검증이다.
 
 ## 4. 작업 수행 및 보고 규칙
 
