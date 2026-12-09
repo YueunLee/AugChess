@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild a traceable M1 bootstrap network from scratch, then train it on
-# M1-NNUE-driven self-play outcomes using disjoint train/validation layout books.
+# M1-NNUE-driven self-play with same-layout validation and a reserved OOD book.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,8 +64,8 @@ python3 scripts/check_m1_epd_split.py "$ROOT/$TRAIN_BOOK" "$ROOT/$OOD_TEST_BOOK"
 OOD_TEST_BOOK_SHA256="$(sha256sum "$ROOT/$OOD_TEST_BOOK" | awk '{print $1}')"
 
 # Stage 1: train a fresh M1-specific bootstrap from random initialization.
-# Its internal validation uses only the training layout family; the final held-out
-# validation book is not touched until Stage 2. No pre-existing .nnue is loaded.
+# Its internal validation uses only the deployment layout family. The OOD book
+# is reserved for separate robustness evaluation and never selects checkpoints.
 echo "========== STAGE 1: CLEAN M1 CLASSICAL-SEARCH BOOTSTRAP =========="
 M1_DATA_DIR="$BOOTSTRAP_DATA_DIR" \
 TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$TRAIN_BOOK" LAYOUT_SPLIT_MODE=same_family_internal \
