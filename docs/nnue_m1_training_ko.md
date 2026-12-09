@@ -127,7 +127,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
     TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
-Generator는 CPU에서 fixed-depth search를 수행한다. 초기 모델이 없으므로 데이터 생성 명령에서 `Use NNUE=false`로 두어 classical evaluator와 M1의 초기 material values를 teacher target으로 사용한다. 따라서 첫 네트워크는 우선 이 evaluator를 근사하는 bootstrap model이다. 이후 이미 학습된 M1 NNUE를 teacher로 이용하는 self-distillation/iterative data generation은 별도의 후속 단계다.
+Generator는 CPU에서 fixed-depth search를 수행한다. 초기 모델이 없으므로 데이터 생성 명령에서 `Use NNUE=false`로 두어 Classical evaluator를 사용하는 search를 teacher로 사용한다. 중요한 점은 각 training record의 target이 Classical evaluator의 단순 정적 평가값이 아니라, 해당 position에서 fixed depth로 실행한 Search::search의 search_value라는 것이다. 현재 DEPTH=6이므로 각 position의 label은 Classical engine의 depth-6 search score다. M1의 초기 pieceValueMg/Eg는 이 teacher search가 사용하는 초기 material/PSQT 평가 설정이며, NNUE는 그 search target을 정적 평가 함수로 근사하는 bootstrap model이다. 이후 성능이 확인된 M1 NNUE를 teacher로 이용하는 self-distillation/iterative data generation은 별도의 후속 단계다.
 
 train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에서 각각 64개 batch를 읽도록 patched trainer C++ DataLoader preflight를 수행한다. 여기서 packed-SFEN의 18종 type index가 실제 trainer decoder를 거쳐 tensor로 변환되고, batch shape와 유한값 및 side-to-move encoding을 확인한다. 고정한 upstream revision에서는 `validate_training_data` 명령 자체가 제거되어 있으므로 사용하지 않는다.
 
