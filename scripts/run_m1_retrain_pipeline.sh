@@ -100,8 +100,8 @@ echo "========== STAGE 1B: BOOTSTRAP TARGET-FIT AUDIT =========="
   --batch-size "$BATCH_SIZE" --model both \
   | tee "$BOOTSTRAP_DATA_DIR/bootstrap_teacher_metrics.log"
 
-# Stage 2: use exactly this frozen bootstrap for both train/validation game generation.
-# The validation layout family was never used for Stage 1 checkpoint selection.
+# Stage 2: use the frozen bootstrap for independent games from the deployment layout.
+# Train and primary validation share the start-layout family but use distinct seed tags.
 echo "========== STAGE 2: M1-NNUE SELF-PLAY OUTCOME DATA =========="
 M1_DATA_DIR="$OUTCOME_DATA_DIR" \
 TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" LAYOUT_SPLIT_MODE=same_family_internal \
