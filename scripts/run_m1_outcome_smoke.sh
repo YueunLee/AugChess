@@ -13,8 +13,10 @@ SEED_TAG="${DATASET_SEED_TAG:-m1-outcome-smoke-$STAMP}"
 
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON" >&2; exit 1; }
 
-echo "========== INSPECT SERIALIZED M1 NETWORK STRUCTURE =========="
-"$PYTHON" scripts/inspect_m1_nnue_binary.py --network "$NETWORK_REL"
+if [[ -s "$ROOT/$NETWORK_REL" ]]; then
+  echo "========== INSPECT SERIALIZED M1 NETWORK STRUCTURE =========="
+  "$PYTHON" scripts/inspect_m1_nnue_binary.py --network "$NETWORK_REL"
+fi
 
 echo "========== VERIFY EXISTING M1 NETWORK =========="
 set +e
@@ -28,6 +30,8 @@ case "$PREFLIGHT_STATUS" in
   10|20)
     echo "[repair] NNUE file was explicitly rejected or missing; rebuilding it from the baseline run."
     bash scripts/restore_m1_nnue_from_run.sh "$BASELINE_RUN" "$NETWORK_REL"
+    echo "========== INSPECT RESTORED M1 NETWORK STRUCTURE =========="
+    "$PYTHON" scripts/inspect_m1_nnue_binary.py --network "$NETWORK_REL"
     echo "========== VERIFY RESTORED M1 NETWORK =========="
     set +e
     bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
