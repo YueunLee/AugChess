@@ -104,6 +104,21 @@ make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" largeboards=yes build
 "$ROOT/engine/src/stockfish" check "$VARIANT_CONFIG"
 
+# Confirm that runtime and data-generator derive byte-identical NNUE schemas.
+RUNTIME_SCHEMA="$ROOT/build/runtime-m1-schema"
+mkdir -p "$RUNTIME_SCHEMA"
+(
+  cd "$ROOT"
+  {
+    echo "load variants/augmentchess_m1_nnue.ini"
+    echo "setoption name UCI_Variant value augmentchess-m1"
+    echo "trainer_config augmentchess-m1 $RUNTIME_SCHEMA"
+    echo "quit"
+  } | "$ROOT/engine/src/stockfish" 2>&1 | tee "$ROOT/build/runtime_m1_trainer_config.log"
+)
+diff -u "$VARIANT_H" "$RUNTIME_SCHEMA/variant.h"
+diff -u "$VARIANT_PY" "$RUNTIME_SCHEMA/variant.py"
+
 echo
 echo "M1 NNUE setup complete."
 echo "Generator: $TOOLS_BIN"
