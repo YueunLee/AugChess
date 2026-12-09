@@ -154,7 +154,7 @@ BEST_CKPT_REL="${CKPT#"$RUN_DIR"/}"
   echo "Selected checkpoint is outside the run directory: $CKPT" >&2
   exit 1
 }
-printf '%s\\n' "$BEST_CKPT_REL" > "$RUN_DIR/best_checkpoint_path.txt"
+printf '%s\n' "$BEST_CKPT_REL" > "$RUN_DIR/best_checkpoint_path.txt"
 
 echo "[serialize] validation-best checkpoint $CKPT -> $NET"
 (
