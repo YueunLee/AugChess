@@ -72,7 +72,7 @@ Elo/playing strength는 별도의 matched engine match로 측정해야 한다. e
     PYTHON=build/variant-nnue-pytorch/env/bin/python
     "$PYTHON" scripts/evaluate_m1_nnue_targets.py \
       --run-dir "$RUN" \
-      --train-limit 100000 \
+      --train-limit 1000000 \
       --validation-limit 100000
 
 스크립트는 다음 네 결과를 출력한다.
@@ -96,7 +96,9 @@ Checkpoint는 training feature set HalfKAv2^로, 직렬화된 .nnue는 coalesced
 
 이 결과는 실제 .bin의 target fit을 직접 측정한다. 특히 validation의 objective_mse가 zero-prediction baseline보다 얼마나 낮은지, train과 validation 사이의 격차가 얼마나 큰지, checkpoint와 serialized_nnue 사이에 양자화로 인한 차이가 있는지를 확인한다. 이것은 Elo 측정은 아니지만, 무작위 walkout probe보다 학습 일반화 여부를 판단하기에 더 직접적인 진단이다.
 
-train-limit은 계산량을 조절한다. 앞선 실험에서는 첫 100k train records만 평가했으므로, train file 전체와 validation 전체를 비교하려면 --train-limit 1000000 --validation-limit 100000으로 실행한다. Validation limit은 현재 validation.bin의 100k 전체를 평가하는 값이다. 출력에는 target score 분포(q05/q25/median/q75/q95), 평균·표준편차, piece-count로 정해지는 PSQT bucket별 loss/MAE, teacher score 구간별 loss/MAE도 추가되어 분포 차이가 어느 구간에서 발생하는지 확인할 수 있다.
+train-limit은 계산량을 조절한다. baseline 감사에서는 train 1M과 validation 100k 전체를 평가했다. 최신 버전은 추가로 HalfKAv2 real feature index를 해석해 18개 기물 유형 각각에 대해 출현 record 수/비율, 출현 시 평균 개수, 해당 유형이 있는 position subset의 objective MSE와 score MAE를 출력한다. 이 유형별 strata는 중첩되므로 인과적 piece value 지표는 아니다.
+
+Pinned C++ DataLoader의 정확한 PSQT/layer-stack bucket 계산은 clamp((pieceCount - 1) * 8 / 36, 0, 7)이다. M1에는 pocket이 없으므로 bucket 0..7은 각각 보드 위 기물 2–5, 6–9, 10–14, 15–18, 19–23, 24–27, 28–32, 33–36개에 해당한다. 업데이트된 스크립트는 복원한 18개 유형의 개수를 합산한 뒤 이 공식으로 bucket을 재계산하고, DataLoader가 제공한 bucket과 모든 record에서 일치하는지 확인한다. 일치하지 않으면 feature layout decode 오류로 중단한다.
 
 ## Trainer loss의 단위
 
