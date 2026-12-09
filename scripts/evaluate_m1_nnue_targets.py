@@ -503,7 +503,7 @@ def main() -> int:
         raise FileNotFoundError(f"run directory does not exist: {run_dir}")
     checkpoint = (
         resolve(root, args.checkpoint)
-        if args.checkpoint is not None
+        if need_checkpoint and args.checkpoint is not None
         else find_checkpoint(run_dir)
         if need_checkpoint
         else None
