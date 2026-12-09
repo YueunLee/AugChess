@@ -59,7 +59,7 @@ echo "[5/7] Generate trainer schema from the exact shared M1 variant"
   {
     echo "load variants/augmentchess_m1_nnue.ini"
     echo "setoption name UCI_Variant value augmentchess-m1"
-    echo "trainer_config augmentchess-m1 build/variant-nnue-pytorch"
+    echo "trainer_config augmentchess-m1 $TRAINER_DIR"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$ROOT/build/m1_trainer_config.log"
 )
