@@ -169,7 +169,7 @@ run_m1_perft() {
     sleep 2
     echo "quit"
   } | "$binary" > "$raw" 2>&1
-  if ! grep -E '^[a-h][1-8][a-h][1-8]: ' "$raw" > "$moves"; then
+  if ! grep -E '^[a-h][1-8][a-h][1-8]: ' "$raw" | sort > "$moves"; then
     echo "No perft root moves captured from $label" >&2
     cat "$raw" >&2
     exit 1
