@@ -43,7 +43,7 @@ run_binary_matrix() {
     echo "build_role=variant-nnue-tools data-generation engine (setup default largeboards=no)"
   else
     echo "build_role=AugChess inference/runtime engine (setup largeboards=yes)"
-    if [[ -d "$ROOT/engine/.git" ]]; then
+    if [[ -e "$ROOT/engine/.git" ]]; then
       echo "engine_commit=$(git -C "$ROOT/engine" rev-parse HEAD 2>/dev/null || echo unknown)"
     fi
   fi
