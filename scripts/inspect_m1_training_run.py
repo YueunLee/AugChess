@@ -168,10 +168,12 @@ def inspect_hparams(run_dir: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True)
+    parser.add_argument("--run-dir", required=True)
     args = parser.parse_args()
+    if not args.run_dir.strip():
+        parser.error("--run-dir must be a non-empty path; refusing to inspect the current directory by accident")
 
-    run_dir = args.run_dir.resolve()
+    run_dir = Path(args.run_dir).resolve()
     if not run_dir.is_dir():
         parser.error(f"Run directory does not exist: {run_dir}")
 
