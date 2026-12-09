@@ -32,32 +32,35 @@ loss = mean((p - q)^2)
 
 사용자가 실행한 기준 run:
 
-- Run: `training_data/m1/logs/20261209-150546-full-89872`
-- Train records: 1,000,000
-- Validation records: 100,000
+- Run: training_data/m1/logs/20261209-150546-full-89872
+- Train records: 1,000,000 전체 감사 완료
+- Validation records: 100,000 전체 감사 완료
 - 생성 depth: 6
 - Batch size: 2,048
 - Epochs: 5
 - GPU: RTX 3090, PyTorch 2.7.1+cu118
-- Checkpoint: `lightning_logs/version_0/checkpoints/last.ckpt`
-- Serialized network: `training_data/m1/augmentchess-m1.nnue`
+- Checkpoint: lightning_logs/version_0/checkpoints/last.ckpt
+- Serialized network: training_data/m1/augmentchess-m1.nnue
 
-실제 packed target 직접 비교 결과(Train은 첫 100k만, Validation은 100k 전체):
+전체 target-fit 결과 및 구간별 표는 [2026-12-09 baseline 감사 보고서](nnue_m1_baseline_audit_20261209_ko.md)에 기록했다.
 
-| 지표 | Train 첫 100k | Validation 100k |
+Checkpoint 기준 요약:
+
+| 지표 | Train 1M | Validation 100k |
 |---|---:|---:|
-| Checkpoint objective MSE | 0.001828 | 0.027832 |
-| Zero-score baseline MSE | 0.187741 | 0.077600 |
-| Baseline 대비 감소 | 99.0% | 64.1% |
-| Score MAE | 141.2 cp | 178.8 cp |
-| Score bias | +11.5 cp | +7.7 cp |
-| Score correlation | 0.9717 | 0.8797 |
+| Objective MSE | 0.001942 | 0.027832 |
+| Zero-score baseline MSE | 0.186737 | 0.077600 |
+| Baseline 대비 개선 | 98.96% | 64.13% |
+| Score MAE | 142.9 cp | 178.8 cp |
+| Score RMSE | 217.5 cp | 235.4 cp |
+| Score correlation | 0.9721 | 0.8797 |
+| Target score std | 925.6 cp | 441.8 cp |
 
-이 결과는 모델이 validation target에도 zero-score 기준선보다 유의미하게 잘 맞지만, train과 validation 사이의 큰 격차가 관측되었음을 뜻한다. 다만 train은 전체 1M 중 첫 100k만 평가했으므로 위 수치로 최종 generalization gap을 확정하면 안 된다. Train baseline MSE와 validation baseline MSE도 상당히 다르므로, target 분포 차이를 함께 분석해야 한다.
+Validation objective MSE는 Train의 약 14.33배다. Train과 Validation target 평균은 모두 0 근처지만 표준편차는 약 2.10배 차이난다. [-200, 200] cp target 비율도 Train 11.82%, Validation 53.76%로 다르다. 그러나 모든 score bin에서 Validation objective error가 Train보다 높으므로 단순한 score 분포 폭 차이만으로 일반화 격차가 설명되지는 않는다.
 
-Checkpoint와 serialized NNUE의 objective 차이는 이 표본에서 매우 작았다. 따라서 현재 관측된 train-validation 격차의 주원인이 직렬화/양자화라고 볼 근거는 없다.
+Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pieceCount - 1) * 8 / 36, 0, 7)이다. Validation bucket 6(28–32개)과 bucket 7(33–36개)에서 objective MSE가 특히 높았다. Checkpoint와 serialized NNUE 간 차이는 매우 작아서 현재 주원인을 serialization/quantization으로 볼 근거는 없다.
 
-이전에 사용한 24-position random legal-move walkout 비교는 학습 데이터 분포를 대표하지 않으므로 보조 smoke/probe로만 취급한다. 그 결과를 근거로 재학습 여부나 Elo를 판단하지 않는다.
+현재 Train과 Validation EPD는 각각 하나의 기본 배치와 그 수평 반사 배치, 양쪽 side-to-move를 사용한다. 따라서 독립 배치 family 일반화를 일부 확인할 수는 있지만 split마다 layout family가 하나뿐이다. 서로 다른 book과 seed가 동시에 바뀌었으므로 layout과 trajectory seed 효과는 아직 분리되지 않았다.
 
 ## 2. 운영 단계 및 통과 조건
 
@@ -179,42 +182,46 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 각 수정 실험에서는 변경한 가설, 변경 파일, 고정한 조건, 결과, 다음 결정 근거를 남긴다. 단순히 epoch나 데이터 양을 늘리는 것을 기본 해법으로 삼지 않는다.
 
-## 3. 현재 즉시 실행할 다음 작업
+## 3. 현재 진행 단계와 다음 작업
 
-현재 실행은 Train 1M 중 첫 100k만 direct audit했고 Validation 100k는 전부 audit했다. 그러므로 새로운 모델을 바로 학습시키지 않는다. 먼저 동일 모델과 동일 data의 **전체 train 1M 대 validation 100k audit**를 완료한다.
+### 완료된 작업
 
-사용자 Docker/SSH 환경의 저장소에서:
+1. Train 1,000,000개와 Validation 100,000개 전체에 대한 direct target-fit 평가.
+2. Score 분포, score-bin별 오차, piece-count bucket별 오차 감사.
+3. Pinned C++ DataLoader의 piece bucket 계산식 확인.
+4. Checkpoint와 serialized NNUE의 target-fit 결과가 거의 같다는 점 확인.
+5. Train/Validation EPD가 각각 하나의 기본 layout family에 의존한다는 점 확인.
 
-\`\`\`bash
-cd /data1/yueunlee/tmp/AugChess
-git pull --ff-only origin main
+전체 결과는 [baseline 감사 보고서](nnue_m1_baseline_audit_20261209_ko.md)에 남겼다.
 
-RUN="training_data/m1/logs/20261209-150546-full-89872"
-PYTHON="build/variant-nnue-pytorch/env/bin/python"
+### 다음 작업 A — 18개 기물별 coverage / conditional error
 
-"$PYTHON" scripts/evaluate_m1_nnue_targets.py \
-    --run-dir "$RUN" \
-    --train-limit 1000000 \
-    --validation-limit 100000 \
-    --batch-size 2048
-\`\`\`
+업데이트된 scripts/evaluate_m1_nnue_targets.py는 HalfKAv2 real feature indices를 통해 각 record에 존재하는 18개 기물 유형을 복원하고, 유형별 출현 비율과 조건부 target-fit 지표를 출력한다. 현재 데이터에서 특정 M1 기물의 coverage가 부족하거나 그 기물이 등장하는 포지션에서 오차가 커지는지 확인한다. 이 통계는 여러 기물이 함께 존재하는 포지션을 공유하므로 인과적 기물 가치 추정으로 해석하지 않는다.
 
-이 출력에서 다음을 한 번에 판단한다.
+### 다음 작업 B — 기존 run의 학습 과정 복원
 
-1. 첫 100k에서 관측한 train 수치가 전체 1M에서도 유지되는지.
-2. Train/validation target quantile 및 표준편차가 얼마나 다른지.
-3. Validation 오차가 특정 piece-count bucket 또는 target-score bin에 집중되는지.
-4. checkpoint와 serialized network의 오차 차이가 계속 무시할 만한 수준인지.
+scripts/inspect_m1_training_run.py로 checkpoint 목록, epoch/global_step, optimizer learning rate, TensorBoard train/validation scalar 추이를 확인한다. 아울러 training_data/m1/manifest.txt와 generate_train.log / generate_validation.log를 확인해 실제 데이터 생성 설정을 확정한다. 특히 train_m1_nnue.sh 실행 당시 RANDOM_FEN_SKIP 등 환경변수 override는 현재 제공된 target-fit 결과만으로 확인되지 않았다.
 
-그 결과에 따라 다음 작업을 결정한다.
+이 단계에서 validation loss가 어느 epoch에서 최저였는지 확인하고, last.ckpt 외에 더 나은 epoch checkpoint가 저장되어 있는지 판단한다. 필요하면 해당 checkpoint를 --checkpoint로 지정해 동일한 full target audit를 수행한다.
 
-- 분포 차이가 주원인이면: 더 많은 train layout과 독립적인 validation/test layout을 설계하고, 데이터 생성 설정을 고정한 새 dataset을 만든다.
-- 모든 strata에서 일관되게 train-validation 격차가 크면: 데이터 중복·게임 분할·target consistency를 먼저 감사하고, 그 다음 capacity/regularization/optimizer ablation을 한다.
-- 특정 strata에 문제가 집중되면: 해당 strata coverage를 보강하는 targeted dataset 실험을 한다.
-- direct target fit은 안정적인데 runtime 차이가 발견되면: 재학습보다 feature/serialization/runtime 통합을 먼저 수정한다.
-- target fit과 runtime 통합이 통과하면: Classical 및 이전 NNUE와 matched-color engine match를 실행해 실제 강도를 측정한다.
+### 다음 작업 C — layout 효과와 seed 효과 분리
 
-전체 audit 전에는 새 training run을 무작정 시작하지 않는다. 기존 run과 data는 baseline으로 보존한다.
+새로운 모델을 바로 재학습하지 않는다. 현재는 Train과 Validation 각각 사실상 하나의 layout family뿐이고, layout과 seed가 동시에 바뀌어 일반화 격차의 원인을 분리할 수 없다.
+
+후속 dataset은 다음을 별도로 구성한다.
+
+- Train: 여러 고유 layout family와 각 layout의 독립 seed/game.
+- Validation-seen-layout: Train과 같은 layout family지만 다른 seed 및 독립 game.
+- Validation-unseen-layout: Train에서 사용하지 않은 layout family.
+- Locked Test: 학습 및 hyperparameter 선택에 사용하지 않을 추가 layout family와 seed.
+
+수평 반사 배치는 독립 layout으로 나누지 않고 동일 layout family로 묶는다. 가능한 경우 layout family마다 packed file을 분리 생성하여 원본 layout과 seed lineage를 보존한다. 여러 packed file을 합쳐 학습할 때에는 fixed-record 형식과 DataLoader가 올바르게 읽는지 preflight를 통과시킨다.
+
+첫 후속 학습에서는 네트워크 구조, loss, optimizer, depth-6 Classical Teacher 및 move-generation policy를 고정하고 layout/seed coverage만 바꾼다. 그래야 데이터 다양성의 효과를 모델 변경 효과와 혼동하지 않는다. 그 다음에만 필요에 따라 학습률, regularization, capacity, score-tail weighting ablation을 수행한다.
+
+### 다음 작업 D — 엔진 통합과 실제 playing strength
+
+18개 기물별 coverage와 학습 곡선 감사 후, 동일 FEN에서 Python checkpoint / serialized reader / Fairy-Stockfish runtime output을 대조한다. 이 검증이 통과하면 Classical evaluator와 matched-color engine match를 수행하고 Elo 및 confidence interval을 추정한다. 아직 Elo 측정 결과는 없으므로 현재 M1 AI의 실전 강도는 미검증이다.
 
 ## 4. 작업 수행 및 보고 규칙
 
