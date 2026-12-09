@@ -121,14 +121,14 @@ bash scripts/run_m1_outcome_smoke.sh
 
 이 문제를 해결하는 후속 실험은 layout을 먼저 충분히 확장한다. 수동으로 EPD를 작성하거나 한 layout을 복제하지 않고, `scripts/run_m1_retrain_diverse.sh`가 매 실행에서 다음을 생성한다.
 
-- Train/primary validation: 128개의 canonical layout families.
+- Train/primary validation: 256개의 canonical layout families.
 - OOD validation: train과 전혀 겹치지 않는 32개의 canonical layout families.
 - Layout당 네 FEN: 원본/좌우 반사 × White/Black to move.
 - 각 색에 18개 piece types를 각각 정확히 하나씩 배치.
 - Pawn 및 Squire는 홈 pawn rank에 유지.
 - Generator와 runtime 두 엔진에서 양쪽 side-to-move의 King check 여부와 합법수(perft 1)를 모두 확인.
 
-Train과 in-domain validation은 동일한 128-family book을 사용하지만 독립 seed로 게임을 생성한다. 이는 동일 layout distribution에서 서로 다른 self-play trajectory에 대한 일반화 검증이다. OOD 32 families는 학습 및 checkpoint 선택에서 제외한 후 최종 robustness 결과로 평가한다.
+Train과 in-domain validation은 동일한 256-family book을 사용하지만 독립 seed로 게임을 생성한다. 이는 동일 layout distribution에서 서로 다른 self-play trajectory에 대한 일반화 검증이다. OOD 64 families는 학습 및 checkpoint 선택에서 제외한 후 최종 robustness 결과로 평가한다.
 
 ### Full retraining 실행
 
@@ -143,9 +143,9 @@ bash scripts/run_m1_retrain_diverse.sh
 
 | 항목 | 기본값 |
 |---|---:|
-| Train layout families | 128 |
-| In-domain validation layout families | 동일한 128 |
-| OOD layout families | 32 |
+| Train layout families | 256 |
+| In-domain validation layout families | 동일한 256 |
+| OOD layout families | 64 |
 | Bootstrap train/validation | 1,000,000 / 100,000 |
 | Outcome train/validation | 1,000,000 / 100,000 |
 | OOD auxiliary train / validation | 10,000 / 100,000 |
@@ -157,7 +157,7 @@ bash scripts/run_m1_retrain_diverse.sh
 파이프라인 수행 순서는 다음과 같다.
 
 1. M1 generator/runtime의 pinned revision 및 perft parity를 확인한다.
-2. 128 train과 32 OOD layout families를 seeded permutation으로 생성하고, 두 엔진에서 합법성 검사를 통과한 것만 보존한다.
+2. 256 train과 64 OOD layout families를 seeded permutation으로 생성하고, 두 엔진에서 합법성 검사를 통과한 것만 보존한다.
 3. Train book의 독립 seed 게임에서 Classical-search bootstrap dataset을 생성하고, random initialization부터 `lambda=1.0` bootstrap을 학습한다.
 4. 새 bootstrap NNUE를 고정해 같은 train book에서 별도 seed의 outcome train/validation games를 생성한다.
 5. `lambda=0.0`으로 game-result target만 사용해 bootstrap weight를 fine-tune한다.
