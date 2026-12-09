@@ -9,8 +9,13 @@ TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 ARCH="${ARCH:-x86-64}"
-COMP="${COMP:-gcc}"
+
+# Select one compiler consistently for the generator, trainer DataLoader and
+# AugChess runtime engine. COMPILER may be a versioned executable such as
+# clang++-17; COMP selects the Fairy-Stockfish Makefile flag family.
+USER_COMP_SET="${COMP+x}"
 COMPILER="${COMPILER:-${CXX:-}}"
+COMP="${COMP:-}"
 
 if [[ -z "$COMPILER" ]]; then
   if [[ "$COMP" == "clang" ]]; then
@@ -23,7 +28,7 @@ if [[ -z "$COMPILER" ]]; then
     for candidate in clang++ clang++-19 clang++-18 clang++-17; do
       if command -v "$candidate" >/dev/null 2>&1; then
         COMPILER="$candidate"
-        COMP="clang"
+        [[ -n "$COMP" ]] || COMP="clang"
         break
       fi
     done
@@ -34,14 +39,20 @@ fi
   echo "A C++17 compiler (g++ or clang++) is required. Set COMPILER=/path/to/compiler." >&2
   exit 1
 }
+
+if [[ -z "$COMP" ]]; then
+  if "$COMPILER" --version | grep -qi clang; then COMP="clang"; else COMP="gcc"; fi
+fi
 export COMP COMPILER
 
+for tool in git python3 make cmake; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Missing required command: $tool" >&2
     exit 1
   }
 done
 
+echo "[compiler] COMP=$COMP COMPILER=$COMPILER"
 mkdir -p "$ROOT/build"
 
 clone_pinned() {
@@ -108,7 +119,7 @@ for expected in \
     exit 1
   }
 done
-grep -Fqx 'PIECE_TYPES = 18' "$VARIANT_P" || {
+grep -Fqx 'PIECE_TYPES = 18' "$VARIANT_PY" || {
   echo "variant.py does not describe 18 piece types" >&2
   exit 1
 }
@@ -116,7 +127,8 @@ grep -Fqx 'PIECE_TYPES = 18' "$VARIANT_P" || {
 echo "[6/7] Build trainer C++ DataLoader"
 (
   cd "$TRAINER_DIR"
-  rm -rf build\n  CXX="$COMPILER" sh compile_data_loader.bat
+  rm -rf build
+  CXX="$COMPILER" sh compile_data_loader.bat
 )
 
 echo "[7/7] Build AugChess inference engine with largeboards=yes (game board remains 8x8)"
@@ -148,5 +160,5 @@ echo "M1 NNUE setup complete."
 echo "Generator: $TOOLS_BIN"
 echo "Trainer:   $TRAINER_DIR"
 echo "Inference: $ROOT/engine/src/stockfish (largeboards=yes; M1 variant still 8x8)"
-echo "Schema:    $VARIANT_H / $VARIANT_P"
+echo "Schema:    $VARIANT_H / $VARIANT_PY"
 echo "Next:      bash scripts/setup_m1_nnue_python.sh"
