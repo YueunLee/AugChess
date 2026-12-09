@@ -80,6 +80,7 @@ def test_book_entries_keep_four_orientation_and_side_variants_per_family() -> No
     assert [fen.split()[1] for fen in fens] == ["w", "w", "b", "b"]
     placements = [fen.split()[0] for fen in fens]
     assert placements[1] == mirror_placement(placements[0])
+    assert canonical_layout(placements[0]) == split_canonical_layout(placements[0])
     assert all(canonical_layout(item) == canonical_layout(placements[0]) for item in placements)
     assert all(split_canonical_layout(item) == split_canonical_layout(placements[0]) for item in placements)
 
