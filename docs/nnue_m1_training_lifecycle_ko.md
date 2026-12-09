@@ -215,9 +215,9 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 기존 packed dataset에는 score와 함께 각 position의 최종 game result도 저장되어 있다. 수정된 `scripts/evaluate_m1_nnue_targets.py`로 train/validation의 loss/draw/win label 비율, scalar result MSE, constant-mean baseline, calibration 및 기물별 outcome error를 확인한다. 이전 모델은 `lambda=1.0`으로 학습했으므로 이 검사는 기존 데이터의 label 품질을 확인하는 것이며, 이전 모델을 결과 학습 모델로 간주하지 않는다.
 
-### 다음 작업 B — Outcome-only bootstrap
+### 다음 작업 B — M1 NNUE self-play outcome fine-tuning
 
-새 실험은 `LAMBDA=0.0`으로 시작한다. 첫 데이터는 `SEARCH_USE_NNUE=false`로 생성해 Classical M1 search가 행동 정책을 제공하게 하되, training loss는 packed game-result label만 사용한다. Train/validation은 같은 opening book과 서로 다른 seed로 독립 게임을 생성한다. 다른 시작 배치는 별도 OOD test로 분리한다.
+첫 결과 기반 실험부터 기존 18-type M1 NNUE를 \`SEARCH_USE_NNUE=true\`와 해당 \`EvalFile\`로 고정해 M1 게임을 생성한다. 같은 네트워크를 train/validation 생성에 사용하고 seed만 분리한다. \`LAMBDA=0.0\`으로 packed game-result만 학습하고, \`RESUME_FROM_NET\`으로 기존 네트워크를 초기 weight로 사용한다. 기존 모델이 Classical score distillation에서 출발했다는 사실은 initialization provenance로 기록하되, 새 run의 objective는 M1 self-play 결과다. 다른 시작 배치는 별도 OOD test로 분리한다.
 
 Generator의 score-draw 및 insufficient-material adjudication은 끄고, draw와 capture position을 보존한다. 다만 write_max_ply draw와 eval_limit/known-win adjudication은 남으므로 종료 원인 분포는 별도 감사 대상이다.
 
