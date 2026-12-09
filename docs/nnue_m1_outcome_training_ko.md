@@ -148,7 +148,7 @@ bash scripts/run_m1_retrain_diverse.sh
 | OOD layout families | 64 |
 | Bootstrap train/validation | 1,000,000 / 100,000 |
 | Outcome train/validation | 1,000,000 / 100,000 |
-| OOD auxiliary train / validation | 10,000 / 100,000 |
+| OOD auxiliary train / validation | 100,000 / 100,000 |
 | Search depth | 6 |
 | Batch size | 2,048 |
 | Epochs | 5 |
