@@ -527,7 +527,7 @@ def main() -> int:
     print("\n=== Interpretation ===")
     print("score objective_mse is the lambda=1 search-score component, reported as a diagnostic regardless of training lambda.")
     print("result_MSE is the scalar expected-score squared error; labels are 0=loss, 0.5=draw, 1=win from side-to-move perspective.")
-    print("constant_mean_baseline uses the observed mean outcome; constant_0.5_baseline predicts a draw for every position.")
+    print("constant_mean_baseline predicts the observed mean result; draw_only_baseline predicts 0.5 for every position.")
     print("score_MAE/RMSE are inverse-sigmoid score-equivalent errors, converted to UCI centipawns.")
     print("checkpoint vs serialized_nnue isolates the effect of NNUE serialization/quantization.")
     print("Per-type metrics condition on the presence of each type; they are overlapping strata, not causal piece-value estimates.")
