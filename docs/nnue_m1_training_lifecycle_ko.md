@@ -66,7 +66,7 @@ Validation objective MSE는 Train의 약 14.33배다. Train과 Validation target
 
 Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pieceCount - 1) * 8 / 36, 0, 7)이다. Validation bucket 6(28–32개)과 bucket 7(33–36개)에서 objective MSE가 특히 높았다. Checkpoint와 serialized NNUE 간 차이는 매우 작아서 현재 주원인을 serialization/quantization으로 볼 근거는 없다.
 
-위 baseline 및 2026-12-09 outcome run은 Train/Validation 각각 하나의 canonical layout family만 사용한 과거 실험이다. 해당 OOD 결과는 여러 M1 배치에 대한 일반화를 평가하기에 충분하지 않았다. 이를 수정하기 위해 현재 full retraining entry point인 `scripts/run_m1_retrain_diverse.sh`는 매 실행에서 Train/in-domain validation용 128개 layout families와 완전히 분리된 OOD용 32개 layout families를 생성한다. Train과 in-domain validation은 같은 128-family book을 쓰되 독립 seed의 게임을 사용하며, OOD는 checkpoint 선택이 끝난 후에만 평가한다.
+위 baseline 및 2026-12-09 outcome run은 Train/Validation 각각 하나의 canonical layout family만 사용한 과거 실험이다. 해당 OOD 결과는 여러 M1 배치에 대한 일반화를 평가하기에 충분하지 않았다. 이를 수정하기 위해 현재 full retraining entry point인 `scripts/run_m1_retrain_diverse.sh`는 매 실행에서 Train/in-domain validation용 256개 layout families와 완전히 분리된 OOD용 64개 layout families를 생성한다. Train과 in-domain validation은 같은 256-family book을 쓰되 독립 seed의 게임을 사용하며, OOD는 checkpoint 선택이 끝난 후에만 평가한다.
 
 > **학습 목표 업데이트 (2026-12-09):** 이전 baseline은 `lambda=1.0` Classical search-score distillation이다. 새 M1 outcome experiment는 Fairy-Stockfish trainer의 `lambda=0.0` game-result loss를 사용하고, bootstrap 이후 학습된 M1 NNUE로 self-play 데이터를 생성한다. 단, 이 방식은 value learning이며 policy-gradient 학습이 아니므로 실제 대국 검증을 별도로 거친다. 상세 절차: [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md).
 
@@ -103,7 +103,7 @@ Pinned DataLoader 구현을 확인한 결과 piece bucket은 정확히 clamp((pi
 7. Search-score target을 함께 사용하는 실험(`lambda>0`)이면 score clipping, side-to-move 부호, pawn-value scaling도 확인한다.
 7. Position 단계/기물 수/재료 구성/각 M1 기물의 존재 여부에 따른 분포를 확인한다. 현재 evaluator 진단의 PSQT bucket은 기물 수 기반 proxy이지, 체스의 game phase를 완전히 나타내는 값은 아니다.
 
-현재 정식 retraining은 `run_m1_retrain_diverse.sh`로 layout book을 생성한다. 기본 Train/in-domain validation은 128 canonical families, OOD는 32개의 unseen families다. 각 candidate는 양쪽 side-to-move에서 generator/runtime 두 엔진의 King-check 및 perft(1) 검사를 통과해야 한다. 네 EPD line(기본/좌우 반사 × White/Black to move)은 한 family로 계산한다. Train과 in-domain validation은 동일 book을 서로 다른 seed로 생성하며, OOD family는 학습과 checkpoint 선택에 사용하지 않는다. Layout book SHA-256 및 seed는 manifest로 기록한다.
+현재 정식 retraining은 `run_m1_retrain_diverse.sh`로 layout book을 생성한다. 기본 Train/in-domain validation은 256 canonical families, OOD는 64개의 unseen families다. 각 candidate는 양쪽 side-to-move에서 generator/runtime 두 엔진의 King-check 및 perft(1) 검사를 통과해야 한다. 네 EPD line(기본/좌우 반사 × White/Black to move)은 한 family로 계산한다. Train과 in-domain validation은 동일 book을 서로 다른 seed로 생성하며, OOD family는 학습과 checkpoint 선택에 사용하지 않는다. Layout book SHA-256 및 seed는 manifest로 기록한다.
 
 **통과 조건:** target 생성 규칙이 고정되어 있고, split leakage가 없으며, 데이터 분포의 한계가 수치로 보고되어야 한다. target 분포가 비정상적이면 모델 학습보다 generator/teacher부터 수정한다.
 
@@ -212,7 +212,7 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 - `scripts/generate_m1_layout_books.py`: 18개 type의 개별 출현, Pawn/Squire 홈 rank, 8×8 FEN, 좌우 대칭 및 side-to-move book 구성을 생성한다.
 - Layout 후보는 generator와 runtime 엔진에서 양쪽 side-to-move의 King-check와 legal move를 확인한 경우만 채택한다.
-- 기본 128 train/in-domain validation families와 32 unseen OOD families를 생성한다.
+- 기본 256 train/in-domain validation families와 32 unseen OOD families를 생성한다.
 - `scripts/run_m1_retrain_pipeline.sh`: clean bootstrap, diverse outcome generation, `lambda=0.0` fine-tuning, in-domain 평가, OOD 데이터 생성 및 평가까지 수행한다.
 - `scripts/run_m1_retrain_diverse.sh`: 위 단계를 한 명령으로 실행하고 diagnostic archive까지 생성한다.
 - `scripts/package_m1_retrain_diagnostics.sh`: packed data와 재현 로그를 묶고 checkpoint 및 network binary는 제외한다.
