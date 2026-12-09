@@ -42,7 +42,9 @@ run_case() {
       if [[ -n "$commands" ]]; then
         printf '%b\n' "$commands"
       fi
-      sleep "${M1_DIAG_WAIT_SECONDS:-2}"
+      if [[ "$commands" == *"go depth 1"* ]]; then
+        sleep "${M1_DIAG_WAIT_SECONDS:-2}"
+      fi
       echo "quit"
     } | {
       if [[ "$arena_mode" == "single" ]]; then
@@ -64,6 +66,15 @@ setoption name UCI_Variant value augmentchess-m1
 setoption name Threads value 1
 setoption name Use NNUE value false
 isready
+'
+
+CLASSICAL_SEARCH='load variants/augmentchess_m1_nnue.ini
+setoption name UCI_Variant value augmentchess-m1
+setoption name Threads value 1
+setoption name Use NNUE value false
+isready
+position fen rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1
+go depth 1
 '
 
 NNUE_LOAD='load variants/augmentchess_m1_nnue.ini
@@ -89,11 +100,13 @@ NNUE_SEARCH="${NNUE_SEARCH//NETWORK_PATH/$NETWORK_REL}"
 
 run_case bare_quit_default inherit ''
 run_case classical_variant_default inherit "$CLASSICAL"
+run_case classical_search_default inherit "$CLASSICAL_SEARCH"
 run_case nnue_load_only_default inherit "$NNUE_LOAD"
 run_case nnue_search_default inherit "$NNUE_SEARCH"
 
 run_case bare_quit_single_arena single ''
 run_case classical_variant_single_arena single "$CLASSICAL"
+run_case classical_search_single_arena single "$CLASSICAL_SEARCH"
 run_case nnue_load_only_single_arena single "$NNUE_LOAD"
 run_case nnue_search_single_arena single "$NNUE_SEARCH"
 
