@@ -52,6 +52,7 @@ done
 
 echo "[compiler] COMP=$COMP COMPILER=$COMPILER"
 mkdir -p "$ROOT/build"
+printf 'COMP=%s\nCOMPILER=%s\n' "$COMP" "$COMPILER" > "$ROOT/build/m1-compiler.txt"
 
 clone_pinned() {
   local url="$1" dir="$2" head="$3"
