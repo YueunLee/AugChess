@@ -79,7 +79,43 @@ M1의 비표준 기물에 대한 insufficient-material 판정은 별도로 검�
 
 따라서 현재 outcome label에도 horizon draw와 engine adjudication이 포함될 수 있다. 이것은 종료 원인별 label 감사가 필요한 이유다. 현 packed record에는 termination reason field가 없으므로, 우선 generator log의 draw rate 및 평가 로그를 보존하고, 종료 원인별 계측이 필요해지면 upstream generator에 별도 metadata를 추가해야 한다. 현재 결과를 모두 순수한 실제 체크메이트/규칙 종료 결과라고 표현하지 않는다.
 
-## 3. 실험 순서
+## 3. 실행 전 파일 복구 및 smoke test
+
+이 round는 기존 M1 NNUE 파일이 **실제로 engine에서 로드되는지** 확인한 뒤에만 데이터 생성을 시작해야 한다. 단순히 \`-s\` 파일 존재 검사만 통과하는 것은 network compatibility를 증명하지 않는다.
+
+### 3.1 기존 network 복구
+
+이전 full run의 validation-best checkpoint가 남아 있다면 \`.nnue\`를 재학습 없이 복구할 수 있다.
+
+\`\`\`bash
+bash scripts/restore_m1_nnue_from_run.sh \\
+  training_data/m1/logs/20261209-150546-full-89872 \\
+  training_data/m1/augmentchess-m1.nnue
+
+bash scripts/verify_m1_nnue_file.sh training_data/m1/augmentchess-m1.nnue
+\`\`\`
+
+복구 스크립트는 TensorBoard \`val_loss\` 최저 epoch checkpoint를 선택하고, pinned trainer의 serializer로 \`.nnue\`를 생성한 뒤 serialization round-trip까지 확인한다. Verify 스크립트는 pinned M1 generator에 M1 시작 FEN depth-1 search를 실행시켜 NNUE load 메시지와 \`bestmove\`를 모두 확인한다.
+
+### 3.2 전체 smoke workflow
+
+위 두 단계를 수동으로 분리하지 않고 실행하려면:
+
+\`\`\`bash
+bash scripts/run_m1_outcome_smoke.sh
+\`\`\`
+
+이 스크립트는 다음을 순서대로 수행한다.
+
+1. 기존 \`.nnue\`를 generator로 preflight한다.
+2. load에 실패하면 기존 baseline checkpoint에서 \`.nnue\`를 재생성하고 다시 preflight한다.
+3. M1 NNUE self-play train/validation \`.bin\`을 생성한다.
+4. 두 packed file을 C++ DataLoader로 preflight하고 \`lambda=0.0\` outcome-only smoke training을 실행한다.
+5. 실제로 생성된 run directory를 찾아 inspect 및 checkpoint/serialized target evaluation을 수행한다.
+
+중간 단계가 실패하면 즉시 종료한다. 빈 \`RUN_SMOKE\`를 \`--run-dir ""\`로 넘겨 저장소 전체를 run directory로 오인하는 동작은 허용하지 않는다.
+
+## 4. 실험 순서
 
 ### Stage 0 — 기존 packed data의 outcome label 감사
 
