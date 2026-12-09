@@ -165,6 +165,10 @@ def main() -> int:
             if len(description) != description_size:
                 raise ValueError("truncated network description")
             actual_ft_hash = read_u32(stream, "feature-transformer hash")
+            # The feature-transformer data precedes all FC-stack hashes.
+            stream.seek(feature_data_bytes, 1)
+            if stream.tell() > file_size:
+                raise ValueError("truncated feature-transformer payload")
             actual_fc_hashes = []
             for index in range(stacks):
                 actual_fc_hashes.append(read_u32(stream, f"FC stack {index} hash"))
