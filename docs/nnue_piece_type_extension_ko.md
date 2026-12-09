@@ -74,6 +74,6 @@ git -C variant-nnue-pytorch diff --check
 
 ## 테스트 범위
 
-tests/nnue/test_piece_type_codec.py는 type-code 폭 경계, 기존 1–16 index의 5-bit 코드 보존, 1–64 index round-trip, 잘못된 index, upstream source-layout fixture, 75종 그룹의 중복/누락을 검사한다. 이 테스트는 Python codec 로직과 패치 매칭을 검증한다.
+tests/nnue/test_piece_type_codec.py는 type-code 폭 경계, 기존 1–16 index의 5-bit 코드 보존, 1–64 index round-trip, 잘못된 index, upstream  75종 그룹의 중복/누락을 검사한다. 이 테스트는 Python codec 로직과 패치 매칭을 검증한다.
 
 이 작업 환경에서는 upstream C++ 빌드, real packed .bin round-trip, PyTorch training, network serialization 및 Fairy-Stockfish inference까지 실행하지 않았다. 이를 통과했다고 주장하지 않으며, 두 upstream checkout에 패치를 적용한 뒤 별도 빌드/학습 검증이 필요하다.
