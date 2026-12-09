@@ -72,6 +72,10 @@ Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다
     cd AugChess
     bash scripts/setup_m1_nnue.sh
 
+Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기본값은 GCC를 우선 탐색하고, 없으면 Clang을 탐색한다.
+
+    CXX=clang++-17 bash scripts/setup_m1_nnue.sh
+
 이 스크립트는 다음 fixed upstream revisions를 사용한다.
 
 - variant-nnue-tools: f638781c68c532180a791aa61f384721e9f00d19
@@ -91,6 +95,8 @@ Validation book은 M1 기물의 rank/file 배치를 바꾼 별도 position이다
 10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
 11. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
 12. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
+
+선택한 컴파일러 정보는 `build/m1-compiler.txt`에 기록된다. GPU 준비 스크립트는 Python package freeze, GPU/driver, CUDA availability를 각각 `build/m1-python-freeze.txt`, `build/m1-gpu-environment.txt`, `build/m1-cuda-check.txt`에 남긴다. 데이터 생성 후에는 사용한 repository revisions와 train/validation 파일 SHA-256이 `training_data/m1/manifest.txt` 및 `dataset.sha256`에 저장된다.
 
 GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU/WSL2 환경에서 실행한다.
 
