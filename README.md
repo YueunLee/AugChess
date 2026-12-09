@@ -45,15 +45,29 @@ The NNUE training-data type-code extension script targets pinned upstream revisi
 
 ## M1 18-type NNUE training
 
-A local training pipeline for standard chess 6 + M1 12 piece types is now staged. It uses one shared Variant INI for both the CPU data generator and the 8x8 AugChess inference engine, verifies the generated 18-type trainer schema, and provides data-generation, GPU-training, serialization and inference-test scripts.
+The M1 learning Variant contains standard chess 6 + M1 12 piece types. Generator and inference engine load the shared `variants/augmentchess_m1_nnue.ini`; the pinned trainer schema is verified at 18 types / 36 pieces / 512 packed bits. The serialized network is specific to `augmentchess-m1`, not the full 75-piece V19 Variant.
 
-Start with:
+Prepare the local CPU generator/runtime and CUDA trainer:
 
 ```bash
 bash scripts/setup_m1_nnue.sh
 bash scripts/setup_m1_nnue_python.sh
+```
+
+For a smoke test, use the small legacy EPD fixtures:
+
+```bash
 TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 bash scripts/train_m1_nnue.sh smoke
 ```
 
-See docs/nnue_m1_training_ko.md for the full workflow and the transition to 100M/5M positions. The scripts and schema checks are committed, but upstream C++ build, actual .bin generation, CUDA training and large-board network loading still need to be run in the user's local environment; this tool environment could not resolve github.com or access the user's GPU. The resulting network is tied to the dedicated `augmentchess-m1` Variant and is not a drop-in network for the full 75-piece V19 Variant.
+For full M1 retraining, use the diverse-layout pipeline:
+
+```bash
+git pull --ff-only origin main
+bash scripts/run_m1_retrain_diverse.sh
+```
+
+By default it generates 128 legal train/in-domain-validation layout families and 32 disjoint OOD families. Train and in-domain validation share the same layout pool but use independent game-generation seeds; OOD is evaluated only after training. Candidate layouts are validated by both generator and runtime engines. The pipeline retrains a clean classical-search bootstrap, performs NNUE-driven outcome-only fine-tuning, evaluates in-domain and OOD result prediction, and packages logs plus packed data into one diagnostic archive. It uses the user's local CPU/GPU; no GitHub Actions are used.
+
+See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_outcome_training_ko.md](docs/nnue_m1_outcome_training_ko.md), and [docs/nnue_m1_training_lifecycle_ko.md](docs/nnue_m1_training_lifecycle_ko.md) for the full procedure and promotion criteria.
