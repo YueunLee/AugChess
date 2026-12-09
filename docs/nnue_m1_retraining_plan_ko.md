@@ -23,8 +23,8 @@
 ### Stage 1: M1 bootstrap from random initialization
 
 1. data/m1_train.epd에서 Use NNUE=false인 Classical M1 search로 train records를 생성한다.
-2. data/m1_validation.epd에서 별도의 held-out layout records를 생성한다.
-3. 시작 배치 layout을 좌우 반사 및 색 교환 대칭까지 canonicalize해 split이 disjoint인지 먼저 검사한다.
+2. Stage 1 내부 validation은 data/m1_train.epd의 같은 layout family에서 별도 seed로 생성한다. 최종 held-out book은 이 단계에서 사용하지 않는다.
+3. Stage 1 내부 train/validation은 같은 family임을 manifest에 명시한다. 최종 held-out book은 Stage 1 checkpoint 선택에 사용하지 않는다.
 4. RESUME_FROM_NET 없이 무작위 초기화에서 lambda=1.0으로 학습한다.
 5. validation-best checkpoint를 serialize하고 M1 runtime engine load/search를 검사한다.
 
@@ -34,7 +34,7 @@
 
 1. Stage 1 bootstrap network를 고정하고 SHA-256을 기록한다.
 2. train과 validation 데이터 생성에 정확히 같은 bootstrap EvalFile과 Use NNUE=true를 사용한다.
-3. Train/validation은 서로 다른 layout family의 EPD book 및 독립 seed tag를 사용한다.
+3. Train/validation은 서로 다른 layout family의 EPD book 및 독립 seed tag를 사용한다. 이 held-out layout은 Stage 1의 데이터 생성과 checkpoint 선택에서 제외된다.
 4. 학습 전 bootstrap 모델을 새 outcome train/validation 데이터 전체에서 평가한다.
 5. 동일 bootstrap weight에서 lambda=0.0으로 fine-tune한다. 이 objective는 game-result label만 사용한다.
 6. candidate checkpoint 및 serialized network를 동일한 전체 validation.bin에서 bootstrap 및 constant-mean baseline과 비교한다.
