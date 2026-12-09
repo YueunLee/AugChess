@@ -31,10 +31,8 @@ source "$ENV_DIR/bin/activate"
 python -m pip install --upgrade pip
 pip install -r "$TRAINER_DIR/$REQUIREMENTS"
 
-(
-  cd "$TRAINER_DIR"
-  sh compile_data_loader.bat
-)
+# The fast C++ DataLoader is compiled by setup_m1_nnue.sh. This script only
+# installs the CUDA-enabled Python environment and verifies the selected GPU.
 
 python - <<'PY'
 import torch
