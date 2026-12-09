@@ -1,5 +1,7 @@
 # M1 Classical evaluator / NNUE 진단
 
+> 진단 결과의 해석, 통과 조건 및 다음 실험 결정은 [M1 NNUE 학습·검증·개선 전체 운영 계획](nnue_m1_training_lifecycle_ko.md)을 따른다.
+
 ## 실행
 
 M1 engine과 학습된 network가 준비된 저장소 루트에서 실행한다.
