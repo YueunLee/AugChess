@@ -13,18 +13,9 @@ SEED_TAG="${DATASET_SEED_TAG:-m1-outcome-smoke-$STAMP}"
 
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON" >&2; exit 1; }
 
-run_preflight() {
-  local status
-  set +e
-  bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
-  status=$?
-  set -e
-  return "$status"
-}
-
 echo "========== VERIFY EXISTING M1 NETWORK =========="
 set +e
-run_preflight
+bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
 PREFLIGHT_STATUS=$?
 set -e
 
@@ -36,7 +27,7 @@ case "$PREFLIGHT_STATUS" in
     bash scripts/restore_m1_nnue_from_run.sh "$BASELINE_RUN" "$NETWORK_REL"
     echo "========== VERIFY RESTORED M1 NETWORK =========="
     set +e
-    run_preflight
+    bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
     RESTORE_PREFLIGHT_STATUS=$?
     set -e
     if [[ "$RESTORE_PREFLIGHT_STATUS" -ne 0 ]]; then
