@@ -2,6 +2,13 @@
 """Read a small non-cyclic batch from each M1 .bin with the trainer C++ loader."""
 import argparse
 import pathlib
+import sys
+
+# This script is invoked by absolute path from the trainer directory. In that
+# mode Python puts this script's directory (scripts/) at sys.path[0], not the
+# current working directory. The trainer's nnue_dataset.py lives in the
+# current working directory, so add that directory explicitly before import.
+sys.path.insert(0, str(pathlib.Path.cwd()))
 
 import torch
 import nnue_dataset
