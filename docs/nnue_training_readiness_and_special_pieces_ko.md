@@ -160,3 +160,10 @@ NNUE는 move generator나 게임 규칙을 학습하는 모델이 아니다. 엔
 - [Variant configuration and supported piece definitions](https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/src/variants.ini)
 - [Fairy-Stockfish code architecture](https://github.com/fairy-stockfish/Fairy-Stockfish/wiki/Understanding-the-code)
 
+## 후속 업데이트: M1 파이프라인 스크립트 추가
+
+이 문서 작성 이후, M1 18종 전용 shared Variant 및 로컬 실행 파이프라인의 뼈대를 추가했다. 최신 상세 실행 절차는 [docs/nnue_m1_training_ko.md](nnue_m1_training_ko.md)를 기준으로 한다. 현재 추가된 항목은 `variants/augmentchess_m1_nnue.ini`, train/validation EPD, M1 manifest tests, pinned upstream setup, generator data-generation, CUDA setup, GPU smoke/full training, serialization round-trip 및 large-board inference check다.
+
+중요한 구분: 이번에는 generator와 runtime engine에 동일 INI를 로드하고 양쪽에서 생성한 `variant.h`/`variant.py`가 byte-identical인지 비교하도록 했다. 따라서 G0–G4 전체 구현을 generator로 복사하지 않고 M1의 정적 Betza movement semantics와 piece-index ordering을 동기화하는 방식이다. 이 NNUE는 전용 `augmentchess-m1` Variant에만 호환되고, full 75-piece Variant에 곧바로 적용되는 network가 아니다.
+
+이 실행 환경에서 upstream DNS/clone, C++ build, 실제 packed `.bin` 생성, 사용자 CUDA GPU 학습과 inference load까지는 실행하지 못했다. 스크립트/manifest가 추가됐다는 것과 end-to-end validation이 통과했다는 것은 구분한다.
