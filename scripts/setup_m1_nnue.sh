@@ -146,58 +146,8 @@ ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"
 
 make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
-"$ROOT/engine/src/stockfish" check "$VARIANT_CONFIG"
-
-# trainer_config is a variant-nnue-tools-only command, not a runtime UCI command.
-# Check that both pinned engines use identical PieceType numeric ordering; the
-# same Variant INI plus the perft comparison below then verifies the M1 rules.
-python3 "$ROOT/scripts/check_m1_piece_type_enum.py" \
-  "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
-
-# Compare legal move generation in the data generator and runtime engine.
-# Perft(2) checks each root move and its legal replies from both M1 opening
-# layouts, so mismatched Betza/profile interpretation fails setup immediately.
-run_m1_perft() {
-  local binary="$1" label="$2" fen="$3"
-  local raw="$ROOT/build/${label}.raw"
-  local moves="$ROOT/build/${label}.moves"
-  (
-    cd "$ROOT"
-    {
-      echo "load variants/augmentchess_m1_nnue.ini"
-      echo "setoption name UCI_Variant value augmentchess-m1"
-      echo "position fen $fen"
-      echo "go perft 2"
-      sleep 2
-      echo "quit"
-    } | "$binary" > "$raw" 2>&1
-  )
-  if ! grep -E '^[a-h][1-8][a-h][1-8]: ' "$raw" | sort > "$moves"; then
-    echo "No perft root moves captured from $label" >&2
-    cat "$raw" >&2
-    exit 1
-  fi
-}
-
-compare_m1_book_perft() {
-  local book_label="$1" book_file="$2" index=0 fen
-  while IFS= read -r fen; do
-    [[ -n "$fen" ]] || continue
-    run_m1_perft "$TOOLS_BIN" "generator_${book_label}_${index}" "$fen"
-    run_m1_perft "$ROOT/engine/src/stockfish" "runtime_${book_label}_${index}" "$fen"
-    diff -u \
-      "$ROOT/build/generator_${book_label}_${index}.moves" \
-      "$ROOT/build/runtime_${book_label}_${index}.moves"
-    index=$((index + 1))
-  done < "$book_file"
-  [[ "$index" -eq 4 ]] || {
-    echo "Expected 4 EPD entries in $book_file, found $index" >&2
-    exit 1
-  }
-}
-
-compare_m1_book_perft train "$ROOT/data/m1_train.epd"
-compare_m1_book_perft validation "$ROOT/data/m1_validation.epd"
+# Reusable runtime verification: enum order, variant loading and perft parity.
+bash "$ROOT/scripts/verify_m1_runtime.sh"
 
 echo
 echo "M1 NNUE setup complete."
