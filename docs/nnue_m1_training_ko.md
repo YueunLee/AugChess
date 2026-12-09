@@ -148,3 +148,9 @@ M1-specific pieceValueMg/Eg는 teacher search 시작값으로만 설정했다. C
 이 실행 환경에서 github.com DNS 조회가 실패해 upstream repositories를 clone할 수 없었고, local C++ build나 사용자 CUDA GPU에 접근할 수 없었다. 따라서 지금 시점에 C++ build, 실제 .bin 생성, GPU smoke, .nnue runtime load가 이미 성공했다고 주장하지 않는다. 이번 task에서는 그 모든 단계를 사용자의 local environment에서 재현하도록 config, scripts, assertions 및 runbook을 GitHub에 추가했다. setup/smoke 실행 log를 보존하면 실패 단계별로 원인을 좁힐 수 있다.
 
 이 pipeline은 M1 movement-only Variant에 한정된다. M2/M3, Don Quixote, Campfire 및 기타 54종의 별도 능력은 포함하지 않는다. Loss 감소만으로 playing strength 향상을 판단하지 말고, 학습 후 별도 self-play 또는 engine match로 평가해야 한다.
+
+## 적용 범위 및 네트워크 호환성 경계
+
+이 18-type network는 **이 문서의 `augmentchess-m1` Variant에만 호환**된다. NNUE의 feature index는 현재 Variant의 PieceSet과 dense `pieceIndex` 순서로 결정되므로, 전체 75개 V19 기물을 동시에 등록한 Variant 또는 다른 PieceSet/기물 순서에서 그대로 로드할 수 없다.
+
+따라서 학습·추론 모두 같은 `variants/augmentchess_m1_nnue.ini`를 로드하고 `UCI_Variant=augmentchess-m1`을 선택해야 한다. 이것은 “전체 V19 75종 게임용 네트워크”가 아니라, 표준 6종 + M1 12종만 선택한 staged M1 ruleset용 네트워크다. 이후 M2/M3를 추가하면 해당 Variant의 piece types, trainer schema와 network를 다시 생성하고 재학습해야 한다. 전체 75종을 동시에 지원하려는 별도 계획은 기존 64-type upstream limits와 feature dimension 문제를 해결해야 하므로 이 task 범위에 포함되지 않는다.
