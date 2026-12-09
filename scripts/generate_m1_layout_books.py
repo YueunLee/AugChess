@@ -100,13 +100,13 @@ def make_candidate_layout(rng: random.Random) -> str:
         if file not in pawn_files and file != empty_file
     ]
     rng.shuffle(pawn_rank_nonpawns)
-    for file, piece in zip(open_files, pawn_rank_nonpawns, strict=True):
+    for file, piece in zip(open_files, pawn_rank_nonpawns):
         pawn_rank[file] = piece
 
     third_rank: list[str | None] = [None] * 8
     third_files = rng.sample(range(8), 3)
     rng.shuffle(third_rank_pieces)
-    for file, piece in zip(third_files, third_rank_pieces, strict=True):
+    for file, piece in zip(third_files, third_rank_pieces):
         third_rank[file] = piece
 
     black_rows = (
@@ -330,8 +330,8 @@ def sha256(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--train-layouts", type=int, default=128)
-    parser.add_argument("--ood-layouts", type=int, default=32)
+    parser.add_argument("--train-layouts", type=int, default=256)
+    parser.add_argument("--ood-layouts", type=int, default=64)
     parser.add_argument("--seed", type=int, default=20261209)
     parser.add_argument(
         "--engine", type=Path, action="append", required=True,
@@ -390,7 +390,7 @@ def main() -> int:
                 reference_results = results
             else:
                 for index, (reference, current) in enumerate(
-                    zip(reference_results, results, strict=True)
+                    zip(reference_results, results)
                 ):
                     if reference[0] != current[0]:
                         raise RuntimeError(
@@ -399,7 +399,7 @@ def main() -> int:
                         )
 
         assert reference_results is not None
-        for candidate, (valid, _reason) in zip(candidates, reference_results, strict=True):
+        for candidate, (valid, _reason) in zip(candidates, reference_results):
             if valid:
                 accepted.append(candidate)
                 if len(accepted) == total_needed:
