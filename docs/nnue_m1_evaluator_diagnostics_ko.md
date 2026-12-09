@@ -94,7 +94,7 @@ Checkpoint는 training feature set HalfKAv2^로, 직렬화된 .nnue는 coalesced
 
 이 결과는 실제 .bin의 target fit을 직접 측정한다. 특히 validation의 objective_mse가 zero-prediction baseline보다 얼마나 낮은지, train과 validation 사이의 격차가 얼마나 큰지, checkpoint와 serialized_nnue 사이에 양자화로 인한 차이가 있는지를 확인한다. 이것은 Elo 측정은 아니지만, 무작위 walkout probe보다 학습 일반화 여부를 판단하기에 더 직접적인 진단이다.
 
-train-limit은 계산량을 조절한다. 전체 1M train records를 사용하려면 --train-limit 1000000으로 설정한다. validation-limit은 현재 validation.bin의 100k 전체를 평가하려면 100000으로 둔다.
+train-limit은 계산량을 조절한다. 앞선 실험에서는 첫 100k train records만 평가했으므로, train file 전체와 validation 전체를 비교하려면 --train-limit 1000000 --validation-limit 100000으로 실행한다. Validation limit은 현재 validation.bin의 100k 전체를 평가하는 값이다. 출력에는 target score 분포(q05/q25/median/q75/q95), 평균·표준편차, piece-count로 정해지는 PSQT bucket별 loss/MAE, teacher score 구간별 loss/MAE도 추가되어 분포 차이가 어느 구간에서 발생하는지 확인할 수 있다.
 
 ## Trainer loss의 단위
 
