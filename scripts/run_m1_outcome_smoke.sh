@@ -13,6 +13,9 @@ SEED_TAG="${DATASET_SEED_TAG:-m1-outcome-smoke-$STAMP}"
 
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON" >&2; exit 1; }
 
+echo "========== INSPECT SERIALIZED M1 NETWORK STRUCTURE =========="
+"$PYTHON" scripts/inspect_m1_nnue_binary.py --network "$NETWORK_REL"
+
 echo "========== VERIFY EXISTING M1 NETWORK =========="
 set +e
 bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
