@@ -115,73 +115,64 @@ bash scripts/run_m1_outcome_smoke.sh
 
 중간 단계가 실패하면 즉시 종료한다. 빈 \`RUN_SMOKE\`를 \`--run-dir ""\`로 넘겨 저장소 전체를 run directory로 오인하는 동작은 허용하지 않는다.
 
-## 4. 실험 순서
+## 4. Diverse-layout 재학습 절차
 
-### Stage 0 — 기존 packed data의 outcome label 감사
+과거의 단일-layout outcome 실험은 학습/검증 split이 각각 하나의 canonical layout family에 의존했다. 그 결과 train position label의 draw 비율은 53.1%, OOD validation에서는 83.8%였고, outcome candidate의 validation MSE는 constant-mean baseline보다 약 2.25배 높았다. 이 run은 모델 승격 대상이 아니다.
 
-기존 run은 \`lambda=1.0\` search-score fitting 모델이다. 다만 packed data에는 game-result field도 기록되어 있으므로, 수정된 \`scripts/evaluate_m1_nnue_targets.py\`로 다음을 진단한다.
+이 문제를 해결하는 후속 실험은 layout을 먼저 충분히 확장한다. 수동으로 EPD를 작성하거나 한 layout을 복제하지 않고, `scripts/run_m1_retrain_diverse.sh`가 매 실행에서 다음을 생성한다.
 
-- loss/draw/win label 개수와 비율.
-- 현재 checkpoint의 scalar result MSE 및 constant-mean / draw-only baseline.
-- prediction calibration.
-- 각 piece type 존재 여부에 따른 scalar result MSE.
-- 기존 score-target fitting metrics.
+- Train/primary validation: 128개의 canonical layout families.
+- OOD validation: train과 전혀 겹치지 않는 32개의 canonical layout families.
+- Layout당 네 FEN: 원본/좌우 반사 × White/Black to move.
+- 각 색에 18개 piece types를 각각 정확히 하나씩 배치.
+- Pawn 및 Squire는 홈 pawn rank에 유지.
+- Generator와 runtime 두 엔진에서 양쪽 side-to-move의 King check 여부와 합법수(perft 1)를 모두 확인.
 
-이는 기존 모델을 결과 학습 모델로 취급하는 절차가 아니다. 기존 packed label의 상태를 확인하는 감사다.
+Train과 in-domain validation은 동일한 128-family book을 사용하지만 독립 seed로 게임을 생성한다. 이는 동일 layout distribution에서 서로 다른 self-play trajectory에 대한 일반화 검증이다. OOD 32 families는 학습 및 checkpoint 선택에서 제외한 후 최종 robustness 결과로 평가한다.
 
-### Stage 1 — M1 NNUE-driven outcome fine-tuning
+### Full retraining 실행
 
-첫 결과 기반 round부터 기존 18-type M1 NNUE를 **게임 진행 정책**으로 사용한다. 기존 모델은 과거에 Classical search score를 학습한 checkpoint에서 나온 것이지만, 이번 round에서는 Classical score를 학습 target으로 사용하지 않는다. 해당 NNUE가 실제 \`augmentchess-m1\` 게임을 진행하고, 저장된 모든 position에는 그 게임의 최종 result가 부여된다. 새 training objective는 \`lambda=0.0\`이므로 loss에는 game-result label만 들어간다. 기존 NNUE weight도 초기값으로 불러와 결과 신호로 fine-tune한다.
+컨테이너 내부 저장소 루트에서 다음만 실행하면 된다.
 
-Train/validation은 같은 opening book을 사용하고 다른 random seed로 독립 게임을 생성한다. 다른 시작 layout은 같은 validation에 섞지 않고 별도의 OOD test로 남긴다.
+```bash
+git pull --ff-only origin main
+bash scripts/run_m1_retrain_diverse.sh
+```
 
-\`\`\`bash
-M1_DATA_DIR=training_data/m1/outcome_r1 \\
-DATASET_SEED_TAG=m1-outcome-r1 \\
-TRAIN_BOOK=data/m1_train.epd \\
-VALIDATION_BOOK=data/m1_train.epd \\
-TRAIN_COUNT=1000000 VAL_COUNT=100000 DEPTH=6 \\
-SEARCH_USE_NNUE=true \\
-SEARCH_EVAL_FILE=training_data/m1/augmentchess-m1.nnue \\
-bash scripts/generate_m1_nnue_data.sh
+기본 규모:
 
-M1_DATA_DIR=training_data/m1/outcome_r1 \\
-LAMBDA=0.0 RANDOM_FEN_SKIP=0 \\
-RESUME_FROM_NET=training_data/m1/augmentchess-m1.nnue \\
-BATCH_SIZE=2048 EPOCH_SIZE=1000000 \\
-VALIDATION_SIZE=100000 EPOCHS=5 \\
-bash scripts/train_m1_nnue.sh full
-\`\`\`
+| 항목 | 기본값 |
+|---|---:|
+| Train layout families | 128 |
+| In-domain validation layout families | 동일한 128 |
+| OOD layout families | 32 |
+| Bootstrap train/validation | 1,000,000 / 100,000 |
+| Outcome train/validation | 1,000,000 / 100,000 |
+| OOD auxiliary train / validation | 10,000 / 100,000 |
+| Search depth | 6 |
+| Batch size | 2,048 |
+| Epochs | 5 |
+| Outcome loss | `lambda=0.0` |
 
-이 규모는 결과 기반 data/loss/serialization/runtime pipeline을 검증하는 첫 실험이다. 최종 모델로 간주하지 않는다. Validation scalar result MSE와 constant-mean baseline, label balance, calibration을 확인한다.
+파이프라인 수행 순서는 다음과 같다.
 
-### Stage 2 — M1 NNUE-driven self-play
+1. M1 generator/runtime의 pinned revision 및 perft parity를 확인한다.
+2. 128 train과 32 OOD layout families를 seeded permutation으로 생성하고, 두 엔진에서 합법성 검사를 통과한 것만 보존한다.
+3. Train book의 독립 seed 게임에서 Classical-search bootstrap dataset을 생성하고, random initialization부터 `lambda=1.0` bootstrap을 학습한다.
+4. 새 bootstrap NNUE를 고정해 같은 train book에서 별도 seed의 outcome train/validation games를 생성한다.
+5. `lambda=0.0`으로 game-result target만 사용해 bootstrap weight를 fine-tune한다.
+6. Frozen bootstrap과 outcome candidate를 in-domain validation에서 비교한다.
+7. 학습에 쓰지 않은 OOD book으로 별도 게임을 생성하고 두 모델을 평가한다.
+8. 두 split의 metrics와 packed data, EPD, manifests, logs를 diagnostic archive에 보존한다.
 
-Stage 1의 모델이 runtime 검증을 통과하면, 해당 네트워크를 고정하여 다음 게임을 생성한다. Train과 validation generation은 같은 frozen network hash를 사용하고 random seed만 분리한다.
+Layout 수와 seed는 환경변수로 바꿀 수 있다. 예를 들어 더 넓은 분포를 추가로 실험할 때는 다음을 사용한다.
 
-\`\`\`bash
-M1_DATA_DIR=training_data/m1/outcome_r2 \\
-DATASET_SEED_TAG=m1-outcome-r2 \\
-TRAIN_BOOK=data/m1_train.epd \\
-VALIDATION_BOOK=data/m1_train.epd \\
-TRAIN_COUNT=5000000 VAL_COUNT=500000 DEPTH=8 \\
-SEARCH_USE_NNUE=true \\
-SEARCH_EVAL_FILE=training_data/m1/outcome_r1/augmentchess-m1.nnue \\
-bash scripts/generate_m1_nnue_data.sh
+```bash
+TRAIN_LAYOUTS=192 OOD_LAYOUTS=48 LAYOUT_SEED=20261210 \
+  bash scripts/run_m1_retrain_diverse.sh
+```
 
-M1_DATA_DIR=training_data/m1/outcome_r2 \\
-LAMBDA=0.0 RANDOM_FEN_SKIP=0 \\
-RESUME_FROM_NET=training_data/m1/outcome_r1/augmentchess-m1.nnue \\
-BATCH_SIZE=8192 EPOCH_SIZE=5000000 \\
-VALIDATION_SIZE=500000 EPOCHS=5 \\
-bash scripts/train_m1_nnue.sh full
-\`\`\`
-
-\`RESUME_FROM_NET\`은 이전 .nnue를 pinned serializer의 \`HalfKAv2\` reader로 읽어 trainer \`.pt\` 모델로 변환하고, \`train.py --resume-from-model\`로 초기 weight를 불러온다. \`set_feature_set\`을 통해 \`HalfKAv2\`에서 학습용 \`HalfKAv2^\`로 factorized feature block을 확장한다. 이는 upstream trainer가 지원하는 warm-start 방식이다.
-
-각 round마다 generator가 사용한 NNUE file은 학습이 끝날 때까지 바꾸지 않는다. Train/validation generation 모두 같은 SHA-256의 model을 사용한다. 매 iteration의 .bin, manifest, log, checkpoint, NNUE를 별도 directory에 보존한다.
-
-현재 pinned trainer의 stream은 train/validation 각각 단일 filename을 받는다. 서로 다른 round의 .bin을 임의로 \`cat\`하지 않는다. 장기 replay가 필요하면 여러 파일을 명시적으로 읽는 DataLoader 지원이나 검증된 merge 도구를 별도로 구현한다.
+각 실행은 고유한 pipeline stamp와 data directory를 사용한다. 기존 dataset, checkpoint 및 network는 덮어쓰지 않는다. GitHub Actions는 사용하지 않으며 빌드와 GPU 학습은 사용자의 Docker 환경에서 직접 실행한다.
 
 ## 5. 결과 검증 기준
 
