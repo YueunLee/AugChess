@@ -42,3 +42,18 @@ See `docs/implementation_status_ko.md`, `docs/g5_grappler_slice_ko.md`, `docs/g5
 The first learning scope is intentionally smaller than all 75 V19 pieces: M1 12, M2 2, M3 7, with the other 54 excluded until their abilities/state systems are implemented. Don Quixote and Campfire are excluded from M1 because of their turn-start random move and protection aura; Checker promotes to Checker King on the final rank. See docs/movement_only_piece_groups_ko.md.
 
 The NNUE training-data type-code extension script targets pinned upstream revisions of variant-nnue-tools and variant-nnue-pytorch. It has Python codec/group regression tests and exact-match source guards, but has not yet been applied to a local upstream checkout, compiled, or used to train a network. See docs/nnue_piece_type_extension_ko.md and tools/extend_nnue_piece_types.py. The GPU training setup, current readiness blockers, and the implementation path for non-M1/M2/M3 abilities are documented in docs/nnue_training_readiness_and_special_pieces_ko.md.
+
+## M1 18-type NNUE training
+
+A local training pipeline for standard chess 6 + M1 12 piece types is now staged. It uses one shared Variant INI for both the CPU data generator and the 8x8 AugChess inference engine, verifies the generated 18-type trainer schema, and provides data-generation, GPU-training, serialization and inference-test scripts.
+
+Start with:
+
+```bash
+bash scripts/setup_m1_nnue.sh
+bash scripts/setup_m1_nnue_python.sh
+TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
+bash scripts/train_m1_nnue.sh smoke
+```
+
+See docs/nnue_m1_training_ko.md for the full workflow and the transition to 100M/5M positions. The scripts and schema checks are committed, but upstream C++ build, actual .bin generation, CUDA training and large-board network loading still need to be run in the user's local environment; this tool environment could not resolve github.com or access the user's GPU.
