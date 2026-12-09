@@ -206,3 +206,24 @@ result MSE가 낮다는 것은 현재 rollout distribution에서 value predictio
 - Manifest: generator policy, search network SHA-256, seed tag, opening book, ply/adjudication options.
 
 Git에는 코드·문서·작은 EPD만 저장하고 packed datasets와 checkpoint는 저장하지 않는다. GPU training 및 generator build는 사용자 Docker environment에서 실행하며 GitHub Actions는 사용하지 않는다.
+
+
+### 7.1 Fairy-Stockfish가 `arena.c` assertion으로 abort하는 경우
+
+`arena.c:.*get_free_list.*attached_threads == 0`는 glibc allocator 내부의 arena/thread bookkeeping assertion입니다. 이 오류가 발생하면 NNUE 파일을 손상 또는 비호환으로 판정하면 안 됩니다. 엔진 프로세스가 abort했는지와 엔진이 네트워크를 명시적으로 거부했는지를 분리해야 합니다.
+
+최신 `verify_m1_nnue_file.sh`는 네트워크가 명시적으로 거부된 경우에만 복구 대상으로 분류합니다. 엔진 abort 및 기타 런타임 실패는 exit status 70으로 처리하고, `run_m1_outcome_smoke.sh`는 이 경우 체크포인트 재직렬화를 반복하지 않고 아래 진단을 실행합니다.
+
+```bash
+bash scripts/diagnose_m1_engine_runtime.sh training_data/m1/augmentchess-m1.nnue
+```
+
+진단은 다음을 분리합니다.
+
+- 바이너리 및 glibc 버전 / 동적 라이브러리 링크
+- NNUE를 끈 variant 로드와 `isready`
+- NNUE 로드만 수행한 경우
+- NNUE를 실제로 평가하는 depth-1 검색
+- 기본 allocator 설정과 `MALLOC_ARENA_MAX=1` 설정의 차이
+
+`MALLOC_ARENA_MAX=1`은 원인을 확정하는 설정이 아니라 allocator arena 수에 따른 재현성 차이를 확인하기 위한 진단 조건입니다. 단일 arena에서만 통과하더라도 그것만으로 근본 원인이 확정되는 것은 아닙니다.
