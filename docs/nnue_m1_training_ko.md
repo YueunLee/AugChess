@@ -99,6 +99,14 @@ Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기�
 10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
 11. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
 
+이번과 같이 generator, DataLoader, inference engine 빌드까지 끝났지만 마지막 runtime 검증에서 중단된 경우에는 전체 setup을 다시 실행할 필요가 없다. 최신 main을 pull한 뒤 기존 바이너리로 다음을 실행한다.
+
+    git pull --ff-only origin main
+    bash scripts/verify_m1_runtime.sh
+    bash scripts/train_m1_nnue.sh smoke
+
+`verify_m1_runtime.sh`는 재컴파일하지 않고 pinned revision, PieceType enum ordering, M1 Variant 로딩 및 8개 train/validation position의 perft parity만 검사한다. 이미 생성된 train/validation .bin은 `pieceToCharTable` 수정의 영향을 받지 않으므로 다시 만들 필요가 없다.
+
 선택한 컴파일러 정보는 `build/m1-compiler.txt`에 기록된다. GPU 준비 스크립트는 Python package freeze, GPU/driver, CUDA availability를 각각 `build/m1-python-freeze.txt`, `build/m1-gpu-environment.txt`, `build/m1-cuda-check.txt`에 남긴다. 데이터 생성 후에는 사용한 repository revisions와 train/validation 파일 SHA-256이 `training_data/m1/manifest.txt` 및 `dataset.sha256`에 저장된다.
 
 GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU/WSL2 환경에서 실행한다.
