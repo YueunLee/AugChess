@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -222,7 +223,9 @@ def main() -> int:
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but torch.cuda.is_available() is false")
 
-    # Import the trainer's C++ DataLoader from its pinned virtual environment.
+    # nnue_dataset.py locates its compiled shared library relative to CWD.
+    # Run from the trainer directory even when this script is launched at repo root.
+    os.chdir(trainer_dir)
     sys.path.insert(0, str(trainer_dir))
     try:
         import nnue_dataset
