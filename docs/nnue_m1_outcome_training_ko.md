@@ -93,9 +93,11 @@ M1의 비표준 기물에 대한 insufficient-material 판정은 별도로 검�
 
 이는 기존 모델을 결과 학습 모델로 취급하는 절차가 아니다. 기존 packed label의 상태를 확인하는 감사다.
 
-### Stage 1 — Outcome-only bootstrap
+### Stage 1 — M1 NNUE-driven outcome fine-tuning
 
-첫 실험은 \`lambda=0.0\`으로 수행한다. Classical M1 search로 self-play 게임을 생성하되, loss에는 game-result label만 사용한다. Train/validation은 같은 opening book을 사용하고 다른 random seed로 독립 게임을 생성한다. 다른 시작 layout은 같은 validation에 섞지 않고 별도의 OOD test로 남긴다.
+첫 결과 기반 round부터 기존 18-type M1 NNUE를 **게임 진행 정책**으로 사용한다. 기존 모델은 과거에 Classical search score를 학습한 checkpoint에서 나온 것이지만, 이번 round에서는 Classical score를 학습 target으로 사용하지 않는다. 해당 NNUE가 실제 \`augmentchess-m1\` 게임을 진행하고, 저장된 모든 position에는 그 게임의 최종 result가 부여된다. 새 training objective는 \`lambda=0.0\`이므로 loss에는 game-result label만 들어간다. 기존 NNUE weight도 초기값으로 불러와 결과 신호로 fine-tune한다.
+
+Train/validation은 같은 opening book을 사용하고 다른 random seed로 독립 게임을 생성한다. 다른 시작 layout은 같은 validation에 섞지 않고 별도의 OOD test로 남긴다.
 
 \`\`\`bash
 M1_DATA_DIR=training_data/m1/outcome_r1 \\
@@ -103,17 +105,19 @@ DATASET_SEED_TAG=m1-outcome-r1 \\
 TRAIN_BOOK=data/m1_train.epd \\
 VALIDATION_BOOK=data/m1_train.epd \\
 TRAIN_COUNT=1000000 VAL_COUNT=100000 DEPTH=6 \\
-SEARCH_USE_NNUE=false \\
+SEARCH_USE_NNUE=true \\
+SEARCH_EVAL_FILE=training_data/m1/augmentchess-m1.nnue \\
 bash scripts/generate_m1_nnue_data.sh
 
 M1_DATA_DIR=training_data/m1/outcome_r1 \\
 LAMBDA=0.0 RANDOM_FEN_SKIP=0 \\
+RESUME_FROM_NET=training_data/m1/augmentchess-m1.nnue \\
 BATCH_SIZE=2048 EPOCH_SIZE=1000000 \\
 VALIDATION_SIZE=100000 EPOCHS=5 \\
 bash scripts/train_m1_nnue.sh full
 \`\`\`
 
-이 규모는 결과 기반 data/loss/serialization/runtime pipeline을 검증하는 첫 실험이다. 최종 모델로 간주하지 않는다. validation scalar result MSE와 constant-mean baseline, label balance, calibration을 확인한다.
+이 규모는 결과 기반 data/loss/serialization/runtime pipeline을 검증하는 첫 실험이다. 최종 모델로 간주하지 않는다. Validation scalar result MSE와 constant-mean baseline, label balance, calibration을 확인한다.
 
 ### Stage 2 — M1 NNUE-driven self-play
 
