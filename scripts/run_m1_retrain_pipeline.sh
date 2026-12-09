@@ -54,10 +54,11 @@ echo "[pipeline] depth bootstrap=$BOOTSTRAP_DEPTH, outcome=$OUTCOME_DEPTH, batch
 python3 scripts/check_m1_epd_split.py "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
 
 # Stage 1: train a fresh M1-specific bootstrap from random initialization.
-# Classical M1 search supplies the score target; no pre-existing .nnue is loaded.
+# Its internal validation uses only the training layout family; the final held-out
+# validation book is not touched until Stage 2. No pre-existing .nnue is loaded.
 echo "========== STAGE 1: CLEAN M1 CLASSICAL-SEARCH BOOTSTRAP =========="
 M1_DATA_DIR="$BOOTSTRAP_DATA_DIR" \
-TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" \
+TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$TRAIN_BOOK" LAYOUT_SPLIT_MODE=same_family_internal \
 TRAIN_COUNT="$BOOTSTRAP_TRAIN_COUNT" VAL_COUNT="$BOOTSTRAP_VAL_COUNT" \
 DEPTH="$BOOTSTRAP_DEPTH" THREADS="$GENERATOR_THREADS" \
 DATASET_SEED_TAG="${STAMP}-bootstrap" SEARCH_USE_NNUE=false \
@@ -90,10 +91,10 @@ echo "========== STAGE 1B: BOOTSTRAP TARGET-FIT AUDIT =========="
   | tee "$BOOTSTRAP_DATA_DIR/bootstrap_teacher_metrics.log"
 
 # Stage 2: use exactly this frozen bootstrap for both train/validation game generation.
-# Different, layout-disjoint books and independent seed tags separate the datasets.
+# The validation layout family was never used for Stage 1 checkpoint selection.
 echo "========== STAGE 2: M1-NNUE SELF-PLAY OUTCOME DATA =========="
 M1_DATA_DIR="$OUTCOME_DATA_DIR" \
-TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" \
+TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" LAYOUT_SPLIT_MODE=disjoint \
 TRAIN_COUNT="$OUTCOME_TRAIN_COUNT" VAL_COUNT="$OUTCOME_VAL_COUNT" \
 DEPTH="$OUTCOME_DEPTH" THREADS="$GENERATOR_THREADS" \
 DATASET_SEED_TAG="${STAMP}-outcome" SEARCH_USE_NNUE=true \
