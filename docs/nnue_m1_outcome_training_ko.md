@@ -42,6 +42,8 @@ Pinned \`variant-nnue-tools\` revision \`f638781c68c532180a791aa61f384721e9f00d1
 
 다음 두 설정은 서로 다른 역할을 한다.
 
+**고정 engine revision 주의:** 이 프로젝트가 pin한 Fairy-Stockfish commit `4779441312a5ddfbee5e340ce46a6b95d23cd421`의 `src/ucioption.cpp`는 `Use NNUE`를 boolean Check 옵션으로 선언하고, `src/evaluate.cpp`는 true/false로 읽는다. 따라서 이 빌드에서는 `true` 또는 `false`를 써야 한다. 일부 최신 upstream wiki에 나온 `Use NNUE=pure`는 현재 pinned engine의 허용값이 아니다. `true`일 때 엔진 로그의 `NNUE evaluation using ... enabled`를 확인한다.
+
 | 설정 | 결정하는 것 |
 |---|---|
 | Generator의 \`Use NNUE=false\` | Classical evaluator로 search하여 게임에서 수를 선택 |
@@ -84,7 +86,7 @@ M1의 비표준 기물에 대한 insufficient-material 판정은 별도로 검�
 기존 run은 \`lambda=1.0\` search-score fitting 모델이다. 다만 packed data에는 game-result field도 기록되어 있으므로, 수정된 \`scripts/evaluate_m1_nnue_targets.py\`로 다음을 진단한다.
 
 - loss/draw/win label 개수와 비율.
-- 현재 checkpoint의 outcome Brier score 및 constant-mean / draw-only baseline.
+- 현재 checkpoint의 scalar result MSE 및 constant-mean / draw-only baseline.
 - prediction calibration.
 - 각 piece type 존재 여부에 따른 outcome Brier.
 - 기존 score-target fitting metrics.
@@ -111,7 +113,7 @@ VALIDATION_SIZE=100000 EPOCHS=5 \\
 bash scripts/train_m1_nnue.sh full
 \`\`\`
 
-이 규모는 결과 기반 data/loss/serialization/runtime pipeline을 검증하는 첫 실험이다. 최종 모델로 간주하지 않는다. validation Brier와 constant-mean baseline, label balance, calibration을 확인한다.
+이 규모는 결과 기반 data/loss/serialization/runtime pipeline을 검증하는 첫 실험이다. 최종 모델로 간주하지 않는다. validation scalar result MSE와 constant-mean baseline, label balance, calibration을 확인한다.
 
 ### Stage 2 — M1 NNUE-driven self-play
 
@@ -143,7 +145,7 @@ bash scripts/train_m1_nnue.sh full
 
 ## 4. 결과 검증 기준
 
-Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준이 아니다.
+Outcome-only run에서 search-score MAE가 낮아지는 것은 주 성공 기준이 아니다. Result metric은 (qin[0,1])이 scalar expected score (yin{0,0.5,1})를 예측하는 squared error이며, 3-class W/D/L probability를 출력하는 표준 3-class Brier score와는 다르다.
 
 1. Train/validation 양쪽의 loss/draw/win label이 유효하고, 한 결과 class에 과도하게 몰리지 않는가?
 2. Validation outcome Brier가 validation label의 constant-mean predictor보다 낮은가?
