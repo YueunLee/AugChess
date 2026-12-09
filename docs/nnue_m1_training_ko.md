@@ -134,7 +134,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
     M1_DATA_DIR=training_data/m1/smoke TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
-Generator는 CPU에서 M1 Variant의 실제 게임을 진행하며 position을 저장한다. 첫 bootstrap에서는 `Use NNUE=false`로 Classical M1 search가 게임의 move-selection policy를 제공한다. 그러나 새 training script의 기본 `LAMBDA=0.0`에서는 저장된 `search_value`가 loss target으로 사용되지 않는다. 학습 target은 각 position에 게임 종료 후 역으로 부여된 `game_result`다. trainer는 이를 side-to-move 관점의 0=패, 0.5=무, 1=승으로 바꾸어 value NNUE를 학습한다. 이후 bootstrap NNUE가 준비되면 `SEARCH_USE_NNUE=true`와 해당 `EvalFile`로 실제 M1 NNUE가 수 선택에 영향을 주는 self-play 데이터를 생성한다. 이전 `lambda=1.0` baseline처럼 Classical depth-search score를 모방하는 절차와 구분해야 한다. 자세한 설정, 종료 판정, 반복 학습 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
+Generator는 CPU에서 \`augmentchess-m1\` Variant의 실제 게임을 진행하며 position을 저장한다. 첫 결과 기반 round부터 기존 18-type M1 NNUE를 \`Use NNUE=true\`와 \`EvalFile=training_data/m1/augmentchess-m1.nnue\`로 고정하여 수 선택에 사용한다. 하지만 새 training script의 \`LAMBDA=0.0\`에서는 저장된 depth-search \`search_value\`가 loss target으로 사용되지 않는다. 학습 target은 각 M1 게임이 끝난 뒤 해당 게임에서 저장한 모든 position에 부여된 \`game_result\`다. Trainer는 이를 side-to-move 관점의 0=패, 0.5=무, 1=승으로 바꾸어 value NNUE를 학습한다. 기존 NNUE weight도 \`RESUME_FROM_NET\`으로 초기 weight로 불러온다. 따라서 Classical evaluator는 새 결과 run의 target도, rollout policy도 아니다. 이전 \`lambda=1.0\` network는 초기화 및 기존 baseline 비교용으로만 남는다. 자세한 설정, 종료 판정, 반복 학습 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
 
 train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에서 각각 64개 batch를 읽도록 patched trainer C++ DataLoader preflight를 수행한다. 여기서 packed-SFEN의 18종 type index가 실제 trainer decoder를 거쳐 tensor로 변환되고, batch shape와 유한값 및 side-to-move encoding을 확인한다. 고정한 upstream revision에서는 `validate_training_data` 명령 자체가 제거되어 있으므로 사용하지 않는다.
 
@@ -170,7 +170,7 @@ Smoke test가 모두 통과한 후 아래를 실행한다.
 
 ## 초기 material values
 
-M1-specific pieceValueMg/Eg는 첫 bootstrap 단계에서 Classical M1 search가 **수를 선택할 때** 쓰는 시작값으로 설정했다. `LAMBDA=0.0` 결과 학습에서는 이 값이 loss target이 아니며, 결과 기반 모델의 직접적인 supervised target도 아니다. Chancellor, Archbishop, Amazon 등 알려진 Fairy-Stockfish 기본값을 일부 재사용하고, Eagle/Camel/Grasshopper/Bat/Lobster 등은 초기 근사값을 둔다. 이 수치가 V19의 확정 전략 가치이거나 학습된 값이라는 뜻은 아니다. 학습 데이터 품질과 이후 self-play strength 결과에 따라 조정해야 한다.
+M1-specific pieceValueMg/Eg는 Classical evaluator가 사용되는 fallback 및 비교 baseline의 초기값이다. 첫 결과 기반 round의 합법적인 M1 position에서는 기존 M1 NNUE를 move-selection에 사용하며, 이 material value는 loss target이 아니다. \`LAMBDA=0.0\`에서 supervised target은 오직 게임 결과다. 이 수치가 V19의 확정 전략 가치이거나 학습된 값이라는 뜻은 아니며, Classical baseline과 향후 fallback 평가에만 영향을 준다.
 
 ## 현재 이 실행 환경에서 검증하지 못한 항목
 
