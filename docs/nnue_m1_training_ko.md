@@ -94,7 +94,7 @@ git pull --ff-only origin main
 bash scripts/run_m1_retrain_diverse.sh
 ```
 
-기본값은 train/in-domain validation 256 families, OOD 64 families, bootstrap 1,000,000/100,000 records, outcome 1,000,000/100,000 records, OOD 100,000/100,000 records, depth 6, batch size 2,048, 5 epochs다.
+기본값은 train/in-domain validation 256 families, OOD 64 families, bootstrap 1,000,000/100,000 records, outcome 1,000,000/100,000 records, OOD 100,000/100,000 records, depth 6, batch size 2,048, 5 epochs다. Layout generation seed는 pipeline stamp에서 재현 가능하게 파생되며 layout book manifest에 기록된다. 필요하면 LAYOUT_SEED 환경변수로 고정할 수 있다.
 
 파이프라인은 다음을 순서대로 수행한다.
 
