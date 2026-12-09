@@ -240,13 +240,9 @@ def run_engine_validation(
 
 
 def write_book(path: Path, placements: Sequence[str], title: str) -> None:
-    lines = [
-        f"# {title}",
-        "# Four FENs per canonical layout: base/mirror x white/black to move.",
-    ]
-    for index, placement in enumerate(placements, start=1):
-        lines.append(f"# layout-family {index:04d}")
-        lines.extend(layout_fens(placement))
+    # The pinned EpdOpeningBook treats every non-empty line as a FEN.
+    # Do not put comments or layout labels in these files.
+    lines = [fen for placement in placements for fen in layout_fens(placement)]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -363,6 +359,7 @@ def main() -> int:
         "train_layout_families": len(train),
         "ood_layout_families": len(ood),
         "epd_lines_per_layout": 4,
+        "epd_format": "FEN-only lines; no comments because pinned EPD reader parses every non-empty line as FEN",
         "candidate_attempts": attempted,
         "rejected_invalid_layouts": rejected,
         "accepted_layout_families": len(accepted),
