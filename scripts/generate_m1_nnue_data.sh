@@ -51,15 +51,15 @@ case "$LAYOUT_SPLIT_MODE" in
   disjoint)
     python3 "$ROOT/scripts/check_m1_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
     ;;
-  same_family_internal)
+  same_book_independent_games|same_family_internal)
     [[ "$TRAIN_BOOK" == "$VALIDATION_BOOK" ]] || {
-      echo "same_family_internal is allowed only when train and validation use the exact same book path." >&2
+      echo "same_book_independent_games requires the exact same training and validation book path." >&2
       exit 2
     }
-    echo "[m1-split] INTERNAL ONLY: same layout family with independent seed tags; not a held-out validation split."
+    echo "[m1-split] Same multi-layout book; training and validation use independent game-generation seed tags."
     ;;
   *)
-    echo "LAYOUT_SPLIT_MODE must be disjoint or same_family_internal." >&2
+    echo "LAYOUT_SPLIT_MODE must be disjoint or same_book_independent_games." >&2
     exit 2
     ;;
 esac
