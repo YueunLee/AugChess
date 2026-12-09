@@ -148,20 +148,11 @@ make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
 "$ROOT/engine/src/stockfish" check "$VARIANT_CONFIG"
 
-# Confirm that runtime and data-generator derive byte-identical NNUE schemas.
-RUNTIME_SCHEMA="$ROOT/build/runtime-m1-schema"
-mkdir -p "$RUNTIME_SCHEMA"
-(
-  cd "$ROOT"
-  {
-    echo "load variants/augmentchess_m1_nnue.ini"
-    echo "setoption name UCI_Variant value augmentchess-m1"
-    echo "trainer_config augmentchess-m1 $RUNTIME_SCHEMA"
-    echo "quit"
-  } | "$ROOT/engine/src/stockfish" 2>&1 | tee "$ROOT/build/runtime_m1_trainer_config.log"
-)
-diff -u "$VARIANT_H" "$RUNTIME_SCHEMA/variant.h"
-diff -u "$VARIANT_PY" "$RUNTIME_SCHEMA/variant.py"
+# trainer_config is a variant-nnue-tools-only command, not a runtime UCI command.
+# Check that both pinned engines use identical PieceType numeric ordering; the
+# same Variant INI plus the perft comparison below then verifies the M1 rules.
+python3 "$ROOT/scripts/check_m1_piece_type_enum.py" \
+  "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
 
 # Compare legal move generation in the data generator and runtime engine.
 # Perft(2) checks each root move and its legal replies from both M1 opening
