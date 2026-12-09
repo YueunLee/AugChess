@@ -10,6 +10,43 @@ import sys
 import torch
 
 
+def inspect_run_manifest(run_dir: Path) -> None:
+    manifest = run_dir / "run_manifest.txt"
+    if manifest.exists():
+        print("[run_manifest]")
+        print(manifest.read_text(encoding="utf-8").strip())
+    else:
+        print("[run_manifest] not present (legacy run or older training script)")
+
+    environment = run_dir / "environment.txt"
+    if environment.exists():
+        print("[environment]")
+        print(environment.read_text(encoding="utf-8").strip())
+
+
+def inspect_training_log(run_dir: Path) -> None:
+    log_path = run_dir / "train.log"
+    if not log_path.exists():
+        print("[train_log] not present (legacy run or stdout was not captured)")
+        return
+
+    markers = (
+        "Feature set:",
+        "Num real features:",
+        "Num virtual features:",
+        "Training with ",
+        "Seed ",
+        "Using batch size ",
+        "Smart fen skipping:",
+        "Random fen skipping:",
+        "Using log dir ",
+    )
+    print("[train_log configuration]")
+    for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if any(marker in line for marker in markers):
+            print("  " + line.strip())
+
+
 def inspect_checkpoints(run_dir: Path) -> None:
     checkpoints = sorted(run_dir.rglob("*.ckpt"))
     print(f"[checkpoints] count={len(checkpoints)}")
@@ -104,6 +141,18 @@ def inspect_tensorboard(run_dir: Path) -> None:
                 f"  {tag}: points={len(values)} finite={len(finite)} "
                 f"last={last.value:.8g}@step{last.step} {min_text} {max_text}"
             )
+            if "val_loss" in tag.lower():
+                history = values if len(values) <= 30 else (
+                    values[:3] + values[-3:]
+                )
+                print(
+                    "    validation_history="
+                    + ", ".join(
+                        f"{event.value:.8g}@{event.step}" for event in history
+                    )
+                )
+                if len(values) > len(history):
+                    print(f"    (showing first/last 3 of {len(values)} values)")
 
 
 def inspect_hparams(run_dir: Path) -> None:
@@ -127,6 +176,8 @@ def main() -> int:
         parser.error(f"Run directory does not exist: {run_dir}")
 
     print(f"[run] {run_dir}")
+    inspect_run_manifest(run_dir)
+    inspect_training_log(run_dir)
     inspect_checkpoints(run_dir)
     inspect_tensorboard(run_dir)
     inspect_hparams(run_dir)
