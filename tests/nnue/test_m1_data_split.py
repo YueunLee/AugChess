@@ -64,6 +64,13 @@ def test_generated_layout_has_all_piece_types_and_home_rank_pawns() -> None:
     assert all(count == 1 for side in counts.values() for count in side.values())
     assert sum(counts["white"].values()) == 18
     assert sum(counts["black"].values()) == 18
+    assert sum(1 for piece in expand_rank(ranks[0]) if piece == "k") == 1
+    assert sum(1 for piece in expand_rank(ranks[7]) if piece == "K") == 1
+    assert all(
+        not (piece is not None and piece.lower() == "k")
+        for rank in ranks[1:7]
+        for piece in expand_rank(rank)
+    )
 
 
 def test_generated_layout_pool_has_distinct_canonical_families() -> None:
@@ -71,6 +78,12 @@ def test_generated_layout_pool_has_distinct_canonical_families() -> None:
     layouts = [make_candidate_layout(rng) for _ in range(256)]
     canonical = {canonical_layout(layout) for layout in layouts}
     assert len(canonical) == 256
+
+
+def test_layout_contract_rejects_king_outside_back_rank() -> None:
+    invalid = "1rbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQCHA1"
+    with pytest.raises(ValueError, match="King must stay on its back rank"):
+        validate_layout_piece_contract(invalid)
 
 
 def test_book_entries_keep_four_orientation_and_side_variants_per_family() -> None:
