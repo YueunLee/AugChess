@@ -13,12 +13,47 @@ SEED_TAG="${DATASET_SEED_TAG:-m1-outcome-smoke-$STAMP}"
 
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON" >&2; exit 1; }
 
-echo "========== VERIFY EXISTING M1 NETWORK =========="
-if ! bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"; then
-  echo "[repair] Existing NNUE is not loadable; rebuilding it from the baseline run."
-  bash scripts/restore_m1_nnue_from_run.sh "$BASELINE_RUN" "$NETWORK_REL"
+run_preflight() {
+  local status
+  set +e
   bash scripts/verify_m1_nnue_file.sh "$NETWORK_REL"
-fi
+  status=$?
+  set -e
+  return "$status"
+}
+
+echo "========== VERIFY EXISTING M1 NETWORK =========="
+set +e
+run_preflight
+PREFLIGHT_STATUS=$?
+set -e
+
+case "$PREFLIGHT_STATUS" in
+  0)
+    ;;
+  10|20)
+    echo "[repair] NNUE file was explicitly rejected or missing; rebuilding it from the baseline run."
+    bash scripts/restore_m1_nnue_from_run.sh "$BASELINE_RUN" "$NETWORK_REL"
+    echo "========== VERIFY RESTORED M1 NETWORK =========="
+    set +e
+    run_preflight
+    RESTORE_PREFLIGHT_STATUS=$?
+    set -e
+    if [[ "$RESTORE_PREFLIGHT_STATUS" -ne 0 ]]; then
+      echo "[repair] Restored network still failed preflight (status=$RESTORE_PREFLIGHT_STATUS)." >&2
+      exit "$RESTORE_PREFLIGHT_STATUS"
+    fi
+    ;;
+  70)
+    echo "[stop] Fairy-Stockfish crashed or failed its runtime check. The network will NOT be rewritten." >&2
+    bash scripts/diagnose_m1_engine_runtime.sh "$NETWORK_REL" || true
+    exit 70
+    ;;
+  *)
+    echo "[stop] Preflight failed for a non-network reason (status=$PREFLIGHT_STATUS). No network restore attempted." >&2
+    exit "$PREFLIGHT_STATUS"
+    ;;
+esac
 
 echo "========== GENERATE M1 NNUE SELF-PLAY DATA =========="
 M1_DATA_DIR="$SMOKE_DATA" \
