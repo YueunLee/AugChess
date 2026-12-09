@@ -179,14 +179,25 @@ run_m1_perft() {
   fi
 }
 
-TRAIN_FEN="$(head -n 1 "$ROOT/data/m1_train.epd")"
-VAL_FEN="$(head -n 1 "$ROOT/data/m1_validation.epd")"
-run_m1_perft "$TOOLS_BIN" generator_train "$TRAIN_FEN"
-run_m1_perft "$ROOT/engine/src/stockfish" runtime_train "$TRAIN_FEN"
-diff -u "$ROOT/build/generator_train.moves" "$ROOT/build/runtime_train.moves"
-run_m1_perft "$TOOLS_BIN" generator_validation "$VAL_FEN"
-run_m1_perft "$ROOT/engine/src/stockfish" runtime_validation "$VAL_FEN"
-diff -u "$ROOT/build/generator_validation.moves" "$ROOT/build/runtime_validation.moves"
+compare_m1_book_perft() {
+  local book_label="$1" book_file="$2" index=0 fen
+  while IFS= read -r fen; do
+    [[ -n "$fen" ]] || continue
+    run_m1_perft "$TOOLS_BIN" "generator_${book_label}_${index}" "$fen"
+    run_m1_perft "$ROOT/engine/src/stockfish" "runtime_${book_label}_${index}" "$fen"
+    diff -u \
+      "$ROOT/build/generator_${book_label}_${index}.moves" \
+      "$ROOT/build/runtime_${book_label}_${index}.moves"
+    index=$((index + 1))
+  done < "$book_file"
+  [[ "$index" -eq 4 ]] || {
+    echo "Expected 4 EPD entries in $book_file, found $index" >&2
+    exit 1
+  }
+}
+
+compare_m1_book_perft train "$ROOT/data/m1_train.epd"
+compare_m1_book_perft validation "$ROOT/data/m1_validation.epd"
 
 echo
 echo "M1 NNUE setup complete."
