@@ -24,6 +24,7 @@ case "$MODE" in
     VALIDATION_SIZE="${VALIDATION_SIZE:-1024}"
     EPOCHS="${EPOCHS:-1}"
     THREADS="${TORCH_THREADS:-4}"
+    RANDOM_SKIP="${RANDOM_FEN_SKIP:-0}"
     ;;
   full)
     BATCH_SIZE="${BATCH_SIZE:-8192}"
@@ -31,6 +32,7 @@ case "$MODE" in
     VALIDATION_SIZE="${VALIDATION_SIZE:-1000000}"
     EPOCHS="${EPOCHS:-5}"
     THREADS="${TORCH_THREADS:-8}"
+    RANDOM_SKIP="${RANDOM_FEN_SKIP:-3}"
     ;;
   *)
     echo "Usage: $0 [smoke|full]" >&2
