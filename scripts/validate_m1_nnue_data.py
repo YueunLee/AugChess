@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Read a small non-cyclic batch from each M1 .bin with the trainer C++ loader."""
 import argparse
-import math
 import pathlib
-import sys
 
 import torch
 import nnue_dataset
