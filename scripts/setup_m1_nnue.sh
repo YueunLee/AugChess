@@ -11,7 +11,7 @@ JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 ARCH="${ARCH:-x86-64}"
 COMP="${COMP:-gcc}"
 
-for tool in git python3 make; do
+for tool in git python3 make g++ cmake; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Missing required command: $tool" >&2
     exit 1
@@ -26,6 +26,9 @@ clone_pinned() {
     git clone "$url" "$dir"
   fi
   git -C "$dir" fetch --quiet origin
+  # These toolchain directories are dedicated build checkouts. Reset tracked
+  # files to the pinned commit so rerunning setup safely reapplies our patch.
+  git -C "$dir" reset --hard "$head"
   git -C "$dir" checkout --detach "$head"
   local actual
   actual="$(git -C "$dir" rev-parse HEAD)"
