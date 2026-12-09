@@ -134,7 +134,37 @@ echo "[7/7] Build AugChess inference engine with largeboards=yes (game board rem
 if [[ ! -f "$ROOT/engine/src/Makefile" ]]; then
   git -C "$ROOT" submodule update --init --recursive
 fi
-CLEAN_BUILD=yes bash "$ROOT/tools/build_and_test.sh"
+
+# A fresh Git clone has the pinned engine submodule but does not yet have the
+# unpacked G0-G4 patch. bootstrap.sh verifies and restores that release payload,
+# then applies G0-G5c and runs the engine regression suites. Avoid invoking the
+# lower-level runner before this bootstrap has materialized its patch inputs.
+PATCHSET_READY=yes
+for patch in \
+  augmentchess_v19_g0_g4.patch \
+  augmentchess_v19_g5a_grappler.patch.gz \
+  augmentchess_v19_g5b_log.patch.gz \
+  augmentchess_v19_g5c_merchant.patch.gz; do
+  [[ -s "$ROOT/patches/$patch" ]] || PATCHSET_READY=no
+done
+if [[ "$PATCHSET_READY" == yes ]]; then
+  CLEAN_BUILD=yes bash "$ROOT/tools/build_and_test.sh"
+else
+  echo "[bootstrap] Restoring checksum-verified G0-G4 payload and applying G0-G5c."
+  bash "$ROOT/bootstrap.sh"
+fi
+
+for patch in \
+  augmentchess_v19_g0_g4.patch \
+  augmentchess_v19_g5a_grappler.patch.gz \
+  augmentchess_v19_g5b_log.patch.gz \
+  augmentchess_v19_g5c_merchant.patch.gz; do
+  [[ -s "$ROOT/patches/$patch" ]] || {
+    echo "Bootstrap did not restore required engine patch: $patch" >&2
+    exit 1
+  }
+done
+
 make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
 "$ROOT/engine/src/stockfish" check "$VARIANT_CONFIG"
