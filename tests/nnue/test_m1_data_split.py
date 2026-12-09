@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+import random
 import sys
 from pathlib import Path
 
@@ -9,33 +9,105 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from check_m1_epd_split import canonical_layout, check_disjoint, load_layout_families  # noqa: E402
+from check_m1_epd_split import canonical_layout as split_canonical_layout
+from check_m1_epd_split import check_disjoint, load_layout_families
+from generate_m1_layout_books import (
+    ALL_TYPES,
+    canonical_layout,
+    expand_rank,
+    layout_fens,
+    make_candidate_layout,
+    mirror_placement,
+    parse_engine_validation,
+    validate_layout_piece_contract,
+)
 
 
-def test_repository_train_and_ood_books_are_one_disjoint_layout_family_each() -> None:
+def test_legacy_repository_books_are_disjoint_layout_fixtures() -> None:
     train = ROOT / "data" / "m1_train.epd"
     ood = ROOT / "data" / "m1_validation.epd"
     train_layouts, ood_layouts = check_disjoint(train, ood)
-
-    # The four EPD lines in each book encode one canonical family:
-    # base layout, horizontal reflection, and both sides to move.
     assert len(train_layouts) == 1
     assert len(ood_layouts) == 1
     assert train_layouts.isdisjoint(ood_layouts)
 
 
-def test_training_book_contains_the_variant_default_start_layout() -> None:
+def test_legacy_books_fail_the_new_minimum_layout_coverage_gate() -> None:
     train = ROOT / "data" / "m1_train.epd"
-    variant_ini = ROOT / "variants" / "augmentchess_m1_nnue.ini"
+    ood = ROOT / "data" / "m1_validation.epd"
+    with pytest.raises(ValueError, match="at least 64"):
+        check_disjoint(
+            train,
+            ood,
+            min_train_layouts=64,
+            min_validation_layouts=32,
+        )
 
-    match = re.search(
-        r"(?m)^\s*startFen\s*=\s*(\S+)",
-        variant_ini.read_text(encoding="utf-8"),
-    )
-    assert match is not None, "M1 Variant INI must declare startFen"
 
-    default_placement = match.group(1).split()[0]
-    assert canonical_layout(default_placement) in load_layout_families(train)
+def test_generated_layout_has_all_piece_types_and_home_rank_pawns() -> None:
+    placement = make_candidate_layout(random.Random(20261209))
+    validate_layout_piece_contract(placement)
+
+    counts = {"white": {piece: 0 for piece in ALL_TYPES},
+              "black": {piece: 0 for piece in ALL_TYPES}}
+    ranks = placement.split("/")
+    for rank_index, rank in enumerate(ranks):
+        for piece in expand_rank(rank):
+            if piece is None:
+                continue
+            side = "white" if piece.isupper() else "black"
+            counts[side][piece.lower()] += 1
+            if piece.lower() in {"p", "s"}:
+                assert rank_index == (6 if piece.isupper() else 1)
+
+    assert all(count == 1 for side in counts.values() for count in side.values())
+    assert sum(counts["white"].values()) == 18
+    assert sum(counts["black"].values()) == 18
+
+
+def test_generated_layout_pool_has_distinct_canonical_families() -> None:
+    rng = random.Random(314159)
+    layouts = [make_candidate_layout(rng) for _ in range(128)]
+    canonical = {canonical_layout(layout) for layout in layouts}
+    assert len(canonical) == 128
+
+
+def test_book_entries_keep_four_orientation_and_side_variants_per_family() -> None:
+    placement = make_candidate_layout(random.Random(17))
+    fens = layout_fens(placement)
+    assert len(fens) == 4
+    assert [fen.split()[1] for fen in fens] == ["w", "w", "b", "b"]
+    placements = [fen.split()[0] for fen in fens]
+    assert placements[1] == mirror_placement(placements[0])
+    assert all(canonical_layout(item) == canonical_layout(placements[0]) for item in placements)
+    assert all(split_canonical_layout(item) == split_canonical_layout(placements[0]) for item in placements)
+
+
+def test_engine_legality_parser_rejects_check_and_stalemate() -> None:
+    fens = [
+        "rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1",
+        "rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1",
+        "rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1",
+        "rnbqkcha/pezmusg1/ftl5/8/8/FTL5/PEZMUSG1/RNBQKCHA w - - 0 1",
+    ]
+
+    def engine_output(checkers: tuple[str, ...], move_lines: tuple[bool, ...]) -> str:
+        chunks = []
+        for fen, check, has_move in zip(fens, checkers, move_lines, strict=True):
+            move_block = "a1a2: 1\n" if has_move else "Nodes searched: 0\n"
+            chunks.append(f"Fen: {fen}\nCheckers: {check}\nChased:\n{move_block}")
+        return "".join(chunks)
+
+    valid = parse_engine_validation(engine_output(("", "", "", ""), (True, True, True, True)), fens)
+    assert valid == [(True, "ok")]
+
+    in_check = parse_engine_validation(engine_output(("", "e4", "", ""), (True, True, True, True)), fens)
+    assert in_check[0][0] is False
+    assert "in check" in in_check[0][1]
+
+    stalemate = parse_engine_validation(engine_output(("", "", "", ""), (True, False, True, True)), fens)
+    assert stalemate[0][0] is False
+    assert "no legal root move" in stalemate[0][1]
 
 
 def test_same_layout_is_rejected_under_mirror_and_side_to_move_symmetries(tmp_path: Path) -> None:
