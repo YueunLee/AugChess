@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import math
 import queue
 import random
 import re
@@ -121,7 +122,7 @@ class UciEngine:
         return sorted(set(moves))
 
     def static_evaluations(self, position_command: str) -> dict:
-        """Read Classical and NNUE static scores from one NNUE-enabled eval trace."""
+        """Read eval-trace values. Fairy-Stockfish prints these in pawn units, not cp."""
         self._send(position_command)
         self._send("eval")
         lines = self._wait_for(lambda line: "Final evaluation" in line, self.timeout)
@@ -130,15 +131,17 @@ class UciEngine:
             match = STATIC_EVAL_LINE.match(line)
             if match:
                 key = {
-                    "Classical evaluation": "classical_static_white_cp",
-                    "NNUE evaluation": "nnue_static_white_cp",
-                    "Final evaluation": "hybrid_static_white_cp",
+                    "Classical evaluation": "classical_static_white_pawns",
+                    "NNUE evaluation": "nnue_raw_static_white_pawns",
+                    # Final evaluation is the actual scaled/adjusted evaluator
+                    # result used by search, displayed from White's perspective.
+                    "Final evaluation": "nnue_applied_static_white_pawns",
                 }[match.group(1)]
                 values[key] = float(match.group(2))
         return {
-            "classical_static_white_cp": values.get("classical_static_white_cp", ""),
-            "nnue_static_white_cp": values.get("nnue_static_white_cp", ""),
-            "hybrid_static_white_cp": values.get("hybrid_static_white_cp", ""),
+            "classical_static_white_pawns": values.get("classical_static_white_pawns", ""),
+            "nnue_raw_static_white_pawns": values.get("nnue_raw_static_white_pawns", ""),
+            "nnue_applied_static_white_pawns": values.get("nnue_applied_static_white_pawns", ""),
         }
 
     def search(self, position_command: str, depth: int) -> dict:
@@ -261,6 +264,21 @@ def safe_delta(classical: dict, nnue: dict):
     return "", ""
 
 
+def side_to_move_after_walkout(position: Position) -> str:
+    """Return side to move after replaying position.moves from its base FEN."""
+    fields = position.base_fen.split()
+    if len(fields) < 2 or fields[1] not in ("w", "b"):
+        raise ValueError(f"Invalid base FEN side-to-move field: {position.base_fen}")
+    side = fields[1]
+    if len(position.moves) % 2:
+        side = "b" if side == "w" else "w"
+    return side
+
+
+def finite_number(value) -> bool:
+    return isinstance(value, (int, float)) and math.isfinite(value)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -337,34 +355,66 @@ def main() -> int:
             classical = classical_engine.search(position.command, args.depth)
             nnue = nnue_engine.search(position.command, args.depth)
             delta, abs_delta = safe_delta(classical, nnue)
-            static_delta = (
-                static["nnue_static_white_cp"] - static["classical_static_white_cp"]
-                if isinstance(static["nnue_static_white_cp"], float)
-                and isinstance(static["classical_static_white_cp"], float)
+
+            # Eval::trace prints v / PawnValueEg (pawn units). UCI scores
+            # use 100 * v / PawnValueEg (centipawns), so multiply trace values by 100.
+            static_cp = {
+                f"{key.removesuffix('_pawns')}_cp": value * 100.0 if finite_number(value) else ""
+                for key, value in static.items()
+            }
+            raw_static_gap_pawns = (
+                static["nnue_raw_static_white_pawns"] - static["classical_static_white_pawns"]
+                if finite_number(static["nnue_raw_static_white_pawns"])
+                and finite_number(static["classical_static_white_pawns"])
                 else ""
             )
+            raw_static_gap_cp = raw_static_gap_pawns * 100.0 if finite_number(raw_static_gap_pawns) else ""
+
+            # Training labels are fixed-depth Classical search scores, expressed
+            # from the side-to-move perspective. Convert to White perspective
+            # before comparing against Eval::trace's White-perspective static score.
+            side_to_move = side_to_move_after_walkout(position)
+            classical_search_white_cp = (
+                classical["score"] if side_to_move == "w" else -classical["score"]
+            ) if classical["score_kind"] == "cp" else ""
+            nnue_search_white_cp = (
+                nnue["score"] if side_to_move == "w" else -nnue["score"]
+            ) if nnue["score_kind"] == "cp" else ""
+            teacher_target_residual_cp = (
+                static_cp["nnue_applied_static_white_cp"] - classical_search_white_cp
+                if finite_number(static_cp["nnue_applied_static_white_cp"])
+                and finite_number(classical_search_white_cp)
+                else ""
+            )
+
             record = {
                 "label": position.label,
                 "source": position.source,
                 "base_fen": position.base_fen,
                 "moves": " ".join(position.moves),
+                "side_to_move": side_to_move,
                 "depth": args.depth,
                 "classical_score_kind": classical["score_kind"],
-                "classical_score": classical["score"],
+                "classical_score_stm_cp": classical["score"],
+                "classical_search_white_cp": classical_search_white_cp,
                 "classical_bestmove": classical["bestmove"],
                 "classical_nodes": classical["nodes"],
                 "classical_nps": classical["nps"],
                 "classical_pv": classical["pv"],
                 "nnue_score_kind": nnue["score_kind"],
-                "nnue_score": nnue["score"],
+                "nnue_score_stm_cp": nnue["score"],
+                "nnue_search_white_cp": nnue_search_white_cp,
                 "nnue_bestmove": nnue["bestmove"],
                 "nnue_nodes": nnue["nodes"],
                 "nnue_nps": nnue["nps"],
                 "nnue_pv": nnue["pv"],
                 **static,
-                "nnue_minus_classical_static_cp": static_delta,
-                "nnue_minus_classical_search_cp": delta,
+                **static_cp,
+                "nnue_raw_minus_classical_static_cp": raw_static_gap_cp,
+                "nnue_minus_classical_search_stm_cp": delta,
                 "absolute_search_gap_cp": abs_delta,
+                "nnue_applied_static_minus_classical_depth_search_cp": teacher_target_residual_cp,
+                "absolute_teacher_target_residual_cp": abs(teacher_target_residual_cp) if finite_number(teacher_target_residual_cp) else "",
                 "bestmove_match": classical["bestmove"] == nnue["bestmove"],
             }
             records.append(record)
@@ -388,17 +438,32 @@ def main() -> int:
         writer.writerows(records)
 
     search_gaps = [r["absolute_search_gap_cp"] for r in records
-                   if isinstance(r["absolute_search_gap_cp"], int)]
-    static_gaps = [abs(r["nnue_minus_classical_static_cp"]) for r in records
-                   if isinstance(r["nnue_minus_classical_static_cp"], float)]
+                   if finite_number(r["absolute_search_gap_cp"])]
+    raw_static_gaps = [abs(r["nnue_raw_minus_classical_static_cp"]) for r in records
+                       if finite_number(r["nnue_raw_minus_classical_static_cp"])]
+    teacher_residuals = [r["absolute_teacher_target_residual_cp"] for r in records
+                         if finite_number(r["absolute_teacher_target_residual_cp"])]
     matches = sum(bool(r["bestmove_match"]) for r in records)
     print("\n=== Summary ===")
     print(f"Positions: {len(records)}")
     print(f"Best-move agreement: {matches}/{len(records)} ({100.0 * matches / len(records):.1f}%)")
-    if static_gaps:
-        print(f"Absolute static-eval gap (cp): mean={mean(static_gaps):.1f}, median={median(static_gaps):.1f}, max={max(static_gaps):.1f}")
+    if raw_static_gaps:
+        print(
+            "Absolute raw-NNUE vs Classical STATIC-eval gap (cp; reference only): "
+            f"mean={mean(raw_static_gaps):.1f}, median={median(raw_static_gaps):.1f}, "
+            f"max={max(raw_static_gaps):.1f}"
+        )
+    if teacher_residuals:
+        print(
+            "Absolute applied-NNUE STATIC-eval vs Classical depth-search target gap (cp): "
+            f"mean={mean(teacher_residuals):.1f}, median={median(teacher_residuals):.1f}, "
+            f"max={max(teacher_residuals):.1f} (mate targets omitted)"
+        )
     if search_gaps:
-        print(f"Absolute depth-{args.depth} search gap (cp): mean={mean(search_gaps):.1f}, median={median(search_gaps):.1f}, max={max(search_gaps)}")
+        print(
+            f"Absolute depth-{args.depth} Classical-vs-NNUE SEARCH gap (cp): "
+            f"mean={mean(search_gaps):.1f}, median={median(search_gaps):.1f}, max={max(search_gaps)}"
+        )
     print(f"CSV: {output}")
     print("Fixed-depth comparisons are not a playing-strength/Elo test.")
     print("Random-walk positions are legal-move coverage probes, not samples from train.bin/validation.bin.")
