@@ -179,7 +179,7 @@ GitHub Actions를 사용하지 않는다. 모든 build는 사용자의 local CPU
 
     M1_DATA_DIR=training_data/m1/smoke TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
 
-Generator는 CPU에서 \`augmentchess-m1\` Variant의 실제 게임을 진행하며 position을 저장한다. 첫 결과 기반 round부터 기존 18-type M1 NNUE를 \`Use NNUE=true\`와 \`EvalFile=training_data/m1/augmentchess-m1.nnue\`로 고정하여 수 선택에 사용한다. 하지만 새 training script의 \`LAMBDA=0.0\`에서는 저장된 depth-search \`search_value\`가 loss target으로 사용되지 않는다. 학습 target은 각 M1 게임이 끝난 뒤 해당 게임에서 저장한 모든 position에 부여된 \`game_result\`다. Trainer는 이를 side-to-move 관점의 0=패, 0.5=무, 1=승으로 바꾸어 value NNUE를 학습한다. 기존 NNUE weight도 \`RESUME_FROM_NET\`으로 초기 weight로 불러온다. 따라서 Classical evaluator는 새 결과 run의 target도, rollout policy도 아니다. 이전 \`lambda=1.0\` network는 초기화 및 기존 baseline 비교용으로만 남는다. 자세한 설정, 종료 판정, 반복 학습 명령은 [M1 결과 기반 NNUE 학습](nnue_m1_outcome_training_ko.md)을 따른다.
+이 단계는 legacy EPD fixture를 사용해 generator와 packed-data format만 확인하는 smoke용이다. 정식 diverse-layout 학습에서는 먼저 무작위 초기화 bootstrap을 Classical search-score로 학습하고, 그 bootstrap NNUE를 고정해 여러 M1 layout에서 self-play 데이터를 생성한다. Outcome 학습의 LAMBDA=0.0에서는 저장된 depth-search search_value가 loss target으로 쓰이지 않고, 각 게임의 최종 game_result만 side-to-move 관점의 0=패, 0.5=무, 1=승으로 변환되어 학습된다. 정식 절차는 위의 Diverse M1 retraining 및 검증 실행 및 M1 결과 기반 NNUE 학습 문서를 따른다.
 
 train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에서 각각 64개 batch를 읽도록 patched trainer C++ DataLoader preflight를 수행한다. 여기서 packed-SFEN의 18종 type index가 실제 trainer decoder를 거쳐 tensor로 변환되고, batch shape와 유한값 및 side-to-move encoding을 확인한다. 고정한 upstream revision에서는 `validate_training_data` 명령 자체가 제거되어 있으므로 사용하지 않는다.
 
@@ -198,14 +198,16 @@ train/validation .bin 파일이 생성되면 `train_m1_nnue.sh`가 두 파일에
 - largeboards=yes AugChess engine에서 18-type network load
 - 실제 M1 Variant의 8×8 position에서 search 및 bestmove 출력
 
-### 5. Full data generation 및 training
+### 5. Full diverse-layout training 및 검증
 
-Smoke test가 모두 통과한 후 아래를 실행한다.
+Smoke test가 모두 통과하면 개별 generate_m1_nnue_data.sh / train_m1_nnue.sh full 명령을 조합해 정식 모델을 학습하지 않는다. 그 방식은 현재 legacy EPD book 하나에 의존할 수 있어 다중 layout coverage와 분리된 OOD 평가가 보장되지 않는다.
 
-    M1_DATA_DIR=training_data/m1/outcome_full TRAIN_COUNT=100000000 VAL_COUNT=5000000 DEPTH=8 bash scripts/generate_m1_nnue_data.sh
-    M1_DATA_DIR=training_data/m1/outcome_full EPOCHS=5 BATCH_SIZE=8192 LAMBDA=0.0 bash scripts/train_m1_nnue.sh full
+정식 full run은 저장소 루트에서 다음 한 명령으로 수행한다.
 
-기본 full 설정은 train 1억 entries, validation 500만 entries, 2천만 positions/epoch, 5 epochs다. 현재 기본 loss는 `lambda=0.0`이므로 validation `val_loss`는 game-result의 scalar expected-score MSE다. 학습 스크립트는 TensorBoard validation loss가 가장 낮은 epoch checkpoint를 자동 선택해 serialize한다. 데이터 생성 시간은 CPU 수와 search depth에 좌우된다. GPU 메모리 부족 시 BATCH_SIZE를 낮춘다. 각 round는 `M1_DATA_DIR`을 별도로 지정하여 datasets/checkpoints/NNUE를 분리 보존할 수 있다.
+    git pull --ff-only origin main
+    bash scripts/run_m1_retrain_diverse.sh
+
+기본값은 Train/in-domain validation 256 canonical layout families, 완전히 분리된 OOD 64 families, bootstrap train/validation 1,000,000/100,000 records, outcome train/validation 1,000,000/100,000 records, OOD train/validation 100,000/100,000 records, search depth 6, batch size 2,048, 5 epochs다. 이 pipeline은 layout book 생성, 두 엔진의 시작 position 합법성/이동 parity 검사, clean bootstrap 학습, outcome-only 재학습, in-domain/OOD 평가, 진단 archive 생성을 모두 수행한다. LAMBDA=0.0 모델은 validation의 scalar expected-score MSE가 frozen bootstrap과 constant-mean baseline을 모두 개선해야만 다음 engine match 평가 대상으로 고려한다.
 
 ## 왜 DATA_SIZE=512인가?
 
