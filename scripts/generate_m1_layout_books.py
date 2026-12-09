@@ -12,9 +12,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import queue
 import random
 import re
 import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Sequence
 
@@ -207,37 +210,107 @@ def run_engine_validation(
     repo_root: Path,
     timeout_seconds: int,
 ) -> list[tuple[bool, str]]:
+    """Run perft synchronously through UCI before sending the next FEN."""
     if not engine.is_file():
         raise FileNotFoundError(f"M1 validation engine does not exist: {engine}")
+    if len(fens) % 4:
+        raise ValueError("Expected four FEN entries per canonical layout family.")
 
-    commands = [
-        f"load {variant_config}",
-        "setoption name UCI_Variant value augmentchess-m1",
-    ]
-    for fen in fens:
-        commands.extend((f"position fen {fen}", "d", "go perft 1"))
-    commands.append("quit")
-
-    completed = subprocess.run(
+    process = subprocess.Popen(
         [str(engine)],
-        input="\n".join(commands) + "\n",
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
         text=True,
-        capture_output=True,
+        bufsize=1,
         cwd=repo_root,
-        timeout=timeout_seconds,
-        check=False,
     )
-    output = completed.stdout + "\n" + completed.stderr
-    if completed.returncode != 0:
-        raise RuntimeError(
-            f"Engine validation failed for {engine} (exit={completed.returncode}):\n"
-            f"{output[-6000:]}"
+    assert process.stdin is not None
+    assert process.stdout is not None
+
+    lines: queue.Queue[str | None] = queue.Queue()
+
+    def collect_output() -> None:
+        try:
+            for line in process.stdout:
+                lines.put(line)
+        finally:
+            lines.put(None)
+
+    reader = threading.Thread(target=collect_output, daemon=True)
+    reader.start()
+    captured: list[str] = []
+
+    def send(command: str) -> None:
+        if process.poll() is not None:
+            raise RuntimeError(
+                f"{engine} exited before command {command!r} (code={process.returncode})."
+            )
+        process.stdin.write(command + "\n")
+        process.stdin.flush()
+
+    def read_until(predicate, *, description: str) -> None:
+        deadline = time.monotonic() + timeout_seconds
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(
+                    f"{engine}: timeout waiting for {description}; "
+                    f"output tail:\n{''.join(captured[-80:])}"
+                )
+            try:
+                line = lines.get(timeout=remaining)
+            except queue.Empty as exc:
+                raise TimeoutError(
+                    f"{engine}: timeout waiting for {description}; "
+                    f"output tail:\n{''.join(captured[-80:])}"
+                ) from exc
+            if line is None:
+                raise RuntimeError(
+                    f"{engine} exited while waiting for {description} "
+                    f"(code={process.poll()}). Output tail:\n{''.join(captured[-80:])}"
+                )
+            captured.append(line)
+            if predicate(line):
+                return
+
+    try:
+        send(f"load {variant_config}")
+        send("setoption name UCI_Variant value augmentchess-m1")
+        send("isready")
+        read_until(
+            lambda line: line.strip() == "readyok",
+            description="variant initialization readyok",
         )
+
+        for index, fen in enumerate(fens):
+            send(f"position fen {fen}")
+            send("d")
+            send("go perft 1")
+            read_until(
+                lambda line: re.search(r"Nodes searched\s*:\s*\d+", line) is not None,
+                description=f"perft(1) completion for FEN {index + 1}/{len(fens)}",
+            )
+
+        send("quit")
+        process.stdin.close()
+        process.wait(timeout=timeout_seconds)
+        if process.returncode != 0:
+            raise RuntimeError(
+                f"{engine} exited with code {process.returncode}. "
+                f"Output tail:\n{''.join(captured[-80:])}"
+            )
+    except Exception:
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        raise
+
+    output = "".join(captured)
     try:
         return parse_engine_validation(output, fens)
     except RuntimeError as exc:
         raise RuntimeError(f"{engine}: {exc}\nOutput tail:\n{output[-6000:]}") from exc
-
 
 def write_book(path: Path, placements: Sequence[str]) -> None:
     # The pinned EpdOpeningBook treats every non-empty line as a FEN.
