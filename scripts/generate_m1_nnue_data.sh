@@ -23,7 +23,7 @@ ADJUDICATE_DRAWS_BY_SCORE="${ADJUDICATE_DRAWS_BY_SCORE:-0}"
 ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL="${ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL:-0}"
 FILTER_CAPTURES="${FILTER_CAPTURES:-0}"
 TRAIN_BOOK="${TRAIN_BOOK:-data/m1_train.epd}"
-VALIDATION_BOOK="${VALIDATION_BOOK:-$TRAIN_BOOK}"
+VALIDATION_BOOK="${VALIDATION_BOOK:-data/m1_validation.epd}"
 case "$SEARCH_USE_NNUE" in
   true|false) ;;
   *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;;
@@ -46,6 +46,9 @@ fi
   echo "M1 opening book is missing: train=$TRAIN_BOOK validation=$VALIDATION_BOOK" >&2
   exit 1
 }
+python3 "$ROOT/scripts/check_m1_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+TRAIN_BOOK_SHA256="$(sha256sum "$ROOT/$TRAIN_BOOK" | awk '{print $1}')"
+VALIDATION_BOOK_SHA256="$(sha256sum "$ROOT/$VALIDATION_BOOK" | awk '{print $1}')"
 mkdir -p "$DATA_DIR"
 
 # Relative UCI paths avoid tokenization issues if the repository's absolute
@@ -129,7 +132,9 @@ validation_count_requested=$VAL_COUNT
 depth=$DEPTH
 threads=$THREADS
 train_book=$TRAIN_BOOK
+train_book_sha256=$TRAIN_BOOK_SHA256
 validation_book=$VALIDATION_BOOK
+validation_book_sha256=$VALIDATION_BOOK_SHA256
 dataset_seed_tag=$DATASET_SEED_TAG
 search_policy_use_nnue=$SEARCH_USE_NNUE
 search_eval_file=$SEARCH_EVAL_FILE
