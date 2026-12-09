@@ -41,6 +41,13 @@ case "$MODE" in
     ;;
 esac
 
+# Validate both packed files with the exact patched C++ reader before training.
+(
+  cd "$TRAINER_DIR"
+  "$PYTHON" "$ROOT/scripts/validate_m1_nnue_data.py" \
+    "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" --batch-size 64
+)
+
 mkdir -p "$RUN_DIR"
 echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS random_fen_skip=$RANDOM_SKIP"
 
