@@ -1,4 +1,4 @@
-# 구현 현황 — G0–G5b 부분 포팅
+# 구현 현황 — G0–G5c 부분 포팅
 
 | 단계 | 범위 | 상태 |
 |---|---|---|
@@ -9,7 +9,8 @@
 | G4 | Thief 이동 이력·강제 후속 이동·same-player search | 구현·회귀 통과 |
 | G5a | 단일 칸 Grappler pull | 부분 구현·전용 10개 회귀 통과 |
 | G5b | Log 방향 지정 및 자동 굴림 | 부분 구현·전용 10개 회귀 통과 |
-| G5c–G9 | 나머지 Action, 일반 특수 포획, Chance/events, neutral/royal, multi-cell/HP, terminal/search/eval | 미구현 |
+| G5c | Merchant 매수·골드·전향/Royal terminal | 부분 구현·전용 15개 회귀 통과 |
+| G5d–G9 | Dragon swap, Wizard spells, general Action, capture effects, Chance/events, neutral/royal, multi-cell/HP, terminal/search/eval | 미구현 |
 
 ## G5a — Grappler
 
@@ -19,20 +20,24 @@ Grappler 자신은 제자리에 남고, 정렬된 적 단일 칸 기물을 인�
 
 ## G5b — Log
 
-Log는 인접한 8방향 중 하나를 지정하지만, 방향 지정 action 자체에서는 움직이지 않는다. UCI suffix `l`을 사용하며 해당 행동은 턴을 소비한다. 방향과 countdown은 FEN marker `ld@<square>=<direction>:<countdown>` 및 position hash에 저장한다. 상대의 수가 끝난 직후에는 Log가 이동하지 않고 countdown만 갱신되며, Log 소유자의 다음 수가 끝날 때 한 칸 자동 굴림을 수행한다. 굴림은 후속 소유자 턴에도 반복되며, 보호되지 않은 적 단일 칸 기물을 포획할 수 있다. 아군·King·특수 blocker·보호 대상·보드 경계에서 멈춘다.
+Log는 인접 칸 선택으로 방향을 지정하지만 제자리에 남는다. 방향 지정 action은 `l` suffix로 구별되고, 턴을 소비한다. FEN marker `ld@<square>=<direction>:<countdown>`과 hash state를 저장하며, 소유자 action 완료 후 자동 굴림·포획·정지 처리를 수행한다. 자동 굴림의 이동/포획은 child StateInfo undo journal에 기록한다. 자세한 규칙 및 제한은 `docs/g5_log_slice_ko.md`에 있다.
 
-자동 이동과 포획은 child StateInfo undo journal에 기록하여 make/undo, perft, alpha-beta 탐색에 연결했다. 정확한 세부 동작과 제한은 `docs/g5_log_slice_ko.md`를 참조한다.
+King 포획 terminal, high-ground/collapsed terrain, multi-cell capture, capture-triggered event, 원본 PieceId 순서와의 exact parity는 구현하지 않았다.
 
-지원 제한: 단일 칸 기물과 명시된 blocker predicate만 포팅했다. King 포획 terminal 처리, high-ground/collapsed terrain, multi-cell/HP target, capture-triggered 후속 이벤트, 여러 Log의 원본 PieceId 정렬 처리 등은 미구현이다. 따라서 G5b는 전체 V19 Log 규칙의 완전한 포팅이 아니다.
+## G5c — Merchant
+
+Merchant는 stationary `m` action으로 적 단일 칸 기물을 매수한다. 기본 가격은 V19 encyclopedia combat value의 최소 2골드이며 Royal은 20골드, Missionary는 현재 기본 규칙의 예외로 3골드다. 일반 매수는 대상 색상을 바꾸고 Merchant는 제자리에 남는다. Royal 대상은 제거하고 구매자 승리 상태를 기록한다. 골드 상태는 Merchant별로 FEN marker `mg@<square>=<gold>`와 hash에 저장하고, Merchant 소유자의 턴 시작마다 +1골드를 지급한다. 자세한 가격표, 자원 상태, 제한은 `docs/g5_merchant_slice_ko.md`에 있다.
+
+지원 제한: 단일 칸 기물만 처리한다. Colossus 구매/linked core, armistice/quantum/submerged/frozen/shield 등 카드·상태 기반 예외, Three Card Buffs에 따른 Missionary 가격, Merchant-remake의 주기적 수입, metadata-only Royal attributes 및 전체 Action/event API는 미구현이다. 따라서 전체 V19 Merchant parity가 아니다.
 
 ## 검증 현황
 
 - `test_v19_catalogue.py`: 48 PASS, 0 FAIL (G0–G4, Release)
-- `test_g5_grappler.py`: 10 PASS, 0 FAIL (G5a, Release)
-- `test_g5_log.py`: 10 PASS, 0 FAIL (G5b, Release)
-- G5b 전용 Debug 빌드: Log 테스트 10 PASS
+- `test_g5_grappler.py`: 10 PASS, 0 FAIL (G5a, Release/Debug 전용)
+- `test_g5_log.py`: 10 PASS, 0 FAIL (G5b, Release/Debug 전용)
+- `test_g5_merchant.py`: 15 PASS, 0 FAIL (G5c, Release/Debug 전용)
 - GCC 14.2.0, Linux x86-64, `optimize=no`, NNUE embedding disabled
 
-세 테스트 스위트는 각각 독립된 완료 실행으로 확인했다. 세 스위트를 한 번의 orchestration 프로세스에 연속 연결했을 때 이 실행 환경에서 시간 제한에 걸린 사례가 있으므로, clean aggregate bootstrap exit code를 주장하지 않는다. G0–G4 전체 Debug suite에서는 이전 체크포인트와 동일한 Standard Bearer `pseudo_legal` assertion이 재현될 수 있으며, G5b Debug 검증은 Log 전용 스위트로 한정했다.
+Release 회귀는 동일한 최종 바이너리에서 스위트별 독립 실행으로 확인했다. Debug에서는 G5a, G5b, G5c 전용 스위트를 각각 독립 실행해 통과했다. 기존 G0–G4 전체 Debug 스위트에서는 이전 체크포인트와 동일하게 Standard Bearer `pseudo_legal` assertion이 재현될 수 있어, 전체 Debug suite 통과를 주장하지 않는다. 테스트들을 한 번에 잇는 장시간 orchestration은 이 실행 환경에서 시간 제한에 걸린 사례가 있으므로, clean aggregate bootstrap exit code 역시 주장하지 않는다.
 
-48+10+10 PASS는 명시한 회귀 집합의 결과다. 전체 V19 parity, self-play 강도 또는 최적화 성능 검증을 뜻하지 않는다.
+48+10+10+15 PASS는 해당 회귀 집합의 결과이며 전체 V19 parity, self-play 강도 또는 최적화 성능 검증이 아니다.

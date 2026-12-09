@@ -1,0 +1,32 @@
+Augment Chess Fairy-Stockfish — G5c Merchant validation
+Date: 2026-12-09
+Upstream: Fairy-Stockfish 4779441312a5ddfbee5e340ce46a6b95d23cd421
+Compiler: GCC 14.2.0, Linux x86-64, optimize=no, NNUE embedding disabled
+
+RELEASE BUILD
+- Clean GCC release build: PASS
+- test_g5_merchant.py: 15 PASS, 0 FAIL
+- test_g5_log.py: 10 PASS, 0 FAIL
+- test_g5_grappler.py: 10 PASS, 0 FAIL
+- test_v19_catalogue.py: 48 PASS, 0 FAIL
+
+DEBUG BUILD
+- G5c Merchant focused regression: 15 PASS, 0 FAIL
+- G5a Grappler focused regression: 10 PASS, 0 FAIL
+- G5b Log focused regression: 10 PASS, 0 FAIL
+- The existing G0-G4 Debug regression is not claimed; the known Standard Bearer pseudo_legal assertion from the previous baseline may reproduce.
+
+PATCH REPRODUCIBILITY
+- G5c incremental patch applied to an archived clean G5b baseline: PASS
+- Full ordered G0-G4 -> G5a -> G5b -> G5c patch chain applied to pinned clean Fairy-Stockfish upstream: PASS
+- Five modified C++ files after patch application were byte-identical to the working source: PASS
+- git diff --check: PASS
+- bash -n bootstrap.sh tools/build_and_test.sh tools/build_and_test_g5c.sh: PASS
+- python3 -m py_compile tests/augmentchess/test_g5_merchant.py: PASS
+- Bootstrap payload Base64/XZ SHA verification and tar integrity: checked separately.
+
+ORCHESTRATION NOTE
+The combined build_and_test_g5c.sh invocation in this environment compiled successfully and completed the Merchant and Log suites, then reached the command time limit while the Grappler suite was running. The Grappler and catalogue suites were then executed independently and completed with their PASS totals above. This report does not claim a clean aggregate bootstrap exit code from that combined invocation.
+
+SCOPE
+These tests validate only the implemented G0-G5c regression scenarios. They do not prove full V19 parity, self-play strength, or optimized performance.

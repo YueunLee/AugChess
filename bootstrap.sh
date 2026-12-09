@@ -15,9 +15,13 @@ if [[ ! -f "$ROOT/engine/src/Makefile" ]]; then
   git -C "$ROOT" submodule update --init --recursive
 fi
 
-# Prefer a single versioned G0-G5b runtime payload. Older checkouts may only
-# carry G0-G5a or G0-G4 payloads; the G5b build runner applies missing patches.
-if [[ -s "$RELEASE/g0_g5b_payload.tar.xz.b64" ]]; then
+# Prefer the newest combined runtime payload. Older checkouts can still
+# select a previous overlay; their runner is preserved for that package.
+if [[ -s "$RELEASE/g0_g5c_payload.tar.xz.b64" ]]; then
+  PAYLOAD_B64="$RELEASE/g0_g5c_payload.tar.xz.b64"
+  EXPECTED_B64_SHA256="ba9d5979f3e14ac85aa9511ec0fc815dedaecc787159b2830d72ee3bd4f06ecc"
+  EXPECTED_PAYLOAD_SHA256="5f081fdd831eee4bba622e99c5d2bdb61f79128145309c84d6567922c698396b"
+elif [[ -s "$RELEASE/g0_g5b_payload.tar.xz.b64" ]]; then
   PAYLOAD_B64="$RELEASE/g0_g5b_payload.tar.xz.b64"
   EXPECTED_B64_SHA256="ed2f88f03e862086222ac3c912d9f8e9c0cc177b527f6e8d2df38dc335f1c775"
   EXPECTED_PAYLOAD_SHA256="fab16d651af4bb761ca138fba5020de56dd6cc7cd81c64ea01eb6a268649296f"
@@ -45,4 +49,15 @@ tar -xJf "$TMP_PAYLOAD" -C "$ROOT"
 rm -f "$TMP_PAYLOAD"
 trap - EXIT
 
-exec bash "$ROOT/tools/build_and_test_g5b.sh" "$@"
+# Older bootstrap overlays may contain an older VERSION or build_and_test.sh.
+# Restore the current release identity and make the default wrapper route to G5c.
+printf '0.6.0-g5c-merchant\n' > "$ROOT/VERSION"
+cat > "$ROOT/tools/build_and_test.sh" <<'WRAPPER'
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec bash "$ROOT/tools/build_and_test_g5c.sh" "$@"
+WRAPPER
+chmod +x "$ROOT/tools/build_and_test.sh"
+
+exec bash "$ROOT/tools/build_and_test_g5c.sh" "$@"

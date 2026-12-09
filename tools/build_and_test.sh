@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-exec bash "$ROOT/tools/build_and_test_g5b.sh" "$@"
+exec bash "$ROOT/tools/build_and_test_g5c.sh" "$@"
