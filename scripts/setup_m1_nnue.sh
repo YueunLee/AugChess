@@ -10,8 +10,32 @@ VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 ARCH="${ARCH:-x86-64}"
 COMP="${COMP:-gcc}"
+COMPILER="${COMPILER:-${CXX:-}}"
 
-for tool in git python3 make g++ cmake; do
+if [[ -z "$COMPILER" ]]; then
+  if [[ "$COMP" == "clang" ]]; then
+    for candidate in clang++ clang++-19 clang++-18 clang++-17; do
+      if command -v "$candidate" >/dev/null 2>&1; then COMPILER="$candidate"; break; fi
+    done
+  elif command -v g++ >/dev/null 2>&1; then
+    COMPILER="g++"
+  else
+    for candidate in clang++ clang++-19 clang++-18 clang++-17; do
+      if command -v "$candidate" >/dev/null 2>&1; then
+        COMPILER="$candidate"
+        COMP="clang"
+        break
+      fi
+    done
+  fi
+fi
+
+[[ -n "$COMPILER" ]] && command -v "$COMPILER" >/dev/null 2>&1 || {
+  echo "A C++17 compiler (g++ or clang++) is required. Set COMPILER=/path/to/compiler." >&2
+  exit 1
+}
+export COMP COMPILER
+
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Missing required command: $tool" >&2
     exit 1
@@ -51,7 +75,7 @@ python3 "$ROOT/tools/extend_nnue_piece_types.py" \
 
 echo "[4/7] Build CPU training-data generator"
 make -C "$TOOLS_DIR/src" clean
-make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" build
+make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" build
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 [[ -x "$TOOLS_BIN" ]] || { echo "Generator binary missing: $TOOLS_BIN" >&2; exit 1; }
 "$TOOLS_BIN" check "$VARIANT_CONFIG"
@@ -92,7 +116,7 @@ grep -Fqx 'PIECE_TYPES = 18' "$VARIANT_P" || {
 echo "[6/7] Build trainer C++ DataLoader"
 (
   cd "$TRAINER_DIR"
-  sh compile_data_loader.bat
+  rm -rf build\n  CXX="$COMPILER" sh compile_data_loader.bat
 )
 
 echo "[7/7] Build AugChess inference engine with largeboards=yes (game board remains 8x8)"
@@ -101,7 +125,7 @@ if [[ ! -f "$ROOT/engine/src/Makefile" ]]; then
 fi
 CLEAN_BUILD=yes bash "$ROOT/tools/build_and_test.sh"
 make -C "$ROOT/engine/src" clean
-make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" largeboards=yes build
+make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
 "$ROOT/engine/src/stockfish" check "$VARIANT_CONFIG"
 
 # Confirm that runtime and data-generator derive byte-identical NNUE schemas.
