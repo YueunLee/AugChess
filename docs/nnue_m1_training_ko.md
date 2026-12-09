@@ -75,6 +75,18 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
 
 여러 M1 초기 배치에 일반화하는 것이 실제 제품 목표라면 현재 EPD 두 개만으로는 부족하다. Train에는 다수의 canonical layout family와 독립 seed를 포함하고, same-layout validation, unseen-layout validation, locked test를 각각 별도 구성해야 한다.
 
+## 기존 outcome 모델의 in-domain 재평가
+
+이미 생성된 outcome candidate를 재학습 없이 실제 기본 시작 배치에서 평가하려면 pipeline stamp를 전달한다.
+
+```bash
+bash scripts/audit_m1_outcome_in_domain.sh 20261209T120237Z-201447
+```
+
+이 감사는 pipeline manifest의 SHA-256을 확인하고, 기존 OOD validation 결과와 packed data를 보존한 뒤, 같은 deployment layout family에서 새로운 seed로 독립 게임을 생성한다. 기본값은 train 100,000 records와 validation 100,000 records이며, 기존 run의 search depth, generator thread 수, frozen bootstrap NNUE를 그대로 사용한다. Bootstrap과 outcome candidate의 checkpoint/serialized network를 같은 in-domain 데이터에 평가한다. 이전 OOD 결과도 archive에 함께 포함한다.
+
+생성 파일은 `m1_outcome_in_domain_audit_20261209T120237Z-201447.tar.gz`이며, 이 작업은 학습·checkpoint 선택·모델 승격을 수행하지 않는다. 검증 결과가 constant-mean baseline보다 나은지, frozen bootstrap보다 개선되는지를 확인한 다음 별도 대국 평가 여부를 결정한다.
+
 ## Linux / Docker 환경에서 실행
 
 SSH로 접속한 원격 Docker 컨테이너에서 실행하는 경우에는 **컨테이너 내부의 저장소 루트**에서 아래 명령을 실행한다. 호스트 PC나 WSL2의 경로를 혼용하지 않는다.
