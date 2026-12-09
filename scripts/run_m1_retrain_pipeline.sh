@@ -10,7 +10,8 @@ STAMP="${M1_PIPELINE_STAMP:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
 [[ "$STAMP" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid M1_PIPELINE_STAMP: $STAMP" >&2; exit 2; }
 
 TRAIN_BOOK="${TRAIN_BOOK:-data/m1_train.epd}"
-VALIDATION_BOOK="${VALIDATION_BOOK:-data/m1_validation.epd}"
+VALIDATION_BOOK="${VALIDATION_BOOK:-$TRAIN_BOOK}"
+OOD_TEST_BOOK="${OOD_TEST_BOOK:-data/m1_validation.epd}"
 BOOTSTRAP_DATA_DIR="${BOOTSTRAP_DATA_DIR:-training_data/m1/retrain_${STAMP}_bootstrap}"
 OUTCOME_DATA_DIR="${OUTCOME_DATA_DIR:-training_data/m1/retrain_${STAMP}_outcome}"
 
@@ -31,11 +32,19 @@ for value in "$BOOTSTRAP_TRAIN_COUNT" "$BOOTSTRAP_VAL_COUNT" "$OUTCOME_TRAIN_COU
              "$EPOCHS" "$GENERATOR_THREADS" "$TORCH_THREADS"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
 done
-for path in "$TRAIN_BOOK" "$VALIDATION_BOOK" "$BOOTSTRAP_DATA_DIR" "$OUTCOME_DATA_DIR"; do
+for path in "$TRAIN_BOOK" "$VALIDATION_BOOK" "$OOD_TEST_BOOK" "$BOOTSTRAP_DATA_DIR" "$OUTCOME_DATA_DIR"; do
   [[ "$path" != /* && "$path" != *[[:space:]]* ]] || {
     echo "Paths must be repository-relative and contain no whitespace: $path" >&2; exit 2;
   }
 done
+[[ "$VALIDATION_BOOK" == "$TRAIN_BOOK" ]] || {
+  echo "Primary outcome validation must use the same opening book as training. Use OOD_TEST_BOOK for a different layout." >&2
+  exit 2
+}
+[[ "$OOD_TEST_BOOK" != "$TRAIN_BOOK" ]] || {
+  echo "OOD_TEST_BOOK must be a distinct layout book from TRAIN_BOOK." >&2
+  exit 2
+}
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON. Run scripts/setup_m1_nnue_python.sh first." >&2; exit 1; }
 [[ ! -e "$ROOT/$BOOTSTRAP_DATA_DIR" ]] || { echo "Refusing to overwrite $BOOTSTRAP_DATA_DIR" >&2; exit 1; }
 [[ ! -e "$ROOT/$OUTCOME_DATA_DIR" ]] || { echo "Refusing to overwrite $OUTCOME_DATA_DIR" >&2; exit 1; }
@@ -45,13 +54,14 @@ PIPELINE_LOG="$ROOT/training_data/m1/pipeline_${STAMP}.log"
 exec > >(tee -a "$PIPELINE_LOG") 2>&1
 
 echo "[pipeline] M1 clean retraining pipeline: $STAMP"
-echo "[pipeline] train book=$TRAIN_BOOK; validation book=$VALIDATION_BOOK"
+echo "[pipeline] in-domain train/validation book=$TRAIN_BOOK; OOD test book=$OOD_TEST_BOOK (reserved, not used for checkpoint selection)"
 echo "[pipeline] bootstrap=$BOOTSTRAP_DATA_DIR; outcome=$OUTCOME_DATA_DIR"
 echo "[pipeline] counts bootstrap=${BOOTSTRAP_TRAIN_COUNT}/${BOOTSTRAP_VAL_COUNT}, outcome=${OUTCOME_TRAIN_COUNT}/${OUTCOME_VAL_COUNT}"
 echo "[pipeline] depth bootstrap=$BOOTSTRAP_DEPTH, outcome=$OUTCOME_DEPTH, batch=$BATCH_SIZE, epochs=$EPOCHS"
 
 # Prove layout-family separation before spending time generating any data.
-python3 scripts/check_m1_epd_split.py "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+python3 scripts/check_m1_epd_split.py "$ROOT/$TRAIN_BOOK" "$ROOT/$OOD_TEST_BOOK"
+OOD_TEST_BOOK_SHA256="$(sha256sum "$ROOT/$OOD_TEST_BOOK" | awk '{print $1}')"
 
 # Stage 1: train a fresh M1-specific bootstrap from random initialization.
 # Its internal validation uses only the training layout family; the final held-out
@@ -94,7 +104,7 @@ echo "========== STAGE 1B: BOOTSTRAP TARGET-FIT AUDIT =========="
 # The validation layout family was never used for Stage 1 checkpoint selection.
 echo "========== STAGE 2: M1-NNUE SELF-PLAY OUTCOME DATA =========="
 M1_DATA_DIR="$OUTCOME_DATA_DIR" \
-TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" LAYOUT_SPLIT_MODE=disjoint \
+TRAIN_BOOK="$TRAIN_BOOK" VALIDATION_BOOK="$VALIDATION_BOOK" LAYOUT_SPLIT_MODE=same_family_internal \
 TRAIN_COUNT="$OUTCOME_TRAIN_COUNT" VAL_COUNT="$OUTCOME_VAL_COUNT" \
 DEPTH="$OUTCOME_DEPTH" THREADS="$GENERATOR_THREADS" \
 DATASET_SEED_TAG="${STAMP}-outcome" SEARCH_USE_NNUE=true \
@@ -143,6 +153,10 @@ cat > "$ROOT/$OUTCOME_DATA_DIR/pipeline_manifest.txt" <<EOF
 pipeline_stamp=$STAMP
 train_book=$TRAIN_BOOK
 validation_book=$VALIDATION_BOOK
+validation_layout_split_mode=same_family_internal
+ood_test_book=$OOD_TEST_BOOK
+ood_test_book_sha256=$OOD_TEST_BOOK_SHA256
+ood_test_generated=false
 bootstrap_data_dir=$BOOTSTRAP_DATA_DIR
 bootstrap_run_dir=${BOOTSTRAP_RUN#"$ROOT/"}
 bootstrap_network=$BOOTSTRAP_NET
@@ -174,6 +188,7 @@ echo "Bootstrap run: ${BOOTSTRAP_RUN#"$ROOT/"}"
 echo "Outcome network: $OUTCOME_NET ($OUTCOME_SHA256)"
 echo "Outcome run: ${OUTCOME_RUN#"$ROOT/"}"
 echo "Metrics: $OUTCOME_DATA_DIR/bootstrap_outcome_metrics.log and $OUTCOME_DATA_DIR/outcome_model_metrics.log"
+echo "Primary validation uses the deployment layout; OOD book is reserved and was not used for checkpoint selection: $OOD_TEST_BOOK"
 echo "Manifest: $OUTCOME_DATA_DIR/pipeline_manifest.txt"
 echo "Full log: ${PIPELINE_LOG#"$ROOT/"}"
 echo "[promotion] Do not promote unless outcome validation MSE improves over both the frozen bootstrap and constant-mean baselines; then run matched-color engine matches."
