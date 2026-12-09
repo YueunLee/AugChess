@@ -46,7 +46,7 @@ def board_piece_counts(fen):
             key = ch.lower()
             if key not in STANDARD and key not in M1:
                 raise AssertionError(f"unknown FEN piece symbol: {ch}")
-            side = "white" if ch.islower() else "black"
+            side = "white" if ch.isupper() else "black"
             counts[side][key] = counts[side].get(key, 0) + 1
         if width != 8:
             raise AssertionError(f"rank width {width} is not 8: {rank}")
