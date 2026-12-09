@@ -65,5 +65,68 @@ class PieceTypeCodecTests(unittest.TestCase):
         self.assertIn("Checker King", data["user_confirmed_rules"]["Checker"])
 
 
+    def test_patch_targets_accept_expected_source_layout(self):
+        packer = """
+    struct HuffmanedPiece { int code; int bits; };
+    constexpr HuffmanedPiece huffman_table[] = { {0,1}, {1,5} };
+
+    void SfenPacker::write_board_piece_to_stream(const Position& pos, Piece pc)
+    {
+        PieceType pr = PieceType(pc == NO_PIECE ? NO_PIECE_TYPE : pos.variant()->pieceIndex[type_of(pc)] + 1);
+        auto c = huffman_table[pr];
+        stream.write_n_bit(c.code, c.bits);
+        if (pc == NO_PIECE) return;
+        stream.write_one_bit(color_of(pc));
+    }
+
+    Piece SfenPacker::read_board_piece_from_stream(const Position& pos)
+    {
+        PieceType pr = NO_PIECE_TYPE;
+        int code = 0, bits = 0;
+        while (true) { code |= stream.read_one_bit() << bits; ++bits; }
+    }
+
+                if (stream.get_cursor()> 512)
+                    return 1;
+
+    int set_from_packed_sfen(
+"""
+        out = codec.patch_tools_packer(packer)
+        self.assertIn("piece_type_code_bits", out)
+        self.assertNotIn("huffman_table", out)
+        self.assertIn("stream.get_cursor() > DATA_SIZE", out)
+
+        uci = """
+    const int dataSize = (v->maxFile + 1) * (v->maxRank + 1) + v->nnueMaxPieces * 5
+                        + popcount(v->pieceTypes) * 2 * 5 + 50 > 512 ? 1024 : 512;
+"""
+        out = codec.patch_tools_uci(uci)
+        self.assertIn("pieceTypeCodeBits", out)
+
+        trainer = """
+#ifndef HAS_KING
+#define HAS_KING (KING_SQUARES > 1)
+#endif
+        struct HuffmanedPiece { int code; int bits; };
+        constexpr HuffmanedPiece huffman_table[] = { {0,1}, {1,5} };
+        // Class for compressing/decompressing sfen
+        struct SfenPacker
+        {
+            // Read one board piece from stream
+            [[nodiscard]] chess::Piece read_board_piece_from_stream()
+            {
+                int pr = 0, code = 0, bits = 0;
+                while (true) { code |= stream.read_one_bit() << bits; ++bits; }
+            }
+        };
+
+
+        [[nodiscard]] inline chess::Position pos_from_packed_sfen
+"""
+        out = codec.patch_trainer(trainer)
+        self.assertIn("PIECE_TYPE_CODE_BITS", out)
+        self.assertNotIn("huffman_table", out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
