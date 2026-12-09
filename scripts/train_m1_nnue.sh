@@ -8,6 +8,7 @@ DATA_DIR="$ROOT/training_data/m1"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 LOG_DIR="$DATA_DIR/logs"
+RUN_DIR="$LOG_DIR/$(date +%Y%m%d-%H%M%S)-$MODE-$"
 NET="$DATA_DIR/augmentchess-m1.nnue"
 
 [[ -f "$DATA_DIR/train.bin" && -f "$DATA_DIR/validation.bin" ]] || {
@@ -40,8 +41,8 @@ case "$MODE" in
     ;;
 esac
 
-mkdir -p "$LOG_DIR"
-echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS"
+mkdir -p "$RUN_DIR"
+echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS random_fen_skip=$RANDOM_SKIP"
 
 (
   cd "$TRAINER_DIR"
@@ -54,10 +55,10 @@ echo "[train] mode=$MODE batch=$BATCH_SIZE epoch_size=$EPOCH_SIZE epochs=$EPOCHS
     --validation-size "$VALIDATION_SIZE" \
     --max_epochs "$EPOCHS" \
     --random-fen-skipping "$RANDOM_SKIP" \\
-    --default_root_dir "$LOG_DIR"
+    --default_root_dir "$RUN_DIR"
 )
 
-CKPT="$(find "$LOG_DIR" -name last.ckpt -type f -print | sort | tail -n 1)"
+CKPT="$(find "$RUN_DIR" -name last.ckpt -type f -print | head -n 1)"
 [[ -n "$CKPT" && -s "$CKPT" ]] || {
   echo "Could not find a non-empty last.ckpt under $LOG_DIR" >&2
   exit 1
