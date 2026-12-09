@@ -62,6 +62,7 @@ generate_one() {
     fi
     echo "setoption name Use NNUE value $SEARCH_USE_NNUE"
     echo "setoption name PruneAtShallowDepth value false"
+    echo "isready"
     echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws $KEEP_DRAWS adjudicate_draws_by_score $ADJUDICATE_DRAWS_BY_SCORE adjudicate_draws_by_insufficient_material $ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL filter_captures $FILTER_CAPTURES seed $seed output_file_name $output"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$DATA_DIR/generate_$label.log"
@@ -70,6 +71,12 @@ generate_one() {
     echo "Expected generated file not found: $ROOT/$output.bin" >&2
     exit 1
   }
+  if [[ "$SEARCH_USE_NNUE" == true ]]; then
+    grep -q "NNUE evaluation using" "$DATA_DIR/generate_$label.log" || {
+      echo "SEARCH_USE_NNUE=true but generator log does not confirm NNUE evaluation; refusing this dataset." >&2
+      exit 1
+    }
+  fi
   echo "[data] $label file exists; C++ DataLoader decoding is checked by train_m1_nnue.sh."
 }
 
@@ -121,6 +128,12 @@ keep_draws=$KEEP_DRAWS
 adjudicate_draws_by_score=$ADJUDICATE_DRAWS_BY_SCORE
 adjudicate_draws_by_insufficient_material=$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL
 filter_captures=$FILTER_CAPTURES
+write_min_ply=5
+random_move_min_ply=1
+random_move_max_ply=32
+random_move_count=8
+random_multi_pv=4
+random_multi_pv_diff=100
 EOF
 
 echo "M1 packed data generated and validated:"
