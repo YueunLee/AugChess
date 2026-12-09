@@ -3,11 +3,36 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
-DATA_DIR="$ROOT/training_data/m1"
+M1_DATA_DIR="${M1_DATA_DIR:-training_data/m1}"
+[[ "$M1_DATA_DIR" != /* && "$M1_DATA_DIR" != *[[:space:]]* ]] || {
+  echo "M1_DATA_DIR must be a repository-relative path without whitespace." >&2
+  exit 1
+}
+DATA_DIR="$ROOT/$M1_DATA_DIR"
 THREADS="${THREADS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8)}"
 DEPTH="${DEPTH:-8}"
 TRAIN_COUNT="${TRAIN_COUNT:-100000000}"
 VAL_COUNT="${VAL_COUNT:-5000000}"
+DATASET_SEED_TAG="${DATASET_SEED_TAG:-m1-outcome-$(date +%Y%m%d-%H%M%S)}"
+SEARCH_USE_NNUE="${SEARCH_USE_NNUE:-false}"
+SEARCH_EVAL_FILE="${SEARCH_EVAL_FILE:-$M1_DATA_DIR/augmentchess-m1.nnue}"
+WRITE_MAX_PLY="${WRITE_MAX_PLY:-400}"
+EVAL_LIMIT="${EVAL_LIMIT:-10000}"
+KEEP_DRAWS="${KEEP_DRAWS:-1}"
+ADJUDICATE_DRAWS_BY_SCORE="${ADJUDICATE_DRAWS_BY_SCORE:-0}"
+ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL="${ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL:-0}"
+FILTER_CAPTURES="${FILTER_CAPTURES:-0}"
+case "$SEARCH_USE_NNUE" in
+  true|false) ;;
+  *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;;
+esac
+for flag in "$KEEP_DRAWS" "$ADJUDICATE_DRAWS_BY_SCORE" "$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL" "$FILTER_CAPTURES"; do
+  [[ "$flag" == 0 || "$flag" == 1 ]] || { echo "Generator boolean options must be 0 or 1." >&2; exit 2; }
+done
+if [[ "$SEARCH_USE_NNUE" == true ]]; then
+  [[ "$SEARCH_EVAL_FILE" != /* && "$SEARCH_EVAL_FILE" != *[[:space:]]* ]] || { echo "SEARCH_EVAL_FILE must be a repository-relative path without whitespace." >&2; exit 2; }
+  [[ -s "$ROOT/$SEARCH_EVAL_FILE" ]] || { echo "SEARCH_EVAL_FILE not found: $SEARCH_EVAL_FILE" >&2; exit 1; }
+fi
 
 [[ -x "$TOOLS_BIN" ]] || {
   echo "Generator missing. Run bash scripts/setup_m1_nnue.sh first." >&2
@@ -30,9 +55,12 @@ generate_one() {
     echo "load variants/augmentchess_m1_nnue.ini"
     echo "setoption name UCI_Variant value augmentchess-m1"
     echo "setoption name Threads value $THREADS"
-    echo "setoption name Use NNUE value false"
+    if [[ "$SEARCH_USE_NNUE" == true ]]; then
+      echo "setoption name EvalFile value $SEARCH_EVAL_FILE"
+    fi
+    echo "setoption name Use NNUE value $SEARCH_USE_NNUE"
     echo "setoption name PruneAtShallowDepth value false"
-    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply 200 eval_limit 10000 seed $seed output_file_name $output"
+    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws $KEEP_DRAWS adjudicate_draws_by_score $ADJUDICATE_DRAWS_BY_SCORE adjudicate_draws_by_insufficient_material $ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL filter_captures $FILTER_CAPTURES seed $seed output_file_name $output"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$DATA_DIR/generate_$label.log"
 
@@ -43,10 +71,10 @@ generate_one() {
   echo "[data] $label file exists; C++ DataLoader decoding is checked by train_m1_nnue.sh."
 }
 
-generate_one train "$TRAIN_COUNT" "m1-train-20261209" \
-  data/m1_train.epd "training_data/m1/train"
-generate_one validation "$VAL_COUNT" "m1-validation-20261209" \
-  data/m1_validation.epd "training_data/m1/validation"
+generate_one train "$TRAIN_COUNT" "${DATASET_SEED_TAG}-train" \
+  data/m1_train.epd "$M1_DATA_DIR/train"
+generate_one validation "$VAL_COUNT" "${DATASET_SEED_TAG}-validation" \
+  data/m1_validation.epd "$M1_DATA_DIR/validation"
 
 TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
@@ -59,6 +87,10 @@ if [[ -f "$ROOT/build/m1-compiler.txt" ]]; then
   COMPILER_ID="$(tr '\n' ' ' < "$ROOT/build/m1-compiler.txt" | sed 's/[[:space:]]*$//')"
 fi
 sha256sum "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" > "$DATA_DIR/dataset.sha256"
+SEARCH_EVAL_SHA256=none
+if [[ "$SEARCH_USE_NNUE" == true ]]; then
+  SEARCH_EVAL_SHA256="$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')"
+fi
 
 cat > "$DATA_DIR/manifest.txt" <<EOF
 variant=augmentchess-m1
@@ -77,6 +109,16 @@ depth=$DEPTH
 threads=$THREADS
 train_book=data/m1_train.epd
 validation_book=data/m1_validation.epd
+dataset_seed_tag=$DATASET_SEED_TAG
+search_policy_use_nnue=$SEARCH_USE_NNUE
+search_eval_file=$SEARCH_EVAL_FILE
+search_eval_sha256=$SEARCH_EVAL_SHA256
+write_max_ply=$WRITE_MAX_PLY
+eval_limit=$EVAL_LIMIT
+keep_draws=$KEEP_DRAWS
+adjudicate_draws_by_score=$ADJUDICATE_DRAWS_BY_SCORE
+adjudicate_draws_by_insufficient_material=$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL
+filter_captures=$FILTER_CAPTURES
 EOF
 
 echo "M1 packed data generated and validated:"
