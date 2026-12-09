@@ -39,9 +39,8 @@ fi
   exit 1
 }
 
-if [[ -z "$COMP" ]]; then
-  if "$COMPILER" --version | grep -qi clang; then COMP="clang"; else COMP="gcc"; fi
-fi
+# Match the Makefile compiler family to the actual compiler executable.
+if "$COMPILER" --version | grep -qi clang; then COMP="clang"; else COMP="gcc"; fi
 export COMP COMPILER
 
 for tool in git python3 make cmake; do
