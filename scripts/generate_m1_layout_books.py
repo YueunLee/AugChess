@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate diverse, engine-validated M1 opening books for NNUE training.
 
-Each layout contains every one of the 18 M1 Variant piece types exactly once
-per color. Pawn and Squire stay on their home pawn ranks; the other 16 pieces
-are randomized over the back rank and the two ranks immediately ahead of it.
-A layout is accepted only if both sides are not in check and both sides have
-at least one legal move, under every requested engine binary.
+Each layout has all 18 piece types exactly once per color. Pawn and Squire
+remain on their home pawn ranks; the other 16 pieces are randomized over
+the back rank and the two ranks immediately ahead of it. A candidate is
+accepted only if both sides are not in check and both sides have a legal move
+under every requested engine binary.
 """
 from __future__ import annotations
 
@@ -16,9 +16,8 @@ import random
 import re
 import subprocess
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Sequence
 
-# Standard chess pieces plus the ten non-pawn M1 identities.
 NON_PAWN_TYPES = tuple("rnbqkchaezmugftl")
 PAWN_TYPES = ("p", "s")
 ALL_TYPES = set(NON_PAWN_TYPES) | set(PAWN_TYPES)
@@ -78,7 +77,7 @@ def canonical_layout(placement: str) -> str:
 
 
 def make_candidate_layout(rng: random.Random) -> str:
-    """Return one symmetric 8x8 placement with exactly 18 types per side."""
+    """Return one color-symmetric 8x8 layout with all 18 types per side."""
     pieces = list(NON_PAWN_TYPES)
     rng.shuffle(pieces)
 
@@ -107,7 +106,6 @@ def make_candidate_layout(rng: random.Random) -> str:
     for file, piece in zip(third_files, third_rank_pieces, strict=True):
         third_rank[file] = piece
 
-    # Rank 8/1, rank 7/2, rank 6/3. Both armies are color-mirrored.
     black_rows = (
         compress_rank(back_rank),
         compress_rank(pawn_rank),
@@ -118,7 +116,6 @@ def make_candidate_layout(rng: random.Random) -> str:
         for row in (third_rank, pawn_rank, back_rank)
     )
     placement = "/".join((*black_rows, "8", "8", *white_rows))
-
     validate_layout_piece_contract(placement)
     return placement
 
@@ -128,11 +125,12 @@ def validate_layout_piece_contract(placement: str) -> None:
     if len(ranks) != 8:
         raise ValueError("M1 layout must have eight ranks")
 
-    counts = {"white": {piece: 0 for piece in ALL_TYPES},
-              "black": {piece: 0 for piece in ALL_TYPES}}
+    counts = {
+        "white": {piece: 0 for piece in ALL_TYPES},
+        "black": {piece: 0 for piece in ALL_TYPES},
+    }
     for rank_index, rank in enumerate(ranks):
-        squares = expand_rank(rank)
-        for piece in squares:
+        for piece in expand_rank(rank):
             if piece is None:
                 continue
             lower = piece.lower()
@@ -141,21 +139,17 @@ def validate_layout_piece_contract(placement: str) -> None:
             side = "white" if piece.isupper() else "black"
             counts[side][lower] += 1
 
-        # Pawn and Squire must remain on their initial double-step ranks.
-        if rank_index == 1 and any(ch in rank for ch in "PS"):
-            raise ValueError("Uppercase pawn/Squire found on black's pawn rank")
-        if rank_index == 6 and any(ch in rank for ch in "ps"):
-            raise ValueError("Lowercase pawn/Squire found on white's pawn rank")
+            if lower in PAWN_TYPES:
+                expected_rank = 6 if piece.isupper() else 1
+                if rank_index != expected_rank:
+                    raise ValueError(
+                        f"{piece} must stay on its home pawn rank, found on FEN rank {8-rank_index}"
+                    )
 
     for side, values in counts.items():
         bad = {piece: count for piece, count in values.items() if count != 1}
         if bad:
             raise ValueError(f"{side} must contain each of 18 types exactly once: {bad}")
-
-    if any(ch in ranks[0] + ranks[1] + ranks[2] for ch in "PS"):
-        raise ValueError("White Pawn/Squire must not be placed in black's half")
-    if any(ch in ranks[5] + ranks[6] + ranks[7] for ch in "ps"):
-        raise ValueError("Black Pawn/Squire must not be placed in white's half")
 
 
 def layout_fens(placement: str) -> list[str]:
@@ -166,6 +160,44 @@ def layout_fens(placement: str) -> list[str]:
         f"{placement} b - - 0 1",
         f"{mirror} b - - 0 1",
     ]
+
+
+def parse_engine_validation(
+    output: str,
+    expected_fens: Sequence[str],
+) -> list[tuple[bool, str]]:
+    """Parse d/perft(1) output and return one validity result per layout."""
+    sections = [
+        section for section in re.split(r"(?m)(?=^Fen:)", output)
+        if re.search(r"(?m)^Fen:", section)
+    ]
+    if len(sections) != len(expected_fens):
+        raise RuntimeError(
+            f"Engine returned {len(sections)} debug positions; expected {len(expected_fens)}."
+        )
+    if len(expected_fens) % 4:
+        raise ValueError("Expected four FEN entries per canonical layout family.")
+
+    fen_results: list[tuple[bool, str]] = []
+    for index, section in enumerate(sections):
+        checkers = re.search(r"(?m)^Checkers:[ \t]*(.*)$", section)
+        if checkers is None:
+            raise RuntimeError(
+                f"Missing Checkers field for FEN {expected_fens[index]}."
+            )
+        reasons: list[str] = []
+        if checkers.group(1).strip():
+            reasons.append(f"side to move is in check ({checkers.group(1).strip()})")
+        if not MOVE_LINE.search(section):
+            reasons.append("perft(1) has no legal root move")
+        fen_results.append((not reasons, "; ".join(reasons) if reasons else "ok"))
+
+    layout_results: list[tuple[bool, str]] = []
+    for start in range(0, len(fen_results), 4):
+        group = fen_results[start:start + 4]
+        reasons = [reason for valid, reason in group if not valid]
+        layout_results.append((not reasons, "; ".join(reasons) if reasons else "ok"))
+    return layout_results
 
 
 def run_engine_validation(
@@ -201,41 +233,17 @@ def run_engine_validation(
             f"Engine validation failed for {engine} (exit={completed.returncode}):\n"
             f"{output[-6000:]}"
         )
-
-    sections = [
-        section for section in re.split(r"(?m)(?=^Fen:)", output)
-        if re.search(r"(?m)^Fen:", section)
-    ]
-    if len(sections) != len(fens):
-        raise RuntimeError(
-            f"{engine}: expected {len(fens)} debug positions, received {len(sections)}.\n"
-            f"Output tail:\n{output[-6000:]}"
-        )
-
-    result: list[tuple[bool, str]] = []
-    for index in range(len(fens) // 4):
-        subset = sections[index * 4:(index + 1) * 4]
-        valid = True
-        reasons: list[str] = []
-        for offset, section in enumerate(subset):
-            checkers = re.search(r"(?m)^Checkers:[ \t]*(.*)$", section)
-            if checkers is None:
-                raise RuntimeError(
-                    f"{engine}: missing Checkers field for FEN {fens[index * 4 + offset]}.\n"
-                    f"Output:\n{section[-2000:]}"
-                )
-            if checkers.group(1).strip():
-                valid = False
-                reasons.append(f"side-to-move check: {checkers.group(1).strip()}")
-            if not MOVE_LINE.search(section):
-                valid = False
-                reasons.append("perft(1) has no legal root move")
-        result.append((valid, "; ".join(reasons) if reasons else "ok"))
-    return result
+    try:
+        return parse_engine_validation(output, fens)
+    except RuntimeError as exc:
+        raise RuntimeError(f"{engine}: {exc}\nOutput tail:\n{output[-6000:]}") from exc
 
 
 def write_book(path: Path, placements: Sequence[str], title: str) -> None:
-    lines = [f"# {title}", "# Four FENs per canonical layout: base/mirror x white/black to move."]
+    lines = [
+        f"# {title}",
+        "# Four FENs per canonical layout: base/mirror x white/black to move.",
+    ]
     for index, placement in enumerate(placements, start=1):
         lines.append(f"# layout-family {index:04d}")
         lines.extend(layout_fens(placement))
@@ -256,8 +264,10 @@ def main() -> int:
     parser.add_argument("--train-layouts", type=int, default=128)
     parser.add_argument("--ood-layouts", type=int, default=32)
     parser.add_argument("--seed", type=int, default=20261209)
-    parser.add_argument("--engine", type=Path, action="append", required=True,
-                        help="M1 engine binary; pass both generator and runtime binaries.")
+    parser.add_argument(
+        "--engine", type=Path, action="append", required=True,
+        help="M1 engine binary; pass both generator and runtime binaries.",
+    )
     parser.add_argument("--variant-config", default="variants/augmentchess_m1_nnue.ini")
     parser.add_argument("--timeout-seconds", type=int, default=300)
     parser.add_argument("--max-candidates-per-layout", type=int, default=100)
@@ -274,10 +284,12 @@ def main() -> int:
         path.resolve() if path.is_absolute() else (repo_root / path).resolve()
         for path in args.engine
     ]
+    if not engines:
+        parser.error("At least one M1 engine binary is required.")
+
     total_needed = args.train_layouts + args.ood_layouts
     max_candidates = total_needed * args.max_candidates_per_layout
     rng = random.Random(args.seed)
-
     accepted: list[str] = []
     seen: set[str] = set()
     attempted = 0
@@ -299,26 +311,26 @@ def main() -> int:
         if not candidates:
             continue
 
-        fens = [fen for placement in candidates for fen in layout_fens(placement)]
+        all_fens = [fen for placement in candidates for fen in layout_fens(placement)]
         reference_results: list[tuple[bool, str]] | None = None
-        for engine_index, engine in enumerate(engines):
+        for engine in engines:
             results = run_engine_validation(
-                engine, args.variant_config, fens, repo_root, args.timeout_seconds
+                engine, args.variant_config, all_fens, repo_root, args.timeout_seconds
             )
             if reference_results is None:
                 reference_results = results
             else:
-                for index, (ref, current) in enumerate(
+                for index, (reference, current) in enumerate(
                     zip(reference_results, results, strict=True)
                 ):
-                    if ref[0] != current[0]:
+                    if reference[0] != current[0]:
                         raise RuntimeError(
                             "Generator/runtime legality disagreement for candidate "
-                            f"{index}: {engines[0]}={ref}, {engine}={current}"
+                            f"{index}: {reference} versus {current}"
                         )
 
         assert reference_results is not None
-        for candidate, (valid, reason) in zip(candidates, reference_results, strict=True):
+        for candidate, (valid, _reason) in zip(candidates, reference_results, strict=True):
             if valid:
                 accepted.append(candidate)
                 if len(accepted) == total_needed:
@@ -330,15 +342,17 @@ def main() -> int:
         raise RuntimeError(
             f"Could create only {len(accepted)}/{total_needed} legal unique layout families "
             f"after {attempted} attempts ({rejected} rejected). Increase "
-            "--max-candidates-per-layout or inspect the engine validation output."
+            "--max-candidates-per-layout or inspect the engine validation."
         )
 
     train = accepted[:args.train_layouts]
     ood = accepted[args.train_layouts:]
     if set(map(canonical_layout, train)) & set(map(canonical_layout, ood)):
         raise RuntimeError("Internal error: train and OOD books share a layout family")
+    if output_dir.exists():
+        raise FileExistsError(f"Refusing to overwrite layout-book directory: {output_dir}")
+    output_dir.mkdir(parents=True)
 
-    output_dir.mkdir(parents=True, exist_ok=False)
     train_path = output_dir / "train.epd"
     ood_path = output_dir / "ood.epd"
     write_book(train_path, train, "M1 diverse training/primary-validation layouts")
