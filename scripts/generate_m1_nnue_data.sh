@@ -40,12 +40,7 @@ generate_one() {
     echo "Expected generated file not found: $ROOT/$output.bin" >&2
     exit 1
   }
-  {
-    echo "load variants/augmentchess_m1_nnue.ini"
-    echo "setoption name UCI_Variant value augmentchess-m1"
-    echo "validate_training_data $output.bin"
-    echo "quit"
-  } | "$TOOLS_BIN" 2>&1 | tee "$DATA_DIR/validate_$label.log"
+  echo "[data] $label file exists; C++ DataLoader decoding is checked by train_m1_nnue.sh."
 }
 
 generate_one train "$TRAIN_COUNT" "m1-train-20261209" \
