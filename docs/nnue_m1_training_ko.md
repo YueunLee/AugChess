@@ -14,9 +14,13 @@
 
 ## 규칙 및 type-index 동기화
 
-Generator와 AugChess inference engine은 모두 variants/augmentchess_m1_nnue.ini를 그대로 로드한다. 따라서 양쪽이 동일한 PieceSet을 구성하고, 각 실행 파일의 PieceType enum 순서로 동일한 pieceIndex를 계산한다.
+Generator와 AugChess inference engine은 모두 variants/augmentchess_m1_nnue.ini를 그대로 로드한다. 다만 `trainer_config`는 variant-nnue-tools에만 추가된 명령이며 일반 inference engine의 UCI 명령은 아니다. 따라서 trainer schema(`variant.h`, `variant.py`)는 generator에서 한 번 생성하고, runtime 쪽에 같은 명령을 호출해 byte 비교하지 않는다.
+
+대신 setup은 generator가 만든 schema의 18 types / 36 pieces / 512 bits를 검사하고, 두 pinned source의 `PieceType` enum 및 `PIECE_TYPE_BITS`가 동일한지 정규화 비교한다. 이후 runtime이 같은 INI를 정상적으로 읽는지 확인하고, 모든 train/validation 시작 position에서 generator와 runtime의 `perft 2` 결과를 비교한다. 이는 type-index ordering과 M1 이동 규칙의 두 가지 독립 조건을 확인한다.
 
 M1은 정적 이동 profile 집합이므로, NNUE-tools 쪽에 V19 전체 G0–G4 상태/Action 시스템을 복제하지 않는다. Fairy-Stockfish의 built-in piece types와 custom Betza slots를 사용해 M1 이동만 동일하게 표현한다. 이 설정 파일을 두 엔진에서 공유하는 것이 규칙 일치의 기준이다.
+
+M1 INI의 `pieceToCharTable = -`는 UCI 전용 pipeline에서 사용하지 않는 XBoard 기물 테이블을 비활성화한다. 이 필드는 XBoard의 `setup` 설명용이며, FEN/UCI 기물 문자를 해석하는 `pieceToChar` 매핑과는 별개다. 따라서 이 설정은 M1 기물의 FEN 파싱이나 UCI 학습/추론에 영향을 주지 않으며, 상속된 Chess 전용 테이블로 인해 발생하던 `Missing piece type` 경고도 없앤다. XBoard 프로토콜 지원은 이 M1 Variant의 범위에 포함하지 않는다.
 
 | M1 기물 | Fairy-Stockfish type | 기호 및 profile |
 |---|---|---|
@@ -46,7 +50,7 @@ NNUE trainer config는 generator의 trainer_config 명령으로 생성한다. se
     #define HAS_KING 1
     #define DATA_SIZE 512
 
-이 Variant의 non-king type 순서는 Fairy-Stockfish의 PieceType ordering에 따라 Pawn, Knight, Bishop, Rook, Queen, Fers, Alfil, Archbishop, Chancellor, Amazon, Commoner, customPiece1–6 순서이며, unique King은 마지막이다. 실제 config 파일이 generator와 inference engine 양쪽에서 동일하게 사용되며, generated variant.h / variant.py가 type-count와 King bucket을 확정한다.
+이 Variant의 non-king type 순서는 Fairy-Stockfish의 PieceType ordering에 따라 Pawn, Knight, Bishop, Rook, Queen, Fers, Alfil, Archbishop, Chancellor, Amazon, Commoner, customPiece1–6 순서이며, unique King은 마지막이다. trainer schema는 generator가 생성하고, runtime 호환성은 두 소스의 `PieceType` enum 일치 검사와 runtime `check` / `perft 2` 검사로 확인한다.
 
 ## 학습 시작 position
 
@@ -91,8 +95,8 @@ Clang 17을 명시적으로 사용하려면 다음과 같이 실행한다. 기�
 6. 8×8 / 18 types / 36 pieces / 512 bits schema assertion
 7. trainer C++ DataLoader build
 8. pinned Fairy-Stockfish submodule을 초기화하고 M1 전용 inference engine을 largeboards=yes로 빌드
-9. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
-10. 양쪽 엔진의 `trainer_config`가 생성한 `variant.h`/`variant.py` byte 비교
+9. generator/runtime의 `PieceType` enum 및 `PIECE_TYPE_BITS` 일치 검사
+10. generator와 inference engine 각각에서 같은 M1 Variant INI 검사
 11. train/validation 시작 position 각각에서 양쪽 엔진의 `go perft 2` 루트 move/count 비교
 
 선택한 컴파일러 정보는 `build/m1-compiler.txt`에 기록된다. GPU 준비 스크립트는 Python package freeze, GPU/driver, CUDA availability를 각각 `build/m1-python-freeze.txt`, `build/m1-gpu-environment.txt`, `build/m1-cuda-check.txt`에 남긴다. 데이터 생성 후에는 사용한 repository revisions와 train/validation 파일 SHA-256이 `training_data/m1/manifest.txt` 및 `dataset.sha256`에 저장된다.
