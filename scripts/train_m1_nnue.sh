@@ -53,9 +53,12 @@ if ! awk -v v="$LAMBDA" 'BEGIN { if (v !~ /^[0-9]+([.][0-9]+)?$/ || v+0 < 0 || v
   exit 2
 fi
 RESUME_FROM_NET="${RESUME_FROM_NET:-}"
-if [[ -n "$RESUME_FROM_NET" && ! -s "$RESUME_FROM_NET" ]]; then
-  echo "RESUME_FROM_NET does not exist or is empty: $RESUME_FROM_NET" >&2
-  exit 1
+RESUME_FROM_NET_SHA256=none
+if [[ -n "$RESUME_FROM_NET" ]]; then
+  [[ "$RESUME_FROM_NET" != *[[:space:]]* ]] || { echo "RESUME_FROM_NET must not contain whitespace." >&2; exit 2; }
+  [[ "$RESUME_FROM_NET" == /* ]] || RESUME_FROM_NET="$ROOT/$RESUME_FROM_NET"
+  [[ -s "$RESUME_FROM_NET" ]] || { echo "RESUME_FROM_NET does not exist or is empty: $RESUME_FROM_NET" >&2; exit 1; }
+  RESUME_FROM_NET_SHA256="$(sha256sum "$RESUME_FROM_NET" | awk '{print $1}')"
 fi
 
 # Validate both packed files with the exact patched C++ reader before training.
@@ -97,6 +100,7 @@ epochs=$EPOCHS
 torch_threads=$THREADS
 random_fen_skipping=$RANDOM_SKIP
 resume_from_net=$RESUME_FROM_NET
+resume_from_net_sha256=$RESUME_FROM_NET_SHA256
 smart_fen_skipping=true
 num_workers=1
 gpus=1
