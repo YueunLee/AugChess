@@ -318,7 +318,7 @@ def evaluate_dataset(
         f"win={win_n} ({100*win_n/count:.1f}%); expected_score_mean={outcome_mean:.4f}"
     )
     print(
-        f"    result_MSE={result_mse:.6f}, 
+        f"    result_MSE={result_mse:.6f}, "
         f"constant_mean_baseline={result_constant_mean_mse:.6f}, "
         f"draw_only_baseline={result_draw_only_mse:.6f}, "
         f"outcome_MAE={outcome_mae:.4f}, soft_log_loss={outcome_soft_log_loss:.6f}"
