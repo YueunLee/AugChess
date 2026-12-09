@@ -158,7 +158,7 @@ fi
 
 echo "========== STAGE 3: FROZEN BOOTSTRAP ON DIVERSE IN-DOMAIN VALIDATION =========="
 "$PYTHON" scripts/evaluate_m1_nnue_targets.py \
-  --model serialized --network "$BOOTSTRAP_NET" \
+  --run-dir "$BOOTSTRAP_RUN" --network "$BOOTSTRAP_NET" --model both \
   --train-bin "$OUTCOME_TRAIN_BIN" --validation-bin "$OUTCOME_VALIDATION_BIN" \
   --train-limit "$OUTCOME_TRAIN_COUNT" --validation-limit "$OUTCOME_VAL_COUNT" \
   --batch-size "$BATCH_SIZE" --random-fen-skipping 0 \
@@ -201,7 +201,7 @@ bash scripts/generate_m1_nnue_data.sh
 
 echo "========== STAGE 7A: FROZEN BOOTSTRAP ON OOD LAYOUTS =========="
 "$PYTHON" scripts/evaluate_m1_nnue_targets.py \
-  --model serialized --network "$BOOTSTRAP_NET" \
+  --run-dir "$BOOTSTRAP_RUN" --network "$BOOTSTRAP_NET" --model both \
   --train-bin "$OOD_DATA_DIR/train.bin" --validation-bin "$OOD_DATA_DIR/validation.bin" \
   --train-limit "$OUTCOME_OOD_TRAIN_COUNT" --validation-limit "$OUTCOME_OOD_VAL_COUNT" \
   --batch-size "$BATCH_SIZE" --random-fen-skipping 0 \
