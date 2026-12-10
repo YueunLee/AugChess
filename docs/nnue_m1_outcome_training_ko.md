@@ -122,7 +122,7 @@ bash scripts/run_m1_outcome_smoke.sh
 이 문제를 해결하는 후속 실험은 layout을 먼저 충분히 확장한다. 수동으로 EPD를 작성하거나 한 layout을 복제하지 않고, `scripts/run_m1_retrain_diverse.sh`가 매 실행에서 다음을 생성한다.
 
 - Train/primary validation: 256개의 canonical layout families.
-- OOD validation: train과 전혀 겹치지 않는 32개의 canonical layout families.
+- OOD validation: train과 전혀 겹치지 않는 64개의 canonical layout families.
 - Layout당 네 FEN: 원본/좌우 반사 × White/Black to move.
 - 각 색에 18개 piece types를 각각 정확히 하나씩 배치.
 - Pawn 및 Squire는 홈 pawn rank에 유지.
