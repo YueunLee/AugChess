@@ -55,7 +55,8 @@ done
 }
 
 echo "[0/5] Validate shell and Python syntax"
-bash -n "$ROOT/scripts/setup_orthodox_nnue.sh" "$ROOT/scripts/run_orthodox_nnue_baseline.sh"
+bash -n "$ROOT/scripts/setup_orthodox_nnue.sh"
+bash -n "$ROOT/scripts/run_orthodox_nnue_baseline.sh"
 "$PYTHON" - "$ROOT/scripts/evaluate_orthodox_nnue.py" "$ROOT/scripts/validate_orthodox_nnue_data.py" <<'PY'
 import ast
 import pathlib
