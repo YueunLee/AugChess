@@ -185,3 +185,59 @@ TRAIN_COUNT=1000000 VAL_COUNT=100000 DEPTH=3 \
 진단 archive orthodox_nnue_<stamp>-diagnostics.tar.gz에는 manifest, generation/training logs, TensorBoard events, metrics, inference log가 포함된다. 용량을 줄이기 위해 packed datasets, checkpoints, .nnue files는 제외한다.
 
 GitHub Actions는 사용하지 않는다. Build, CPU smoke, GPU training은 사용자 Docker/SSH 환경에서 직접 실행한다.
+
+## 실제 실행 결과 — 2026-12-10
+
+실제 Docker/GPU 실행 결과는 다음과 같다.
+
+- Run stamp: `20261210T005244Z-230943`
+- AugChess commit: `49cfb8b98eab9cbc1bd9faf371de316cae1ee1e0`
+- Train/validation records: 각각 100,000,000 / 5,000,000개 생성 완료
+- 실제 파일 크기: 7,200,000,000 / 360,000,000 bytes (72 bytes/record)
+- Train/validation SHA-256:
+  - train: `c9407a529a03c67a4056150ee372ba67abfdb1de3843b10c9e917d13f715dcbe`
+  - validation: `65068cc4a724a2b8d1a672513ae2a06c98b80a00f8d6aa6436795ae469619908`
+- Upstream CPU smoke test: PASS
+- 6-type C++ DataLoader preflight: train/validation 각각 64 records decode, PASS
+- GPU 학습: NVIDIA GeForce RTX 3090, CUDA 활성화, 5 epochs 완료
+- 선택 checkpoint: `epoch=4-step=12210.ckpt`
+- Serialized network SHA-256: `b7bac4985af791155723f5dcddd3a12c38c020fbe48a45c799b953ac913ee505`
+- Serialization round-trip: byte-identical
+- Runtime inference: NNUE load 확인 및 depth-8 `bestmove e2e4`, PASS
+
+Target-fit 평가는 각 split에서 1,000,000개 position을 사용했다. 따라서 아래 수치는 100M/5M 전체 레코드의 전수 평가 결과가 아니라 각 데이터셋의 앞부분에서 읽은 1M 표본 결과다.
+
+| 지표 | Train checkpoint | Validation checkpoint | Validation serialized NNUE |
+|---|---:|---:|---:|
+| Objective MSE | 0.003727 | 0.004194 | 0.004203 |
+| Zero-output baseline MSE | 0.067324 | 0.067654 | 0.067654 |
+| Baseline 대비 감소 | 94.46% | 93.80% | 93.79% |
+| Score MAE | 62.69 cp | 65.34 cp | 65.42 cp |
+| Score RMSE | 111.24 cp | 116.06 cp | 116.15 cp |
+| Score correlation | 0.9601 | 0.9573 | 0.9573 |
+
+Validation objective MSE는 train보다 약 12.5% 높다. 두 split 모두 zero-output baseline보다 크게 낮으므로 search-score fitting은 성공한 것으로 판정한다. Checkpoint와 serialized NNUE의 validation objective MSE 차이는 약 0.20%로 작다.
+
+**판정 범위:** 표준 chess 6-type schema에 대한 데이터 생성, GPU 학습, search-score target fitting, serialization 및 엔진 inference 경로가 정상 작동함을 확인했다. 이는 playing strength/Elo 향상이나 M1 Variant 성능을 증명하지 않는다. 별도의 matched-color engine match는 아직 수행하지 않았다.
+
+## 다음 단계 — M1 18-type Variant
+
+표준 체스 baseline이 통과했으므로 M1 전용 파이프라인으로 진행한다. 표준 chess network를 M1에 재사용하지 않는다.
+
+현재 저장소의 `variants/augmentchess_m1_nnue.ini`는 표준 6종과 M1 추가 12종(총 18 piece types)의 이동 규칙 및 piece values를 정의한다. M1 data generator는 이 Variant를 로드하고 `Use NNUE=false`로 실행하므로, 첫 teacher는 orthodox chess 전용 평가가 아니라 **M1 18-type Variant를 인식하는 Fairy-Stockfish Classical search**다. 다만 이 handcrafted evaluator의 M1 전략적 평가가 완전하다고 가정하지 않으며, 첫 NNUE의 bootstrap teacher로만 취급한다.
+
+이미 구현된 `scripts/run_m1_retrain_diverse.sh`는 다음 두 학습 단계를 수행한다.
+
+1. **M1 bootstrap:** M1 Classical search로 데이터를 생성하고 `lambda=1.0`으로 18-type NNUE를 무작위 초기화부터 학습한다.
+2. **M1 NNUE self-play outcome:** bootstrap M1 NNUE를 고정해 데이터 생성의 move-selection evaluator로 사용하고, 그 게임의 최종 결과를 `lambda=0.0`으로 bootstrap 가중치에 fine-tune한다.
+
+기본 layout pool은 train/in-domain 256 families와 held-out OOD 64 families다. OOD book은 학습 및 checkpoint 선택에 사용하지 않는다. Outcome 모델은 in-domain validation에서 frozen bootstrap과 constant-mean baseline을 모두 이겨야 하며, OOD 결과와 matched-color engine match를 별도로 확인하기 전에는 승격하지 않는다.
+
+실행 명령은 저장소 루트에서 다음과 같다.
+
+~~~bash
+git pull --ff-only origin main
+bash scripts/run_m1_retrain_diverse.sh
+~~~
+
+이 M1 실험은 현재 INI가 정의한 18-type piece-movement variant 범위다. 카드 선택, 동적 효과 등 전체 AugChess 게임 상태를 NNUE가 입력받는다는 뜻은 아니다. 해당 상태가 평가에 영향을 주는 범위까지 확장하려면 별도 feature/state 설계가 필요하다.
