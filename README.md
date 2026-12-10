@@ -43,6 +43,20 @@ The first learning scope is intentionally smaller than all 75 V19 pieces: M1 12,
 
 The NNUE training-data type-code extension script targets pinned upstream revisions of variant-nnue-tools and variant-nnue-pytorch. It has Python codec/group regression tests and exact-match source guards, but has not yet been applied to a local upstream checkout, compiled, or used to train a network. See docs/nnue_piece_type_extension_ko.md and tools/extend_nnue_piece_types.py. The GPU training setup, current readiness blockers, and the implementation path for non-M1/M2/M3 abilities are documented in docs/nnue_training_readiness_and_special_pieces_ko.md.
 
+## Orthodox chess NNUE baseline
+
+Before continuing M1 training, establish a standard-chess control experiment using Fairy-Stockfish's unmodified six-piece-type schema and search-score training objective:
+
+~~~bash
+git pull --ff-only origin main
+bash scripts/setup_orthodox_nnue.sh
+bash scripts/run_orthodox_nnue_baseline.sh
+~~~
+
+This uses isolated upstream checkouts under **build/orthodox-nnue-tools** and **build/orthodox-nnue-pytorch**, reuses the installed CUDA Python environment, and does not modify the M1 trainer schema or data. The default run first executes Fairy-Stockfish's upstream CPU end-to-end smoke test, then generates 100M train / 5M validation positions from standard chess start positions and trains from scratch with **lambda=1.0**, depth 4 and HalfKAv2^. It verifies schema, validation-best checkpoint selection, serialization round-trip, target-fit metrics, and NNUE loading in standard chess.
+
+See [docs/nnue_orthodox_baseline_ko.md](docs/nnue_orthodox_baseline_ko.md) for details. This validates search-score fitting and engine integration; playing strength still requires a separate engine match.
+
 ## M1 18-type NNUE training
 
 The M1 learning Variant contains standard chess 6 + M1 12 piece types. Generator and inference engine load the shared `variants/augmentchess_m1_nnue.ini`; the pinned trainer schema is verified at 18 types / 36 pieces / 512 packed bits. The serialized network is specific to `augmentchess-m1`, not the full 75-piece V19 Variant.
