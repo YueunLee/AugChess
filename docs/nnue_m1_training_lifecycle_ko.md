@@ -212,7 +212,7 @@ Best-move match rate, depth-search score gap, static evaluation residual은 진�
 
 - `scripts/generate_m1_layout_books.py`: 18개 type의 개별 출현, Pawn/Squire 홈 rank, 8×8 FEN, 좌우 대칭 및 side-to-move book 구성을 생성한다.
 - Layout 후보는 generator와 runtime 엔진에서 양쪽 side-to-move의 King-check와 legal move를 확인한 경우만 채택한다.
-- 기본 256 train/in-domain validation families와 32 unseen OOD families를 생성한다.
+- 기본 256 train/in-domain validation families와 64 unseen OOD families를 생성한다.
 - `scripts/run_m1_retrain_pipeline.sh`: clean bootstrap, diverse outcome generation, `lambda=0.0` fine-tuning, in-domain 평가, OOD 데이터 생성 및 평가까지 수행한다.
 - `scripts/run_m1_retrain_diverse.sh`: 위 단계를 한 명령으로 실행하고 diagnostic archive까지 생성한다.
 - `scripts/package_m1_retrain_diagnostics.sh`: packed data와 재현 로그를 묶고 checkpoint 및 network binary는 제외한다.
