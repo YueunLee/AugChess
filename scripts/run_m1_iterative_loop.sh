@@ -12,8 +12,8 @@ if [[ -z "$SOURCE_STAMP" ]]; then
 fi
 [[ "$SOURCE_STAMP" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid source stamp: $SOURCE_STAMP" >&2; exit 2; }
 
-# Five additional rounds means Gen2 through Gen6 at most.
-MAX_ROUNDS="${MAX_ROUNDS:-5}"
+# Ten additional rounds means Gen2 through Gen11 at most.
+MAX_ROUNDS="${MAX_ROUNDS:-10}"
 TRAIN_LAYOUTS="${TRAIN_LAYOUTS:-256}"
 OOD_LAYOUTS="${OOD_LAYOUTS:-64}"
 TRAIN_COUNT="${ITER_TRAIN_COUNT:-1000000}"
@@ -35,7 +35,7 @@ TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="variants/augmentchess_m1_nnue.ini"
 
-[[ "$MAX_ROUNDS" =~ ^[0-5]$ ]] || { echo "MAX_ROUNDS must be an integer in [0,5]." >&2; exit 2; }
+[[ "$MAX_ROUNDS" =~ ^(10|[0-9])$ ]] || { echo "MAX_ROUNDS must be an integer in [0,10]." >&2; exit 2; }
 for value in "$TRAIN_LAYOUTS" "$OOD_LAYOUTS" "$TRAIN_COUNT" "$VALIDATION_COUNT" "$OOD_COUNT" \
              "$DEPTH" "$BATCH_SIZE" "$EPOCHS" "$GENERATOR_THREADS" "$TORCH_THREADS" \
              "$MATCH_NODES" "$MATCH_FAMILIES" "$MATCH_MAX_PLIES" "$MATCH_THREADS"; do
