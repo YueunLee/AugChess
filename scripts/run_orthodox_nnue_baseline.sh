@@ -160,6 +160,14 @@ echo "========== GENERATE ORTHODOX CLASSICAL-SEARCH DATA =========="
 generate_one train "$TRAIN_COUNT" "$TRAIN_SEED"
 generate_one validation "$VAL_COUNT" "$VALIDATION_SEED"
 
+echo "========== VALIDATE BOTH DATASETS WITH THE ORTHODOX C++ DATALOADER =========="
+"$PYTHON" "$ROOT/scripts/validate_orthodox_nnue_data.py" \
+  --trainer-dir "$TRAINER_DIR" \
+  --batch-size 64 \
+  "$DATA_ABS/train.bin" "$DATA_ABS/validation.bin" \
+  2>&1 | tee "$DATA_ABS/data_loader_preflight.log"
+
+
 TOOLS_COMMIT="$(git -C "$TOOLS_DIR" rev-parse HEAD)"
 TRAINER_COMMIT="$(git -C "$TRAINER_DIR" rev-parse HEAD)"
 AUGCHESS_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"

@@ -48,6 +48,19 @@ for tool in git make cmake python3; do
   }
 done
 
+echo "[0/5] Validate shell and Python syntax"
+bash -n "$ROOT/scripts/setup_orthodox_nnue.sh" "$ROOT/scripts/run_orthodox_nnue_baseline.sh"
+"$PYTHON" - "$ROOT/scripts/evaluate_orthodox_nnue.py" "$ROOT/scripts/validate_orthodox_nnue_data.py" <<'PY'
+import ast
+import pathlib
+import sys
+
+for value in sys.argv[1:]:
+    path = pathlib.Path(value)
+    ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    print("Python syntax PASS:", path)
+PY
+
 [[ -x "$PYTHON" ]] || {
   echo "Python environment not found: $PYTHON" >&2
   echo "Run scripts/setup_m1_nnue_python.sh first, or set ORTHODOX_PYTHON." >&2

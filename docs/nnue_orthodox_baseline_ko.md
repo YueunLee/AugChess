@@ -125,12 +125,13 @@ Run script는 다음을 수행한다.
 2. upstream 제공 cpu_smoke_test.sh로 작은 data generation → CPU training → serialization → engine-load 전체 경로 검사.
 3. 독립 seed로 100M train 및 5M validation data 생성.
 4. packed file 크기와 SHA-256 기록.
-5. lambda=1.0으로 HalfKAv2^ NNUE를 처음부터 학습.
-6. TensorBoard validation loss가 가장 낮은 epoch checkpoint 선택.
-7. NNUE serialize 및 .nnue → .pt → .nnue byte-identical round-trip 확인.
-8. checkpoint와 직렬화된 모델을 search-score target에 평가.
-9. Fairy-Stockfish generator/runtime에서 표준 chess position을 검색해 NNUE load와 bestmove 확인.
-10. packed data와 대형 model checkpoint를 제외한 진단 archive 생성.
+5. 별도 six-type C++ DataLoader로 train/validation 첫 batch를 preflight.
+6. lambda=1.0으로 HalfKAv2^ NNUE를 처음부터 학습.
+7. TensorBoard validation loss가 가장 낮은 epoch checkpoint 선택.
+8. NNUE serialize 및 .nnue → .pt → .nnue byte-identical round-trip 확인.
+9. checkpoint와 직렬화된 모델을 search-score target에 평가.
+10. Fairy-Stockfish generator/runtime에서 표준 chess position을 검색해 NNUE load와 bestmove 확인.
+11. packed data와 대형 model checkpoint를 제외한 진단 archive 생성.
 
 ### 정식 규모 실행 명령
 

@@ -53,7 +53,7 @@ bash scripts/setup_orthodox_nnue.sh
 bash scripts/run_orthodox_nnue_baseline.sh
 ~~~
 
-This uses isolated upstream checkouts under **build/orthodox-nnue-tools** and **build/orthodox-nnue-pytorch**, reuses the installed CUDA Python environment, and does not modify the M1 trainer schema or data. The default run first executes Fairy-Stockfish's upstream CPU end-to-end smoke test, then generates 100M train / 5M validation positions from standard chess start positions and trains from scratch with **lambda=1.0**, depth 4 and HalfKAv2^. It verifies schema, validation-best checkpoint selection, serialization round-trip, target-fit metrics, and NNUE loading in standard chess.
+This uses isolated upstream checkouts under **build/orthodox-nnue-tools** and **build/orthodox-nnue-pytorch**, reuses the installed CUDA Python environment, and does not modify the M1 trainer schema or data. The default run first executes Fairy-Stockfish's upstream CPU end-to-end smoke test, then generates 100M train / 5M validation positions from standard chess start positions and trains from scratch with **lambda=1.0**, depth 4 and HalfKAv2^. It verifies schema, both packed datasets through the separate six-type C++ DataLoader, validation-best checkpoint selection, serialization round-trip, target-fit metrics, and NNUE loading in standard chess.
 
 See [docs/nnue_orthodox_baseline_ko.md](docs/nnue_orthodox_baseline_ko.md) for details. This validates search-score fitting and engine integration; playing strength still requires a separate engine match.
 
