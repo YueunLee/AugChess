@@ -313,6 +313,75 @@ bash scripts/run_m1_outcome_lambda_ablation.sh 20261210T062418Z-409647
 
 승격 조건은 in-domain 및 OOD validation result MSE가 **각각의 constant-mean baseline보다 모두 낮은 것**이다. 통과하지 못하면 outcome-only 학습을 기본 방법으로 채택하지 않고, 그 다음에 generator termination-reason 계측을 추가해 draw가 증가한 경로를 분리한다.
 
+
+## 3.3 실제 결과 — fixed-corpus loss ablation (2026-12-10)
+
+실행 stamp: `20261210T062418Z-409647`. 후보 4개 모두 RTX 3090 CUDA에서 5 epochs를 완료했고, validation-best checkpoint 선택, `.nnue` 직렬화 및 M1 engine load/search 검사가 통과했다. 모든 후보는 동일한 frozen bootstrap SHA-256 `4ad49afcbeb3a760acd99b53fd9fd89a623bcb426a13362a54dcaaec99f01cfa`에서 시작했고 동일한 outcome/OOD packed corpus를 사용했다. `random_fen_skipping=0`이다.
+
+### Result MSE
+
+| lambda | In-domain validation result MSE | In-domain constant-mean | OOD validation result MSE | OOD constant-mean | In-domain search-score MSE |
+|---:|---:|---:|---:|---:|---:|
+| 0.00 | **0.057819** | 0.046507 | **0.051291** | 0.045604 | 0.046158 |
+| 0.25 | 0.059886 | 0.046507 | 0.053712 | 0.045604 | 0.031340 |
+| 0.50 | 0.067422 | 0.046507 | 0.060440 | 0.045604 | 0.019939 |
+| 0.75 | 0.076410 | 0.046507 | 0.069528 | 0.045604 | **0.015131** |
+| Frozen bootstrap | 0.102024 | — | 0.094428 | — | 0.016539 |
+
+모든 outcome candidate가 frozen bootstrap보다 validation result MSE는 개선했다. 그러나 모든 후보가 in-domain 및 OOD constant-mean baseline보다 나빴다. 가장 좋은 outcome candidate는 lambda=0.0이지만 baseline보다 in-domain 24.3%, OOD 12.5% 나쁘다. 따라서 어느 candidate도 승격하지 않는다.
+
+Search-score fitting과 outcome fitting 사이에는 trade-off가 있다. lambda=0.75가 search-score MSE를 가장 낮췄지만 outcome MSE는 가장 나빴다. lambda=0.0은 outcome MSE가 가장 낮았지만 여전히 constant-mean baseline을 통과하지 못했다.
+
+### Train–validation generalization gap
+
+| lambda | Train result MSE | Train constant-mean | In-domain validation result MSE | In-domain constant-mean |
+|---:|---:|---:|---:|---:|
+| 0.00 | 0.032369 | 0.044791 | 0.057819 | 0.046507 |
+| 0.25 | 0.036608 | 0.044791 | 0.059886 | 0.046507 |
+| 0.50 | 0.049251 | 0.044791 | 0.067422 | 0.046507 |
+| 0.75 | 0.066779 | 0.044791 | 0.076410 | 0.046507 |
+
+lambda=0.0 및 0.25는 train constant-mean baseline은 이기지만 독립 trajectory validation에서는 이기지 못한다. Train/in-domain validation이 동일한 256 layout families를 사용하므로, 이 격차는 단순히 unseen layout만의 문제로 설명되지 않는다. 다만 position record는 같은 game에서 함께 생성되어 상관되어 있으므로, 표본 수를 독립 게임 수로 해석하지 않는다.
+
+### Calibration 및 해석
+
+lambda=0.0에서 train 결과의 예측 하위 10% bin은 평균 예측 0.0313, 관측 평균 0.1885이며, 상위 10% bin은 0.9688 대 0.8584였다. In-domain validation에서는 하위 bin이 0.0337 대 0.2779, 상위 bin이 0.9645 대 0.7576이다. 따라서 overconfidence는 validation에만 생기는 현상이 아니며, train에서도 관측된다.
+
+현재 로그만으로는 overconfidence가 출력 scale만의 문제인지, representation/trajectory generalization 문제인지 분리할 수 없다. 이를 위해 `scripts/evaluate_m1_outcome_calibration.py`를 추가했다. 이 스크립트는 각 serialized NNUE에 대해 train prediction만 사용해
+
+`q_cal = sigmoid(a * logit(q) + b),  a > 0`
+
+형태의 2-parameter monotone calibrator를 Brier/MSE 기준으로 적합하고, 고정한 동일 parameter를 in-domain validation과 OOD validation에 적용한다. Calibration fit에 validation/OOD label을 사용하지 않는다. 이 절차는 출력 보정 진단일 뿐, raw NNUE의 playing strength 향상이나 모델 승격을 의미하지 않는다.
+
+실행 예시:
+
+~~~bash
+PYTHON=build/variant-nnue-pytorch/env/bin/python
+STAMP=20261210T062418Z-409647
+OUT=training_data/m1/retrain_${STAMP}-outcome
+OOD=training_data/m1/retrain_${STAMP}-ood
+ABL=training_data/m1/retrain_${STAMP}-lambda-ablation
+"$PYTHON" scripts/evaluate_m1_outcome_calibration.py \
+  --train-bin "$OUT/train.bin" \
+  --validation-bin "$OUT/validation.bin" \
+  --ood-validation-bin "$OOD/validation.bin" \
+  --candidate bootstrap="training_data/m1/retrain_${STAMP}-bootstrap/augmentchess-m1.nnue" \
+  --candidate lambda0="$ABL/lambda_0p0/augmentchess-m1.nnue" \
+  --candidate lambda025="$ABL/lambda_0p25/augmentchess-m1.nnue" \
+  --candidate lambda05="$ABL/lambda_0p5/augmentchess-m1.nnue" \
+  --candidate lambda075="$ABL/lambda_0p75/augmentchess-m1.nnue" \
+  --output "$ABL/calibration_metrics.json" \
+  | tee "$ABL/calibration.log"
+~~~
+
+기본 limit은 train 1M, in-domain validation 100k, OOD validation 100k이며, `--trainer-dir`는 기본으로 `build/variant-nnue-pytorch`를 사용한다. 보정 결과가 두 validation split 모두에서 constant-mean baseline을 이기면 출력 scale/bias 보정의 추가 엔진 통합 시험 후보로만 인정한다. 어느 한 split이라도 실패하면 calibration으로 문제를 덮지 않고 self-play target 및 trajectory 일반화를 다시 조사한다.
+
+### Manifest byte-size metadata 수정
+
+이번 ablation run은 input `.bin`을 candidate data directory에 symlink로 연결했다. `train_m1_nnue.sh`의 `stat -c %s`는 symlink 자체의 길이(95/100 bytes)를 manifest에 기록했다. 실제 데이터 크기는 source manifest 및 SHA-256과 일치했고 학습/DataLoader는 symlink target을 정상적으로 읽었다. 재발 방지를 위해 manifest byte-size 측정을 `stat -Lc %s`로 변경해 symlink target 크기를 기록한다. 기존 archive의 잘못된 byte-count metadata는 소급 변경하지 않는다.
+
+**판정:** loss interpolation ablation은 승격 후보를 찾지 못했다. 다음은 같은 corpus에서 train-only calibration을 통해 단순 출력 과신을 분리 진단하고, 그 결과에 따라 generator/trajectory 다양성 개선 또는 bootstrap 유지 여부를 결정한다. Matched-color playing-strength test는 아직 실행하지 않았다.
+
 ## 4. 작업 수행 및 보고 규칙
 
 이후 M1 NNUE 관련 작업은 매번 다음 순서로 진행한다.
