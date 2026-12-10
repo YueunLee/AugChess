@@ -2,9 +2,9 @@
 
 ## 목적과 종료 조건
 
-Gen0/Gen1에서 멈추지 않고, 승격된 champion NNUE가 다음 세대 self-play 데이터를 생성하고, 그 데이터로 다음 모델을 학습하는 과정을 반복한다. **최대 5회 추가 반복**을 기본으로 하며, 개선이 대국으로 확인되지 않는 첫 세대에서 즉시 중단한다.
+Gen0/Gen1에서 멈추지 않고, 승격된 champion NNUE가 다음 세대 self-play 데이터를 생성하고, 그 데이터로 다음 모델을 학습하는 과정을 반복한다. **최대 10회 추가 반복**을 기본으로 하며, 개선이 대국으로 확인되지 않는 첫 세대에서 즉시 중단한다.
 
-`MAX_ROUNDS=5`는 Gen2부터 Gen6까지의 추가 학습을 뜻한다. `MAX_ROUNDS`는 0–5 범위에서 조정할 수 있다. 기본값 5는 Gen2–Gen6까지 추가 생성하는 상한이다.
+`MAX_ROUNDS=10`은 Gen2부터 Gen11까지의 추가 학습을 뜻한다. `MAX_ROUNDS`는 0–10 범위에서 조정할 수 있다. 기본값 10은 Gen2–Gen11까지 추가 생성하는 상한이다.
 
 ## 파이프라인
 
@@ -34,9 +34,16 @@ Gen0/Gen1에서 멈추지 않고, 승격된 champion NNUE가 다음 세대 self-
 | Data generation search depth | 6 |
 | Batch size / epochs | 2,048 / 5 |
 | Fine-tuning lambda | 0.50 |
-| Additional rounds | 5 (Gen2–Gen6) |
+| Additional rounds | 10 (Gen2–Gen11) |
 
 OOD auxiliary train은 승격 판정에 사용하지 않으므로 1 record만 생성해 낭비를 줄인다. OOD validation만 지정한 전체 수량으로 생성한다.
+
+
+## Epoch 설정과 조기 종료
+
+세대별 기본 epoch은 현재 5로 유지한다. 기존 고정-corpus 실험에서는 train result MSE가 constant-mean baseline보다 낮았지만 독립 trajectory validation MSE는 baseline보다 높았다. 이 패턴은 단순한 under-training보다 trajectory generalization gap 및 overfitting 가능성을 우선 조사해야 함을 뜻하므로, epoch 수를 일괄적으로 늘리는 것은 기본 조치로 삼지 않는다.
+
+실행 시 `EPOCHS` 환경변수로 epoch 수를 바꿀 수 있다. 다만 현재 반복 스크립트의 자동 승격 기준은 대국 결과이며, 학습 중 validation early stopping과 best-checkpoint 선택은 trainer가 실제로 수행하는 동작에 의존한다. 5 epoch 시점의 validation loss가 계속 개선되는지 확인한 뒤에만 8–10 epoch 실험을 별도로 수행한다. Validation이 악화되면 추가 epoch을 진행하지 않고 기존 best checkpoint를 사용한다. 향후 trainer에 epoch별 validation 기록과 patience 기반 early stopping을 명시적으로 추가하는 것이 바람직하다.
 
 ## 실행
 
