@@ -235,6 +235,84 @@ bash scripts/run_m1_retrain_diverse.sh
 3. Packed target label 비율, calibration, epoch history, per-layout book coverage 및 generator manifests에 이상이 없어야 한다.
 4. 위 기준을 만족한 뒤 Classical baseline 및 이전 승인 network와 matched-color engine match를 실행한다. MSE 개선만으로 playing strength가 올랐다고 결론 내리지 않는다.
 
+
+## 3.1 실제 실행 결과 — Diverse M1 retraining (2026-12-10)
+
+실행 stamp는 `20261210T062418Z-409647`이며, 실행 코드 commit은 `eb671976d1fb3cf0d768f999642c8f687f17b511`이다. Engine, NNUE tools, trainer는 각각 `4779441312a5ddfbee5e340ce46a6b95d23cd421`, `f638781c68c532180a791aa61f384721e9f00d19`, `bd580917f4efb65fe4f4f60cfc466f6c7b4d93b6`을 사용했다.
+
+### 실행 및 layout 검증
+
+- 18-type `augmentchess-m1`, 8×8, 최대 36 pieces, 512-bit packed SFEN schema로 실행했다.
+- Layout 생성은 416개 후보 중 23개를 거부하고 320개 family를 채택했다. Train/in-domain 256 families, held-out OOD 64 families이며 각 family는 원본/좌우 반사와 White/Black to move의 4개 FEN을 가진다.
+- 각 layout은 양쪽 색에 18개 piece type을 하나씩 두고, King은 back rank, Pawn/Squire는 home pawn rank에 둔다. Generator와 runtime 양쪽에서 양측 check 상태 및 legal move를 확인했다.
+- Bootstrap과 outcome은 각각 train 1,000,000 / validation 100,000 records, depth 6을 사용했다. OOD train/validation은 각각 100,000 records다.
+- Bootstrap은 `Use NNUE=false`, `lambda=1.0`; outcome/OOD 생성은 동일 bootstrap NNUE를 `Use NNUE=true`로 사용했다. Outcome 학습은 `lambda=0.0`, bootstrap 가중치에서 fine-tune했다.
+- 두 학습 모두 RTX 3090 CUDA에서 5 epochs 완료했다. checkpoint 선택, `.nnue` 직렬화 round-trip, M1 engine network load와 `bestmove` 검사가 통과했다.
+
+### Bootstrap search-score fit
+
+Bootstrap validation 100k에서 objective MSE는 `0.022283`, zero-output baseline은 `0.098777`이며 baseline 대비 77.4% 감소했다. Score correlation은 `0.9103`이다. 따라서 M1 Classical-search score를 18-type NNUE로 근사하는 첫 단계는 정상적으로 동작했다.
+
+### Outcome-only 성능 및 승격 판정
+
+`lambda=0.0` outcome model의 train result MSE는 `0.032207`로 train constant-mean baseline `0.044791`보다 낮았다. 그러나 validation 및 OOD에서는 baseline을 이기지 못했다.
+
+| 평가 split | Frozen bootstrap result MSE | Outcome model result MSE | Constant-mean baseline | Outcome / baseline |
+|---|---:|---:|---:|---:|
+| In-domain validation (100k) | 0.102024 | 0.058087 | 0.046507 | 1.249× |
+| OOD validation (100k) | 0.094428 | 0.051489 | 0.045604 | 1.129× |
+
+Outcome model은 frozen bootstrap 대비 in-domain에서 43.1%, OOD에서 45.5% 개선됐지만, 각각의 constant-mean baseline보다 24.9%, 12.9% 나쁘다. 따라서 outcome NNUE는 승격하지 않는다. Matched-color 대국도 아직 실행하지 않았다.
+
+Outcome validation에서 예측값이 `[0, 0.1)`인 표본의 예측 평균은 `0.0340`인데 관측 결과 평균은 `0.2769`였다. `[0.9, 1.0]` 구간에서는 예측 평균 `0.9641`, 관측 평균 `0.7583`이었다. 양 끝단에서 과신하는 calibration 문제가 관찰된다.
+
+Outcome-only 학습 후 search-score objective MSE도 in-domain validation에서 frozen bootstrap `0.016539`에서 `0.045208`로, OOD validation에서 `0.017140`에서 `0.041799`로 증가했다. 이는 `lambda=0`이 search-score fitting loss를 학습 목표에서 제거한 결과와 일치한다.
+
+### Outcome label과 gamePly 분포
+
+Packed records의 position-level label 비율은 다음과 같다. 이 비율은 게임 수 기준 승률이 아니라 **각 게임 결과를 그 게임에서 저장된 모든 포지션에 부여한 뒤 계산한 position-weighted 비율**이다.
+
+| Dataset | Loss | Draw | Win | gamePly median |
+|---|---:|---:|---:|---:|
+| Classical bootstrap validation | 23.19% | 52.15% | 24.65% | 78 |
+| NNUE outcome train | 8.43% | 82.07% | 9.50% | 116 |
+| NNUE outcome validation | 8.73% | 81.38% | 9.88% | 117 |
+| NNUE OOD validation | 8.64% | 81.75% | 9.61% | 117 |
+
+Validation records의 `gamePly` 구간별 draw label 비율은 다음과 같다.
+
+| 저장 position의 gamePly | Bootstrap validation | Outcome validation |
+|---|---:|---:|
+| 0–49 | 35.61% | 61.80% |
+| 50–99 | 41.56% | 72.46% |
+| 100–199 | 64.52% | 89.05% |
+| 200–299 | 91.60% | 97.11% |
+| 300–389 | 98.72% | 96.95% |
+| 390–399 | 100.00% | 100.00% |
+
+이 값들은 해당 ply에서 게임이 종료됐다는 뜻이 아니다. 게임 종료 후 최종 결과가 이전 포지션에 소급 부여되므로, 예를 들어 5 ply position도 나중에 무승부로 끝난 게임에 속하면 draw label을 갖는다.
+
+**종료 원인은 현재 자료만으로 분리할 수 없다.** Pinned generator는 `pos.is_game_end`(반복/50-move 관련 종료 포함), legal move 부재, `write_max_ply=400`에 의한 draw 등을 처리하지만, packed record에는 game ID와 termination reason이 없다. 특히 390–399 ply의 position 비율만으로 400-ply cutoff가 원인인지 배제할 수 없다. 400 ply에 도달한 게임은 앞서 저장한 모든 position도 draw label을 받기 때문이다. 따라서 현재 확인된 사실은 NNUE self-play corpus의 draw label 비중이 bootstrap corpus보다 크게 높다는 것이며, 그 차이를 특정 종료 규칙의 탓으로 단정하지 않는다.
+
+## 3.2 다음 실험 — 고정 corpus에서 loss interpolation ablation
+
+새 게임을 생성하면 policy 및 trajectory 분포가 바뀌어 loss 비중의 효과를 분리하기 어렵다. 다음 실험은 이번 run에서 만든 outcome/OOD packed data와 frozen bootstrap을 그대로 재사용하고, trainer의
+
+`L_λ = λ L_search + (1−λ) L_outcome`
+
+에서 `λ ∈ {0.0, 0.25, 0.5, 0.75}`만 바꾼다. 모든 후보는 동일한 bootstrap network에서 시작하며, 동일한 train/validation/OOD corpus로 학습·평가한다. `random_fen_skipping=0`으로 고정한다. 이는 현재 outcome run의 `run_manifest.txt` 값과도 일치하며, ablation 후보가 서로 다른 random subset을 보지 않게 한다.
+
+실행:
+
+~~~bash
+git pull --ff-only origin main
+bash scripts/run_m1_outcome_lambda_ablation.sh 20261210T062418Z-409647
+~~~
+
+기본값은 batch 2,048, 5 epochs, 8 Torch threads다. 이 스크립트는 bootstrap SHA-256, 데이터셋이 동일 bootstrap으로 생성됐는지, M1 18-type schema 및 72-byte record size를 사전 검사한다. 후보별 in-domain/OOD result MSE, constant-mean baseline, search-score fitting 지표를 로그에 남기고 diagnostics archive를 생성한다.
+
+승격 조건은 in-domain 및 OOD validation result MSE가 **각각의 constant-mean baseline보다 모두 낮은 것**이다. 통과하지 못하면 outcome-only 학습을 기본 방법으로 채택하지 않고, 그 다음에 generator termination-reason 계측을 추가해 draw가 증가한 경로를 분리한다.
+
 ## 4. 작업 수행 및 보고 규칙
 
 이후 M1 NNUE 관련 작업은 매번 다음 순서로 진행한다.
