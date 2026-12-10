@@ -35,7 +35,7 @@ TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="variants/augmentchess_m1_nnue.ini"
 
-[[ "$MAX_ROUNDS" =~ ^[0-8]$ ]] || { echo "MAX_ROUNDS must be an integer in [0,8]." >&2; exit 2; }
+[[ "$MAX_ROUNDS" =~ ^[0-5]$ ]] || { echo "MAX_ROUNDS must be an integer in [0,5]." >&2; exit 2; }
 for value in "$TRAIN_LAYOUTS" "$OOD_LAYOUTS" "$TRAIN_COUNT" "$VALIDATION_COUNT" "$OOD_COUNT" \
              "$DEPTH" "$BATCH_SIZE" "$EPOCHS" "$GENERATOR_THREADS" "$TORCH_THREADS" \
              "$MATCH_NODES" "$MATCH_FAMILIES" "$MATCH_MAX_PLIES" "$MATCH_THREADS"; do
