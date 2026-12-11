@@ -35,6 +35,8 @@ class FairygroundM1GuiTests(unittest.TestCase):
     def test_runner_uses_gen20_network_default(self):
         self.assertIn("gen20-data/augmentchess-m1.nnue", self.run)
         self.assertIn("M1_GEN20_NET", self.run)
+        self.assertIn('[[ -s "$GEN20_NET" ]]', self.run)
+        self.assertIn("verify_m1_nnue_file.sh", self.run)
 
     def test_runner_checks_loopback_patch_before_start(self):
         self.assertIn('app.listen(port, "127.0.0.1"', self.run)
