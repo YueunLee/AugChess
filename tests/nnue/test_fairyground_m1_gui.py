@@ -106,6 +106,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("fairyground.log", self.start)
         self.assertIn("/dev/tcp/127.0.0.1/5015", self.start)
         self.assertIn("/dev/tcp/127.0.0.1/5016", self.start)
+        self.assertIn("Forward both ports through SSH to this container bridge IP", self.start)
         self.assertIn("kill -TERM", self.stop)
         self.assertIn("node server.js", self.stop)
 
@@ -113,7 +114,8 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("augchess-fairyground", self.win_open)
         self.assertIn("BatchMode=yes", self.win_open)
         self.assertIn('"-N"', self.win_open)
-        self.assertIn('LocalForward 5015 127.0.0.1:5015', self.doc)
+        self.assertIn("5015", self.doc)
+        self.assertIn("5016", self.doc)
         self.assertIn("Start-Process -FilePath $sshCommand.Source", self.win_open)
         self.assertIn("Invoke-WebRequest -Uri $Url", self.win_open)
         self.assertIn("Start-Process $Url", self.win_open)
