@@ -99,6 +99,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
     def test_windows_double_click_launcher_manages_only_its_tunnel(self):
         self.assertIn("augchess-fairyground", self.win_open)
         self.assertIn("BatchMode=yes", self.win_open)
+        self.assertIn("ClearAllForwardings=yes", self.win_open)
         self.assertIn("Start-Process -FilePath $sshCommand.Source", self.win_open)
         self.assertIn("Invoke-WebRequest -Uri $Url", self.win_open)
         self.assertIn("Start-Process $Url", self.win_open)
