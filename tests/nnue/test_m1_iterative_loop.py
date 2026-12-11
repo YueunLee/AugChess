@@ -22,11 +22,12 @@ class M1IterativeLoopPolicyTests(unittest.TestCase):
     def test_target_is_gen20_and_loop_is_sequential(self):
         self.assertIn("readonly TARGET_GENERATION=20", self.source)
         self.assertIn('STOP_REASON="in_progress"', self.source)
-        self.assertIn("for ((GENERATION=2; GENERATION<=TARGET_GENERATION; GENERATION++))", self.source)
+        self.assertIn("for ((GENERATION=COMPLETED_GENERATION+1; GENERATION<=TARGET_GENERATION; GENERATION++))", self.source)
 
     def test_lambda_is_fixed_to_half(self):
-        self.assertIn('readonly LAMBDA="0.50"', self.source)
-        self.assertIn('M1_DATA_DIR="$DATA_DIR" LAMBDA="$LAMBDA" RESUME_FROM_NET="$CHAMPION_NET"', self.source)
+        self.assertIn('readonly TRAIN_LAMBDA="0.50"', self.source)
+        self.assertNotIn('readonly LAMBDA=', self.source)
+        self.assertIn('M1_DATA_DIR="$DATA_DIR" LAMBDA="$TRAIN_LAMBDA" RESUME_FROM_NET="$CHAMPION_NET"', self.source)
 
     def test_previous_generation_produces_data_and_initializes_next_model(self):
         self.assertIn('SEARCH_EVAL_FILE="$CHAMPION_NET"', self.source)
@@ -39,6 +40,16 @@ class M1IterativeLoopPolicyTests(unittest.TestCase):
         self.assertNotIn("promote_b", self.source)
         self.assertNotIn("MATCH_CI_LEVEL", self.source)
         self.assertIn('"strength_comparisons_performed": 0', self.source)
+
+    def test_resume_uses_existing_run_summary(self):
+        self.assertIn("M1_ITERATIVE_RUN_ID", self.source)
+        self.assertIn('SUMMARY_FILE="$ROOT/$RUN_DIR/summary.json"', self.source)
+        self.assertIn("continuing existing run", self.source)
+
+    def test_resume_reuses_complete_layouts_and_datasets(self):
+        self.assertIn("[resume] reusing existing layout books:", self.source)
+        self.assertIn("[resume] reusing complete self-play dataset:", self.source)
+        self.assertIn("[resume] reusing complete OOD dataset:", self.source)
 
     def test_calibration_evaluates_only_current_candidate(self):
         self.assertIn('--candidate "${GEN_NAME}=$CANDIDATE_NET"', self.source)
