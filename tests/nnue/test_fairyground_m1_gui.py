@@ -1,5 +1,6 @@
 import importlib.util
 import subprocess
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -133,7 +134,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
 
         self.assertEqual(len(module.M1_PIECE_ASSETS), 12)
         self.assertEqual(len(module.required_piece_asset_filenames()), 24)
-        merida_css = "\\n".join(
+        merida_css = "\n".join(
             f".merida .cg-wrap piece.{piece}-piece.{color} "
             "{ background-image: url('images/pieces/merida/example.svg'); }"
             for piece in ("k", "q", "r", "b", "n", "p")
@@ -164,6 +165,52 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("b_alibaba.svg", css)
         self.assertIn("w_squire.webp", css)
         self.assertIn("b_squire.webp", css)
+
+    def test_installed_piece_assets_produce_one_complete_theme(self):
+        spec = importlib.util.spec_from_file_location("fairyground_m1_patch", PATCH_UI)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        merida_css = "\n".join(
+            f".merida .cg-wrap piece.{piece}-piece.{color} "
+            "{ background-image: url('images/pieces/merida/example.svg'); }"
+            for piece in ("k", "q", "r", "b", "n", "p")
+            for color in ("white", "black")
+        )
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            public_dir = Path(temporary_directory) / "public"
+            assets_dir = public_dir / "assets"
+            assets_dir.mkdir(parents=True)
+            (assets_dir / "theme-piece-merida.css").write_text(
+                merida_css, encoding="utf-8"
+            )
+
+            module.install_m1_piece_assets(public_dir, PIECE_ASSET_ZIP)
+
+            image_dir = assets_dir / "images" / "pieces" / "augmentchessm1"
+            self.assertEqual(
+                {path.name for path in image_dir.iterdir() if path.is_file()},
+                set(module.required_piece_asset_filenames()),
+            )
+            css_path = assets_dir / "theme-piece-augmentchessm1.css"
+            self.assertTrue(css_path.is_file())
+            css = css_path.read_text(encoding="utf-8")
+
+            self.assertNotIn(".merida", css)
+            self.assertEqual(css.count("images/pieces/merida/example.svg"), 12)
+            self.assertEqual(css.count("images/pieces/augmentchessm1/"), 24)
+            for piece in ("k", "q", "r", "b", "n", "p"):
+                for color in ("white", "black"):
+                    self.assertIn(
+                        f".augmentchessm1 .cg-wrap piece.{piece}-piece.{color}",
+                        css,
+                    )
+
+            # M1 rules occur after the inherited Merida rules, so they win
+            # when an M1 FEN letter overlaps an orthodox theme letter.
+            merida_rule = css.index("images/pieces/merida/example.svg")
+            m1_rule = css.index("images/pieces/augmentchessm1/w_chancellor.svg")
+            self.assertGreater(m1_rule, merida_rule)
 
     def test_guide_has_m1_setup_and_gen20_game_flow(self):
         self.assertIn('AugChess M1', self.doc)
