@@ -155,6 +155,8 @@ notepad "$env:USERPROFILE\.ssh\config"
 
 파일에 아래 블록을 추가한다. `HostName`과 `User`에는 **Docker 호스트**에 평소 SSH 접속할 때 사용하는 주소와 계정을 입력한다.
 
+더블클릭 실행은 별도 인증 입력창을 띄우지 않도록 SSH의 `BatchMode`를 사용한다. 따라서 Windows OpenSSH에서 공개키 인증이 미리 동작해야 한다. 먼저 PowerShell에서 `ssh augchess-fairyground`로 접속이 되는지 확인하고, host key 확인이나 암호 입력이 필요하면 이 단계에서 마친 뒤 `exit`한다. 비밀번호를 매번 입력해야 하는 환경이라면 개인 키를 등록하고 SSH agent에 올려야 한다.
+
 ```sshconfig
 Host augchess-fairyground
     HostName <Docker-host-IP-or-domain>
