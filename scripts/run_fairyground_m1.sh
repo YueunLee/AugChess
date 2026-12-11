@@ -13,6 +13,7 @@ GEN20_NET="${M1_GEN20_NET:-training_data/m1/iterative/20261210T062418Z-409647-ge
 [[ -x "$ENGINE_BIN" ]] || { echo "M1 engine missing: $ENGINE_BIN" >&2; exit 1; }
 [[ -s "$VARIANT_CONFIG" ]] || { echo "M1 variant config missing: $VARIANT_CONFIG" >&2; exit 1; }
 [[ -s "$GEN20_NET" ]] || { echo "Gen20 NNUE missing: $GEN20_NET" >&2; exit 1; }
+bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET" "$FAIRYGROUND_DIR/gen20_preflight.log"
 [[ -s "$FAIRYGROUND_DIR/server.js" && -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
   echo "Fairyground is not installed. Run: bash scripts/setup_fairyground_m1.sh" >&2
   exit 1
