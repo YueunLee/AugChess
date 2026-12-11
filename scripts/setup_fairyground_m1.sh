@@ -130,6 +130,14 @@ grep -Fq "m1PieceNames" "$FAIRYGROUND_DIR/public/index.html" || {
   echo "[fairyground] M1 board-editor labels are missing from the built UI." >&2
   exit 1
 }
+grep -Fq "fairyground-variant-system-ready" "$FAIRYGROUND_DIR/public/index.html" || {
+  echo "[fairyground] Variant-system readiness signal is missing from the built UI." >&2
+  exit 1
+}
+grep -Fq "fairyground-ffish-ready" "$FAIRYGROUND_DIR/public/bundle.js" || {
+  echo "[fairyground] ffish.js readiness signal is missing from the built UI." >&2
+  exit 1
+}
 [[ -s "$FAIRYGROUND_DIR/public/augmentchess_m1_nnue.ini" ]] || {
   echo "[fairyground] M1 browser variant config was not installed." >&2
   exit 1
