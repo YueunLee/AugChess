@@ -6,6 +6,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
+FAIRYGROUND_BIND_HOST="${FAIRYGROUND_BIND_HOST:-127.0.0.1}"
+case "$FAIRYGROUND_BIND_HOST" in
+  127.0.0.1|0.0.0.0) ;;
+  *) echo "FAIRYGROUND_BIND_HOST must be 127.0.0.1 or 0.0.0.0." >&2; exit 2 ;;
+esac
 GEN20_NET_INPUT="${M1_GEN20_NET:-training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332/gen20-data/augmentchess-m1.nnue}"
 
 [[ "$FAIRYGROUND_DIR" == /* ]] || FAIRYGROUND_DIR="$ROOT/$FAIRYGROUND_DIR"
@@ -32,12 +37,12 @@ GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"
 }
 bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET_REL" "$FAIRYGROUND_DIR/gen20_preflight.log"
 
-grep -Fq 'app.listen(port, "127.0.0.1"' "$FAIRYGROUND_DIR/server.js" || {
-  echo "Fairyground HTTP server is not restricted to loopback. Re-run setup." >&2
+grep -Fq "app.listen(port, \"$FAIRYGROUND_BIND_HOST\"" "$FAIRYGROUND_DIR/server.js" || {
+  echo "Fairyground HTTP bind host does not match FAIRYGROUND_BIND_HOST. Re-run setup with the same value." >&2
   exit 1
 }
-grep -Fq 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' "$FAIRYGROUND_DIR/server.js" || {
-  echo "Fairyground WebSocket server is not restricted to loopback. Re-run setup." >&2
+grep -Fq "new WebSocketServer({ port: port + 1, host: \"$FAIRYGROUND_BIND_HOST\" }" "$FAIRYGROUND_DIR/server.js" || {
+  echo "Fairyground WebSocket bind host does not match FAIRYGROUND_BIND_HOST. Re-run setup with the same value." >&2
   exit 1
 }
 
@@ -54,8 +59,12 @@ echo "Gen20 NNUE: $GEN20_NET_ABS"
 echo "Engine wrapper: $ENGINE_WRAPPER"
 echo "Engine binary: $ENGINE_BIN"
 echo "Variant: augmentchess-m1"
-echo "HTTP: http://127.0.0.1:5015 (loopback only)"
-echo "WebSocket: 127.0.0.1:5016 (loopback only)"
+echo "Container bind host: $FAIRYGROUND_BIND_HOST"
+echo "HTTP: port 5015"
+echo "WebSocket: port 5016"
+if [[ "$FAIRYGROUND_BIND_HOST" == "0.0.0.0" ]]; then
+  echo "IMPORTANT: publish Docker host ports 5015/5016 on 127.0.0.1 only."
+fi
 echo
 echo "Keep this process running. From the Windows client, create this SSH tunnel:"
 echo "  ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016 <user>@<ssh-host>"
