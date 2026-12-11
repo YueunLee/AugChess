@@ -24,6 +24,10 @@ Gen0/Gen1에서 멈추지 않고, 승격된 champion NNUE가 다음 세대 self-
 - 기본 family-wise alpha는 0.05이며, 최대 승격 검정 수 `2 + MAX_ROUNDS`에 Bonferroni 보정한다. 승격은 candidate 점수 CI의 하한이 0.5보다 클 때만 허용한다. 불확실한 결과는 승격 실패로 처리한다.
 - Fixed-node match는 동일 탐색 자원에서의 비교이지, wall-clock Elo나 실제 서비스 속도와 같지 않다. 최종 champion에는 별도 fixed-time 대국도 권장된다.
 
+## 대국 신뢰구간 보고
+
+대국 결과에는 두 가지 신뢰구간을 구분해 기록한다. `candidate_a_elo_ci95`는 descriptive nominal 95% cluster-bootstrap Elo interval이며, `candidate_a_elo_ci_adjusted`는 승격 규칙에 사용되는 Bonferroni-adjusted interval이다. 후자의 신뢰수준은 `candidate_a_elo_ci_adjusted_confidence_level`에 기록한다. 승격 여부는 nominal 95% interval이 아니라 adjusted score interval의 하한이 0.5보다 큰지로 결정한다. 따라서 nominal 95% 구간이 0 Elo를 제외하더라도 adjusted interval이 0.5를 포함하면 승격하지 않을 수 있다.
+
 ## 기본 학습 규모
 
 | 설정 | 기본값 |
