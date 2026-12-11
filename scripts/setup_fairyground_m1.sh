@@ -7,6 +7,11 @@ FAIRYGROUND_COMMIT="dee73aeb6b5d7ad84894e0eb19996b05a135ecb9"
 FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
+FAIRYGROUND_BIND_HOST="${FAIRYGROUND_BIND_HOST:-127.0.0.1}"
+case "$FAIRYGROUND_BIND_HOST" in
+  127.0.0.1|0.0.0.0) ;;
+  *) echo "FAIRYGROUND_BIND_HOST must be 127.0.0.1 or 0.0.0.0." >&2; exit 2 ;;
+esac
 
 [[ "$FAIRYGROUND_DIR" == /* ]] || FAIRYGROUND_DIR="$ROOT/$FAIRYGROUND_DIR"
 
@@ -54,20 +59,21 @@ ACTUAL_COMMIT="$(git -C "$FAIRYGROUND_DIR" rev-parse HEAD)"
 # client-supplied engine commands. Bind BOTH listeners to loopback only; access
 # from the Windows client is through SSH local port forwarding.
 SERVER_SOURCE="$FAIRYGROUND_DIR/src/js/server.js"
-python3 - "$SERVER_SOURCE" <<'PY'
+python3 - "$SERVER_SOURCE" "$FAIRYGROUND_BIND_HOST" <<'PY'
 from pathlib import Path
 import sys
 
 path = Path(sys.argv[1])
+bind_host = sys.argv[2]
 source = path.read_text(encoding="utf-8-sig")
 patches = (
     (
         'const httpserver = app.listen(port, function () {',
-        'const httpserver = app.listen(port, "127.0.0.1", function () {',
+        'const httpserver = app.listen(port, "' + bind_host + '", function () {',
     ),
     (
         'const wss = new WebSocketServer({ port: port + 1 }, () => {',
-        'const wss = new WebSocketServer({ port: port + 1, host: "127.0.0.1" }, () => {',
+        'const wss = new WebSocketServer({ port: port + 1, host: "' + bind_host + '" }, () => {',
     ),
 )
 for old, new in patches:
@@ -77,13 +83,12 @@ for old, new in patches:
         raise SystemExit(f"Expected exactly one patch anchor in {path}: {old!r}")
     source = source.replace(old, new, 1)
 
-if 'app.listen(port, "127.0.0.1"' not in source:
-    raise SystemExit("HTTP server is not loopback-bound.")
-if 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' not in source:
-    raise SystemExit("WebSocket server is not loopback-bound.")
+if 'app.listen(port, "' + bind_host + '"' not in source:
+    raise SystemExit("HTTP server bind host does not match FAIRYGROUND_BIND_HOST.")
+if 'new WebSocketServer({ port: port + 1, host: "' + bind_host + '" }' not in source:
+    raise SystemExit("WebSocket server bind host does not match FAIRYGROUND_BIND_HOST.")
 path.write_text(source, encoding="utf-8")
 PY
-
 echo "[fairyground] Installing pinned npm dependencies"
 (
   cd "$FAIRYGROUND_DIR"
@@ -97,12 +102,12 @@ SERVER_BUILT="$FAIRYGROUND_DIR/server.js"
   echo "[fairyground] Build did not produce server.js." >&2
   exit 1
 }
-grep -Fq 'app.listen(port, "127.0.0.1"' "$SERVER_BUILT" || {
-  echo "[fairyground] Built HTTP server is not loopback-bound." >&2
+grep -Fq "app.listen(port, \"$FAIRYGROUND_BIND_HOST\"" "$SERVER_BUILT" || {
+  echo "[fairyground] Built HTTP server bind host does not match FAIRYGROUND_BIND_HOST." >&2
   exit 1
 }
-grep -Fq 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' "$SERVER_BUILT" || {
-  echo "[fairyground] Built WebSocket server is not loopback-bound." >&2
+grep -Fq "new WebSocketServer({ port: port + 1, host: \"$FAIRYGROUND_BIND_HOST\" }" "$SERVER_BUILT" || {
+  echo "[fairyground] Built WebSocket server bind host does not match FAIRYGROUND_BIND_HOST." >&2
   exit 1
 }
 [[ -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
@@ -117,8 +122,9 @@ cat <<EOF
 ========== FAIRYGROUND M1 SETUP COMPLETE ==========
 Fairyground commit: $ACTUAL_COMMIT
 Fairyground directory: $FAIRYGROUND_DIR
-HTTP UI (server-side): http://127.0.0.1:5015
-WebSocket engine backend (server-side): 127.0.0.1:5016
-Security: both listeners are bound to 127.0.0.1 only.
+Container bind host: $FAIRYGROUND_BIND_HOST
+HTTP port: 5015
+WebSocket engine backend port: 5016
+For Docker bridge case B, publish both ports on the Docker host as 127.0.0.1 only.
 Next: bash scripts/run_fairyground_m1.sh
 EOF
