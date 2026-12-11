@@ -484,6 +484,11 @@ def run_match(args: argparse.Namespace) -> dict:
     ci_lower, ci_upper = _bootstrap_ci(
         cluster_scores, seed=args.seed + 991, confidence_level=args.confidence_level
     )
+    # Keep the conventional 95% descriptive interval distinct from the
+    # Bonferroni-adjusted interval used by the promotion gate.
+    ci95_lower, ci95_upper = _bootstrap_ci(
+        cluster_scores, seed=args.seed + 992, confidence_level=0.95
+    )
     summary = {
         "candidate_a": args.name_a,
         "candidate_b": args.name_b,
@@ -499,8 +504,11 @@ def run_match(args: argparse.Namespace) -> dict:
         "games_per_family": {str(k): len(v) for k, v in family_scores.items()},
         "candidate_a_score": score_a,
         "candidate_a_score_ci": [ci_lower, ci_upper],
+        "candidate_a_score_ci_confidence_level": args.confidence_level,
         "candidate_a_elo_estimate": _elo(score_a),
-        "candidate_a_elo_ci95": [_elo(ci_lower), _elo(ci_upper)],
+        "candidate_a_elo_ci95": [_elo(ci95_lower), _elo(ci95_upper)],
+        "candidate_a_elo_ci_adjusted": [_elo(ci_lower), _elo(ci_upper)],
+        "candidate_a_elo_ci_adjusted_confidence_level": args.confidence_level,
         "promote_a_over_b": ci_lower > 0.5,
         "promote_b_over_a": ci_upper < 0.5,
         "termination_counts": dict(terminations),
