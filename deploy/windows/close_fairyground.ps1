@@ -13,8 +13,8 @@ try {
 
     if ($null -ne $process -and
         $process.Name -match '^ssh(w)?\.exe$' -and
-        $process.CommandLine.Contains("-L $($state.LocalHttpPort):127.0.0.1:5015") -and
-        $process.CommandLine.Contains("-L $($state.LocalWsPort):127.0.0.1:5016")) {
+        $process.CommandLine.Contains("-N") -and
+        $process.CommandLine.Contains([string]$state.SshAlias)) {
         Stop-Process -Id $processId -Force
         Write-Host "Fairyground SSH tunnel stopped."
     }
