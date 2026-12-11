@@ -22,7 +22,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.setup = SETUP.read_text(encoding="utf-8")
-        cls.run = RUN.read_text(encoding="utf-8")
+        cls.run_script = RUN.read_text(encoding="utf-8")
         cls.patch_ui = PATCH_UI.read_text(encoding="utf-8")
         cls.start = START.read_text(encoding="utf-8")
         cls.stop = STOP.read_text(encoding="utf-8")
@@ -55,19 +55,19 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("npm run build", self.setup)
 
     def test_engine_wrapper_loads_m1_variant_before_uci(self):
-        self.assertIn('exec "$ENGINE_BIN" load "$VARIANT_CONFIG"', self.run)
+        self.assertIn('exec "$ENGINE_BIN" load "$VARIANT_CONFIG"', self.run_script)
 
     def test_runner_uses_gen20_network_default(self):
-        self.assertIn("gen20-data/augmentchess-m1.nnue", self.run)
-        self.assertIn("M1_GEN20_NET", self.run)
-        self.assertIn('GEN20_NET_REL="${GEN20_NET_INPUT#"$ROOT"/}"', self.run)
-        self.assertIn('GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"', self.run)
-        self.assertIn('verify_m1_nnue_file.sh" "$GEN20_NET_REL"', self.run)
+        self.assertIn("gen20-data/augmentchess-m1.nnue", self.run_script)
+        self.assertIn("M1_GEN20_NET", self.run_script)
+        self.assertIn('GEN20_NET_REL="${GEN20_NET_INPUT#"$ROOT"/}"', self.run_script)
+        self.assertIn('GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"', self.run_script)
+        self.assertIn('verify_m1_nnue_file.sh" "$GEN20_NET_REL"', self.run_script)
 
     def test_runner_checks_configured_bind_host_before_start(self):
-        self.assertIn("FAIRYGROUND_BIND_HOST", self.run)
-        self.assertIn("keep ports private; forward 5015/5016 through SSH", self.run)
-        self.assertIn("exec node server.js", self.run)
+        self.assertIn("FAIRYGROUND_BIND_HOST", self.run_script)
+        self.assertIn("keep ports private; forward 5015/5016 through SSH", self.run_script)
+        self.assertIn("exec node server.js", self.run_script)
 
     def test_setup_applies_source_and_public_m1_ui_patches(self):
         self.assertIn('patch_fairyground_m1_ui.py', self.setup)
