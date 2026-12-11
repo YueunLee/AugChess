@@ -183,7 +183,14 @@ Host augchess-fairyground
 
 터널을 닫을 때는 `close_fairyground.cmd`를 더블클릭한다. 기존 SSH 세션이나 다른 SSH 프로세스는 건드리지 않고, 이 스크립트가 만든 터널만 종료한다.
 
-기본 로컬 포트 5015/5016이 이미 사용 중이면 PowerShell에서 다음과 같이 대체 포트 15015/15016을 지정할 수 있다.
+기본 로컬 포트 5015/5016이 이미 사용 중이면 먼저 SSH 설정 파일의 `LocalForward` 왼쪽 포트 번호를 각각 15015와 15016으로 바꾼다.
+
+```sshconfig
+    LocalForward 15015 127.0.0.1:5015
+    LocalForward 15016 127.0.0.1:5016
+```
+
+그다음 PowerShell에서 대체 HTTP 포트를 지정한다.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\open_fairyground.ps1 -LocalHttpPort 15015
