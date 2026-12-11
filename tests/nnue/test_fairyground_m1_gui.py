@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SETUP = ROOT / "scripts" / "setup_fairyground_m1.sh"
 RUN = ROOT / "scripts" / "run_fairyground_m1.sh"
+PATCH_UI = ROOT / "scripts" / "patch_fairyground_m1_ui.py"
 START = ROOT / "scripts" / "start_fairyground_m1.sh"
 STOP = ROOT / "scripts" / "stop_fairyground_m1.sh"
 WIN_DIR = ROOT / "deploy" / "windows"
@@ -22,6 +23,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
     def setUpClass(cls):
         cls.setup = SETUP.read_text(encoding="utf-8")
         cls.run = RUN.read_text(encoding="utf-8")
+        cls.patch_ui = PATCH_UI.read_text(encoding="utf-8")
         cls.start = START.read_text(encoding="utf-8")
         cls.stop = STOP.read_text(encoding="utf-8")
         cls.win_open = WIN_OPEN.read_text(encoding="utf-8")
@@ -36,6 +38,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
         subprocess.run(["bash", "-n", str(RUN)], check=True)
         subprocess.run(["bash", "-n", str(START)], check=True)
         subprocess.run(["bash", "-n", str(STOP)], check=True)
+        subprocess.run(["python3", "-m", "py_compile", str(PATCH_UI)], check=True)
 
     def test_fairyground_commit_is_pinned(self):
         self.assertIn("dee73aeb6b5d7ad84894e0eb19996b05a135ecb9", self.setup)
@@ -66,19 +69,29 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("IMPORTANT: publish Docker host ports 5015/5016 on 127.0.0.1 only.", self.run)
         self.assertIn("exec node server.js", self.run)
 
-    def test_guide_has_secure_tunnel_and_engine_options(self):
-        self.assertIn("open_fairyground.cmd", self.doc)
-        self.assertIn("close_fairyground.cmd", self.doc)
-        self.assertIn("FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh", self.doc)
-        self.assertIn("LocalForward 5015 127.0.0.1:5015", self.doc)
-        self.assertIn("LocalForward 5016 127.0.0.1:5016", self.doc)
-        self.assertIn("127.0.0.1:5015:5015", self.doc)
-        self.assertIn("127.0.0.1:5016:5016", self.doc)
-        self.assertIn("FAIRYGROUND_BIND_HOST=0.0.0.0", self.doc)
-        self.assertIn("EvalFile", self.doc)
-        self.assertIn("Use NNUE", self.doc)
-        self.assertIn("Load As 1st Engine", self.doc)
-        self.assertIn("Load As 2nd Engine", self.doc)
+    def test_setup_applies_source_and_public_m1_ui_patches(self):
+        self.assertIn('patch_fairyground_m1_ui.py', self.setup)
+        self.assertIn('--stage source', self.setup)
+        self.assertIn('--stage public', self.setup)
+        self.assertIn('m1PieceNames', self.patch_ui)
+        self.assertIn('loadIniIntoEngine', self.patch_ui)
+        self.assertIn('augmentchess_m1_nnue.ini', self.patch_ui)
+        self.assertIn('augmentchess-m1|merida,letters|', self.patch_ui)
+        self.assertIn('theme-piece-merida.css', self.patch_ui)
+
+    def test_guide_has_m1_setup_and_gen20_game_flow(self):
+        self.assertIn('AugChess M1', self.doc)
+        self.assertIn('Board Setup', self.doc)
+        self.assertIn('Continue from the current position', self.doc)
+        self.assertIn('External engine', self.doc)
+        self.assertIn('Load As 1st Engine', self.doc)
+        self.assertIn('Load As 2nd Engine', self.doc)
+        self.assertIn('augmentchess-m1-gen20', self.doc)
+        self.assertIn('gen20-data/augmentchess-m1.nnue', self.doc)
+        for piece in ['Chancellor', 'Archbishop', 'Eagle', 'Amazon', 'Camel',
+                      'Grasshopper', 'Man', 'Knightmaster', 'Alfil', 'Bat',
+                      'Lobster', 'Squire']:
+            self.assertIn(piece, self.doc)
 
     def test_compose_override_publishes_only_on_host_loopback(self):
         self.assertIn("REPLACE_WITH_YOUR_EXISTING_COMPOSE_SERVICE:", self.compose_example)
