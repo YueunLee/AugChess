@@ -78,6 +78,16 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('augmentchess_m1_nnue.ini', self.patch_ui)
         self.assertIn('augmentchess-m1|merida,letters|', self.patch_ui)
         self.assertIn('theme-piece-merida.css', self.patch_ui)
+        self.assertIn('patch_ffish_ready', self.patch_ui)
+        self.assertIn('fairyground-ffish-ready', self.patch_ui)
+        self.assertIn('fairyground-variant-system-ready', self.patch_ui)
+        self.assertIn('waitForFfishReady', self.patch_ui)
+        self.assertIn('waitForVariantSystemReady', self.patch_ui)
+        self.assertIn('isLoadedVariant("augmentchess-m1")', self.patch_ui)
+        self.assertIn('selectVariant("augmentchess-m1")', self.patch_ui)
+        self.assertIn('Cannot initialize the AugChess M1 variant:', self.patch_ui)
+        self.assertIn('fairyground-ffish-ready', self.setup)
+        self.assertIn('fairyground-variant-system-ready', self.setup)
 
     def test_guide_has_m1_setup_and_gen20_game_flow(self):
         self.assertIn('AugChess M1', self.doc)
