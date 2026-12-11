@@ -92,17 +92,11 @@ A local Fairyground build can run the M1 native engine and Gen20 NNUE. The setup
 
 ```bash
 FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_m1.sh
-FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/run_fairyground_m1.sh
+FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 ```
 
 Use the Compose override template at `deploy/compose.fairyground-ports.override.yaml.example` to add host-loopback-only mappings for ports 5015 and 5016 to the existing service. Replace its service-key placeholder with the actual Compose service name, then recreate that service while preserving its existing volume/bind-mount declarations. The detailed steps are in [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md).
 
-For a shorter Windows connection command, add a `Host augchess-fairyground` block with the two `LocalForward` entries to `%USERPROFILE%\.ssh\config`. Thereafter connect with:
-
-```powershell
-ssh -N augchess-fairyground
-```
-
-Open `http://localhost:5015` in the browser. Do not expose Fairyground ports 5015/5016 publicly: the external-engine backend does not authenticate clients.
+For one-click Windows access, configure the `augchess-fairyground` SSH alias once, then download the four launcher files in `deploy/windows/` to the same Windows folder. Double-click `open_fairyground.cmd` to create the SSH tunnel in the background and open the browser automatically; double-click `close_fairyground.cmd` to stop that tunnel. Inside the container, start/stop the Fairyground process with `scripts/start_fairyground_m1.sh` and `scripts/stop_fairyground_m1.sh`. See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the exact steps. Do not expose Fairyground ports 5015/5016 publicly: the external-engine backend does not authenticate clients.
 
 Then upload `variants/augmentchess_m1_nnue.ini` in Fairyground Settings → Custom data files → `variants.ini`, add the generated `build/fairyground/augmentchess-m1-gen20` wrapper as a UCI engine, and set its `EvalFile` to the Gen20 network. See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the complete setup and human-side selection steps.
