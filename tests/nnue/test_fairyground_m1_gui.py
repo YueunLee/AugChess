@@ -1,3 +1,4 @@
+import importlib.util
 import subprocess
 import unittest
 from pathlib import Path
@@ -77,8 +78,16 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertEqual(self.patch_ui.count('    new_autoload = """'), 1)
         self.assertIn('loadIniIntoEngine', self.patch_ui)
         self.assertIn('augmentchess_m1_nnue.ini', self.patch_ui)
-        self.assertIn('augmentchess-m1|merida,letters|', self.patch_ui)
+        self.assertNotIn('augmentchess-m1|merida,letters|', self.patch_ui)
         self.assertIn('theme-piece-merida.css', self.patch_ui)
+        self.assertIn('theme-piece-augmentchessm1.css', self.patch_ui)
+        self.assertIn('augmentchess-m1|merida,augmentchessm1|', self.patch_ui)
+        self.assertIn('zipfile.ZipFile', self.patch_ui)
+        self.assertIn('assets/pieces/{filename}', self.patch_ui)
+        self.assertIn('--piece-assets-zip', self.setup)
+        self.assertIn('FAIRYGROUND_M1_PIECE_ASSETS_ZIP', self.setup)
+        self.assertIn('theme-piece-augmentchessm1.css', self.setup)
+        self.assertIn('Expected 24 black/white M1 piece images', self.setup)
         self.assertIn('patch_ffish_ready', self.patch_ui)
         self.assertIn('fairyground-ffish-ready', self.patch_ui)
         self.assertIn('fairyground-variant-system-ready', self.patch_ui)
@@ -89,6 +98,26 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('Cannot initialize the AugChess M1 variant:', self.patch_ui)
         self.assertIn('fairyground-ffish-ready', self.setup)
         self.assertIn('fairyground-variant-system-ready', self.setup)
+
+    def test_m1_artwork_mapping_covers_all_twelve_pieces_and_both_sides(self):
+        spec = importlib.util.spec_from_file_location("fairyground_m1_patch", PATCH_UI)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        self.assertEqual(len(module.M1_PIECE_ASSETS), 12)
+        self.assertEqual(len(module.required_piece_asset_filenames()), 24)
+        css = module.generate_m1_piece_theme_css()
+        self.assertEqual(css.count("background-image:"), 24)
+        for asset in (
+            "chancellor", "archbishop", "alibaba", "amazon", "camel",
+            "grasshopper", "man", "knightmaster", "alfil", "bat",
+            "lobster", "squire",
+        ):
+            self.assertIn(asset, css)
+        self.assertIn("w_alibaba.svg", css)
+        self.assertIn("b_alibaba.svg", css)
+        self.assertIn("w_squire.webp", css)
+        self.assertIn("b_squire.webp", css)
 
     def test_guide_has_m1_setup_and_gen20_game_flow(self):
         self.assertIn('AugChess M1', self.doc)
