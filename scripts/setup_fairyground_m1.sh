@@ -56,8 +56,9 @@ ACTUAL_COMMIT="$(git -C "$FAIRYGROUND_DIR" rev-parse HEAD)"
 }
 
 # Fairyground's binary-engine WebSocket backend has no authentication and accepts
-# client-supplied engine commands. Bind BOTH listeners to loopback only; access
-# from the Windows client is through SSH local port forwarding.
+# client-supplied engine commands. The default is loopback-only. For Docker
+# bridge case B, use 0.0.0.0 inside the container only when the Docker host
+# publishes both ports on its own 127.0.0.1 interface.
 SERVER_SOURCE="$FAIRYGROUND_DIR/src/js/server.js"
 python3 - "$SERVER_SOURCE" "$FAIRYGROUND_BIND_HOST" <<'PY'
 from pathlib import Path
