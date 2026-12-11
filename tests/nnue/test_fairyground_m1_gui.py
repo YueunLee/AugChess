@@ -74,6 +74,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('--stage source', self.setup)
         self.assertIn('--stage public', self.setup)
         self.assertIn('m1PieceNames', self.patch_ui)
+        self.assertEqual(self.patch_ui.count('    new_autoload = """'), 1)
         self.assertIn('loadIniIntoEngine', self.patch_ui)
         self.assertIn('augmentchess_m1_nnue.ini', self.patch_ui)
         self.assertIn('augmentchess-m1|merida,letters|', self.patch_ui)
