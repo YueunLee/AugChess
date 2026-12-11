@@ -63,11 +63,11 @@ echo "Container bind host: $FAIRYGROUND_BIND_HOST"
 echo "HTTP: port 5015"
 echo "WebSocket: port 5016"
 if [[ "$FAIRYGROUND_BIND_HOST" == "0.0.0.0" ]]; then
-  echo "IMPORTANT: publish Docker host ports 5015/5016 on 127.0.0.1 only."
+  echo "IMPORTANT: keep ports private; forward 5015/5016 through SSH to this container bridge IP."
 fi
 echo
-echo "Keep this process running. From the Windows client, create this SSH tunnel:"
-echo "  ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016 <user>@<ssh-host>"
+echo "Keep this process running. Forward both ports through SSH to this container bridge IP:"
+echo "  ssh -J <jump-host> -p <docker-ssh-port> -N -L 5015:<container-ip>:5015 -L 5016:<container-ip>:5016 <docker-host>"
 echo "Then open http://localhost:5015 in the browser."
 echo
 echo "In Fairyground Engine Management, add a UCI engine using:"
