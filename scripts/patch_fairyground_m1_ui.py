@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import base64
-import io
 import shutil
 import zipfile
 from pathlib import Path
@@ -295,19 +293,28 @@ def install_m1_piece_assets(public_dir: Path, piece_assets_zip: Path) -> None:
         raise FileNotFoundError(f"M1 piece asset archive not found: {piece_assets_zip}")
 
     destination = public_dir / "assets" / "images" / "pieces" / THEME_NAME
+    shutil.rmtree(destination, ignore_errors=True)
     destination.mkdir(parents=True, exist_ok=True)
     required = required_piece_asset_filenames()
 
     with zipfile.ZipFile(piece_assets_zip) as archive:
         available = set(archive.namelist())
-        missing = sorted(set(required) - available)
+        source_names = {}
+        missing = []
+        for filename in required:
+            candidates = (filename, f"assets/pieces/{filename}")
+            source_name = next((candidate for candidate in candidates if candidate in available), None)
+            if source_name is None:
+                missing.append(filename)
+            else:
+                source_names[filename] = source_name
         if missing:
             raise RuntimeError(
-                "M1 piece asset archive is incomplete; missing: " + ", ".join(missing)
+                "M1 piece asset archive is incomplete; missing: " + ", ".join(sorted(missing))
             )
-        for filename in required:
+        for filename, source_name in source_names.items():
             # Only copy the explicit allow-list above; ignore all other archive entries.
-            (destination / filename).write_bytes(archive.read(filename))
+            (destination / filename).write_bytes(archive.read(source_name))
 
     css_path = public_dir / "assets" / f"theme-piece-{THEME_NAME}.css"
     css_path.write_text(generate_m1_piece_theme_css(), encoding="utf-8")
