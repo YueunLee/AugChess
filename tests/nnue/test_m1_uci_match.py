@@ -127,6 +127,9 @@ for raw in sys.stdin:
             summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["games"], 16)
             self.assertEqual(summary["candidate_a_score"], 0.5)
+            self.assertEqual(summary["candidate_a_elo_ci95"], [0.0, 0.0])
+            self.assertEqual(summary["candidate_a_elo_ci_adjusted"], [0.0, 0.0])
+            self.assertEqual(summary["candidate_a_elo_ci_adjusted_confidence_level"], 0.95)
             self.assertFalse(summary["promote_a_over_b"])
             self.assertEqual(summary["termination_counts"], {"max_plies": 16})
 
