@@ -27,6 +27,8 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('app.listen(port, "127.0.0.1"', self.setup)
         self.assertIn('host: "127.0.0.1"', self.setup)
         self.assertIn("npm ci --no-audit --no-fund", self.setup)
+        self.assertIn("NODE_MAJOR", self.setup)
+        self.assertIn('-ge 18', self.setup)
         self.assertIn("npm run build", self.setup)
 
     def test_engine_wrapper_loads_m1_variant_before_uci(self):
