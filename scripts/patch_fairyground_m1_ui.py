@@ -194,12 +194,16 @@ def patch_source(index_path: Path) -> None:
         source, old_autoload, new_autoload, "automatic M1 config loading"
     )
 
-    source = replace_once(
-        source,
-        "          variantsystemready = true;\n",
-        '          variantsystemready = true;\n          document.dispatchEvent(new Event("fairyground-variant-system-ready"));\n',
-        "variant-system ready signal",
-    )
+    variant_ready_line = "          variantsystemready = true;\n"
+    variant_signal_line = '          document.dispatchEvent(new Event("fairyground-variant-system-ready"));\n'
+    if variant_signal_line not in source:
+        count = source.count(variant_ready_line)
+        if count < 1:
+            raise RuntimeError("Could not find Fairyground variant-system readiness assignments.")
+        source = source.replace(
+            variant_ready_line,
+            variant_ready_line + variant_signal_line,
+        )
     if "m1PieceNames" not in source or "Cannot initialize the AugChess M1 variant:" not in source:
         raise RuntimeError("Fairyground source patch verification failed.")
     index_path.write_text(source, encoding="utf-8")
