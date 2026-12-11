@@ -88,15 +88,17 @@ See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_ou
 
 ## Human vs M1 Gen20 through Fairyground
 
-A local Fairyground build can run the M1 native engine and Gen20 NNUE. The setup pins Fairyground and restricts the unauthenticated HTTP/WebSocket backend. It defaults to container loopback. When SSH terminates on the Docker host (Docker bridge case B), bind inside the container to `0.0.0.0` and publish both ports on the Docker host's `127.0.0.1` only:
+Fairyground runs inside the AugChess Docker container and can be reached through the existing SSH tunnel. The setup pins Fairyground, loads the M1 variant definition into both the browser's built-in Fairy-Stockfish and the external M1 engine, and enables all M1 piece identities in the board editor.
+
+Inside the container, run:
 
 ```bash
+git pull --ff-only origin main
+bash scripts/stop_fairyground_m1.sh
 FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_m1.sh
 FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 ```
 
-Use the Compose override template at `deploy/compose.fairyground-ports.override.yaml.example` to add host-loopback-only mappings for ports 5015 and 5016 to the existing service. Replace its service-key placeholder with the actual Compose service name, then recreate that service while preserving its existing volume/bind-mount declarations. The detailed steps are in [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md).
+Open `http://localhost:5015` in the browser. Choose **AugChess M1**; the variant config is loaded automatically. The Setup / Board Setup editor can place the twelve additional M1 piece identities, with names available as piece tooltips. To play against Gen20, add the generated `build/fairyground/augmentchess-m1-gen20` wrapper as a UCI engine, set `EvalFile` to the Gen20 network, then choose **External engine** for one side in **New game**. For a custom edited position, enable **Continue from the current position** before starting.
 
-For one-click Windows access, configure the `augchess-fairyground` SSH alias once, then download the four launcher files in `deploy/windows/` to the same Windows folder. Double-click `open_fairyground.cmd` to create the SSH tunnel in the background and open the browser automatically; double-click `close_fairyground.cmd` to stop that tunnel. Inside the container, start/stop the Fairyground process with `scripts/start_fairyground_m1.sh` and `scripts/stop_fairyground_m1.sh`. See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the exact steps. Do not expose Fairyground ports 5015/5016 publicly: the external-engine backend does not authenticate clients.
-
-Then upload `variants/augmentchess_m1_nnue.ini` in Fairyground Settings → Custom data files → `variants.ini`, add the generated `build/fairyground/augmentchess-m1-gen20` wrapper as a UCI engine, and set its `EvalFile` to the Gen20 network. See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the complete setup and human-side selection steps.
+See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the complete piece mapping, engine options, and game setup steps. Fairyground's external-engine WebSocket backend has no authentication; keep both ports reachable only through the SSH tunnel and do not expose them publicly.
