@@ -10,7 +10,15 @@
 cd /data1/yueunlee/tmp/AugChess
 ```
 
-먼저 M1 기물 이미지 압축 파일을 저장소의 다음 위치에 둔다.
+먼저 M1 기물 이미지 압축 파일을 다운로드한 뒤 Docker 컨테이너의 저장소에 복사한다.
+
+Windows에서 파일을 받은 경우에는 컨테이너로 전송한 뒤 다음 위치에 둔다.
+
+```bash
+cd /data1/yueunlee/tmp/AugChess
+mkdir -p assets
+cp /path/to/augmentchess_m1_piece_assets.zip assets/fairyground_m1_piece_assets.zip
+```
 
 ```text
 assets/fairyground_m1_piece_assets.zip
