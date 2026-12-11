@@ -139,6 +139,7 @@ echo "========== VERIFY PINNED M1 GENERATOR/RUNTIME =========="
 bash scripts/verify_m1_runtime.sh
 bash scripts/verify_m1_nnue_file.sh "$GEN1_NET" "$RUN_DIR/gen1_preflight.log"
 COMPLETED_GENERATION=1
+STOP_REASON="in_progress"
 printf 'Gen1\t%s\t%s\t%s\t%s\t%s\n' \
   "$CHAMPION_NAME" "$CHAMPION_NET" "$(sha "$CHAMPION_NET")" \
   "$INITIAL_ROOT-lambda-ablation" "existing_gen1_lambda05_no_new_calibration" >> "$HISTORY"
