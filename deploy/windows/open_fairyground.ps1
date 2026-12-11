@@ -86,6 +86,7 @@ $wsForward = "$($LocalWsPort):127.0.0.1:5016"
 $sshArgs = @(
     "-N",
     "-o", "BatchMode=yes",
+    "-o", "ClearAllForwardings=yes",
     "-o", "ExitOnForwardFailure=yes",
     "-o", "ServerAliveInterval=30",
     "-o", "ServerAliveCountMax=3",
