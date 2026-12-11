@@ -167,10 +167,18 @@ grep -Fq "fairyground-ffish-ready" "$FAIRYGROUND_DIR/public/bundle.js" || {
   echo "[fairyground] M1 artwork CSS theme is missing." >&2
   exit 1
 }
-grep -Fq "augmentchess-m1|merida,augmentchessm1|" "$FAIRYGROUND_DIR/public/themes.txt" || {
+grep -Fq "augmentchess-m1|augmentchessm1|" "$FAIRYGROUND_DIR/public/themes.txt" || {
   echo "[fairyground] M1 artwork theme mapping is missing." >&2
   exit 1
 }
+for standard_piece in k q r b n p; do
+  for piece_color in white black; do
+    grep -Fq "piece.${standard_piece}-piece.${piece_color}" "$FAIRYGROUND_DIR/public/assets/theme-piece-augmentchessm1.css" || {
+      echo "[fairyground] Merged M1 theme is missing orthodox ${standard_piece}/${piece_color} artwork rules." >&2
+      exit 1
+    }
+  done
+done
 [[ "$(find "$FAIRYGROUND_DIR/public/assets/images/pieces/augmentchessm1" -maxdepth 1 -type f | wc -l)" -eq 24 ]] || {
   echo "[fairyground] Expected 24 black/white M1 piece images in the built UI." >&2
   exit 1

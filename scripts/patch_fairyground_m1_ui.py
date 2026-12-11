@@ -17,7 +17,7 @@ VARIANT_SETTINGS_LINE = (
 )
 THEME_NAME = "augmentchessm1"
 THEME_CSS_FILENAME = "theme-piece-augmentchessm1.css"
-THEME_LINE = "augmentchess-m1|merida,augmentchessm1|"
+THEME_LINE = "augmentchess-m1|augmentchessm1|"
 
 # Exact artwork files from the user's assets.zip. Eagle uses Alibaba artwork
 # because the M1 variant defines Eagle with AD (Alfil + Dabbaba) movement.
@@ -268,10 +268,27 @@ def required_piece_asset_filenames() -> tuple[str, ...]:
     )
 
 
-def generate_m1_piece_theme_css() -> str:
+def generate_m1_piece_theme_css(merida_theme_css: str) -> str:
+    """Build one complete theme: Merida artwork for orthodox pieces plus M1 artwork."""
+    if not merida_theme_css.strip():
+        raise ValueError("The pinned Fairyground Merida piece theme CSS is empty.")
+
+    # Fairyground selects one piece-theme class at a time. Copy the complete
+    # Merida stylesheet under the M1 theme class rather than relying on two
+    # simultaneous theme classes (which Fairyground does not support).
+    base_css = merida_theme_css.replace(".merida", f".{THEME_NAME}")
+    for letter in ("k", "q", "r", "b", "n", "p"):
+        for color in ("white", "black"):
+            selector = f".{THEME_NAME} .cg-wrap piece.{letter}-piece.{color}"
+            if selector not in base_css:
+                raise RuntimeError(
+                    "The pinned Merida stylesheet is missing an orthodox "
+                    f"piece selector: {selector}"
+                )
+
     lines = [
-        "/* Generated from the user's AugChess M1 piece artwork archive. */",
-        "/* Standard chess pieces continue to use the Merida theme. */",
+        "/* Merged Fairyground Merida + supplied AugChess M1 artwork. */",
+        "/* Keep the original Merida CSS rules and URLs for orthodox pieces. */",
         "",
     ]
     for letter, (asset, extension) in M1_PIECE_ASSETS.items():
@@ -286,7 +303,7 @@ def generate_m1_piece_theme_css() -> str:
                     "",
                 ]
             )
-    return "\n".join(lines)
+    return base_css.rstrip() + "\n\n" + "\n".join(lines)
 
 
 def install_m1_piece_assets(public_dir: Path, piece_assets_zip: Path) -> None:
@@ -317,8 +334,16 @@ def install_m1_piece_assets(public_dir: Path, piece_assets_zip: Path) -> None:
             # Only copy the explicit allow-list above; ignore all other archive entries.
             (destination / filename).write_bytes(archive.read(source_name))
 
+    merida_css_path = public_dir / "assets" / "theme-piece-merida.css"
+    if not merida_css_path.is_file():
+        raise FileNotFoundError(
+            f"Required Fairyground Merida piece theme is missing: {merida_css_path}"
+        )
     css_path = public_dir / "assets" / THEME_CSS_FILENAME
-    css_path.write_text(generate_m1_piece_theme_css(), encoding="utf-8")
+    css_path.write_text(
+        generate_m1_piece_theme_css(merida_css_path.read_text(encoding="utf-8-sig")),
+        encoding="utf-8",
+    )
     installed = sorted(path.name for path in destination.iterdir() if path.is_file())
     if installed != sorted(required):
         raise RuntimeError(

@@ -83,7 +83,9 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertNotIn('augmentchess-m1|merida,letters|', self.patch_ui)
         self.assertIn('theme-piece-merida.css', self.patch_ui)
         self.assertIn('theme-piece-augmentchessm1.css', self.patch_ui)
-        self.assertIn('augmentchess-m1|merida,augmentchessm1|', self.patch_ui)
+        self.assertIn('augmentchess-m1|augmentchessm1|', self.patch_ui)
+        self.assertNotIn('augmentchess-m1|merida,augmentchessm1|', self.patch_ui)
+        self.assertIn('generate_m1_piece_theme_css(merida_css_path.read_text', self.patch_ui)
         self.assertIn('zipfile.ZipFile', self.patch_ui)
         self.assertIn('assets/pieces/{filename}', self.patch_ui)
         self.assertIn('--piece-assets-zip', self.setup)
@@ -93,6 +95,9 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('git pull --ff-only origin main', self.setup)
         self.assertIn('theme-piece-augmentchessm1.css', self.setup)
         self.assertIn('Expected 24 black/white M1 piece images', self.setup)
+        self.assertIn('for standard_piece in k q r b n p', self.setup)
+        self.assertIn('for piece_color in white black', self.setup)
+        self.assertIn('augmentchess-m1|augmentchessm1|', self.setup)
         self.assertIn('patch_ffish_ready', self.patch_ui)
         self.assertIn('fairyground-ffish-ready', self.patch_ui)
         self.assertIn('fairyground-variant-system-ready', self.patch_ui)
@@ -128,8 +133,27 @@ class FairygroundM1GuiTests(unittest.TestCase):
 
         self.assertEqual(len(module.M1_PIECE_ASSETS), 12)
         self.assertEqual(len(module.required_piece_asset_filenames()), 24)
-        css = module.generate_m1_piece_theme_css()
-        self.assertEqual(css.count("background-image:"), 24)
+        merida_css = "\\n".join(
+            f".merida .cg-wrap piece.{piece}-piece.{color} "
+            "{ background-image: url('images/pieces/merida/example.svg'); }"
+            for piece in ("k", "q", "r", "b", "n", "p")
+            for color in ("white", "black")
+        )
+        css = module.generate_m1_piece_theme_css(merida_css)
+
+        # The M1 selection must carry all ordinary pieces under the same theme class.
+        self.assertNotIn(".merida", css)
+        self.assertEqual(css.count("images/pieces/merida/example.svg"), 12)
+        for piece in ("k", "q", "r", "b", "n", "p"):
+            for color in ("white", "black"):
+                self.assertIn(
+                    f".augmentchessm1 .cg-wrap piece.{piece}-piece.{color}",
+                    css,
+                )
+
+        # The 24 supplied M1 images are appended after Merida, overriding
+        # any overlapping piece-letter rules from the inherited stylesheet.
+        self.assertEqual(css.count("images/pieces/augmentchessm1/"), 24)
         for asset in (
             "chancellor", "archbishop", "alibaba", "amazon", "camel",
             "grasshopper", "man", "knightmaster", "alfil", "bat",

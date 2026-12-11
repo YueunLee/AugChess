@@ -81,7 +81,7 @@ M1 기물의 FEN 문자와 색상은 다음과 같다. **대문자는 White, 소
 
 ### M1 기물 이미지 매핑
 
-M1 변형은 표준 기물에 Fairyground의 Merida 테마를 사용하고, 추가 기물 12종에는 첨부된 `assets.zip`의 전용 이미지를 사용한다. Board Setup 팔레트와 실제 보드는 같은 테마 CSS를 사용하므로 두 곳에 동일한 이미지가 표시된다.
+M1 변형은 Fairyground의 기물 테마 선택 구조에 맞춰 `augmentchessm1` 하나의 테마를 사용한다. 이 CSS에는 Fairyground 원본 Merida 스타일시트의 일반 기물 이미지 규칙을 먼저 포함하고, 그 뒤에 첨부 ZIP의 M1 기물 12종 이미지를 덮어쓰도록 추가한다. 따라서 표준 기물 6종과 M1 기물 12종이 동시에 같은 테마에서 렌더링된다. Board Setup 팔레트와 실제 보드는 동일한 테마 CSS를 사용한다.
 
 | M1 기물 | White 이미지 | Black 이미지 |
 |---|---|---|
@@ -100,7 +100,7 @@ M1 변형은 표준 기물에 Fairyground의 Merida 테마를 사용하고, 추�
 
 첨부 ZIP에는 `eagle`이라는 파일명은 없다. M1 variant 설정에서 Eagle은 `AD`(Alfil + Dabbaba) 이동 조합으로 정의되어 있고, ZIP에는 이 조합의 표준 명칭인 Alibaba의 이미지 쌍이 있으므로 이를 Eagle의 그림으로 연결한다. 툴팁과 기물 이름은 계속 **Eagle**로 표시된다.
 
-표준 기물을 포함한 전체 M1 보드 테마는 `merida,augmentchessm1`이며, M1 전용 CSS는 `public/assets/theme-piece-augmentchessm1.css`에 생성된다.
+M1 변형에는 `augmentchessm1` 테마 하나만 연결된다. `public/assets/theme-piece-augmentchessm1.css`는 원본 `theme-piece-merida.css`의 모든 규칙을 M1 테마 선택자로 복사한 뒤 M1 전용 이미지 규칙을 추가해 생성된다. 두 테마를 동시에 선택하는 것이 아니다.
 
 편집을 마치면:
 
