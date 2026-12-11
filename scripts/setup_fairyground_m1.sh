@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a pinned Fairyground build and restrict its unauthenticated engine server to loopback.
+# Install pinned Fairyground and configure its unauthenticated engine server bind addresses safely.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
