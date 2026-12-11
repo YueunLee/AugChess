@@ -79,6 +79,8 @@ ssh -N -L 15015:127.0.0.1:5015 -L 15016:127.0.0.1:5016 <user>@<ssh-host>
    - [augmentchess_m1_nnue.ini (raw)](https://raw.githubusercontent.com/YueunLee/AugChess/main/variants/augmentchess_m1_nnue.ini)
 4. 변형 목록에서 `augmentchess-m1`을 선택한다.
 
+페이지를 새로고침하면 사용자 업로드 파일이 다시 필요할 수 있다. M1 변형이 목록에서 사라지면 동일한 파일을 다시 선택한다.
+
 이 파일을 브라우저 GUI에 올리는 것은 Fairyground의 내장 WASM 엔진이 M1 기물의 이동 규칙과 보드를 알도록 하기 위해서다. 외부 M1 엔진도 별도로 같은 파일을 시작 시 `load`한다.
 
 ## 5. Gen20 엔진 등록
