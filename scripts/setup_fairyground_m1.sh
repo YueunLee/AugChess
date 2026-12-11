@@ -57,8 +57,8 @@ ACTUAL_COMMIT="$(git -C "$FAIRYGROUND_DIR" rev-parse HEAD)"
 
 # Fairyground's binary-engine WebSocket backend has no authentication and accepts
 # client-supplied engine commands. The default is loopback-only. For Docker
-# bridge case B, use 0.0.0.0 inside the container only when the Docker host
-# publishes both ports on its own 127.0.0.1 interface.
+# bridge case B, bind to 0.0.0.0 inside the container so the SSH tunnel can
+# target the container bridge IP. Do not publish these ports publicly.
 SERVER_SOURCE="$FAIRYGROUND_DIR/src/js/server.js"
 python3 - "$SERVER_SOURCE" "$FAIRYGROUND_BIND_HOST" <<'PY'
 from pathlib import Path
@@ -149,6 +149,6 @@ Fairyground directory: $FAIRYGROUND_DIR
 Container bind host: $FAIRYGROUND_BIND_HOST
 HTTP port: 5015
 WebSocket engine backend port: 5016
-For Docker bridge case B, publish both ports on the Docker host as 127.0.0.1 only.
+For Docker bridge SSH access, forward both ports through SSH to the container bridge IP; do not expose them publicly.
 Next: FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 EOF
