@@ -16,6 +16,7 @@ VARIANT_SETTINGS_LINE = (
     "https://github.com/YueunLee/AugChess"
 )
 THEME_NAME = "augmentchessm1"
+THEME_CSS_FILENAME = "theme-piece-augmentchessm1.css"
 THEME_LINE = "augmentchess-m1|merida,augmentchessm1|"
 
 # Exact artwork files from the user's assets.zip. Eagle uses Alibaba artwork
@@ -316,7 +317,7 @@ def install_m1_piece_assets(public_dir: Path, piece_assets_zip: Path) -> None:
             # Only copy the explicit allow-list above; ignore all other archive entries.
             (destination / filename).write_bytes(archive.read(source_name))
 
-    css_path = public_dir / "assets" / f"theme-piece-{THEME_NAME}.css"
+    css_path = public_dir / "assets" / THEME_CSS_FILENAME
     css_path.write_text(generate_m1_piece_theme_css(), encoding="utf-8")
     installed = sorted(path.name for path in destination.iterdir() if path.is_file())
     if installed != sorted(required):
