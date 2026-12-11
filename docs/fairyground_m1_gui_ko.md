@@ -42,21 +42,55 @@ dee73aeb6b5d7ad84894e0eb19996b05a135ecb9
 
 ### Docker 호스트에서 SSH를 받는 경우(case B): 포트 게시
 
-이 설정은 **Docker 호스트에서 실행**한다. 컨테이너 내부 터미널이 아니라, 평소 SSH로 접속하는 서버의 Docker 관리 환경에서 실행해야 한다.
+이 AugChess 저장소에는 사용자의 서버 Compose 원본이 포함되어 있지 않으므로, 기존 서비스 이름을 추측해 원본 파일을 수정하지 않는다. 대신 기존 서비스에 병합하는 오버라이드 템플릿을 제공한다.
 
-기존 Docker Compose 서비스에 다음 포트 게시를 추가한다.
-
-```yaml
-ports:
-  - "127.0.0.1:5015:5015"
-  - "127.0.0.1:5016:5016"
-```
-
-그 뒤 해당 컨테이너를 재생성한다(기존 volume과 bind mount 설정은 유지한다). **AugChess 저장소와 학습 산출물이 컨테이너 writable layer에만 있고 volume/bind mount로 보존되지 않는다면 재생성 전에 반드시 백업해야 한다.**
+Docker 호스트의 **기존 Compose 프로젝트 디렉터리**에서 다음을 실행해 서비스 이름을 확인한다.
 
 ```bash
-docker compose up -d --force-recreate <service-name>
+docker compose config --services
 ```
+
+저장소의 `deploy/compose.fairyground-ports.override.yaml.example`을 Compose 프로젝트 디렉터리에 복사한다.
+
+```bash
+cp /path/to/AugChess/deploy/compose.fairyground-ports.override.yaml.example \
+   ./compose.fairyground-ports.override.yaml
+```
+
+복사한 파일을 열어 `REPLACE_WITH_YOUR_EXISTING_COMPOSE_SERVICE`를 위 명령에서 확인한 **실제 서비스 이름**으로 바꾼다. 이 오버라이드는 기존 서비스의 `ports`에 아래 두 TCP 포트를 호스트 loopback으로 추가한다.
+
+```yaml
+services:
+  <실제-서비스-이름>:
+    ports:
+      - target: 5015
+        published: "5015"
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 5016
+        published: "5016"
+        host_ip: 127.0.0.1
+        protocol: tcp
+```
+
+기존 Compose 파일에 이미 5015 또는 5016의 포트 게시가 있다면, `0.0.0.0` 또는 host IP가 생략된 기존 항목을 먼저 제거한다. 기존의 공개 바인딩을 남겨 둔 채 loopback 항목을 추가하면 외부 노출이 계속될 수 있다.
+
+기존 Compose 파일이 `compose.yaml`인 경우 다음과 같이 재생성한다. 파일명이 다르면 첫 번째 `-f` 인자를 실제 파일명으로 바꾸고, 기존에 여러 Compose 파일을 사용했다면 원래의 `-f` 인자도 모두 유지한다.
+
+```bash
+docker compose -f compose.yaml -f compose.fairyground-ports.override.yaml \
+  up -d --force-recreate <실제-서비스-이름>
+```
+
+이 오버라이드는 포트 설정만 추가하며 기존 volume과 bind mount 정의를 변경하지 않는다. 따라서 해당 mount에 저장된 저장소와 학습 산출물은 컨테이너 재생성 후에도 유지된다. 단, mount되지 않은 컨테이너 writable layer의 데이터는 재생성 시 보존되지 않는다.
+
+Docker 호스트에서 다음 명령으로 게시 주소를 확인한다.
+
+```bash
+docker port <container>
+```
+
+결과에 `5015/tcp -> 127.0.0.1:5015` 및 `5016/tcp -> 127.0.0.1:5016`이 표시되어야 한다. 공용 인터페이스의 `0.0.0.0:5015` 또는 `0.0.0.0:5016`으로 공개하면 안 된다.
 
 `docker run`으로 직접 생성하는 환경이라면 컨테이너 생성 명령에 다음 옵션을 추가한다.
 
@@ -64,8 +98,7 @@ docker compose up -d --force-recreate <service-name>
 -p 127.0.0.1:5015:5015 -p 127.0.0.1:5016:5016
 ```
 
-이미 생성된 컨테이너는 `docker restart`만으로 새 포트 게시 설정을 추가할 수 없다. 포트 게시 없이 생성되어 있다면 Docker Compose 설정 또는 원래의 `docker run` 생성 옵션을 수정한 뒤 컨테이너를 재생성해야 한다. 컨테이너의 포트 게시 결과는 Docker 호스트에서 `docker port <container>`로 확인한다. 반드시 호스트의 `127.0.0.1:5015`, `127.0.0.1:5016`으로 게시되어야 하며, `0.0.0.0:5015` 또는 `0.0.0.0:5016`으로 공용 인터페이스에 공개하면 안 된다.
-
+이미 생성된 컨테이너는 `docker restart`만으로 새 포트 게시 설정을 추가할 수 없다.
 
 ## 2. Fairyground 서버 실행
 
@@ -93,19 +126,35 @@ bash scripts/run_fairyground_m1.sh
 
 ## 3. Windows에서 SSH 터널 연결
 
-Windows PowerShell에서 **Docker 호스트에 접속할 때 사용하는 SSH 계정과 주소**를 사용한다. 즉 `<user>`는 컨테이너 내부의 `whoami` 계정이 아니라 Docker 호스트의 SSH 로그인 계정이고, `<ssh-host>`는 평소 SSH 접속에 사용하는 호스트 IP 또는 도메인이다.
+Windows PowerShell에서 **Docker 호스트에 접속할 때 사용하는 SSH 계정과 주소**를 사용한다. 즉 `<user>`는 Docker 호스트의 SSH 로그인 계정이고, `<ssh-host>`는 평소 SSH 접속에 사용하는 호스트 IP 또는 도메인이다.
+
+매번 긴 명령을 입력하지 않도록 Windows의 SSH 설정 파일 `%USERPROFILE%\\.ssh\\config`에 다음 별칭을 한 번 등록한다. PowerShell에서 파일을 열 수 있다.
 
 ```powershell
-ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016 <user>@<ssh-host>
+New-Item -ItemType Directory -Force "$env:USERPROFILE\\.ssh" | Out-Null
+notepad "$env:USERPROFILE\\.ssh\\config"
 ```
 
-이 터미널도 대국 중 계속 열어 둔다. 이 명령의 원격 목적지 `127.0.0.1`은 Docker 컨테이너가 아니라 **Docker 호스트**의 loopback이다. 따라서 위의 Docker 포트 게시가 먼저 설정되어 있어야 한다. 로컬 5015/5016 포트가 이미 사용 중이면, 예를 들어 로컬 15015/15016을 원격 5015/5016에 연결한다.
+파일에 다음 블록을 추가하고 두 placeholder를 평소 Docker 호스트에 SSH 접속할 때 쓰는 값으로 바꾼다.
+
+```sshconfig
+Host augchess-fairyground
+    HostName <Docker-host-IP-or-domain>
+    User <Docker-host-SSH-account>
+    LocalForward 5015 127.0.0.1:5015
+    LocalForward 5016 127.0.0.1:5016
+    ExitOnForwardFailure yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+```
+
+이후에는 PowerShell에서 다음 한 줄만 실행하면 된다.
 
 ```powershell
-ssh -N -L 15015:127.0.0.1:5015 -L 15016:127.0.0.1:5016 <user>@<ssh-host>
+ssh -N augchess-fairyground
 ```
 
-이 경우 브라우저 주소는 `http://localhost:15015`다. Fairyground는 현재 페이지 포트의 다음 포트로 WebSocket을 자동 연결하므로 15016을 사용한다.
+이 터미널도 대국 중 계속 열어 둔다. 이 별칭의 원격 목적지 `127.0.0.1`은 Docker 컨테이너가 아니라 **Docker 호스트**의 loopback이다. 따라서 위의 Docker 포트 게시가 먼저 설정되어 있어야 한다. 로컬 5015/5016 포트가 이미 사용 중이면 별칭의 왼쪽 포트 번호를 예를 들어 15015/15016으로 바꾸고, 브라우저 주소도 `http://localhost:15015`로 변경한다.
 
 ## 4. M1 변형을 브라우저 GUI에 등록
 
