@@ -58,6 +58,15 @@ training_data/m1/retrain_<STAMP>-lambda-ablation/lambda_0p5/augmentchess-m1.nnue
 
 학습 규모 및 epoch은 실행 전에 환경변수로 조정할 수 있다.
 
+중간에 기술적 오류로 중단된 경우에는 생성 로그의 RUN_ID를 지정하여 같은 실행을 재개한다. `summary.json`의 마지막 완료 generation 다음부터 이어서 실행하며, 파일 크기와 manifest가 맞는 기존 layout/data는 재사용한다. 예를 들어 RUN_ID가 `20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332`라면 다음과 같다.
+
+```bash
+M1_ITERATIVE_RUN_ID=20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332 \
+bash scripts/run_m1_iterative_loop.sh 20261210T062418Z-409647
+```
+
+이미 생성된 유효한 Gen2 train/OOD 데이터와 layout book은 다시 생성하지 않는다. 직렬화된 후보 네트워크가 존재하고 검증을 통과하면 해당 네트워크와 calibration 결과도 재사용한다. 따라서 실패 지점이 학습 시작 전이었다면 데이터 생성을 반복하지 않고 fine-tuning부터 진행한다.
+
 ```bash
 EPOCHS=5 \
 ITER_TRAIN_COUNT=1000000 ITER_VALIDATION_COUNT=100000 ITER_OOD_COUNT=100000 \
