@@ -21,6 +21,7 @@ class M1IterativeLoopPolicyTests(unittest.TestCase):
 
     def test_target_is_gen20_and_loop_is_sequential(self):
         self.assertIn("readonly TARGET_GENERATION=20", self.source)
+        self.assertIn('STOP_REASON="in_progress"', self.source)
         self.assertIn("for ((GENERATION=2; GENERATION<=TARGET_GENERATION; GENERATION++))", self.source)
 
     def test_lambda_is_fixed_to_half(self):
