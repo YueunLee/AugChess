@@ -6,14 +6,27 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
-GEN20_NET="${M1_GEN20_NET:-training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332/gen20-data/augmentchess-m1.nnue}"
+GEN20_NET_INPUT="${M1_GEN20_NET:-training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332/gen20-data/augmentchess-m1.nnue}"
 
 [[ "$FAIRYGROUND_DIR" == /* ]] || FAIRYGROUND_DIR="$ROOT/$FAIRYGROUND_DIR"
-[[ "$GEN20_NET" == /* ]] || GEN20_NET="$ROOT/$GEN20_NET"
+if [[ "$GEN20_NET_INPUT" == /* ]]; then
+  case "$GEN20_NET_INPUT" in
+    "$ROOT"/*) GEN20_NET_REL="${GEN20_NET_INPUT#"$ROOT"/}" ;;
+    *) echo "M1_GEN20_NET must be inside the AugChess repository: $GEN20_NET_INPUT" >&2; exit 2 ;;
+  esac
+else
+  GEN20_NET_REL="$GEN20_NET_INPUT"
+fi
+case "$GEN20_NET_REL" in
+  ""|/*|..|../*|*/../*|*/..) echo "Invalid repository-relative M1_GEN20_NET: $GEN20_NET_REL" >&2; exit 2 ;;
+esac
+[[ "$GEN20_NET_REL" != *[[:space:]]* ]] || { echo "M1_GEN20_NET must not contain whitespace." >&2; exit 2; }
+GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"
+
 [[ -x "$ENGINE_BIN" ]] || { echo "M1 engine missing: $ENGINE_BIN" >&2; exit 1; }
 [[ -s "$VARIANT_CONFIG" ]] || { echo "M1 variant config missing: $VARIANT_CONFIG" >&2; exit 1; }
-[[ -s "$GEN20_NET" ]] || { echo "Gen20 NNUE missing: $GEN20_NET" >&2; exit 1; }
-bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET" "$FAIRYGROUND_DIR/gen20_preflight.log"
+[[ -s "$GEN20_NET_ABS" ]] || { echo "Gen20 NNUE missing: $GEN20_NET_ABS" >&2; exit 1; }
+bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET_REL" "$FAIRYGROUND_DIR/gen20_preflight.log"
 [[ -s "$FAIRYGROUND_DIR/server.js" && -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
   echo "Fairyground is not installed. Run: bash scripts/setup_fairyground_m1.sh" >&2
   exit 1
@@ -37,7 +50,7 @@ EOF_ENGINE
 chmod 700 "$ENGINE_WRAPPER"
 
 echo "========== AUGMENTCHESS M1 / FAIRYGROUND =========="
-echo "Gen20 NNUE: $GEN20_NET"
+echo "Gen20 NNUE: $GEN20_NET_ABS"
 echo "Engine wrapper: $ENGINE_WRAPPER"
 echo "Engine binary: $ENGINE_BIN"
 echo "Variant: augmentchess-m1"
