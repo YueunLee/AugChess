@@ -16,7 +16,7 @@ VARIANT_SETTINGS_LINE = (
     "https://github.com/YueunLee/AugChess"
 )
 THEME_NAME = "augmentchessm1"
-THEME_LINE = f"augmentchess-m1|merida,{THEME_NAME}|"
+THEME_LINE = "augmentchess-m1|merida,augmentchessm1|"
 
 # Exact artwork files from the user's assets.zip. Eagle uses Alibaba artwork
 # because the M1 variant defines Eagle with AD (Alfil + Dabbaba) movement.
