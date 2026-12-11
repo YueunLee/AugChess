@@ -90,12 +90,23 @@ if 'new WebSocketServer({ port: port + 1, host: "' + bind_host + '" }' not in so
     raise SystemExit("WebSocket server bind host does not match FAIRYGROUND_BIND_HOST.")
 path.write_text(source, encoding="utf-8")
 PY
+echo "[fairyground] Applying AugChess M1 browser UI integration"
+python3 "$ROOT/scripts/patch_fairyground_m1_ui.py" \
+  --fairyground-dir "$FAIRYGROUND_DIR" \
+  --variant-config "$VARIANT_CONFIG" \
+  --stage source
+
 echo "[fairyground] Installing pinned npm dependencies"
 (
   cd "$FAIRYGROUND_DIR"
   npm ci --no-audit --no-fund
   npm run build
 )
+
+python3 "$ROOT/scripts/patch_fairyground_m1_ui.py" \
+  --fairyground-dir "$FAIRYGROUND_DIR" \
+  --variant-config "$VARIANT_CONFIG" \
+  --stage public
 
 # The build copies the patched src/js/server.js into the repository root.
 SERVER_BUILT="$FAIRYGROUND_DIR/server.js"
@@ -115,6 +126,18 @@ grep -Fq "new WebSocketServer({ port: port + 1, host: \"$FAIRYGROUND_BIND_HOST\"
   echo "[fairyground] Built Fairyground UI is missing." >&2
   exit 1
 }
+grep -Fq "m1PieceNames" "$FAIRYGROUND_DIR/public/index.html" || {
+  echo "[fairyground] M1 board-editor labels are missing from the built UI." >&2
+  exit 1
+}
+[[ -s "$FAIRYGROUND_DIR/public/augmentchess_m1_nnue.ini" ]] || {
+  echo "[fairyground] M1 browser variant config was not installed." >&2
+  exit 1
+}
+grep -Fq "augmentchess-m1|merida,letters|" "$FAIRYGROUND_DIR/public/themes.txt" || {
+  echo "[fairyground] M1 piece themes are missing." >&2
+  exit 1
+}
 
 echo "[fairyground] Validating the M1 variant configuration with the M1 engine"
 "$ENGINE_BIN" check "$VARIANT_CONFIG" 2>&1 | tee "$FAIRYGROUND_DIR/augmentchess-m1-variant-check.log"
@@ -127,5 +150,5 @@ Container bind host: $FAIRYGROUND_BIND_HOST
 HTTP port: 5015
 WebSocket engine backend port: 5016
 For Docker bridge case B, publish both ports on the Docker host as 127.0.0.1 only.
-Next: bash scripts/run_fairyground_m1.sh
+Next: FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 EOF
