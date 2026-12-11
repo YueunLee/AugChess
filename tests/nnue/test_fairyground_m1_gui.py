@@ -66,7 +66,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
 
     def test_runner_checks_configured_bind_host_before_start(self):
         self.assertIn("FAIRYGROUND_BIND_HOST", self.run)
-        self.assertIn("IMPORTANT: publish Docker host ports 5015/5016 on 127.0.0.1 only.", self.run)
+        self.assertIn("keep ports private; forward 5015/5016 through SSH", self.run)
         self.assertIn("exec node server.js", self.run)
 
     def test_setup_applies_source_and_public_m1_ui_patches(self):
