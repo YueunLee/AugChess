@@ -23,9 +23,12 @@ class FairygroundM1GuiTests(unittest.TestCase):
     def test_fairyground_commit_is_pinned(self):
         self.assertIn("dee73aeb6b5d7ad84894e0eb19996b05a135ecb9", self.setup)
 
-    def test_setup_restricts_http_and_websocket_to_loopback(self):
-        self.assertIn('app.listen(port, "127.0.0.1"', self.setup)
-        self.assertIn('host: "127.0.0.1"', self.setup)
+    def test_setup_supports_safe_container_bind_hosts(self):
+        self.assertIn("FAIRYGROUND_BIND_HOST", self.setup)
+        self.assertIn("127.0.0.1|0.0.0.0", self.setup)
+        self.assertIn("bind_host = sys.argv[2]", self.setup)
+        self.assertIn("app.listen(port", self.setup)
+        self.assertIn("WebSocketServer", self.setup)
         self.assertIn("npm ci --no-audit --no-fund", self.setup)
         self.assertIn("NODE_MAJOR", self.setup)
         self.assertIn('-ge 18', self.setup)
@@ -41,13 +44,16 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"', self.run)
         self.assertIn('verify_m1_nnue_file.sh" "$GEN20_NET_REL"', self.run)
 
-    def test_runner_checks_loopback_patch_before_start(self):
-        self.assertIn('app.listen(port, "127.0.0.1"', self.run)
-        self.assertIn('host: "127.0.0.1"', self.run)
+    def test_runner_checks_configured_bind_host_before_start(self):
+        self.assertIn("FAIRYGROUND_BIND_HOST", self.run)
+        self.assertIn("exec node server.js", self.run)
         self.assertIn("exec node server.js", self.run)
 
     def test_guide_has_secure_tunnel_and_engine_options(self):
         self.assertIn("ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016", self.doc)
+        self.assertIn("127.0.0.1:5015:5015", self.doc)
+        self.assertIn("127.0.0.1:5016:5016", self.doc)
+        self.assertIn("FAIRYGROUND_BIND_HOST=0.0.0.0", self.doc)
         self.assertIn("EvalFile", self.doc)
         self.assertIn("Use NNUE", self.doc)
         self.assertIn("Load As 1st Engine", self.doc)
