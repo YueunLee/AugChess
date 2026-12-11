@@ -55,8 +55,9 @@ for attempt in $(seq 1 30); do
   ( : >/dev/tcp/127.0.0.1/5016 ) 2>/dev/null && ws_ready=true
   if [[ "$http_ready" == true && "$ws_ready" == true ]]; then
     echo "[fairyground] Ready."
-    echo "HTTP: http://127.0.0.1:5015"
-    echo "WebSocket: 127.0.0.1:5016"
+    echo "HTTP: container port 5015"
+    echo "WebSocket: container port 5016"
+    echo "Forward both ports through SSH to this container bridge IP; do not expose them publicly."
     echo "PID: $server_pid"
     echo "Log: $LOG_FILE"
     exit 0
