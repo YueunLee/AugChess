@@ -30,7 +30,7 @@ dee73aeb6b5d7ad84894e0eb19996b05a135ecb9
 
 그다음 npm dependency를 lockfile 기준으로 설치하고 UI를 빌드한다. Fairyground의 기본 server는 외부 인터페이스에 바인딩되므로, 로컬 checkout의 `src/js/server.js`에서 HTTP 5015와 WebSocket 5016을 모두 loopback 전용으로 패치한 뒤 빌드한다.
 
-필요한 도구는 Git, Node.js/npm, Python 3이며, AugChess M1 엔진 빌드와 Gen20 NNUE가 이미 존재해야 한다.
+필요한 도구는 Git, **Node.js 18 이상 및 npm**, Python 3이며, AugChess M1 엔진 빌드와 Gen20 NNUE가 이미 존재해야 한다.
 
 ## 2. Fairyground 서버 실행
 
