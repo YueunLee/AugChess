@@ -167,29 +167,6 @@ def patch_source(index_path: Path) -> None:
                   }
                 });
 """
-    new_autoload = """                whenBundleReady(async () => {
-                  loadMyVariantsIntoEngine();
-                  try {
-                    const response = await fetch("./augmentchess_m1_nnue.ini", {
-                      cache: "no-store",
-                    });
-                    if (!response.ok) {
-                      throw new Error("HTTP " + response.status);
-                    }
-                    const configText = await response.text();
-                    const loaded = await loadIniIntoEngine(
-                      configText,
-                      "/augmentchess_m1_nnue.ini",
-                    );
-                    if (!loaded) {
-                      throw new Error("Fairy-Stockfish rejected the M1 variant config.");
-                    }
-                  } catch (error) {
-                    console.error("Cannot auto-load the AugChess M1 variant config:", error);
-                  }
-                  getVariants();
-                });
-"""
     source = replace_once(
         source, old_autoload, new_autoload, "automatic M1 config loading"
     )
@@ -204,8 +181,21 @@ def patch_source(index_path: Path) -> None:
             variant_ready_line,
             variant_ready_line + variant_signal_line,
         )
-    if "m1PieceNames" not in source or "Cannot initialize the AugChess M1 variant:" not in source:
-        raise RuntimeError("Fairyground source patch verification failed.")
+    required_markers = (
+        "m1PieceNames",
+        "waitForFfishReady",
+        "waitForVariantSystemReady",
+        'await Promise.all([waitForFfishReady(), waitForVariantSystemReady()]);',
+        'isLoadedVariant("augmentchess-m1")',
+        'selectVariant("augmentchess-m1")',
+        "Cannot initialize the AugChess M1 variant:",
+    )
+    missing_markers = [marker for marker in required_markers if marker not in source]
+    if missing_markers:
+        raise RuntimeError(
+            "Fairyground source patch verification failed; missing: "
+            + ", ".join(missing_markers)
+        )
     index_path.write_text(source, encoding="utf-8")
 
 
