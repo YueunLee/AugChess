@@ -39,8 +39,8 @@ function Get-ManagedSshProcess {
         $process = Get-CimInstance Win32_Process -Filter "ProcessId = $processId" -ErrorAction Stop
         if ($null -ne $process -and
             $process.Name -match '^ssh(w)?\.exe$' -and
-            $process.CommandLine.Contains("-L $($state.LocalHttpPort):127.0.0.1:5015") -and
-            $process.CommandLine.Contains("-L $($state.LocalWsPort):127.0.0.1:5016")) {
+            $process.CommandLine.Contains("-N") -and
+            $process.CommandLine.Contains([string]$state.SshAlias)) {
             return $process
         }
     }
@@ -81,17 +81,12 @@ foreach ($port in @($LocalHttpPort, $LocalWsPort)) {
     }
 }
 
-$httpForward = "$($LocalHttpPort):127.0.0.1:5015"
-$wsForward = "$($LocalWsPort):127.0.0.1:5016"
 $sshArgs = @(
     "-N",
     "-o", "BatchMode=yes",
-    "-o", "ClearAllForwardings=yes",
     "-o", "ExitOnForwardFailure=yes",
     "-o", "ServerAliveInterval=30",
     "-o", "ServerAliveCountMax=3",
-    "-L", $httpForward,
-    "-L", $wsForward,
     $SshAlias
 )
 
