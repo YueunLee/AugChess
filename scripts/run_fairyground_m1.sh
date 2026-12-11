@@ -64,7 +64,7 @@ echo
 echo "In Fairyground Engine Management, add a UCI engine using:"
 echo "  Executable: $ENGINE_WRAPPER"
 echo "  Working directory: $ROOT"
-echo "  EvalFile: $ROOT/$GEN20_NET"
+echo "  EvalFile: $GEN20_NET_ABS"
 echo "  Use NNUE: true"
 echo
 echo "Starting Fairyground server. Press Ctrl+C to stop."
