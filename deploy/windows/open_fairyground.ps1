@@ -115,7 +115,7 @@ while ((Get-Date) -lt $deadline) {
 
 if (-not $httpReady) {
     Stop-Process -Id $sshProcess.Id -Force -ErrorAction SilentlyContinue
-    throw "Fairyground did not respond within $StartupTimeoutSeconds seconds. Start 'scripts/run_fairyground_m1.sh' inside the Docker container and verify that Docker publishes 127.0.0.1:5015 and 127.0.0.1:5016."
+    throw "Fairyground did not respond within $StartupTimeoutSeconds seconds. Start 'scripts/start_fairyground_m1.sh' inside the Docker container and verify that Docker publishes 127.0.0.1:5015 and 127.0.0.1:5016."
 }
 
 @{
