@@ -88,14 +88,14 @@ See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_ou
 
 ## Human vs M1 Gen20 through Fairyground
 
-A local Fairyground build can run the M1 native engine and Gen20 NNUE. The setup pins Fairyground, binds its unauthenticated HTTP/WebSocket backend to loopback only, and uses SSH port forwarding for the browser:
+A local Fairyground build can run the M1 native engine and Gen20 NNUE. The setup pins Fairyground and restricts the unauthenticated HTTP/WebSocket backend. It defaults to container loopback. When SSH terminates on the Docker host (Docker bridge case B), bind inside the container to `0.0.0.0` and publish both ports on the Docker host's `127.0.0.1` only:
 
 ```bash
-bash scripts/setup_fairyground_m1.sh
-bash scripts/run_fairyground_m1.sh
+FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_m1.sh
+FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/run_fairyground_m1.sh
 ```
 
-On the Windows client, forward ports 5015/5016 and open `http://localhost:5015`:
+Add Docker port mappings `127.0.0.1:5015:5015` and `127.0.0.1:5016:5016` to the container and recreate it while preserving required volumes/bind mounts. On the Windows client, use the Docker host's SSH account/address, forward ports 5015/5016 and open `http://localhost:5015`:
 
 ```powershell
 ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016 <user>@<ssh-host>
