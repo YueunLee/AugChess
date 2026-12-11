@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import io
 import shutil
+import zipfile
 from pathlib import Path
 
 
@@ -14,7 +17,25 @@ VARIANT_SETTINGS_LINE = (
     "Augment Chess M1 with the standard six types and twelve M1 piece identities.|"
     "https://github.com/YueunLee/AugChess"
 )
-THEME_LINE = "augmentchess-m1|merida,letters|"
+THEME_NAME = "augmentchessm1"
+THEME_LINE = f"augmentchess-m1|merida,{THEME_NAME}|"
+
+# Exact artwork files from the user's assets.zip. Eagle uses Alibaba artwork
+# because the M1 variant defines Eagle with AD (Alfil + Dabbaba) movement.
+M1_PIECE_ASSETS = {
+    "c": ("chancellor", "svg"),
+    "h": ("archbishop", "svg"),
+    "e": ("alibaba", "svg"),
+    "z": ("amazon", "svg"),
+    "m": ("camel", "svg"),
+    "g": ("grasshopper", "webp"),
+    "u": ("man", "svg"),
+    "f": ("knightmaster", "svg"),
+    "a": ("alfil", "svg"),
+    "t": ("bat", "webp"),
+    "l": ("lobster", "webp"),
+    "s": ("squire", "webp"),
+}
 
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:
@@ -222,26 +243,101 @@ def append_unique_line(path: Path, line: str, key: str) -> None:
     path.write_text(text.rstrip() + "\n" + line + "\n", encoding="utf-8")
 
 
-def patch_public(public_dir: Path, variant_config: Path) -> None:
+def upsert_unique_line(path: Path, line: str, key: str) -> None:
+    if not path.is_file():
+        raise FileNotFoundError(f"Fairyground file not found: {path}")
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    result = []
+    inserted = False
+    for existing in lines:
+        if existing and not existing.startswith("#") and existing.split("|", 1)[0] == key:
+            if not inserted:
+                result.append(line)
+                inserted = True
+            continue
+        result.append(existing)
+    if not inserted:
+        result.append(line)
+    path.write_text("\n".join(result).rstrip() + "\n", encoding="utf-8")
+
+
+def required_piece_asset_filenames() -> tuple[str, ...]:
+    return tuple(
+        f"{side}_{asset}.{extension}"
+        for asset, extension in M1_PIECE_ASSETS.values()
+        for side in ("b", "w")
+    )
+
+
+def generate_m1_piece_theme_css() -> str:
+    lines = [
+        "/* Generated from the user's AugChess M1 piece artwork archive. */",
+        "/* Standard chess pieces continue to use the Merida theme. */",
+        "",
+    ]
+    for letter, (asset, extension) in M1_PIECE_ASSETS.items():
+        for color, side in (("white", "w"), ("black", "b")):
+            filename = f"{side}_{asset}.{extension}"
+            lines.extend(
+                [
+                    f".{THEME_NAME} .cg-wrap piece.{letter}-piece.{color},",
+                    f".{THEME_NAME} .cg-wrap piece.p{letter}-piece.{color} {{",
+                    f"  background-image: url('images/pieces/{THEME_NAME}/{filename}');",
+                    "}",
+                    "",
+                ]
+            )
+    return "\n".join(lines)
+
+
+def install_m1_piece_assets(public_dir: Path, piece_assets_zip: Path) -> None:
+    if not piece_assets_zip.is_file():
+        raise FileNotFoundError(f"M1 piece asset archive not found: {piece_assets_zip}")
+
+    destination = public_dir / "assets" / "images" / "pieces" / THEME_NAME
+    destination.mkdir(parents=True, exist_ok=True)
+    required = required_piece_asset_filenames()
+
+    with zipfile.ZipFile(piece_assets_zip) as archive:
+        available = set(archive.namelist())
+        missing = sorted(set(required) - available)
+        if missing:
+            raise RuntimeError(
+                "M1 piece asset archive is incomplete; missing: " + ", ".join(missing)
+            )
+        for filename in required:
+            # Only copy the explicit allow-list above; ignore all other archive entries.
+            (destination / filename).write_bytes(archive.read(filename))
+
+    css_path = public_dir / "assets" / f"theme-piece-{THEME_NAME}.css"
+    css_path.write_text(generate_m1_piece_theme_css(), encoding="utf-8")
+    installed = sorted(path.name for path in destination.iterdir() if path.is_file())
+    if installed != sorted(required):
+        raise RuntimeError(
+            "Installed M1 piece asset set is inconsistent: "
+            + ", ".join(installed)
+        )
+
+
+def patch_public(public_dir: Path, variant_config: Path, piece_assets_zip: Path) -> None:
     if not variant_config.is_file():
         raise FileNotFoundError(f"M1 variant config not found: {variant_config}")
     assets = public_dir / "assets"
-    for theme_file in (
-        assets / "theme-piece-merida.css",
-        assets / "theme-piece-letters.css",
-    ):
+    for theme_file in (assets / "theme-piece-merida.css",):
         if not theme_file.is_file():
             raise FileNotFoundError(
                 f"Required Fairyground piece theme is missing: {theme_file}"
             )
 
+    install_m1_piece_assets(public_dir, piece_assets_zip)
     shutil.copy2(variant_config, public_dir / "augmentchess_m1_nnue.ini")
     append_unique_line(
         public_dir / "variantsettings.txt",
         VARIANT_SETTINGS_LINE,
         VARIANT_ID,
     )
-    append_unique_line(public_dir / "themes.txt", THEME_LINE, VARIANT_ID)
+    # Replace the old temporary Merida/Letters mapping with the image-backed theme.
+    upsert_unique_line(public_dir / "themes.txt", THEME_LINE, VARIANT_ID)
 
 
 def main() -> None:
@@ -251,6 +347,7 @@ def main() -> None:
     parser.add_argument(
         "--stage", required=True, choices=("source", "public", "all")
     )
+    parser.add_argument("--piece-assets-zip", type=Path)
     args = parser.parse_args()
 
     fairyground = args.fairyground_dir.resolve()
@@ -259,8 +356,14 @@ def main() -> None:
         patch_ffish_ready(fairyground / "src" / "js" / "main.js")
         print("[fairyground-m1] Patched board editor labels and automatic M1 config loading.")
     if args.stage in ("public", "all"):
-        patch_public(fairyground / "public", args.variant_config.resolve())
-        print("[fairyground-m1] Installed M1 variant config, variant metadata and piece themes.")
+        if args.piece_assets_zip is None:
+            parser.error("--piece-assets-zip is required for public/all stages")
+        patch_public(
+            fairyground / "public",
+            args.variant_config.resolve(),
+            args.piece_assets_zip.resolve(),
+        )
+        print("[fairyground-m1] Installed M1 variant config, artwork, CSS theme and metadata.")
 
 
 if __name__ == "__main__":
