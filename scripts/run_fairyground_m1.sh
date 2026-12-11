@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Launch the local Fairyground UI/backend with the AugChess M1 Gen20 engine wrapper.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
+ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
+VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
+GEN20_NET="${M1_GEN20_NET:-training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332/gen20-data/augmentchess-m1.nnue}"
+
+[[ "$FAIRYGROUND_DIR" == /* ]] || FAIRYGROUND_DIR="$ROOT/$FAIRYGROUND_DIR"
+[[ "$GEN20_NET" == /* ]] || GEN20_NET="$ROOT/$GEN20_NET"
+[[ -x "$ENGINE_BIN" ]] || { echo "M1 engine missing: $ENGINE_BIN" >&2; exit 1; }
+[[ -s "$VARIANT_CONFIG" ]] || { echo "M1 variant config missing: $VARIANT_CONFIG" >&2; exit 1; }
+[[ -s "$ROOT/$GEN20_NET" ]] || { echo "Gen20 NNUE missing: $GEN20_NET" >&2; exit 1; }
+[[ -s "$FAIRYGROUND_DIR/server.js" && -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
+  echo "Fairyground is not installed. Run: bash scripts/setup_fairyground_m1.sh" >&2
+  exit 1
+}
+
+grep -Fq 'app.listen(port, "127.0.0.1"' "$FAIRYGROUND_DIR/server.js" || {
+  echo "Fairyground HTTP server is not restricted to loopback. Re-run setup." >&2
+  exit 1
+}
+grep -Fq 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' "$FAIRYGROUND_DIR/server.js" || {
+  echo "Fairyground WebSocket server is not restricted to loopback. Re-run setup." >&2
+  exit 1
+}
+
+ENGINE_WRAPPER="$FAIRYGROUND_DIR/augmentchess-m1-gen20"
+cat > "$ENGINE_WRAPPER" <<EOF_ENGINE
+#!/usr/bin/env bash
+set -euo pipefail
+exec "$ENGINE_BIN" load "$VARIANT_CONFIG"
+EOF_ENGINE
+chmod 700 "$ENGINE_WRAPPER"
+
+echo "========== AUGMENTCHESS M1 / FAIRYGROUND =========="
+echo "Gen20 NNUE: $GEN20_NET"
+echo "Engine wrapper: $ENGINE_WRAPPER"
+echo "Engine binary: $ENGINE_BIN"
+echo "Variant: augmentchess-m1"
+echo "HTTP: http://127.0.0.1:5015 (loopback only)"
+echo "WebSocket: 127.0.0.1:5016 (loopback only)"
+echo
+echo "Keep this process running. From the Windows client, create this SSH tunnel:"
+echo "  ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016 <user>@<ssh-host>"
+echo "Then open http://localhost:5015 in the browser."
+echo
+echo "In Fairyground Engine Management, add a UCI engine using:"
+echo "  Executable: $ENGINE_WRAPPER"
+echo "  Working directory: $ROOT"
+echo "  EvalFile: $ROOT/$GEN20_NET"
+echo "  Use NNUE: true"
+echo
+echo "Starting Fairyground server. Press Ctrl+C to stop."
+cd "$FAIRYGROUND_DIR"
+exec node server.js
