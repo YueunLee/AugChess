@@ -26,11 +26,11 @@ GEN20_NET_ABS="$ROOT/$GEN20_NET_REL"
 [[ -x "$ENGINE_BIN" ]] || { echo "M1 engine missing: $ENGINE_BIN" >&2; exit 1; }
 [[ -s "$VARIANT_CONFIG" ]] || { echo "M1 variant config missing: $VARIANT_CONFIG" >&2; exit 1; }
 [[ -s "$GEN20_NET_ABS" ]] || { echo "Gen20 NNUE missing: $GEN20_NET_ABS" >&2; exit 1; }
-bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET_REL" "$FAIRYGROUND_DIR/gen20_preflight.log"
 [[ -s "$FAIRYGROUND_DIR/server.js" && -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
   echo "Fairyground is not installed. Run: bash scripts/setup_fairyground_m1.sh" >&2
   exit 1
 }
+bash "$ROOT/scripts/verify_m1_nnue_file.sh" "$GEN20_NET_REL" "$FAIRYGROUND_DIR/gen20_preflight.log"
 
 grep -Fq 'app.listen(port, "127.0.0.1"' "$FAIRYGROUND_DIR/server.js" || {
   echo "Fairyground HTTP server is not restricted to loopback. Re-run setup." >&2
