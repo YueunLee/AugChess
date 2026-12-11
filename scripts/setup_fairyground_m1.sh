@@ -7,7 +7,20 @@ FAIRYGROUND_COMMIT="dee73aeb6b5d7ad84894e0eb19996b05a135ecb9"
 FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
-PIECE_ASSET_ZIP="${FAIRYGROUND_M1_PIECE_ASSETS_ZIP:-$ROOT/assets/fairyground_m1_piece_assets.zip}"
+PIECE_ASSET_ZIP="${FAIRYGROUND_M1_PIECE_ASSETS_ZIP:-}"
+# The canonical archive is versioned in this repository. Keep the former
+# filename as a fallback for existing local checkouts or user-supplied copies.
+if [[ -z "$PIECE_ASSET_ZIP" ]]; then
+  for candidate in \
+    "$ROOT/assets/augmentchess_m1_piece_assets.zip" \
+    "$ROOT/assets/fairyground_m1_piece_assets.zip"; do
+    if [[ -s "$candidate" ]]; then
+      PIECE_ASSET_ZIP="$candidate"
+      break
+    fi
+  done
+fi
+PIECE_ASSET_ZIP="${PIECE_ASSET_ZIP:-$ROOT/assets/augmentchess_m1_piece_assets.zip}"
 FAIRYGROUND_BIND_HOST="${FAIRYGROUND_BIND_HOST:-127.0.0.1}"
 case "$FAIRYGROUND_BIND_HOST" in
   127.0.0.1|0.0.0.0) ;;
@@ -37,8 +50,9 @@ NODE_MAJOR="$(node -p 'Number(process.versions.node.split(".")[0])')"
   exit 1
 }
 [[ -s "$PIECE_ASSET_ZIP" ]] || {
-  echo "[fairyground] M1 piece artwork archive missing: $PIECE_ASSET_ZIP" >&2
-  echo "Copy augmentchess_m1_piece_assets.zip to this path, or set FAIRYGROUND_M1_PIECE_ASSETS_ZIP." >&2
+  echo "[fairyground] Repository M1 piece artwork archive is missing." >&2
+  echo "Expected: $ROOT/assets/augmentchess_m1_piece_assets.zip" >&2
+  echo "Run git pull --ff-only origin main, or set FAIRYGROUND_M1_PIECE_ASSETS_ZIP to another archive." >&2
   exit 1
 }
 

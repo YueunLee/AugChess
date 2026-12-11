@@ -10,25 +10,16 @@
 cd /data1/yueunlee/tmp/AugChess
 ```
 
-먼저 M1 기물 이미지 압축 파일을 다운로드한 뒤 Docker 컨테이너의 저장소에 복사한다.
-
-Windows에서 파일을 받은 경우에는 컨테이너로 전송한 뒤 다음 위치에 둔다.
-
-```bash
-cd /data1/yueunlee/tmp/AugChess
-mkdir -p assets
-cp /path/to/augmentchess_m1_piece_assets.zip assets/fairyground_m1_piece_assets.zip
-```
+M1 기물 이미지 ZIP은 GitHub 저장소에 포함되어 있으며 경로는 다음과 같다.
 
 ```text
-assets/fairyground_m1_piece_assets.zip
+assets/augmentchess_m1_piece_assets.zip
 ```
 
-이 파일은 전체 게임 에셋 중 M1 기물 12종의 흑·백 이미지 24개만 포함한다. 원본 전체 `assets.zip`을 사용하려면 다음과 같이 환경 변수로 경로를 지정해도 된다. 패처는 `assets/pieces/` 아래의 허용된 파일만 복사한다.
+따라서 아래의 `git pull`만 실행하면 이미지 파일도 함께 내려받는다. Docker에 ZIP을 별도로 전송하거나 복사할 필요가 없다. 설치 스크립트는 이 파일을 자동으로 읽어 Fairyground에 12종의 흑·백 이미지 24개를 설치한다.
 
-```bash
-FAIRYGROUND_M1_PIECE_ASSETS_ZIP=/path/to/assets.zip
-```
+다른 이미지 아카이브를 사용해야 하는 경우에만 `FAIRYGROUND_M1_PIECE_ASSETS_ZIP` 환경 변수로 경로를 지정한다. 패처는 ZIP 안에서 허용 목록에 있는 24개 파일만 복사한다.
+
 
 이미 실행 중인 Fairyground를 먼저 중지한다.
 

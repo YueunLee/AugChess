@@ -1,6 +1,7 @@
 import importlib.util
 import subprocess
 import unittest
+import zipfile
 from pathlib import Path
 
 
@@ -17,6 +18,7 @@ WIN_OPEN_CMD = WIN_DIR / "open_fairyground.cmd"
 WIN_CLOSE_CMD = WIN_DIR / "close_fairyground.cmd"
 DOC = ROOT / "docs" / "fairyground_m1_gui_ko.md"
 COMPOSE_EXAMPLE = ROOT / "deploy" / "compose.fairyground-ports.override.yaml.example"
+PIECE_ASSET_ZIP = ROOT / "assets" / "augmentchess_m1_piece_assets.zip"
 
 
 class FairygroundM1GuiTests(unittest.TestCase):
@@ -85,7 +87,10 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('zipfile.ZipFile', self.patch_ui)
         self.assertIn('assets/pieces/{filename}', self.patch_ui)
         self.assertIn('--piece-assets-zip', self.setup)
+        self.assertIn('assets/augmentchess_m1_piece_assets.zip', self.setup)
+        self.assertIn('assets/fairyground_m1_piece_assets.zip', self.setup)
         self.assertIn('FAIRYGROUND_M1_PIECE_ASSETS_ZIP', self.setup)
+        self.assertIn('git pull --ff-only origin main', self.setup)
         self.assertIn('theme-piece-augmentchessm1.css', self.setup)
         self.assertIn('Expected 24 black/white M1 piece images', self.setup)
         self.assertIn('patch_ffish_ready', self.patch_ui)
@@ -98,6 +103,23 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn('Cannot initialize the AugChess M1 variant:', self.patch_ui)
         self.assertIn('fairyground-ffish-ready', self.setup)
         self.assertIn('fairyground-variant-system-ready', self.setup)
+
+    def test_repository_contains_the_exact_m1_piece_archive(self):
+        self.assertTrue(PIECE_ASSET_ZIP.is_file())
+        with zipfile.ZipFile(PIECE_ASSET_ZIP) as archive:
+            names = set(archive.namelist())
+        expected = {
+            f"{side}_{asset}.{extension}"
+            for asset, extension in (
+                ("chancellor", "svg"), ("archbishop", "svg"),
+                ("alibaba", "svg"), ("amazon", "svg"), ("camel", "svg"),
+                ("grasshopper", "webp"), ("man", "svg"),
+                ("knightmaster", "svg"), ("alfil", "svg"),
+                ("bat", "webp"), ("lobster", "webp"), ("squire", "webp"),
+            )
+            for side in ("b", "w")
+        }
+        self.assertEqual(names, expected)
 
     def test_m1_artwork_mapping_covers_all_twelve_pieces_and_both_sides(self):
         spec = importlib.util.spec_from_file_location("fairyground_m1_patch", PATCH_UI)
@@ -121,6 +143,8 @@ class FairygroundM1GuiTests(unittest.TestCase):
 
     def test_guide_has_m1_setup_and_gen20_game_flow(self):
         self.assertIn('AugChess M1', self.doc)
+        self.assertIn('assets/augmentchess_m1_piece_assets.zip', self.doc)
+        self.assertIn('별도로 전송하거나 복사할 필요가 없다', self.doc)
         self.assertIn('Board Setup', self.doc)
         self.assertIn('Continue from the current position', self.doc)
         self.assertIn('External engine', self.doc)
