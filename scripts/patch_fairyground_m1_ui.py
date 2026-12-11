@@ -196,20 +196,19 @@ def patch_source(index_path: Path) -> None:
 
     source = replace_once(
         source,
-        "          variantsystemready = true;\\n",
-        "          variantsystemready = true;\\n          document.dispatchEvent(new Event(\\"fairyground-variant-system-ready\\"));\\n",
+        "          variantsystemready = true;\n",
+        '          variantsystemready = true;\n          document.dispatchEvent(new Event("fairyground-variant-system-ready"));\n',
         "variant-system ready signal",
     )
-
-    if "m1PieceNames" not in source or "Cannot auto-load the AugChess M1" not in source:
+    if "m1PieceNames" not in source or "Cannot initialize the AugChess M1 variant:" not in source:
         raise RuntimeError("Fairyground source patch verification failed.")
     index_path.write_text(source, encoding="utf-8")
 
 
 def patch_ffish_ready(main_js_path: Path) -> None:
     source = main_js_path.read_text(encoding="utf-8-sig")
-    old = "  window.ffishlib = loadedModule; //Used in dev tools for debugging purposes and transfer to <script>\\n"
-    new = old + '  window.dispatchEvent(new Event("fairyground-ffish-ready"));\\n'
+    old = '  window.ffishlib = loadedModule; //Used in dev tools for debugging purposes and transfer to <script>\n'
+    new = old + '  window.dispatchEvent(new Event("fairyground-ffish-ready"));\n'
     source = replace_once(source, old, new, "ffish.js ready signal")
     if "fairyground-ffish-ready" not in source:
         raise RuntimeError("ffish.js ready signal patch verification failed.")
