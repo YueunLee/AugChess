@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Install a pinned Fairyground build and restrict its unauthenticated engine server to loopback.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FAIRYGROUND_COMMIT="dee73aeb6b5d7ad84894e0eb19996b05a135ecb9"
+FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
+ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
+VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
+
+[[ "$FAIRYGROUND_DIR" == /* ]] || FAIRYGROUND_DIR="$ROOT/$FAIRYGROUND_DIR"
+
+for tool in git node npm python3; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "[fairyground] Missing required command: $tool" >&2
+    exit 1
+  }
+done
+[[ -x "$ENGINE_BIN" ]] || {
+  echo "[fairyground] M1 engine not found or not executable: $ENGINE_BIN" >&2
+  echo "Build it first with the existing M1 setup." >&2
+  exit 1
+}
+[[ -s "$VARIANT_CONFIG" ]] || {
+  echo "[fairyground] M1 variant config missing: $VARIANT_CONFIG" >&2
+  exit 1
+}
+
+mkdir -p "$(dirname "$FAIRYGROUND_DIR")"
+if [[ ! -d "$FAIRYGROUND_DIR/.git" ]]; then
+  if [[ -e "$FAIRYGROUND_DIR" ]]; then
+    echo "[fairyground] Refusing to use a non-Git directory: $FAIRYGROUND_DIR" >&2
+    exit 1
+  fi
+  git clone https://github.com/fairy-stockfish/fairyground.git "$FAIRYGROUND_DIR"
+fi
+
+echo "[fairyground] Pinning Fairyground to $FAIRYGROUND_COMMIT"
+git -C "$FAIRYGROUND_DIR" fetch --quiet origin "$FAIRYGROUND_COMMIT"
+git -C "$FAIRYGROUND_DIR" reset --hard "$FAIRYGROUND_COMMIT"
+git -C "$FAIRYGROUND_DIR" checkout --detach "$FAIRYGROUND_COMMIT"
+ACTUAL_COMMIT="$(git -C "$FAIRYGROUND_DIR" rev-parse HEAD)"
+[[ "$ACTUAL_COMMIT" == "$FAIRYGROUND_COMMIT" ]] || {
+  echo "[fairyground] Commit mismatch: $ACTUAL_COMMIT" >&2
+  exit 1
+}
+
+# Fairyground's binary-engine WebSocket backend has no authentication and accepts
+# client-supplied engine commands. Bind BOTH listeners to loopback only; access
+# from the Windows client is through SSH local port forwarding.
+SERVER_SOURCE="$FAIRYGROUND_DIR/src/js/server.js"
+python3 - "$SERVER_SOURCE" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8-sig")
+patches = (
+    (
+        'const httpserver = app.listen(port, function () {',
+        'const httpserver = app.listen(port, "127.0.0.1", function () {',
+    ),
+    (
+        'const wss = new WebSocketServer({ port: port + 1 }, () => {',
+        'const wss = new WebSocketServer({ port: port + 1, host: "127.0.0.1" }, () => {',
+    ),
+)
+for old, new in patches:
+    if new in source:
+        continue
+    if source.count(old) != 1:
+        raise SystemExit(f"Expected exactly one patch anchor in {path}: {old!r}")
+    source = source.replace(old, new, 1)
+
+if 'app.listen(port, "127.0.0.1"' not in source:
+    raise SystemExit("HTTP server is not loopback-bound.")
+if 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' not in source:
+    raise SystemExit("WebSocket server is not loopback-bound.")
+path.write_text(source, encoding="utf-8")
+PY
+
+echo "[fairyground] Installing pinned npm dependencies"
+(
+  cd "$FAIRYGROUND_DIR"
+  npm ci --no-audit --no-fund
+  npm run build
+)
+
+# The build copies the patched src/js/server.js into the repository root.
+SERVER_BUILT="$FAIRYGROUND_DIR/server.js"
+[[ -s "$SERVER_BUILT" ]] || {
+  echo "[fairyground] Build did not produce server.js." >&2
+  exit 1
+}
+grep -Fq 'app.listen(port, "127.0.0.1"' "$SERVER_BUILT" || {
+  echo "[fairyground] Built HTTP server is not loopback-bound." >&2
+  exit 1
+}
+grep -Fq 'new WebSocketServer({ port: port + 1, host: "127.0.0.1" }' "$SERVER_BUILT" || {
+  echo "[fairyground] Built WebSocket server is not loopback-bound." >&2
+  exit 1
+}
+[[ -s "$FAIRYGROUND_DIR/public/index.html" ]] || {
+  echo "[fairyground] Built Fairyground UI is missing." >&2
+  exit 1
+}
+
+echo "[fairyground] Validating the M1 variant configuration with the M1 engine"
+"$ENGINE_BIN" check "$VARIANT_CONFIG" 2>&1 | tee "$FAIRYGROUND_DIR/augmentchess-m1-variant-check.log"
+
+cat <<EOF
+========== FAIRYGROUND M1 SETUP COMPLETE ==========
+Fairyground commit: $ACTUAL_COMMIT
+Fairyground directory: $FAIRYGROUND_DIR
+HTTP UI (server-side): http://127.0.0.1:5015
+WebSocket engine backend (server-side): 127.0.0.1:5016
+Security: both listeners are bound to 127.0.0.1 only.
+Next: bash scripts/run_fairyground_m1.sh
+EOF
