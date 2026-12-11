@@ -1,0 +1,14 @@
+# Copy this file beside the Docker Compose project file and rename it,
+# or pass it as an additional -f file. Replace the service key below with
+# the exact name printed by: docker compose config --services
+services:
+  REPLACE_WITH_YOUR_EXISTING_COMPOSE_SERVICE:
+    ports:
+      - target: 5015
+        published: "5015"
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 5016
+        published: "5016"
+        host_ip: 127.0.0.1
+        protocol: tcp
