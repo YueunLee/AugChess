@@ -128,11 +128,11 @@ bash scripts/run_fairyground_m1.sh
 
 Windows PowerShell에서 **Docker 호스트에 접속할 때 사용하는 SSH 계정과 주소**를 사용한다. 즉 `<user>`는 Docker 호스트의 SSH 로그인 계정이고, `<ssh-host>`는 평소 SSH 접속에 사용하는 호스트 IP 또는 도메인이다.
 
-매번 긴 명령을 입력하지 않도록 Windows의 SSH 설정 파일 `%USERPROFILE%\\.ssh\\config`에 다음 별칭을 한 번 등록한다. PowerShell에서 파일을 열 수 있다.
+매번 긴 명령을 입력하지 않도록 Windows의 SSH 설정 파일 `%USERPROFILE%\.ssh\config`에 다음 별칭을 한 번 등록한다. PowerShell에서 파일을 열 수 있다.
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\\.ssh" | Out-Null
-notepad "$env:USERPROFILE\\.ssh\\config"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
+notepad "$env:USERPROFILE\.ssh\\config"
 ```
 
 파일에 다음 블록을 추가하고 두 placeholder를 평소 Docker 호스트에 SSH 접속할 때 쓰는 값으로 바꾼다.
