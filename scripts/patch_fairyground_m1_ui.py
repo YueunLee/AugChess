@@ -105,6 +105,68 @@ def patch_source(index_path: Path) -> None:
                   getVariants();
                 });
 """
+    new_autoload = """                const waitForFairygroundSignal = (target, isReady, eventName, label) =>
+                  new Promise((resolve, reject) => {
+                    if (isReady()) {
+                      resolve();
+                      return;
+                    }
+                    const onReady = () => {
+                      window.clearTimeout(timeout);
+                      resolve();
+                    };
+                    const timeout = window.setTimeout(() => {
+                      target.removeEventListener(eventName, onReady);
+                      reject(new Error("Timed out waiting for " + label + "."));
+                    }, 30000);
+                    target.addEventListener(eventName, onReady, { once: true });
+                    if (isReady()) {
+                      onReady();
+                    }
+                  });
+                const waitForFfishReady = () =>
+                  waitForFairygroundSignal(
+                    window,
+                    () => !!window.ffishlib,
+                    "fairyground-ffish-ready",
+                    "ffish.js initialization",
+                  );
+                const waitForVariantSystemReady = () =>
+                  waitForFairygroundSignal(
+                    document,
+                    () => variantsystemready,
+                    "fairyground-variant-system-ready",
+                    "Fairyground variant metadata",
+                  );
+                whenBundleReady(async () => {
+                  try {
+                    loadMyVariantsIntoEngine();
+                    await Promise.all([waitForFfishReady(), waitForVariantSystemReady()]);
+                    const response = await fetch("./augmentchess_m1_nnue.ini", {
+                      cache: "no-store",
+                    });
+                    if (!response.ok) {
+                      throw new Error("HTTP " + response.status);
+                    }
+                    const configText = await response.text();
+                    const loaded = await loadIniIntoEngine(
+                      configText,
+                      "/augmentchess_m1_nnue.ini",
+                    );
+                    if (!loaded || !isLoadedVariant("augmentchess-m1")) {
+                      throw new Error("Fairy-Stockfish did not register augmentchess-m1 in both engines.");
+                    }
+                    selectVariant("augmentchess-m1");
+                    console.info("AugChess M1 variant loaded and selected.");
+                  } catch (error) {
+                    console.error("Cannot initialize the AugChess M1 variant:", error);
+                    window.alert(
+                      "AugChess M1 was not loaded. Check the browser console and the Fairyground server log, then reload the page.",
+                    );
+                    getVariants();
+                  }
+                });
+"""
     new_autoload = """                whenBundleReady(async () => {
                   loadMyVariantsIntoEngine();
                   try {
@@ -132,10 +194,26 @@ def patch_source(index_path: Path) -> None:
         source, old_autoload, new_autoload, "automatic M1 config loading"
     )
 
+    source = replace_once(
+        source,
+        "          variantsystemready = true;\\n",
+        "          variantsystemready = true;\\n          document.dispatchEvent(new Event(\\"fairyground-variant-system-ready\\"));\\n",
+        "variant-system ready signal",
+    )
+
     if "m1PieceNames" not in source or "Cannot auto-load the AugChess M1" not in source:
         raise RuntimeError("Fairyground source patch verification failed.")
     index_path.write_text(source, encoding="utf-8")
 
+
+def patch_ffish_ready(main_js_path: Path) -> None:
+    source = main_js_path.read_text(encoding="utf-8-sig")
+    old = "  window.ffishlib = loadedModule; //Used in dev tools for debugging purposes and transfer to <script>\\n"
+    new = old + '  window.dispatchEvent(new Event("fairyground-ffish-ready"));\\n'
+    source = replace_once(source, old, new, "ffish.js ready signal")
+    if "fairyground-ffish-ready" not in source:
+        raise RuntimeError("ffish.js ready signal patch verification failed.")
+    main_js_path.write_text(source, encoding="utf-8")
 
 def append_unique_line(path: Path, line: str, key: str) -> None:
     if not path.is_file():
@@ -185,6 +263,7 @@ def main() -> None:
     fairyground = args.fairyground_dir.resolve()
     if args.stage in ("source", "all"):
         patch_source(fairyground / "src" / "html" / "index.html")
+        patch_ffish_ready(fairyground / "src" / "js" / "main.js")
         print("[fairyground-m1] Patched board editor labels and automatic M1 config loading.")
     if args.stage in ("public", "all"):
         patch_public(fairyground / "public", args.variant_config.resolve())
