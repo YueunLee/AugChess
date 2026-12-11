@@ -52,7 +52,7 @@ ports:
   - "127.0.0.1:5016:5016"
 ```
 
-그 뒤 해당 컨테이너를 재생성한다(기존 volume과 bind mount 설정은 유지한다).
+그 뒤 해당 컨테이너를 재생성한다(기존 volume과 bind mount 설정은 유지한다). **AugChess 저장소와 학습 산출물이 컨테이너 writable layer에만 있고 volume/bind mount로 보존되지 않는다면 재생성 전에 반드시 백업해야 한다.**
 
 ```bash
 docker compose up -d --force-recreate <service-name>
@@ -84,6 +84,7 @@ training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029
 다른 위치의 Gen20 모델을 사용하려면 실행 시 경로를 지정할 수 있다.
 
 ```bash
+FAIRYGROUND_BIND_HOST=0.0.0.0 \
 M1_GEN20_NET=training_data/m1/iterative/<RUN_ID>/gen20-data/augmentchess-m1.nnue \
 bash scripts/run_fairyground_m1.sh
 ```
