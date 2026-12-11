@@ -7,6 +7,7 @@ FAIRYGROUND_COMMIT="dee73aeb6b5d7ad84894e0eb19996b05a135ecb9"
 FAIRYGROUND_DIR="${FAIRYGROUND_DIR:-$ROOT/build/fairyground}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_m1_nnue.ini"
+PIECE_ASSET_ZIP="${FAIRYGROUND_M1_PIECE_ASSETS_ZIP:-$ROOT/assets/fairyground_m1_piece_assets.zip}"
 FAIRYGROUND_BIND_HOST="${FAIRYGROUND_BIND_HOST:-127.0.0.1}"
 case "$FAIRYGROUND_BIND_HOST" in
   127.0.0.1|0.0.0.0) ;;
@@ -33,6 +34,11 @@ NODE_MAJOR="$(node -p 'Number(process.versions.node.split(".")[0])')"
 }
 [[ -s "$VARIANT_CONFIG" ]] || {
   echo "[fairyground] M1 variant config missing: $VARIANT_CONFIG" >&2
+  exit 1
+}
+[[ -s "$PIECE_ASSET_ZIP" ]] || {
+  echo "[fairyground] M1 piece artwork archive missing: $PIECE_ASSET_ZIP" >&2
+  echo "Copy augmentchess_m1_piece_assets.zip to this path, or set FAIRYGROUND_M1_PIECE_ASSETS_ZIP." >&2
   exit 1
 }
 
@@ -106,6 +112,7 @@ echo "[fairyground] Installing pinned npm dependencies"
 python3 "$ROOT/scripts/patch_fairyground_m1_ui.py" \
   --fairyground-dir "$FAIRYGROUND_DIR" \
   --variant-config "$VARIANT_CONFIG" \
+  --piece-assets-zip "$PIECE_ASSET_ZIP" \
   --stage public
 
 # The build copies the patched src/js/server.js into the repository root.
@@ -142,8 +149,20 @@ grep -Fq "fairyground-ffish-ready" "$FAIRYGROUND_DIR/public/bundle.js" || {
   echo "[fairyground] M1 browser variant config was not installed." >&2
   exit 1
 }
-grep -Fq "augmentchess-m1|merida,letters|" "$FAIRYGROUND_DIR/public/themes.txt" || {
-  echo "[fairyground] M1 piece themes are missing." >&2
+[[ -s "$FAIRYGROUND_DIR/public/assets/theme-piece-augmentchessm1.css" ]] || {
+  echo "[fairyground] M1 artwork CSS theme is missing." >&2
+  exit 1
+}
+grep -Fq "augmentchess-m1|merida,augmentchessm1|" "$FAIRYGROUND_DIR/public/themes.txt" || {
+  echo "[fairyground] M1 artwork theme mapping is missing." >&2
+  exit 1
+}
+[[ "$(find "$FAIRYGROUND_DIR/public/assets/images/pieces/augmentchessm1" -maxdepth 1 -type f | wc -l)" -eq 24 ]] || {
+  echo "[fairyground] Expected 24 black/white M1 piece images in the built UI." >&2
+  exit 1
+}
+grep -Fq "w_chancellor.svg" "$FAIRYGROUND_DIR/public/assets/theme-piece-augmentchessm1.css" || {
+  echo "[fairyground] M1 artwork CSS does not reference the supplied piece images." >&2
   exit 1
 }
 
