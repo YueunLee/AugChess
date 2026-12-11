@@ -10,6 +10,18 @@
 cd /data1/yueunlee/tmp/AugChess
 ```
 
+먼저 M1 기물 이미지 압축 파일을 저장소의 다음 위치에 둔다.
+
+```text
+assets/fairyground_m1_piece_assets.zip
+```
+
+이 파일은 전체 게임 에셋 중 M1 기물 12종의 흑·백 이미지 24개만 포함한다. 원본 전체 `assets.zip`을 사용하려면 다음과 같이 환경 변수로 경로를 지정해도 된다. 패처는 `assets/pieces/` 아래의 허용된 파일만 복사한다.
+
+```bash
+FAIRYGROUND_M1_PIECE_ASSETS_ZIP=/path/to/assets.zip
+```
+
 이미 실행 중인 Fairyground를 먼저 중지한다.
 
 ```bash
@@ -67,6 +79,29 @@ M1 기물의 FEN 문자와 색상은 다음과 같다. **대문자는 White, 소
 | `S` | `s` | Squire |
 
 표준 기물은 `K/Q/R/B/N/P` (White), `k/q/r/b/n/p` (Black)으로 표시된다.
+
+### M1 기물 이미지 매핑
+
+M1 변형은 표준 기물에 Fairyground의 Merida 테마를 사용하고, 추가 기물 12종에는 첨부된 `assets.zip`의 전용 이미지를 사용한다. Board Setup 팔레트와 실제 보드는 같은 테마 CSS를 사용하므로 두 곳에 동일한 이미지가 표시된다.
+
+| M1 기물 | White 이미지 | Black 이미지 |
+|---|---|---|
+| Chancellor | `w_chancellor.svg` | `b_chancellor.svg` |
+| Archbishop | `w_archbishop.svg` | `b_archbishop.svg` |
+| Eagle | `w_alibaba.svg` | `b_alibaba.svg` |
+| Amazon | `w_amazon.svg` | `b_amazon.svg` |
+| Camel | `w_camel.svg` | `b_camel.svg` |
+| Grasshopper | `w_grasshopper.webp` | `b_grasshopper.webp` |
+| Man | `w_man.svg` | `b_man.svg` |
+| Knightmaster | `w_knightmaster.svg` | `b_knightmaster.svg` |
+| Alfil | `w_alfil.svg` | `b_alfil.svg` |
+| Bat | `w_bat.webp` | `b_bat.webp` |
+| Lobster | `w_lobster.webp` | `b_lobster.webp` |
+| Squire | `w_squire.webp` | `b_squire.webp` |
+
+첨부 ZIP에는 `eagle`이라는 파일명은 없다. M1 variant 설정에서 Eagle은 `AD`(Alfil + Dabbaba) 이동 조합으로 정의되어 있고, ZIP에는 이 조합의 표준 명칭인 Alibaba의 이미지 쌍이 있으므로 이를 Eagle의 그림으로 연결한다. 툴팁과 기물 이름은 계속 **Eagle**로 표시된다.
+
+표준 기물을 포함한 전체 M1 보드 테마는 `merida,augmentchessm1`이며, M1 전용 CSS는 `public/assets/theme-piece-augmentchessm1.css`에 생성된다.
 
 편집을 마치면:
 
