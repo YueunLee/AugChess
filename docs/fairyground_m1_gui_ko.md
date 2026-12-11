@@ -110,11 +110,19 @@ docker port <container>
 
 ## 2. Fairyground 서버 실행
 
+매번 터미널을 계속 열어 두지 않도록 백그라운드 실행 스크립트를 추가했다. Docker 컨테이너 안의 AugChess 저장소 루트에서 다음 한 줄을 실행한다.
+
 ```bash
-FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/run_fairyground_m1.sh
+FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 ```
 
-Docker 호스트에서 SSH를 받는 경우(case B)에는 설치와 실행 양쪽에서 모두 `FAIRYGROUND_BIND_HOST=0.0.0.0`을 지정한다. 기본값인 `127.0.0.1`을 사용하면 Docker port publishing을 통해 컨테이너 서비스에 접근할 수 없다.
+이 스크립트는 `run_fairyground_m1.sh`를 백그라운드로 실행하고 HTTP 5015와 WebSocket 5016이 열릴 때까지 확인한다. PID는 `build/fairyground/fairyground.pid`, 로그는 `build/fairyground/fairyground.log`에 저장한다.
+
+중지할 때는 다음을 실행한다.
+
+```bash
+bash scripts/stop_fairyground_m1.sh
+```
 
 기본 Gen20 모델은 다음 경로를 사용한다.
 
@@ -122,28 +130,30 @@ Docker 호스트에서 SSH를 받는 경우(case B)에는 설치와 실행 양�
 training_data/m1/iterative/20261210T062418Z-409647-gen1_to_gen20-20261211T005029Z-524332/gen20-data/augmentchess-m1.nnue
 ```
 
-다른 위치의 Gen20 모델을 사용하려면 실행 시 경로를 지정할 수 있다.
+다른 위치의 Gen20 모델을 사용하려면 시작 명령에 경로를 지정한다.
 
 ```bash
 FAIRYGROUND_BIND_HOST=0.0.0.0 \
 M1_GEN20_NET=training_data/m1/iterative/<RUN_ID>/gen20-data/augmentchess-m1.nnue \
-bash scripts/run_fairyground_m1.sh
+bash scripts/start_fairyground_m1.sh
 ```
 
-이 명령은 Fairyground Node.js 서버를 foreground로 실행한다. 해당 터미널을 종료하지 않는다. case B에서는 서버가 컨테이너 네트워크 인터페이스(`0.0.0.0`)에서 대기하고, Docker가 호스트의 `127.0.0.1:5015` (HTTP) 및 `127.0.0.1:5016` (WebSocket)으로만 전달한다.
+case B에서는 Fairyground가 컨테이너의 `0.0.0.0`에서 대기하고, Docker는 호스트의 `127.0.0.1:5015` (HTTP)와 `127.0.0.1:5016` (WebSocket)으로만 포트를 게시한다. 컨테이너를 재시작한 뒤에는 Fairyground 프로세스도 종료되므로 위 시작 명령을 다시 실행해야 한다.
 
-## 3. Windows에서 SSH 터널 연결
+## 3. Windows에서 Fairyground 열기
 
-Windows PowerShell에서 **Docker 호스트에 접속할 때 사용하는 SSH 계정과 주소**를 사용한다. 즉 `<user>`는 Docker 호스트의 SSH 로그인 계정이고, `<ssh-host>`는 평소 SSH 접속에 사용하는 호스트 IP 또는 도메인이다.
+이제 Windows에서 긴 SSH 명령을 직접 실행할 필요가 없다. 먼저 SSH 별칭을 한 번 등록하고, 실행/종료 파일 네 개를 같은 Windows 폴더에 저장한다.
 
-매번 긴 명령을 입력하지 않도록 Windows의 SSH 설정 파일 `%USERPROFILE%\.ssh\config`에 다음 별칭을 한 번 등록한다. PowerShell에서 파일을 열 수 있다.
+### 최초 1회 설정
+
+Windows PowerShell에서 SSH 설정 파일을 연다.
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
 notepad "$env:USERPROFILE\.ssh\config"
 ```
 
-파일에 다음 블록을 추가하고 두 placeholder를 평소 Docker 호스트에 SSH 접속할 때 쓰는 값으로 바꾼다.
+파일에 아래 블록을 추가한다. `HostName`과 `User`에는 **Docker 호스트**에 평소 SSH 접속할 때 사용하는 주소와 계정을 입력한다.
 
 ```sshconfig
 Host augchess-fairyground
@@ -156,13 +166,30 @@ Host augchess-fairyground
     ServerAliveCountMax 3
 ```
 
-이후에는 PowerShell에서 다음 한 줄만 실행하면 된다.
+다음 네 파일을 내려받아 **동일한 폴더**에 저장한다.
+
+- [open_fairyground.cmd](https://raw.githubusercontent.com/YueunLee/AugChess/main/deploy/windows/open_fairyground.cmd)
+- [open_fairyground.ps1](https://raw.githubusercontent.com/YueunLee/AugChess/main/deploy/windows/open_fairyground.ps1)
+- [close_fairyground.cmd](https://raw.githubusercontent.com/YueunLee/AugChess/main/deploy/windows/close_fairyground.cmd)
+- [close_fairyground.ps1](https://raw.githubusercontent.com/YueunLee/AugChess/main/deploy/windows/close_fairyground.ps1)
+
+### 대국할 때
+
+1. Docker 컨테이너 안에서 `scripts/start_fairyground_m1.sh`가 실행되어 있는지 확인한다.
+2. Windows에서 `open_fairyground.cmd`를 더블클릭한다.
+3. 스크립트가 SSH 터널을 백그라운드로 열고 Fairyground 응답을 확인한 뒤 브라우저를 자동으로 실행한다.
+
+터널을 닫을 때는 `close_fairyground.cmd`를 더블클릭한다. 기존 SSH 세션이나 다른 SSH 프로세스는 건드리지 않고, 이 스크립트가 만든 터널만 종료한다.
+
+기본 로컬 포트 5015/5016이 이미 사용 중이면 PowerShell에서 다음과 같이 대체 포트 15015/15016을 지정할 수 있다.
 
 ```powershell
-ssh -N augchess-fairyground
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\open_fairyground.ps1 -LocalHttpPort 15015
 ```
 
-이 터미널도 대국 중 계속 열어 둔다. 이 별칭의 원격 목적지 `127.0.0.1`은 Docker 컨테이너가 아니라 **Docker 호스트**의 loopback이다. 따라서 위의 Docker 포트 게시가 먼저 설정되어 있어야 한다. 로컬 5015/5016 포트가 이미 사용 중이면 별칭의 왼쪽 포트 번호를 예를 들어 15015/15016으로 바꾸고, 브라우저 주소도 `http://localhost:15015`로 변경한다.
+이 경우 브라우저는 `http://localhost:15015`로 열린다. WebSocket은 자동으로 15016에 연결된다.
+
+SSH 별칭의 원격 목적지 `127.0.0.1`은 Docker 컨테이너가 아니라 **Docker 호스트**의 loopback이다. 앞 절의 Docker 포트 게시 설정이 먼저 완료되어 있어야 한다.
 
 ## 4. M1 변형을 브라우저 GUI에 등록
 
