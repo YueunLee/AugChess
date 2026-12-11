@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SETUP = ROOT / "scripts" / "setup_fairyground_m1.sh"
 RUN = ROOT / "scripts" / "run_fairyground_m1.sh"
 DOC = ROOT / "docs" / "fairyground_m1_gui_ko.md"
+COMPOSE_EXAMPLE = ROOT / "deploy" / "compose.fairyground-ports.override.yaml.example"
 
 
 class FairygroundM1GuiTests(unittest.TestCase):
@@ -15,6 +16,7 @@ class FairygroundM1GuiTests(unittest.TestCase):
         cls.setup = SETUP.read_text(encoding="utf-8")
         cls.run = RUN.read_text(encoding="utf-8")
         cls.doc = DOC.read_text(encoding="utf-8")
+        cls.compose_example = COMPOSE_EXAMPLE.read_text(encoding="utf-8")
 
     def test_shell_scripts_parse(self):
         subprocess.run(["bash", "-n", str(SETUP)], check=True)
@@ -50,7 +52,9 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("exec node server.js", self.run)
 
     def test_guide_has_secure_tunnel_and_engine_options(self):
-        self.assertIn("ssh -N -L 5015:127.0.0.1:5015 -L 5016:127.0.0.1:5016", self.doc)
+        self.assertIn("ssh -N augchess-fairyground", self.doc)
+        self.assertIn("LocalForward 5015 127.0.0.1:5015", self.doc)
+        self.assertIn("LocalForward 5016 127.0.0.1:5016", self.doc)
         self.assertIn("127.0.0.1:5015:5015", self.doc)
         self.assertIn("127.0.0.1:5016:5016", self.doc)
         self.assertIn("FAIRYGROUND_BIND_HOST=0.0.0.0", self.doc)
@@ -58,6 +62,13 @@ class FairygroundM1GuiTests(unittest.TestCase):
         self.assertIn("Use NNUE", self.doc)
         self.assertIn("Load As 1st Engine", self.doc)
         self.assertIn("Load As 2nd Engine", self.doc)
+
+    def test_compose_override_publishes_only_on_host_loopback(self):
+        self.assertIn("REPLACE_WITH_YOUR_EXISTING_COMPOSE_SERVICE:", self.compose_example)
+        self.assertIn('published: "5015"', self.compose_example)
+        self.assertIn('published: "5016"', self.compose_example)
+        self.assertEqual(self.compose_example.count("host_ip: 127.0.0.1"), 2)
+        self.assertNotIn("0.0.0.0", self.compose_example)
 
 
 if __name__ == "__main__":
