@@ -50,6 +50,14 @@ Docker 호스트의 **기존 Compose 프로젝트 디렉터리**에서 다음을
 docker compose config --services
 ```
 
+컨테이너에서 AugChess 저장소가 mount된 호스트 경로를 찾으려면 Docker 호스트에서 다음을 확인한다.
+
+```bash
+docker inspect <container> --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}'
+```
+
+출력의 `Source`가 Docker 호스트에서 보이는 경로다. 그 경로를 기준으로 아래 템플릿의 `/path/to/AugChess`를 지정한다.
+
 저장소의 `deploy/compose.fairyground-ports.override.yaml.example`을 Compose 프로젝트 디렉터리에 복사한다.
 
 ```bash
@@ -132,7 +140,7 @@ Windows PowerShell에서 **Docker 호스트에 접속할 때 사용하는 SSH �
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
-notepad "$env:USERPROFILE\.ssh\\config"
+notepad "$env:USERPROFILE\.ssh\config"
 ```
 
 파일에 다음 블록을 추가하고 두 placeholder를 평소 Docker 호스트에 SSH 접속할 때 쓰는 값으로 바꾼다.
