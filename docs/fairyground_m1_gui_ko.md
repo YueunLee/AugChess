@@ -39,9 +39,9 @@ FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_m1.sh
 FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
 ```
 
-Windows 브라우저에서 `http://localhost:5015`를 강력 새로고침한다(Ctrl+Shift+R). 상단 변형 선택 버튼을 열어 **AugChess M1**을 선택한다. 변형이 즉시 보이지 않으면 페이지를 한 번 더 새로고침한다.
+Windows 브라우저에서 `http://localhost:5015`를 강력 새로고침한다(Ctrl+Shift+R). 페이지 시작 시 Fairyground는 `ffish.js` WebAssembly 초기화와 변형 메타데이터 준비를 모두 기다린 뒤 M1 설정을 브라우저 엔진과 내장 엔진에 등록하고 **AugChess M1을 자동 선택**한다. 브라우저 콘솔에 `AugChess M1 variant loaded and selected.`가 출력되는지 확인한다. 자동 선택이 되지 않으면 오류 경고가 나타나므로, 이때는 기본 Chess에서 기물을 입력하지 말고 브라우저 콘솔과 `build/fairyground/fairyground.log`를 확인한다.
 
-M1의 기본 시작 포지션에는 표준 체스 6종과 M1 추가 기물 12종이 모두 포함되어 있다. 따라서 변형을 선택한 직후 기본 보드에서도 전체 기물 종류를 확인할 수 있다.
+M1의 기본 시작 포지션에는 표준 체스 6종과 M1 추가 기물 12종이 모두 포함되어 있다. 따라서 M1 변형이 활성화된 뒤 기본 보드에서도 전체 기물 종류를 확인할 수 있다. 페이지가 기본 Chess로 남아 있다면 M1 설정이 로드되지 않은 것이므로 먼저 자동 로드 오류를 해결해야 한다.
 
 ## 3. M1 기물 배치 및 포지션 편집
 
