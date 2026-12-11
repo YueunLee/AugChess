@@ -16,6 +16,11 @@ for tool in git node npm python3; do
     exit 1
   }
 done
+NODE_MAJOR="$(node -p 'Number(process.versions.node.split(".")[0])')"
+[[ "$NODE_MAJOR" =~ ^[0-9]+$ && "$NODE_MAJOR" -ge 18 ]] || {
+  echo "[fairyground] Node.js 18 or newer is required (found major version: $NODE_MAJOR)." >&2
+  exit 1
+}
 [[ -x "$ENGINE_BIN" ]] || {
   echo "[fairyground] M1 engine not found or not executable: $ENGINE_BIN" >&2
   echo "Build it first with the existing M1 setup." >&2
