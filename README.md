@@ -88,7 +88,7 @@ See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_ou
 
 ## Human vs M1 Gen20 through Fairyground
 
-Fairyground runs inside the AugChess Docker container and can be reached through the existing SSH tunnel. The setup pins Fairyground, loads the M1 variant definition into both the browser's built-in Fairy-Stockfish and the external M1 engine, and enables all M1 piece identities in the board editor. Before setup, place the extracted M1-only artwork archive at `assets/fairyground_m1_piece_assets.zip` (or set `FAIRYGROUND_M1_PIECE_ASSETS_ZIP` to the original `assets.zip`). The setup installs the twelve supplied black/white image pairs and generates a dedicated CSS theme; standard pieces retain Merida artwork. Eagle uses the supplied Alibaba image because its M1 movement is AD (Alfil + Dabbaba), while the UI label remains Eagle.
+Fairyground runs inside the AugChess Docker container and can be reached through the existing SSH tunnel. The setup pins Fairyground, loads the M1 variant definition into both the browser's built-in Fairy-Stockfish and the external M1 engine, and enables all M1 piece identities in the board editor. Before setup, download the M1-only artwork archive and copy it into the Docker repository at `assets/fairyground_m1_piece_assets.zip` (create the `assets/` directory if needed), or set `FAIRYGROUND_M1_PIECE_ASSETS_ZIP` to the original `assets.zip` path. The setup installs the twelve supplied black/white image pairs and generates a dedicated CSS theme; standard pieces retain Merida artwork. Eagle uses the supplied Alibaba image because its M1 movement is AD (Alfil + Dabbaba), while the UI label remains Eagle.
 
 Inside the container, run:
 
