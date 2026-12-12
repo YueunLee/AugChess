@@ -58,35 +58,49 @@ Setup script는 다음을 검증한다.
 
 ## 학습 실행
 
-먼저 짧은 smoke run을 수행한다.
+Stage 0은 **Gen0부터 Gen5까지 총 6세대**를 순차 학습한다. 모든 세대의 학습에서 `lambda=0.5`를 고정한다.
 
-~~~bash
+```bash
+# 전체 Gen0..Gen5 흐름을 소규모로 점검
 bash scripts/run_stage0_training_pipeline.sh smoke
-~~~
 
-문제가 없으면 전체 설정으로 학습한다.
-
-~~~bash
+# 문제가 없으면 기본 full 설정으로 실행
 bash scripts/run_stage0_training_pipeline.sh full
-~~~
+```
 
-기본 full pipeline은 다음 순서로 진행한다.
+| 세대 | 데이터 생성 시 탐색 평가기 | 초기 가중치 | 학습 lambda |
+|---|---|---|---:|
+| Gen0 | NNUE 비활성화, classical search | scratch | **0.5** |
+| Gen1 | Gen0 NNUE | Gen0 NNUE | **0.5** |
+| Gen2 | Gen1 NNUE | Gen1 NNUE | **0.5** |
+| Gen3 | Gen2 NNUE | Gen2 NNUE | **0.5** |
+| Gen4 | Gen3 NNUE | Gen3 NNUE | **0.5** |
+| Gen5 | Gen4 NNUE | Gen4 NNUE | **0.5** |
 
-1. Generator와 runtime 양쪽에서 합법성을 검사한 무작위 시작 배치 생성. Train/OOD layout family는 분리한다.
-2. NNUE를 끈 Fairy-Stockfish search target으로 bootstrap dataset 생성.
-3. `lambda=1.0`으로 bootstrap NNUE 학습 및 직렬화 round-trip 검사.
-4. Bootstrap NNUE를 search evaluator로 사용해 self-play outcome dataset 생성.
-5. Bootstrap NNUE에서 시작하여 `lambda=0.0`으로 outcome-only retraining.
-6. Train/validation과 별도 OOD layout에서 bootstrap/outcome 모델 target-fit 진단.
-7. 최종 모델을 `training_data/stage0/augmentchess-stage0.nnue`에 복사하고 generator에서 로드 및 depth-2 search 확인.
+각 세대마다 새로운 Train 및 OOD layout family를 생성한다. Gen0은 classical-search teacher로 train/validation 및 OOD 데이터를 생성하고 scratch에서 학습한다. Gen1–Gen5는 직전 세대 NNUE로 새 train/validation 데이터를 생성하고, 같은 직전 세대 네트워크에서 fine-tune한다. OOD 데이터는 gradient 학습에 사용하지 않고 별도 target-fit 진단에만 사용한다.
 
-모든 크기/깊이/스레드는 환경 변수로 변경할 수 있다. 예를 들어:
+학습·직렬화·엔진 검증이 정상 완료되면 새 모델을 다음 세대에 무조건 전달한다. 기존 M1 반복 루프와 동일하게 세대 사이의 대국 strength 비교, 후보 승격 gate 및 strength 기반 조기 종료는 수행하지 않는다. 기술적 오류가 발생하면 마지막 완료 generation과 모델을 `summary.json` 및 `history.tsv`에 보존한다.
 
-~~~bash
-TRAIN_LAYOUTS=256 OOD_LAYOUTS=64 BOOT_TRAIN_COUNT=10000000 BOOT_VAL_COUNT=500000 OUTCOME_TRAIN_COUNT=20000000 OUTCOME_VAL_COUNT=1000000 OOD_VAL_COUNT=1000000 DEPTH=8 bash scripts/run_stage0_training_pipeline.sh full
-~~~
+기본 full 설정은 Gen0에서 train/validation 2,000,000/200,000 positions, Gen1–Gen5에서 각 5,000,000/500,000 positions, 세대별 OOD validation 500,000 positions다. Train/OOD layout family 수는 128/32, 탐색 깊이는 8, batch size는 2,048, epoch은 5다. Smoke는 소규모 데이터로 같은 전체 반복 흐름을 확인한다. 실행 크기는 `TRAIN_LAYOUTS`, `OOD_LAYOUTS`, `GEN0_TRAIN_COUNT`, `GEN_TRAIN_COUNT`, `GEN_VAL_COUNT`, `OOD_VAL_COUNT`, `DEPTH`, `BATCH_SIZE`, `EPOCHS` 등의 환경변수로 조정할 수 있다.
 
-주요 산출물과 manifest는 `training_data/stage0/pipelines/<stamp>/` 아래에 보관된다. 각 dataset의 manifest에는 FEN book hash, seed, target generator 설정과 packed file hash가 기록된다.
+각 세대의 데이터와 모델은 별도 디렉터리에 보존한다.
+
+```text
+training_data/stage0/iterative_runs/<run_id>/
+training_data/stage0/iterative/<run_id>/gen0-data/ ... gen5-data/
+training_data/stage0/iterative/<run_id>/gen0-ood/ ... gen5-ood/
+training_data/stage0/layout_books/<run_id>/gen0/ ... gen5/
+```
+
+세대별 manifest에는 부모 네트워크 경로와 SHA-256, 데이터 생성 시 실제 사용한 evaluator 및 hash, 학습 lambda, 데이터 디렉터리와 최종 네트워크 hash를 기록한다. Gen5 완료 후 최종 네트워크를 `training_data/stage0/augmentchess-stage0.nnue`에 복사한다.
+
+기술적 오류로 중단된 실행은 로그에 표시된 run ID를 지정하여 마지막 완료 세대 다음부터 재개한다.
+
+```bash
+STAGE0_ITERATIVE_RUN_ID=<run_id> bash scripts/run_stage0_training_pipeline.sh full
+```
+
+새 실행의 ID는 `STAGE0_RUN_STAMP=<run_id>`로 지정한다. 기존 실행을 이어서 수행할 때는 `STAGE0_ITERATIVE_RUN_ID`를 사용한다.
 
 ## 학습 후 추가 fine-tuning
 

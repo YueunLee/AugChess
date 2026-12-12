@@ -30,7 +30,7 @@ case "$MODE" in
     ;;
   *) echo "Usage: $0 [smoke|full]" >&2; exit 2 ;;
 esac
-LAMBDA="${LAMBDA:-1.0}"
+LAMBDA="${LAMBDA:-0.5}"
 if ! awk -v value="$LAMBDA" 'BEGIN { if (value !~ /^[0-9]+([.][0-9]+)?$/ || value+0 < 0 || value+0 > 1) exit 1 }'; then
   echo "LAMBDA must be in [0,1]." >&2; exit 2;
 fi
