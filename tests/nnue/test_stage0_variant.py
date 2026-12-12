@@ -99,9 +99,17 @@ class Stage0VariantTests(unittest.TestCase):
         # fit the legacy five-bit packed piece code without increasing its width.
         self.assertEqual(EXPECTED_TYPES - 1, EXPECTED_NON_KING_TYPES)
         self.assertEqual(5, max(5, (EXPECTED_NON_KING_TYPES - 1).bit_length() + 1))
-        # Conservatively use the same record-size estimate as the pinned tools.
-        estimated_bits = 64 + EXPECTED_MAX_PIECES * 6 + EXPECTED_TYPES * 2 * 5 + 50
-        self.assertEqual(466, estimated_bits)
+        # Exact patched-generator estimate:
+        # board occupancy + max pieces * packed type/color width
+        # + both-color pocket counters + fixed header.
+        encoded_types = EXPECTED_TYPES - 1  # NNUE King is stored separately.
+        type_code_bits = 5
+        self.assertLessEqual(encoded_types, 1 << (type_code_bits - 1))
+        estimated_bits = (
+            64 + EXPECTED_MAX_PIECES * type_code_bits
+            + EXPECTED_TYPES * 2 * 5 + 50
+        )
+        self.assertEqual(434, estimated_bits)
         self.assertLessEqual(estimated_bits, 512)
         # HalfKAv2 real feature capacity: 64 king squares x 31 type planes x 64 squares.
         dimensions = 64 * (2 * EXPECTED_TYPES - 1) * 64
