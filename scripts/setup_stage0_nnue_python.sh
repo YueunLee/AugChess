@@ -37,8 +37,8 @@ pip install -r "$TRAINER_DIR/$REQUIREMENTS"
 mkdir -p "$ROOT/build"
 pip freeze > "$ROOT/build/stage0-python-freeze.txt"
 {
-  echo "python=$("$PYTHON" --version 2>&1)"
-  echo "torch=$("$PYTHON" -c 'import torch; print(torch.__version__)')"
+  echo "python=$(python --version 2>&1)"
+  echo "torch=$(python -c 'import torch; print(torch.__version__)')"
   if command -v nvidia-smi >/dev/null 2>&1; then
     nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
   else
