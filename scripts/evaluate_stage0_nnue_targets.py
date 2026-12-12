@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate an Stage 0 NNUE checkpoint and serialized net against the actual packed targets."""
+"""Evaluate a Stage 0 NNUE checkpoint and serialized net against the actual packed targets."""
 from __future__ import annotations
 
 import argparse
@@ -42,7 +42,7 @@ def find_checkpoint(run_dir: Path) -> Path:
 
     # For legacy runs, select the epoch checkpoint matching the lowest
     # TensorBoard val_loss. This avoids hard-coding step numbers that can vary.
-    selector = Path(__file__).with_name("select_m1_best_checkpoint.py")
+    selector = Path(__file__).with_name("select_stage0_best_checkpoint.py")
     if selector.is_file():
         import subprocess
         result = subprocess.run(
@@ -57,7 +57,7 @@ def find_checkpoint(run_dir: Path) -> Path:
                 return selected
         selector_error = result.stderr.strip()
     else:
-        selector_error = "select_m1_best_checkpoint.py is missing"
+        selector_error = "select_stage0_best_checkpoint.py is missing"
 
     # Last-resort fallback for runs without TensorBoard validation history.
     candidates = sorted(run_dir.rglob("last.ckpt"))
@@ -405,9 +405,8 @@ def evaluate_dataset(
             f"result_MSE={(type_result_sum[type_id] / present_count).item():.6f}"
         )
 
-    # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / 36, 0, 7).
-    # For Stage 0's 32-piece maximum, buckets 0..7 cover 2-5, 6-9, 10-14,
-    # 15-18, 19-23, 24-27, 28-32, and 33-36 board pieces respectively.
+    # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / max_pieces, 0, 7).
+    # With Stage 0's max_pieces=32, buckets cover 2-4, 5-8, ..., 29-32 pieces.
     bucket_piece_ranges = ("2-4", "5-8", "9-12", "13-16", "17-20", "21-24", "25-28", "29-32")
     for bucket in range(8):
         mask = bucket_all == bucket

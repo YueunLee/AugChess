@@ -45,7 +45,7 @@ fi
 
 (
   cd "$TRAINER_DIR"
-  "$PYTHON" "$ROOT/scripts/validate_m1_nnue_data.py" "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" --batch-size 64
+  "$PYTHON" "$ROOT/scripts/validate_stage0_nnue_data.py" "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin" --batch-size 64
 )
 mkdir -p "$RUN_DIR"
 AUGCHESS_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
@@ -111,7 +111,7 @@ echo "[stage0-train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epochs=$EPOCHS 
   "$PYTHON" "${TRAIN_ARGS[@]}"
 ) 2>&1 | tee "$RUN_DIR/train.log"
 
-CKPT="$("$PYTHON" "$ROOT/scripts/select_m1_best_checkpoint.py" "$RUN_DIR")"
+CKPT="$("$PYTHON" "$ROOT/scripts/select_stage0_best_checkpoint.py" "$RUN_DIR")"
 [[ -n "$CKPT" && -s "$CKPT" ]] || { echo "No validation-best Stage 0 checkpoint found." >&2; exit 1; }
 BEST_CKPT_REL="${CKPT#"$RUN_DIR"/}"
 [[ "$BEST_CKPT_REL" != "$CKPT" ]] || { echo "Selected checkpoint is outside run directory." >&2; exit 1; }

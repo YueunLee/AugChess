@@ -13,9 +13,15 @@ COMPILER="${COMPILER:-${CXX:-}}"
 COMP="${COMP:-}"
 
 if [[ -z "$COMPILER" ]]; then
-  if command -v g++ >/dev/null 2>&1; then COMPILER="g++"; else
+  if [[ "$COMP" == "clang" ]]; then
     for candidate in clang++ clang++-19 clang++-18 clang++-17; do
       if command -v "$candidate" >/dev/null 2>&1; then COMPILER="$candidate"; break; fi
+    done
+  elif command -v g++ >/dev/null 2>&1; then
+    COMPILER="g++"
+  else
+    for candidate in clang++ clang++-19 clang++-18 clang++-17; do
+      if command -v "$candidate" >/dev/null 2>&1; then COMPILER="$candidate"; COMP="clang"; break; fi
     done
   fi
 fi

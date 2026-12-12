@@ -83,7 +83,7 @@ def main() -> int:
         ("Fanatic", standard("Y"), {"d5", "d6"}),
         ("Alfil", standard("A"), {"b2", "b6", "f2", "f6"}),
         ("Alibaba", standard("X"), {"b2", "b4", "b6", "d2", "d6", "f2", "f4", "f6"}),
-        ("Camel", standard("M"), {"a3", "a5", "c1", "c7", "e1", "e7", "g3", "g5"}),
+        ("Camel", "7k/8/8/8/3M4/8/8/K7 w - - 0 1", {"a3", "a5", "c1", "c7", "e1", "e7", "g3", "g5"}),
         ("Man", standard("U"), {"c3", "c4", "c5", "d3", "d5", "e3", "e4", "e5"}),
         (
             "Archbishop", standard("H"),
