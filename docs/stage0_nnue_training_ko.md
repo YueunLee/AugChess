@@ -1,0 +1,101 @@
+# Stage 0 기물 구현 및 NNUE 학습
+
+## 구현 범위
+
+Stage 0은 표준 체스 기물 6종에 아래 10종을 추가한 16종 variant다. 모든 Stage 0 기물은 제공된 규칙의 정적 이동 기하만 사용한다. 별도의 turn event, aura, 자원, 숨은 상태, multi-action 또는 multi-cell 처리는 포함하지 않는다.
+
+| 기물 | FEN/UCI 문자 | Fairy-Stockfish 이동 표현 |
+|---|---:|---|
+| 광신도 (Fanatic) | Y/y | `fR2`: 전방 직선 최대 2칸 |
+| 알필 (Alfil) | A/a | `A`: 대각선 2칸 도약 |
+| 알리바바 (Alibaba, 구 Eagle) | X/x | `AD`: 대각선/직선 2칸 도약 |
+| 낙타 (Camel) | M/m | `L`: (3,1) 도약 |
+| 그래스호퍼 (Grasshopper) | G/g | `gRgB`: 직선/대각선 장애물 하나를 넘고 바로 다음 칸 착지 |
+| 만 (Man) | U/u | `K`: 킹과 같은 한 칸 이동, 비왕 기물 |
+| 아치비숍 (Archbishop) | H/h | `BN`: 비숍 + 나이트 |
+| 챈슬러 (Chancellor) | C/c | `RN`: 룩 + 나이트 |
+| 아마존 (Amazon) | Z/z | `QN`: 퀸 + 나이트 |
+| 랍스터 (Lobster) | L/l | `fWfsF`: 전방 직선 1칸 또는 전방 대각선 1칸 |
+
+Alibaba는 기존 Eagle과 같은 기물이며 별도의 Eagle 타입을 만들지 않았다. 제외 대상으로 지정한 Bat, Monster, Crown, Beacon, Dark Wizard, Wizard, Giant, Omega Chesstron, Big Rook, Big Bishop은 Stage 0 variant와 시작 포지션에 포함하지 않았다.
+
+## 엔진 및 NNUE 구조
+
+공유 variant 설정은 `variants/augmentchess_stage0_nnue.ini`다. 학습 데이터 생성기와 추론 엔진이 동일한 설정 파일 및 동일한 Fairy-Stockfish submodule revision을 사용한다. Stage 0은 upstream Betza 표현으로 정확히 정의할 수 있으므로 G0–G5 V19 특수 규칙 패치를 적용하지 않는다.
+
+- 총 기물 타입: 16 (표준 6 + Stage 0 10)
+- 색상별 최대 기물 수: 16, 양측 합계 32
+- NNUE king을 제외한 packed piece types: 15
+- Packed-SFEN: 5-bit type code 유지, 512-bit record
+- HalfKAv2 real feature 수: 64 × 31 × 64 = 126,976
+- 작은 보드 빌드의 정적 capacity보다 크므로 generator와 inference engine 모두 `largeboards=yes`로 빌드한다.
+- `largedata=yes`는 필요하지 않다. 데이터 레코드는 72 bytes/position이다.
+
+variant의 `pieceValueMg/Eg`에 설정한 custom piece 값은 초기 teacher search용 내부 material prior다. 이는 게임 규칙 문서의 piece-point table이 아니며, 그 점수표를 NNUE 평가값으로 사용하지 않는다. NNUE는 search/game outcome target에서 별도로 학습한다.
+
+## 빌드 및 준비
+
+저장소 루트에서 실행한다.
+
+~~~bash
+git pull --ff-only
+git submodule update --init --recursive
+
+# Pinned generator/trainer를 준비하고 Stage 0 inference engine을 빌드한다.
+bash scripts/setup_stage0_nnue.sh
+
+# M1에서 쓰던 pinned Python/CUDA 환경 설치 스크립트를 공용 helper로 재사용한다.
+NNUE_TRAINER_DIR=build/variant-nnue-pytorch   bash scripts/setup_m1_nnue_python.sh
+~~~
+
+Setup script는 다음을 검증한다.
+
+1. Stage 0 기물 roster와 randomized layout generator 단위 테스트
+2. Generator/trainer의 packed-SFEN type codec patch 및 self-test
+3. Generator schema가 8×8, 16 types, 32 max pieces, 512 bits인지
+4. Generator와 runtime의 PieceType enum ordering 일치
+5. 두 엔진의 Stage 0 variant 파싱 및 10개 기물의 perft 이동 결과 일치
+
+## 학습 실행
+
+먼저 짧은 smoke run을 수행한다.
+
+~~~bash
+bash scripts/run_stage0_training_pipeline.sh smoke
+~~~
+
+문제가 없으면 전체 설정으로 학습한다.
+
+~~~bash
+bash scripts/run_stage0_training_pipeline.sh full
+~~~
+
+기본 full pipeline은 다음 순서로 진행한다.
+
+1. Generator와 runtime 양쪽에서 합법성을 검사한 무작위 시작 배치 생성. Train/OOD layout family는 분리한다.
+2. NNUE를 끈 Fairy-Stockfish search target으로 bootstrap dataset 생성.
+3. `lambda=1.0`으로 bootstrap NNUE 학습 및 직렬화 round-trip 검사.
+4. Bootstrap NNUE를 search evaluator로 사용해 self-play outcome dataset 생성.
+5. Bootstrap NNUE에서 시작하여 `lambda=0.0`으로 outcome-only retraining.
+6. Train/validation과 별도 OOD layout에서 bootstrap/outcome 모델 target-fit 진단.
+7. 최종 모델을 `training_data/stage0/augmentchess-stage0.nnue`에 복사하고 generator에서 로드 및 depth-2 search 확인.
+
+모든 크기/깊이/스레드는 환경 변수로 변경할 수 있다. 예를 들어:
+
+~~~bash
+TRAIN_LAYOUTS=256 OOD_LAYOUTS=64 BOOT_TRAIN_COUNT=10000000 BOOT_VAL_COUNT=500000 OUTCOME_TRAIN_COUNT=20000000 OUTCOME_VAL_COUNT=1000000 OOD_VAL_COUNT=1000000 DEPTH=8 bash scripts/run_stage0_training_pipeline.sh full
+~~~
+
+주요 산출물과 manifest는 `training_data/stage0/pipelines/<stamp>/` 아래에 보관된다. 각 dataset의 manifest에는 FEN book hash, seed, target generator 설정과 packed file hash가 기록된다.
+
+## 학습 후 추가 fine-tuning
+
+학습 결과를 다시 학습할 때는 Stage 0 전용 data/training script를 사용한다. 현재 network를 teacher evaluator로 사용하려면:
+
+~~~bash
+STAGE0_DATA_DIR=training_data/stage0/retrain_data TRAIN_BOOK=training_data/stage0/pipelines/<stamp>/layouts/train.epd VALIDATION_BOOK=training_data/stage0/pipelines/<stamp>/layouts/train.epd LAYOUT_SPLIT_MODE=same_book_independent_games SEARCH_USE_NNUE=true SEARCH_EVAL_FILE=training_data/stage0/augmentchess-stage0.nnue bash scripts/generate_stage0_nnue_data.sh
+
+STAGE0_DATA_DIR=training_data/stage0/retrain_data LAMBDA=0.5 RESUME_FROM_NET=training_data/stage0/augmentchess-stage0.nnue bash scripts/train_stage0_nnue.sh full
+~~~
+
+재학습 결과는 지정한 `STAGE0_DATA_DIR`에 별도로 생성되며, 성공적으로 검증한 뒤 canonical network 경로에 배치한다. M1 config와 M1 roster는 변경하지 않는다.
