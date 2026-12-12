@@ -44,8 +44,8 @@ git submodule update --init --recursive
 # Pinned generator/trainer를 준비하고 Stage 0 inference engine을 빌드한다.
 bash scripts/setup_stage0_nnue.sh
 
-# M1에서 쓰던 pinned Python/CUDA 환경 설치 스크립트를 공용 helper로 재사용한다.
-NNUE_TRAINER_DIR=build/variant-nnue-pytorch   bash scripts/setup_m1_nnue_python.sh
+# Stage 0의 pinned trainer checkout에 Python/CUDA 환경을 설치한다.
+NNUE_TRAINER_DIR=build/variant-nnue-pytorch bash scripts/setup_stage0_nnue_python.sh
 ~~~
 
 Setup script는 다음을 검증한다.

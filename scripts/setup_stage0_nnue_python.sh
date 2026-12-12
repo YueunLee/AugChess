@@ -8,7 +8,7 @@ REQUIREMENTS="${NNUE_REQUIREMENTS:-requirements.txt}"
 ENV_DIR="${NNUE_ENV_DIR:-$TRAINER_DIR/env}"
 
 [[ -d "$TRAINER_DIR" ]] || {
-  echo "Trainer checkout not found. Run bash scripts/setup_m1_nnue.sh first." >&2
+  echo "Trainer checkout not found. Run bash scripts/setup_stage0_nnue.sh first." >&2
   exit 1
 }
 [[ -f "$TRAINER_DIR/$REQUIREMENTS" ]] || {
@@ -31,7 +31,7 @@ source "$ENV_DIR/bin/activate"
 python -m pip install --upgrade pip
 pip install -r "$TRAINER_DIR/$REQUIREMENTS"
 
-# The fast C++ DataLoader is compiled by setup_m1_nnue.sh. This script only
+# The fast C++ DataLoader is compiled by setup_stage0_nnue.sh. This script only
 # installs the CUDA-enabled Python environment and verifies the selected GPU.
 
 mkdir -p "$ROOT/build"
