@@ -16,7 +16,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
   for path in (SCRIPT,WRAPPER,TRAINER): subprocess.run(["bash","-n",str(path)],check=True)
  def test_six_generations_and_fixed_lambda(self):
   self.assertIn("readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5",self.source)
-  self.assertIn("for ((g=COMPLETED+1; g<=5; g++))",self.source)
+  self.assertIn("for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++))",self.source)
   self.assertIn('LAMBDA="$TRAIN_LAMBDA"',self.source)
   self.assertIn("0.5",self.trainer)
  def test_gen0_classical_and_scratch(self):
