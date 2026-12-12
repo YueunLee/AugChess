@@ -107,7 +107,7 @@ ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"
 }
 make -C "$ROOT/engine/src" clean
 make -C "$ROOT/engine/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" largeboards=yes build
-python3 "$ROOT/scripts/check_m1_piece_type_enum.py" "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
+python3 "$ROOT/scripts/check_piece_type_enum.py" "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
 bash "$ROOT/scripts/verify_stage0_runtime.sh"
 
 echo "Stage 0 NNUE setup complete: 16 types / 32 maximum pieces / 8x8 / 512-bit records."

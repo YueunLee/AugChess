@@ -12,7 +12,7 @@ CONFIG="$ROOT/variants/augmentchess_stage0_nnue.ini"
 python3 -m unittest discover -s "$ROOT/tests/nnue" -p 'test_stage0_*.py'
 "$TOOLS_BIN" check "$CONFIG"
 "$ENGINE_BIN" check "$CONFIG"
-python3 "$ROOT/scripts/check_m1_piece_type_enum.py" "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
+python3 "$ROOT/scripts/check_piece_type_enum.py" "$TOOLS_DIR/src/types.h" "$ROOT/engine/src/types.h"
 python3 "$ROOT/tests/augmentchess/test_stage0_geometry.py" \
   --engine "$ENGINE_BIN" --compare-engine "$TOOLS_BIN" --config "$CONFIG"
 echo "Stage 0 generator/runtime movement parity: PASS"

@@ -46,7 +46,7 @@ case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true 
 }
 case "$LAYOUT_SPLIT_MODE" in
   disjoint)
-    python3 "$ROOT/scripts/check_m1_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+    python3 "$ROOT/scripts/check_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
     ;;
   same_book_independent_games)
     [[ "$TRAIN_BOOK" == "$VALIDATION_BOOK" ]] || {
