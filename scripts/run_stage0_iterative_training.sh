@@ -105,13 +105,13 @@ echo "Gen0 classical-search data + scratch training; Gen1..5 use previous NNUE f
 echo "No strength match/promotion gate; successfully trained models are passed forward."
 bash scripts/verify_stage0_runtime.sh
 write_summary
-for ((g=COMPLETED+1; g<=5; g++)); do
+for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
  name="Gen$g" tag="$RUN_ID-gen$g"
  layout="$LAYOUT_BASE/gen$g" train_data="$DATA_BASE/gen$g-data" ood_data="$DATA_BASE/gen$g-ood"
  from_name="$PARENT_NAME" from_net="$PARENT_NET"
  if [[ "$g" -eq 0 ]]; then
   ntrain="$GEN0_TRAIN_COUNT" nval="$GEN0_VAL_COUNT" epoch_size="$GEN0_EPOCH_SIZE"
-  use_nnue=false eval_file="$train_data/augmentchess-stage0.nnue" parent_sha=none
+  use_nnue=false eval_file=none parent_sha=none
  else
   ntrain="$GEN_TRAIN_COUNT" nval="$GEN_VAL_COUNT" epoch_size="$GEN_EPOCH_SIZE"
   use_nnue=true parent_sha="$(sha "$PARENT_NET")" eval_file="$PARENT_NET"
@@ -177,7 +177,7 @@ EOF_GEN
  write_summary
  echo "$name complete; forwarded as next generation's evaluator and initialization."
 done
-[[ "$COMPLETED" -eq 5 && -s "$ROOT/$PARENT_NET" ]] || { echo "Gen5 not completed." >&2; exit 1; }
+[[ "$COMPLETED" -eq "$TARGET_GENERATION" && -s "$ROOT/$PARENT_NET" ]] || { echo "Gen5 not completed." >&2; exit 1; }
 mkdir -p "$ROOT/training_data/stage0"
 cp "$ROOT/$PARENT_NET" "$ROOT/training_data/stage0/augmentchess-stage0.nnue"
 FINAL="training_data/stage0/augmentchess-stage0.nnue"
