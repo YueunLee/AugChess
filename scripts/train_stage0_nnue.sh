@@ -121,9 +121,9 @@ echo "[stage0-train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epochs=$EPOCHS 
 
 CKPT="$("$PYTHON" "$ROOT/scripts/select_stage0_best_checkpoint.py" "$RUN_DIR")"
 [[ -n "$CKPT" && -s "$CKPT" ]] || { echo "No final-epoch Stage 0 checkpoint found." >&2; exit 1; }
+[[ "$CKPT" == "$RUN_DIR/"* ]] || { echo "Selected checkpoint is outside run directory." >&2; exit 1; }
 SELECTED_CKPT_REL="${CKPT#"$RUN_DIR"/}"
-[[ "$BEST_CKPT_REL" != "$CKPT" ]] || { echo "Selected checkpoint is outside run directory." >&2; exit 1; }
-printf '%s\n' "$BEST_CKPT_REL" > "$RUN_DIR/selected_checkpoint_path.txt"
+printf '%s\n' "$SELECTED_CKPT_REL" > "$RUN_DIR/selected_checkpoint_path.txt"
 
 (
   cd "$TRAINER_DIR"
