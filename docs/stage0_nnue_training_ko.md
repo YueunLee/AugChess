@@ -58,17 +58,17 @@ Setup script는 다음을 검증한다.
 
 ## 학습 실행
 
-Stage 0은 **Gen0부터 Gen5까지 총 6세대**를 순차 학습한다. 모든 세대의 학습에서 `lambda=0.5`를 고정한다.
+Stage 0은 Gen0부터 Gen5까지 총 6세대를 순차 학습한다. 모든 세대에서 **lambda=0.5**를 고정한다.
 
-```bash
+~~~bash
 # 전체 Gen0..Gen5 흐름을 소규모로 점검
 bash scripts/run_stage0_training_pipeline.sh smoke
 
-# 문제가 없으면 기본 full 설정으로 실행
+# 검증 후 full 실행
 bash scripts/run_stage0_training_pipeline.sh full
-```
+~~~
 
-| 세대 | 데이터 생성 시 탐색 평가기 | 초기 가중치 | 학습 lambda |
+| 세대 | 데이터 생성 시 탐색 평가기 | 초기 가중치 | Lambda |
 |---|---|---|---:|
 | Gen0 | NNUE 비활성화, classical search | scratch | **0.5** |
 | Gen1 | Gen0 NNUE | Gen0 NNUE | **0.5** |
@@ -77,37 +77,87 @@ bash scripts/run_stage0_training_pipeline.sh full
 | Gen4 | Gen3 NNUE | Gen3 NNUE | **0.5** |
 | Gen5 | Gen4 NNUE | Gen4 NNUE | **0.5** |
 
-각 세대마다 새로운 Train 및 OOD layout family를 생성한다. Gen0은 classical-search teacher로 train/validation 및 OOD 데이터를 생성하고 scratch에서 학습한다. Gen1–Gen5는 직전 세대 NNUE로 새 train/validation 데이터를 생성하고, 같은 직전 세대 네트워크에서 fine-tune한다. OOD 데이터는 gradient 학습에 사용하지 않고 별도 target-fit 진단에만 사용한다.
+### 시작 레이아웃 분포
 
-학습·직렬화·엔진 검증이 정상 완료되면 새 모델을 다음 세대에 무조건 전달한다. 기존 M1 반복 루프와 동일하게 세대 사이의 대국 strength 비교, 후보 승격 gate 및 strength 기반 조기 종료는 수행하지 않는다. 기술적 오류가 발생하면 마지막 완료 generation과 모델을 `summary.json` 및 `history.tsv`에 보존한다.
+이전의 고정 8/6/2 배치 및 진영별 각 기물 1개 제약을 제거했다. 새로운 레이아웃 생성기는 각 진영에 대해 다음 조건을 사용한다.
 
-기본 full 설정은 Gen0에서 train/validation 2,000,000/200,000 positions, Gen1–Gen5에서 각 5,000,000/500,000 positions, 세대별 OOD validation 500,000 positions다. Train/OOD layout family 수는 128/32, 탐색 깊이는 8, batch size는 2,048, epoch은 5다. Smoke는 소규모 데이터로 같은 전체 반복 흐름을 확인한다. 실행 크기는 `TRAIN_LAYOUTS`, `OOD_LAYOUTS`, `GEN0_TRAIN_COUNT`, `GEN_TRAIN_COUNT`, `GEN_VAL_COUNT`, `OOD_VAL_COUNT`, `DEPTH`, `BATCH_SIZE`, `EPOCHS` 등의 환경변수로 조정할 수 있다.
+- King은 정확히 1개이며 back rank에 둔다.
+- Pawn은 2~8개이며 각 진영의 home pawn rank에 둔다.
+- 진영별 전체 기물 수는 King을 포함해 12~16개다.
+- 나머지 비왕·비폰 기물은 14개 타입에서 복원추출하므로 같은 타입이 여러 개 존재할 수 있다.
+- 나머지 기물은 각 진영의 4개 home rank 안에서 무작위 배치한다.
+- 양측 합계는 최대 32개이므로 Stage 0 NNUE의 max_pieces=32를 넘지 않는다.
 
-각 세대의 데이터와 모델은 별도 디렉터리에 보존한다.
+각 레이아웃 family는 원래 배치/좌우 반전 × White/Black 선공으로 4개 시작 FEN을 제공한다. 좌우 반전은 새로운 레이아웃 family로 세지 않는다.
 
-```text
+Full 기본값은 세대별 Train 256개 layout family(1,024 FEN)와 run 전체에서 고정하는 Validation 64개 family(256 FEN)다. Train layout은 세대마다 새 난수 seed로 생성한다. Validation layout은 한 번 생성한 뒤 Gen0–Gen5에서 동일하게 재사용한다. Train과 Validation의 family 중복은 좌우 반전 및 색상/상하 대칭까지 정규화하여 검사한다.
+
+EPD book은 generator 시작 시 한 번 메모리에 읽어 섞고, 게임 시작마다 다음 FEN을 순환해서 선택한다. 각 FEN은 여러 게임의 시작점으로 재사용된다. 따라서 500만 개 데이터는 FEN별로 균등하게 나눈 데이터가 아니라, book을 순환하면서 생성된 게임들에서 저장 조건을 통과한 포지션을 누적한 것이다.
+
+### Train 및 Validation 데이터
+
+| 구분 | Gen0 | Gen1–Gen5 |
+|---|---:|---:|
+| Train positions | 2,000,000 | 5,000,000 |
+| Validation positions | 200,000 | 500,000 |
+| Search depth | 8 (smoke는 4) | 8 (smoke는 4) |
+| Generator threads | 8 | 8 |
+| Random move count | 최대 8 | 최대 8 |
+| Random MultiPV | 4 | 4 |
+| MultiPV 후보 허용 차이 | 100 cp | 100 cp |
+
+Train은 해당 세대에서 새로 생성한 Train book으로 생성한다. Validation은 고정된 별도 Validation book으로 생성한다. 데이터 생성 seed는 세대별로 분리하며, 각 포지션에는 탐색 점수와 게임 종료 결과가 저장된다.
+
+LAYOUT_SPLIT_MODE=disjoint 검사를 통해 두 book에 동일한 시작 레이아웃 family가 없음을 확인한 뒤 generator를 실행한다. Validation은 optimizer의 gradient update에 사용하지 않는다.
+
+OOD 데이터셋은 별도로 생성하지 않는다. 기존 OOD 역할을 Validation이 맡되, Validation이 Train과 다른 시작 레이아웃에서 생성되도록 바뀌었다. OOD Train 1개 및 OOD Validation 50만 개를 별도 생성하던 중복 작업은 제거했다.
+
+### Checkpoint 및 Validation 평가
+
+각 세대는 5 epochs 학습한다. Checkpoint 선택은 validation loss 최솟값이 아니라 **마지막 epoch checkpoint**를 사용한다.
+
+학습 중에는 Lightning의 Validation loop를 비활성화하여 5 epochs 동안 같은 50만 개 Validation 데이터를 반복해서 읽지 않는다. 학습 완료 후 직렬화된 최종 NNUE를 고정된 Validation 데이터에 한 번 평가하고, 결과를 heldout_validation_metrics.log에 저장한다.
+
+이 평가에는 score MAE/RMSE, score correlation, result MSE, outcome MAE/log loss, calibration 및 piece-type/bucket별 진단이 포함된다. 이 결과는 진단 전용이다. 모델의 gradient, checkpoint 선택, 세대 승격 및 조기 종료에는 영향을 주지 않는다. 따라서 모든 정상 완료 세대는 다음 세대의 teacher와 초기 가중치로 전달된다.
+
+### 데이터 생성 profiling 및 최적화
+
+Pinned variant-nnue-tools에 Stage 0 patch를 적용한다. Stage 0 설정에서 무작위 수를 선택하는 ply의 random_multi_pv_depth와 target search depth가 같으면, root search를 MultiPV 4로 한 번 수행하고 그 rootMoves를 target score와 random move 선택에 함께 사용한다. 기존 구현처럼 같은 포지션에서 MultiPV 1 탐색 후 MultiPV 4 탐색을 중복 수행하지 않는다. 이때 해당 ply의 탐색 타깃은 기존 MultiPV 1 결과가 아니라 MultiPV 4 탐색의 최선 PV 점수가 된다. 탐색 비용을 줄이는 대신 이들 포지션의 teacher score가 기존 생성 방식과 조금 달라질 수 있는 의도적인 변경이다.
+
+Generator는 eval probe, qsearch, root search, fallback MultiPV 및 SFEN 출력에 소요된 aggregate worker-thread time과 호출 횟수를 [stage0-profile] 로그로 출력한다. Worker 여러 개의 시간을 합산하므로 이 시간 합계는 실제 wall-clock 시간보다 클 수 있다. 파일 flush 시간은 별도의 wall-clock 값으로 출력한다. 또한 중복·체크·NNUE 미지원 포지션을 제외한 뒤 eval/qsearch 차이 필터까지 도달한 포지션 수와, 그중 eval_diff_limit에서 거부된 포지션 수를 기록한다. 이를 통해 eval_diff_limit=64000 필터가 실질적으로 데이터를 얼마나 제거하는지 확인할 수 있다. 측정 범위 밖의 게임 제어 비용도 있으므로 비율은 전체 wall time의 완전한 분해가 아니라 계측된 구간 사이의 상대 비중이다.
+
+무작위 수를 선택하는 ply에서는 MultiPV 4 탐색의 최선 PV 점수를 데이터 타깃으로 사용한다. 따라서 이 포지션의 teacher score는 기존 MultiPV 1 탐색 점수와 조금 달라질 수 있다. 이는 동일 포지션의 MultiPV 1 + MultiPV 4 중복 탐색을 없애기 위한 의도적인 trade-off다. 실제 전체 성능 향상률은 사용자 환경에서 새 generator를 실행해 기존 처리량과 비교해야 한다.
+
+### 실행 결과 보존 및 재개
+
+각 run은 별도 디렉터리에 보존한다.
+
+~~~text
 training_data/stage0/iterative_runs/<run_id>/
 training_data/stage0/iterative/<run_id>/gen0-data/ ... gen5-data/
-training_data/stage0/iterative/<run_id>/gen0-ood/ ... gen5-ood/
+training_data/stage0/layout_books/<run_id>/validation/
 training_data/stage0/layout_books/<run_id>/gen0/ ... gen5/
-```
+~~~
 
-세대별 manifest에는 부모 네트워크 경로와 SHA-256, 데이터 생성 시 실제 사용한 evaluator 및 hash, 학습 lambda, 데이터 디렉터리와 최종 네트워크 hash를 기록한다. Gen5 완료 후 최종 네트워크를 `training_data/stage0/augmentchess-stage0.nnue`에 복사한다.
+각 세대의 manifest에는 부모 네트워크 경로와 SHA-256, 데이터 생성 시 사용한 evaluator와 hash, Train/Validation book 경로와 hash, 데이터 수, 최종 네트워크 hash를 기록한다. Validation book은 해당 run 전체에서 고정되고, Train book은 세대별로 새로 생성된다.
 
-기술적 오류로 중단된 실행은 로그에 표시된 run ID를 지정하여 마지막 완료 세대 다음부터 재개한다.
+Gen5 완료 후 최종 네트워크를 training_data/stage0/augmentchess-stage0.nnue에 복사한다. 이전 pipeline schema로 시작한 run은 새로운 schema로 재개할 수 없으므로, 개선된 파이프라인에는 새 run ID를 사용한다.
 
-```bash
+~~~bash
+# 새로운 run
+STAGE0_RUN_STAMP=stage0_disjoint_v2 bash scripts/run_stage0_training_pipeline.sh full
+
+# schema 2 run 중단 후 재개
 STAGE0_ITERATIVE_RUN_ID=<run_id> bash scripts/run_stage0_training_pipeline.sh full
-```
+~~~
 
-새 실행의 ID는 `STAGE0_RUN_STAMP=<run_id>`로 지정한다. 기존 실행을 이어서 수행할 때는 `STAGE0_ITERATIVE_RUN_ID`를 사용한다.
 
 ## 학습 후 추가 fine-tuning
 
 학습 결과를 다시 학습할 때는 Stage 0 전용 data/training script를 사용한다. 현재 network를 teacher evaluator로 사용하려면:
 
 ~~~bash
-STAGE0_DATA_DIR=training_data/stage0/retrain_data TRAIN_BOOK=training_data/stage0/pipelines/<stamp>/layouts/train.epd VALIDATION_BOOK=training_data/stage0/pipelines/<stamp>/layouts/train.epd LAYOUT_SPLIT_MODE=same_book_independent_games SEARCH_USE_NNUE=true SEARCH_EVAL_FILE=training_data/stage0/augmentchess-stage0.nnue bash scripts/generate_stage0_nnue_data.sh
+STAGE0_DATA_DIR=training_data/stage0/retrain_data TRAIN_BOOK=training_data/stage0/layout_books/<run_id>/gen5/train.epd VALIDATION_BOOK=training_data/stage0/layout_books/<run_id>/validation/validation.epd LAYOUT_SPLIT_MODE=disjoint SEARCH_USE_NNUE=true SEARCH_EVAL_FILE=training_data/stage0/augmentchess-stage0.nnue bash scripts/generate_stage0_nnue_data.sh
 
 STAGE0_DATA_DIR=training_data/stage0/retrain_data LAMBDA=0.5 RESUME_FROM_NET=training_data/stage0/augmentchess-stage0.nnue bash scripts/train_stage0_nnue.sh full
 ~~~

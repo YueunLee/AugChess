@@ -48,15 +48,17 @@ clone_pinned() {
   [[ "$actual" == "$expected" ]] || { echo "Pinned checkout mismatch: $dir ($actual != $expected)" >&2; exit 1; }
 }
 
-echo "[1/7] Validate Stage 0 roster and layout generator"
+echo "[1/8] Validate Stage 0 roster and layout generator"
 python3 -m unittest discover -s "$ROOT/tests/nnue" -p 'test_stage0_*.py'
-echo "[2/7] Clone pinned NNUE generator and trainer"
+echo "[2/8] Clone pinned NNUE generator and trainer"
 clone_pinned https://github.com/fairy-stockfish/variant-nnue-tools.git "$TOOLS_DIR" "$TOOLS_HEAD"
 clone_pinned https://github.com/fairy-stockfish/variant-nnue-pytorch.git "$TRAINER_DIR" "$TRAINER_HEAD"
-echo "[3/7] Prepare packed-SFEN codec endpoints"
+echo "[3/8] Apply Stage 0 generator profiling and trainer patches"
+python3 "$ROOT/tools/patch_stage0_dependencies.py" --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
+echo "[4/8] Prepare packed-SFEN codec endpoints"
 python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
 
-echo "[4/7] Build CPU data generator"
+echo "[5/8] Build CPU data generator"
 make -C "$TOOLS_DIR/src" clean
 # 126,976 HalfKAv2 features exceed small-board capacity (77,824);
 # the 512-bit packed record remains sufficient for 16 types / 32 pieces.
@@ -65,7 +67,7 @@ TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 [[ -x "$TOOLS_BIN" ]] || { echo "Generator binary missing: $TOOLS_BIN" >&2; exit 1; }
 "$TOOLS_BIN" check "$VARIANT_CONFIG"
 
-echo "[5/7] Generate Stage 0 trainer schema"
+echo "[6/8] Generate Stage 0 trainer schema"
 (
   cd "$ROOT"
   {
@@ -90,14 +92,14 @@ grep -Fqx 'PIECE_TYPES = 16' "$VARIANT_PY" || {
   echo "variant.py does not describe 16 Stage 0 types." >&2; exit 1;
 }
 
-echo "[6/7] Build trainer C++ DataLoader"
+echo "[7/8] Build trainer C++ DataLoader"
 (
   cd "$TRAINER_DIR"
   rm -rf build
   CXX="$COMPILER" sh compile_data_loader.bat
 )
 
-echo "[7/7] Build pinned Fairy-Stockfish inference engine"
+echo "[8/8] Build pinned Fairy-Stockfish inference engine"
 git -C "$ROOT" submodule update --init --recursive
 EXPECTED_ENGINE_REV="$(git -C "$ROOT" ls-tree HEAD engine | awk '{print $3}')"
 ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"

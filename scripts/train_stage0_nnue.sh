@@ -34,6 +34,10 @@ LAMBDA="${LAMBDA:-0.5}"
 if ! awk -v value="$LAMBDA" 'BEGIN { if (value !~ /^[0-9]+([.][0-9]+)?$/ || value+0 != 0.5) exit 1 }'; then
   echo "Stage 0 NNUE training fixes LAMBDA=0.5; refusing this run." >&2; exit 2;
 fi
+VALIDATE_EVERY_N_EPOCHS="${VALIDATE_EVERY_N_EPOCHS:-$EPOCHS}"
+[[ "$VALIDATE_EVERY_N_EPOCHS" =~ ^[0-9]+$ ]] && [[ "$VALIDATE_EVERY_N_EPOCHS" -le "$EPOCHS" ]] || {
+  echo "VALIDATE_EVERY_N_EPOCHS must be in 0..EPOCHS (0 disables in-training validation)." >&2; exit 2;
+}
 RESUME_FROM_NET="${RESUME_FROM_NET:-}"
 RESUME_SHA256=none
 if [[ -n "$RESUME_FROM_NET" ]]; then
@@ -76,6 +80,10 @@ batch_size=$BATCH_SIZE
 epoch_size=$EPOCH_SIZE
 validation_size=$VALIDATION_SIZE
 epochs=$EPOCHS
+validation_interval_epochs=$VALIDATE_EVERY_N_EPOCHS
+validation_during_training=$([[ "$VALIDATE_EVERY_N_EPOCHS" -gt 0 ]] && echo true || echo false)
+checkpoint_selection=last_epoch
+final_validation_after_training=true
 torch_threads=$THREADS
 random_fen_skipping=$RANDOM_SKIP
 resume_from_net=$RESUME_FROM_NET
@@ -108,14 +116,14 @@ echo "[stage0-train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epochs=$EPOCHS 
     "$PYTHON" serialize.py --features=HalfKAv2 "$RESUME_FROM_NET" "$RUN_DIR/resume_from_net.pt"
     TRAIN_ARGS+=(--resume-from-model "$RUN_DIR/resume_from_net.pt")
   fi
-  "$PYTHON" "${TRAIN_ARGS[@]}"
+  NNUE_VALIDATE_EVERY_N_EPOCHS="$VALIDATE_EVERY_N_EPOCHS" "$PYTHON" "${TRAIN_ARGS[@]}"
 ) 2>&1 | tee "$RUN_DIR/train.log"
 
 CKPT="$("$PYTHON" "$ROOT/scripts/select_stage0_best_checkpoint.py" "$RUN_DIR")"
-[[ -n "$CKPT" && -s "$CKPT" ]] || { echo "No validation-best Stage 0 checkpoint found." >&2; exit 1; }
-BEST_CKPT_REL="${CKPT#"$RUN_DIR"/}"
+[[ -n "$CKPT" && -s "$CKPT" ]] || { echo "No final-epoch Stage 0 checkpoint found." >&2; exit 1; }
+SELECTED_CKPT_REL="${CKPT#"$RUN_DIR"/}"
 [[ "$BEST_CKPT_REL" != "$CKPT" ]] || { echo "Selected checkpoint is outside run directory." >&2; exit 1; }
-printf '%s\n' "$BEST_CKPT_REL" > "$RUN_DIR/best_checkpoint_path.txt"
+printf '%s\n' "$BEST_CKPT_REL" > "$RUN_DIR/selected_checkpoint_path.txt"
 
 (
   cd "$TRAINER_DIR"

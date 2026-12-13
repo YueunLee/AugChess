@@ -476,6 +476,11 @@ def main() -> int:
     parser.add_argument("--batch-size", type=int, default=2048)
     parser.add_argument("--train-limit", type=int, default=100000)
     parser.add_argument("--validation-limit", type=int, default=100000)
+    parser.add_argument(
+        "--only-validation",
+        action="store_true",
+        help="Evaluate only the held-out validation split; do not read train.bin.",
+    )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--random-fen-skipping", type=int, default=0)
     parser.add_argument("--no-filtered", action="store_true")
@@ -511,7 +516,9 @@ def main() -> int:
     train_bin = resolve(root, args.train_bin)
     validation_bin = resolve(root, args.validation_bin)
 
-    required_paths = [(trainer_dir, "trainer directory"), (train_bin, "train.bin"), (validation_bin, "validation.bin")]
+    required_paths = [(trainer_dir, "trainer directory"), (validation_bin, "validation.bin")]
+    if not args.only_validation:
+        required_paths.append((train_bin, "train.bin"))
     if checkpoint is not None:
         required_paths.append((checkpoint, "checkpoint"))
     if network is not None:
@@ -565,10 +572,10 @@ def main() -> int:
         model_specs.append(("serialized_nnue", serialized_feature_set, serialized_model))
     if not model_specs:
         raise RuntimeError(f"No model was loaded for --model={args.model}")
-    for label, filename, limit in (
-        ("train", train_bin, args.train_limit),
-        ("validation", validation_bin, args.validation_limit),
-    ):
+    datasets = [("validation", validation_bin, args.validation_limit)]
+    if not args.only_validation:
+        datasets.insert(0, ("train", train_bin, args.train_limit))
+    for label, filename, limit in datasets:
         for model_label, feature_set, model in model_specs:
             evaluate_dataset(
                 nnue_dataset,

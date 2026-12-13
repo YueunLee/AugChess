@@ -73,7 +73,7 @@ def check_disjoint(
         )
     if len(validation_layouts) < min_validation_layouts:
         raise ValueError(
-            f"Validation/OOD book has only {len(validation_layouts)} layout family(ies); "
+            f"Validation book has only {len(validation_layouts)} layout family(ies); "
             f"at least {min_validation_layouts} are required."
         )
     overlap = train_layouts & validation_layouts

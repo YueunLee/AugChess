@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate engine-validated, train/OOD-disjoint Stage 0 opening books."""
+"""Generate engine-validated, train/validation-disjoint Stage 0 opening books."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Sequence
 
 NON_PAWN_TYPES = tuple("rnbqkchzuyaxmgl")
+NON_KING_NON_PAWN_TYPES = tuple(piece for piece in NON_PAWN_TYPES if piece != "k")
 PAWN_TYPES = ("p",)
 ALL_TYPES = set(NON_PAWN_TYPES) | set(PAWN_TYPES)
 MOVE_LINE = re.compile(r"(?m)^[a-h][1-8][a-h][1-8][^:\s]*:\s*\d+\s*$")
@@ -74,41 +75,50 @@ def canonical_layout(placement: str) -> str:
 
 
 def make_candidate_layout(rng: random.Random) -> str:
-    """Create 16 types per side: 8 back rank, 6 second rank, 2 third rank."""
-    pieces = [piece for piece in NON_PAWN_TYPES if piece != "k"]
-    rng.shuffle(pieces)
+    """Create a varied legal-candidate layout with repeated piece types.
 
-    back_rank: list[str | None] = [None] * 8
-    king_file = rng.randrange(8)
-    back_rank[king_file] = "k"
-    back_files = [file for file in range(8) if file != king_file]
-    rng.shuffle(back_files)
-    for file, piece in zip(back_files, pieces[:7]):
-        back_rank[file] = piece
+    Each side has one king, 2-8 pawns, and 12-16 total pieces.
+    Non-king, non-pawn types are sampled with replacement. Pieces occupy
+    the side's four home ranks rather than a fixed 8/6/2 rank template.
+    """
+    board: list[list[str | None]] = [[None] * 8 for _ in range(8)]
 
-    second_rank: list[str | None] = [None] * 8
-    pawn_file = rng.randrange(8)
-    second_rank[pawn_file] = "p"
-    second_files = [file for file in range(8) if file != pawn_file]
-    rng.shuffle(second_files)
-    for file, piece in zip(second_files[:5], pieces[7:12]):
-        second_rank[file] = piece
+    for white in (False, True):
+        color = "white" if white else "black"
+        home_rows = range(4, 8) if white else range(0, 4)
+        back_rank = 7 if white else 0
+        pawn_rank = 6 if white else 1
+        king = "K" if white else "k"
+        pawn = "P" if white else "p"
 
-    third_rank: list[str | None] = [None] * 8
-    third_files = rng.sample(range(8), 2)
-    for file, piece in zip(third_files, pieces[12:14]):
-        third_rank[file] = piece
+        total_count = rng.randint(12, 16)
+        pawn_count = rng.randint(2, min(8, total_count - 5))
+        other_count = total_count - 1 - pawn_count
 
-    black = (
-        compress_rank(back_rank),
-        compress_rank(second_rank),
-        compress_rank(third_rank),
-    )
-    white = tuple(
-        compress_rank([piece.upper() if piece is not None else None for piece in row])
-        for row in (third_rank, second_rank, back_rank)
-    )
-    placement = "/".join((*black, "8", "8", *white))
+        king_file = rng.randrange(8)
+        board[back_rank][king_file] = king
+
+        for file in rng.sample(range(8), pawn_count):
+            board[pawn_rank][file] = pawn
+
+        available = [
+            (rank, file)
+            for rank in home_rows
+            for file in range(8)
+            if board[rank][file] is None
+        ]
+        if len(available) < other_count:
+            raise RuntimeError(f"Not enough home squares for {color} pieces")
+
+        rng.shuffle(available)
+        piece_types = [
+            rng.choice(NON_KING_NON_PAWN_TYPES)
+            for _ in range(other_count)
+        ]
+        for (rank, file), piece in zip(available, piece_types):
+            board[rank][file] = piece.upper() if white else piece
+
+    placement = "/".join(compress_rank(row) for row in board)
     validate_layout_piece_contract(placement)
     return placement
 
@@ -117,10 +127,13 @@ def validate_layout_piece_contract(placement: str) -> None:
     ranks = placement.split("/")
     if len(ranks) != 8:
         raise ValueError("Stage 0 layout must have eight ranks")
+
     counts = {
         "white": {piece: 0 for piece in ALL_TYPES},
         "black": {piece: 0 for piece in ALL_TYPES},
     }
+    total = {"white": 0, "black": 0}
+
     for rank_index, rank in enumerate(ranks):
         for piece in expand_rank(rank):
             if piece is None:
@@ -130,6 +143,12 @@ def validate_layout_piece_contract(placement: str) -> None:
                 raise ValueError(f"Unexpected Stage 0 symbol: {piece}")
             color = "white" if piece.isupper() else "black"
             counts[color][lower] += 1
+            total[color] += 1
+
+            if color == "black" and rank_index > 3:
+                raise ValueError("Black pieces must remain in ranks 1-4")
+            if color == "white" and rank_index < 4:
+                raise ValueError("White pieces must remain in ranks 5-8")
             if lower == "p":
                 expected_rank = 6 if piece.isupper() else 1
                 if rank_index != expected_rank:
@@ -138,11 +157,21 @@ def validate_layout_piece_contract(placement: str) -> None:
                 expected_rank = 7 if piece.isupper() else 0
                 if rank_index != expected_rank:
                     raise ValueError(f"King is off its back rank: {piece}")
-    for color, values in counts.items():
-        invalid = {piece: count for piece, count in values.items() if count != 1}
-        if invalid:
-            raise ValueError(f"{color} must have each Stage 0 type once: {invalid}")
 
+    for color, values in counts.items():
+        if values["k"] != 1:
+            raise ValueError(f"{color} must have exactly one king")
+        if not 2 <= values["p"] <= 8:
+            raise ValueError(f"{color} must have between 2 and 8 pawns")
+        if not 12 <= total[color] <= 16:
+            raise ValueError(
+                f"{color} must have 12-16 total pieces, found {total[color]}"
+            )
+        non_pawn_non_king = total[color] - values["p"] - values["k"]
+        if not 4 <= non_pawn_non_king <= 13:
+            raise ValueError(
+                f"{color} must have 4-13 non-king, non-pawn pieces"
+            )
 
 def layout_fens(placement: str) -> list[str]:
     mirror = mirror_placement(placement)
@@ -288,19 +317,24 @@ def file_sha256(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--train-layouts", type=int, default=128)
-    parser.add_argument("--ood-layouts", type=int, default=32)
+    parser.add_argument("--mode", choices=("both", "train-only", "validation-only"), default="both")
+    parser.add_argument("--train-layouts", type=int, default=256)
+    parser.add_argument("--validation-layouts", type=int, default=64)
+    parser.add_argument("--exclude-book", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=20261212)
     parser.add_argument("--engine", type=Path, action="append", required=True)
     parser.add_argument("--variant-config", default="variants/augmentchess_stage0_nnue.ini")
     parser.add_argument("--timeout-seconds", type=int, default=300)
-    parser.add_argument("--max-candidates-per-layout", type=int, default=100)
+    parser.add_argument("--max-candidates-per-layout", type=int, default=300)
     args = parser.parse_args()
 
-    if args.train_layouts < 2 or args.ood_layouts < 2:
-        parser.error("At least two train and two OOD layouts are required.")
+    if args.mode in ("both", "train-only") and args.train_layouts < 2:
+        parser.error("At least two train layouts are required for the selected mode.")
+    if args.mode in ("both", "validation-only") and args.validation_layouts < 2:
+        parser.error("At least two validation layouts are required for the selected mode.")
     if args.timeout_seconds <= 0 or args.max_candidates_per_layout <= 0:
-        parser.error("timeout and candidate limits must be positive.")
+        parser.error("timeout and candidate limits must be positive")
+
     root = Path(__file__).resolve().parents[1]
     output_dir = args.output_dir if args.output_dir.is_absolute() else root / args.output_dir
     engines = [
@@ -313,11 +347,37 @@ def main() -> int:
     if output_dir.exists():
         raise FileExistsError(f"Refusing to overwrite existing layout directory: {output_dir}")
 
-    total = args.train_layouts + args.ood_layouts
+    excluded: set[str] = set()
+    if args.exclude_book is not None:
+        exclude_path = (
+            args.exclude_book.resolve()
+            if args.exclude_book.is_absolute()
+            else (root / args.exclude_book).resolve()
+        )
+        if not exclude_path.is_file():
+            raise FileNotFoundError(f"Excluded layout book does not exist: {exclude_path}")
+        for line_number, raw_line in enumerate(
+            exclude_path.read_text(encoding="utf-8").splitlines(), start=1
+        ):
+            line = raw_line.strip()
+            if not line or line.startswith("#") or line.startswith(";"):
+                continue
+            excluded.add(canonical_layout(line.split()[0]))
+
+    if args.mode == "both":
+        train_target, validation_target = args.train_layouts, args.validation_layouts
+    elif args.mode == "train-only":
+        train_target, validation_target = args.train_layouts, 0
+        if args.exclude_book is None:
+            parser.error("--exclude-book is required for train-only generation.")
+    else:
+        train_target, validation_target = 0, args.validation_layouts
+
+    total = train_target + validation_target
     maximum_attempts = total * args.max_candidates_per_layout
     rng = random.Random(args.seed)
     accepted: list[str] = []
-    seen: set[str] = set()
+    seen: set[str] = set(excluded)
     attempted = 0
     rejected = 0
 
@@ -367,41 +427,54 @@ def main() -> int:
             f"{rejected} were rejected. Increase --max-candidates-per-layout."
         )
 
-    train = accepted[:args.train_layouts]
-    ood = accepted[args.train_layouts:]
-    if set(map(canonical_layout, train)) & set(map(canonical_layout, ood)):
-        raise RuntimeError("Train and OOD layout families overlap.")
+    train = accepted[:train_target]
+    validation = accepted[train_target:]
+    if set(map(canonical_layout, train)) & set(map(canonical_layout, validation)):
+        raise RuntimeError("Train and validation layout families overlap.")
+
     output_dir.mkdir(parents=True)
     train_path = output_dir / "train.epd"
-    ood_path = output_dir / "ood.epd"
-    write_book(train_path, train)
-    write_book(ood_path, ood)
+    validation_path = output_dir / "validation.epd"
+    if train:
+        write_book(train_path, train)
+    if validation:
+        write_book(validation_path, validation)
+
     manifest = {
         "variant": "augmentchess-stage0",
         "seed": args.seed,
+        "mode": args.mode,
         "train_layout_families": len(train),
-        "ood_layout_families": len(ood),
+        "validation_layout_families": len(validation),
         "epd_lines_per_layout": 4,
-        "piece_contract": "16 unique types per side; King on back rank; Pawn on home pawn rank",
+        "piece_contract": (
+            "one King per side; 2-8 Pawns; 12-16 total pieces per side; "
+            "non-king/non-pawn types sampled with replacement; 8x8 board"
+        ),
         "legality": "both sides not in check and have at least one legal move",
         "generator_and_runtime_engines": [str(engine) for engine in engines],
         "variant_config": args.variant_config,
         "candidate_attempts": attempted,
         "rejected_layouts": rejected,
-        "train_epd_sha256": file_sha256(train_path),
-        "ood_epd_sha256": file_sha256(ood_path),
+        "excluded_layout_families": len(excluded),
+        "train_epd_sha256": file_sha256(train_path) if train else None,
+        "validation_epd_sha256": file_sha256(validation_path) if validation else None,
     }
     (output_dir / "layout_books.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"[stage0-layouts] train={len(train)} ({len(train) * 4} FENs)")
-    print(f"[stage0-layouts] OOD={len(ood)} ({len(ood) * 4} FENs)")
+    if train:
+        print(f"[stage0-layouts] train={len(train)} ({len(train) * 4} FENs)")
+        print(f"[stage0-layouts] train_book={train_path}")
+    if validation:
+        print(
+            f"[stage0-layouts] validation={len(validation)} "
+            f"({len(validation) * 4} FENs)"
+        )
+        print(f"[stage0-layouts] validation_book={validation_path}")
     print(f"[stage0-layouts] attempted={attempted}; rejected={rejected}")
-    print(f"[stage0-layouts] train_book={train_path}")
-    print(f"[stage0-layouts] ood_book={ood_path}")
     print(f"[stage0-layouts] manifest={output_dir / 'layout_books.json'}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
