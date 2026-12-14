@@ -4,48 +4,27 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-MODE="$1"
-[[ -n "$MODE" ]] || MODE=resources
-TOOLS_BIN="$NNUE_TOOLS_BIN"
-[[ -n "$TOOLS_BIN" ]] || TOOLS_BIN="$ROOT/build/variant-nnue-tools/src/stockfish"
-TRAIN_BOOK_INPUT="$TRAIN_BOOK"
-TRAIN_BOOK="$BENCH_BOOK"
-[[ -n "$TRAIN_BOOK" ]] || TRAIN_BOOK="$TRAIN_BOOK_INPUT"
-DEPTH="$BENCH_DEPTH"
-[[ -n "$DEPTH" ]] || DEPTH=8
-COUNT="$BENCH_COUNT"
-[[ -n "$COUNT" ]] || COUNT=50000
-THREAD_LIST="$BENCH_THREADS"
-[[ -n "$THREAD_LIST" ]] || THREAD_LIST="8,20,40"
-HASH_LIST="$BENCH_HASH_MB_LIST"
-[[ -n "$HASH_LIST" ]] || HASH_LIST="16,1024,2048"
-MULTIPV_DEPTH_LIST="$BENCH_RANDOM_MULTIPV_DEPTHS"
-[[ -n "$MULTIPV_DEPTH_LIST" ]] || MULTIPV_DEPTH_LIST="8,6,4,3"
-MULTIPV_COUNT_LIST="$BENCH_RANDOM_MULTIPV_COUNTS"
-[[ -n "$MULTIPV_COUNT_LIST" ]] || MULTIPV_COUNT_LIST="4,2"
-RESOURCE_MULTIPV_DEPTH="$BENCH_RESOURCE_MULTIPV_DEPTH"
-[[ -n "$RESOURCE_MULTIPV_DEPTH" ]] || RESOURCE_MULTIPV_DEPTH="$DEPTH"
-SELECTED_THREADS="$BENCH_THREADS_SELECTED"
-[[ -n "$SELECTED_THREADS" ]] || SELECTED_THREADS=20
-SELECTED_HASH_MB="$BENCH_HASH_MB_SELECTED"
-[[ -n "$SELECTED_HASH_MB" ]] || SELECTED_HASH_MB=1024
-RANDOM_MOVE_COUNT="$RANDOM_MOVE_COUNT"
-[[ -n "$RANDOM_MOVE_COUNT" ]] || RANDOM_MOVE_COUNT=8
-RANDOM_MULTIPV_DIFF="$RANDOM_MULTIPV_DIFF"
-[[ -n "$RANDOM_MULTIPV_DIFF" ]] || RANDOM_MULTIPV_DIFF=100
-SEARCH_USE_NNUE="$SEARCH_USE_NNUE"
-[[ -n "$SEARCH_USE_NNUE" ]] || SEARCH_USE_NNUE=false
-SEARCH_EVAL_FILE="$SEARCH_EVAL_FILE"
-[[ -n "$SEARCH_EVAL_FILE" ]] || SEARCH_EVAL_FILE=training_data/stage0/augmentchess-stage0.nnue
-RUN_ID="$BENCH_RUN_ID"
-[[ -n "$RUN_ID" ]] || RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID"
+MODE="\${1:-resources}"
+TOOLS_BIN="\${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
+TRAIN_BOOK="\${BENCH_BOOK:-\${TRAIN_BOOK:-}}"
+DEPTH="\${BENCH_DEPTH:-8}"
+COUNT="\${BENCH_COUNT:-50000}"
+THREAD_LIST="\${BENCH_THREADS:-8,20,40}"
+HASH_LIST="\${BENCH_HASH_MB_LIST:-16,1024,2048}"
+MULTIPV_DEPTH_LIST="\${BENCH_RANDOM_MULTIPV_DEPTHS:-8,6,4,3}"
+MULTIPV_COUNT_LIST="\${BENCH_RANDOM_MULTIPV_COUNTS:-4,2}"
+RESOURCE_MULTIPV_DEPTH="\${BENCH_RESOURCE_MULTIPV_DEPTH:-$DEPTH}"
+SELECTED_THREADS="\${BENCH_THREADS_SELECTED:-20}"
+SELECTED_HASH_MB="\${BENCH_HASH_MB_SELECTED:-1024}"
+RANDOM_MOVE_COUNT="\${RANDOM_MOVE_COUNT:-8}"
+RANDOM_MULTIPV_DIFF="\${RANDOM_MULTIPV_DIFF:-100}"
+SEARCH_USE_NNUE="\${SEARCH_USE_NNUE:-false}"
+SEARCH_EVAL_FILE="\${SEARCH_EVAL_FILE:-training_data/stage0/augmentchess-stage0.nnue}"
+RUN_ID="\${BENCH_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
 RUN_DIR="training_data/stage0/benchmarks/$RUN_ID"
-SEED="$BENCH_SEED"
-[[ -n "$SEED" ]] || SEED=stage0-generator-benchmark-v1
-WRITE_MAX_PLY="$WRITE_MAX_PLY"
-[[ -n "$WRITE_MAX_PLY" ]] || WRITE_MAX_PLY=400
-EVAL_LIMIT="$EVAL_LIMIT"
-[[ -n "$EVAL_LIMIT" ]] || EVAL_LIMIT=10000
+SEED="\${BENCH_SEED:-stage0-generator-benchmark-v1}"
+WRITE_MAX_PLY="\${WRITE_MAX_PLY:-400}"
+EVAL_LIMIT="\${EVAL_LIMIT:-10000}"
 
 for value in "$DEPTH" "$COUNT" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_DIFF" "$SELECTED_THREADS" "$SELECTED_HASH_MB" "$RESOURCE_MULTIPV_DEPTH"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
@@ -54,6 +33,8 @@ done
 [[ "$RESOURCE_MULTIPV_DEPTH" -le "$DEPTH" ]] || { echo "BENCH_RESOURCE_MULTIPV_DEPTH must be <= BENCH_DEPTH." >&2; exit 2; }
 [[ -x "$TOOLS_BIN" ]] || { echo "Missing generator binary: $TOOLS_BIN" >&2; exit 1; }
 [[ -n "$TRAIN_BOOK" && -f "$ROOT/$TRAIN_BOOK" ]] || { echo "Set BENCH_BOOK or TRAIN_BOOK to an existing EPD book." >&2; exit 2; }
+[[ "$TRAIN_BOOK" != /* && "$TRAIN_BOOK" != *[[:space:]]* ]] || { echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2; }
+[[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid BENCH_RUN_ID." >&2; exit 2; }
 case "$MODE" in resources|multipv|all) ;; *) echo "Usage: $0 [resources|multipv|all]" >&2; exit 2 ;; esac
 case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
