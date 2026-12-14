@@ -189,7 +189,7 @@ MultiPV depth를 teacher depth와 같게 유지하는 이유는 별도 MultiPV s
 
 ~~~bash
 # BENCH_BOOK은 위에서 지정한 실제 Stage0 Train EPD book을 그대로 사용한다.
-BENCH_COUNT=20000 BENCH_MULTIPV_REPEATS=3 \\
+BENCH_COUNT=20000 BENCH_MULTIPV_REPEATS=3 \
   bash scripts/benchmark_stage0_generator.sh multipv
 ~~~
 
