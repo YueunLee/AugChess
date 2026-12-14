@@ -55,11 +55,12 @@ class UciEngine:
         self.send(f"setoption name Threads value {threads}")
         self.send(f"setoption name Hash value {hash_mb}")
         self.send("setoption name PruneAtShallowDepth value false")
-        self.send(f"setoption name Use NNUE value {'true' if use_nnue else 'false'}")
         if use_nnue:
             if not eval_file:
                 raise ValueError("NNUE evaluation requested without an EvalFile")
             self.send(f"setoption name EvalFile value {eval_file}")
+        self.send(f"setoption name Use NNUE value {'true' if use_nnue else 'false'}")
+        self.send("setoption name MultiPV value 1")
         self.send("isready")
         self._read_until("readyok", self.startup_lines)
         if use_nnue and not any("NNUE evaluation using" in line for line in self.startup_lines):
@@ -111,6 +112,12 @@ class UciEngine:
     def _read_available(self, sink: list[str], timeout: float) -> None:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
+            newline = self.pending.find(b"\\n")
+            if newline >= 0:
+                raw = bytes(self.pending[:newline])
+                del self.pending[:newline + 1]
+                sink.append(raw.decode("utf-8", errors="replace").strip())
+                continue
             ready, _, _ = select.select([self.fd], [], [], 0)
             if not ready:
                 return
