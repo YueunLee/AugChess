@@ -126,9 +126,9 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
 
     def test_generator_benchmark_matrix(self):
         self.assertIn('resources|multipv|all', self.benchmark)
-        self.assertIn('BENCH_THREADS="${BENCH_THREADS:-8,20,40}"', self.benchmark)
-        self.assertIn('BENCH_HASH_MB_LIST="${BENCH_HASH_MB_LIST:-16,1024,2048}"', self.benchmark)
-        self.assertIn('BENCH_RANDOM_MULTIPV_DEPTHS="${BENCH_RANDOM_MULTIPV_DEPTHS:-8,6,4,3}"', self.benchmark)
+        self.assertIn('THREAD_LIST="8,20,40"', self.benchmark)
+        self.assertIn('HASH_LIST="16,1024,2048"', self.benchmark)
+        self.assertIn('MULTIPV_DEPTH_LIST="8,6,4,3"', self.benchmark)
         self.assertIn('[stage0-profile]', self.benchmark)
         self.assertIn('positions_per_second', self.benchmark)
 
