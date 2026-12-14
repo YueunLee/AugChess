@@ -64,7 +64,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
 
     def test_validation_layouts_are_fixed_and_train_layouts_change_per_generation(self):
         self.assertIn('VALIDATION_BOOK="$VALIDATION_LAYOUT_DIR/validation.epd"', self.source)
-        self.assertIn('$tag-train-layouts', self.source)
+        self.assertIn('"$tag-train-layouts"', self.source)
+        self.assertIn('seed=', self.source)
         self.assertIn('layout="$LAYOUT_BASE/gen$g"', self.source)
         self.assertIn("validation layout set is fixed for this run", self.source)
 
@@ -129,12 +130,18 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('EXPERIMENT_SEED_TAG="${STAGE0_EXPERIMENT_SEED_TAG:-$RUN_ID}"', self.source)
         self.assertIn('"experiment_seed_tag":experiment_seed_tag', self.source)
 
-    def test_generator_benchmark_matrix(self):
-        self.assertIn('resources|multipv|all', self.benchmark)
+    def test_generator_benchmark_is_standalone_and_minimal(self):
+        self.assertIn('MODE="${1:-smoke}"', self.benchmark)
+        self.assertIn('case "$MODE" in smoke|resources)', self.benchmark)
+        self.assertIn('COUNT="${BENCH_COUNT:-10000}"', self.benchmark)
         self.assertIn('THREAD_LIST="${BENCH_THREADS:-8,20,40}"', self.benchmark)
-        self.assertIn('HASH_LIST="${BENCH_HASH_MB_LIST:-16,1024,2048}"', self.benchmark)
-        self.assertIn('MULTIPV_DEPTH_LIST="${BENCH_RANDOM_MULTIPV_DEPTHS:-8,6,4,3}"', self.benchmark)
-        self.assertIn('MULTIPV_COUNT_LIST="${BENCH_RANDOM_MULTIPV_COUNTS:-4,2}"', self.benchmark)
+        self.assertIn('BASE_HASH_MB="${BENCH_HASH_MB:-1024}"', self.benchmark)
+        self.assertIn('COMPARE_HASH_MB="${BENCH_COMPARE_HASH_MB:-16}"', self.benchmark)
+        self.assertIn('run_trial "smoke_t${SELECTED_THREADS}_h${BASE_HASH_MB}"', self.benchmark)
+        self.assertIn('run_trial "hash_compare_t${SELECTED_THREADS}_h${COMPARE_HASH_MB}"', self.benchmark)
+        self.assertIn('generate_training_data', self.benchmark)
+        self.assertNotIn('run_stage0_iterative_training.sh', self.benchmark)
+        self.assertNotIn('train_stage0_nnue.sh', self.benchmark)
         self.assertIn('[stage0-profile]', self.benchmark)
         self.assertIn('positions_per_second', self.benchmark)
         self.assertIn('max_rss_kb', self.benchmark)
