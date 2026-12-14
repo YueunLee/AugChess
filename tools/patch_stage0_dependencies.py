@@ -39,12 +39,15 @@ def patch_generator(path: Path) -> None:
             std::atomic<uint64_t> eval_probe_ns{0}, eval_probe_calls{0};
             std::atomic<uint64_t> qsearch_ns{0}, qsearch_calls{0};
             std::atomic<uint64_t> root_search_ns{0}, root_search_calls{0};
+            std::atomic<uint64_t> root_search_single_ns{0}, root_search_single_calls{0};
+            std::atomic<uint64_t> root_search_multipv_ns{0}, root_search_multipv_calls{0};
             std::atomic<uint64_t> extra_multipv_ns{0}, extra_multipv_calls{0};
             std::atomic<uint64_t> output_ns{0}, output_calls{0};
             std::atomic<uint64_t> flush_ns{0};
             std::atomic<uint64_t> filter_positions_checked{0};
             std::atomic<uint64_t> eval_diff_rejected{0};
             std::atomic<uint64_t> multipv_reused_calls{0};
+            std::atomic<uint64_t> random_move_trigger_calls{0};
         } profile;
 
         std::vector<PRNG> prngs;""",
@@ -127,16 +130,27 @@ def patch_generator(path: Path) -> None:
                     && params.random_multi_pv > 0
                     && params.random_multi_pv_depth == depth;
                 const int root_multipv = reuse_root_multipv ? params.random_multi_pv : 1;
+                if (random_move_requested)
+                    profile.random_move_trigger_calls.fetch_add(1, std::memory_order_relaxed);
 
                 profile_started = std::chrono::steady_clock::now();
                 auto [search_value, search_pv] = Search::search(pos, depth, root_multipv, params.nodes);
-                profile.root_search_ns.fetch_add(
+                const uint64_t root_elapsed_ns =
                     std::chrono::duration_cast<std::chrono::nanoseconds>(
-                        std::chrono::steady_clock::now() - profile_started).count(),
-                    std::memory_order_relaxed);
+                        std::chrono::steady_clock::now() - profile_started).count();
+                profile.root_search_ns.fetch_add(root_elapsed_ns, std::memory_order_relaxed);
                 profile.root_search_calls.fetch_add(1, std::memory_order_relaxed);
                 if (reuse_root_multipv)
-                    profile.multipv_reused_calls.fetch_add(1, std::memory_order_relaxed);"""
+                {
+                    profile.root_search_multipv_ns.fetch_add(root_elapsed_ns, std::memory_order_relaxed);
+                    profile.root_search_multipv_calls.fetch_add(1, std::memory_order_relaxed);
+                    profile.multipv_reused_calls.fetch_add(1, std::memory_order_relaxed);
+                }
+                else
+                {
+                    profile.root_search_single_ns.fetch_add(root_elapsed_ns, std::memory_order_relaxed);
+                    profile.root_search_single_calls.fetch_add(1, std::memory_order_relaxed);
+                }"""
     source = replace_once(source, old_search_block, new_search_block, "single-pass root/MultiPV search")
 
     old_filter_block = """                if (ply >= params.write_minply && !was_seen_before(pos)
@@ -271,6 +285,8 @@ def patch_generator(path: Path) -> None:
         const uint64_t eval_probe_ns = profile.eval_probe_ns.load(std::memory_order_relaxed);
         const uint64_t qsearch_ns = profile.qsearch_ns.load(std::memory_order_relaxed);
         const uint64_t root_ns = profile.root_search_ns.load(std::memory_order_relaxed);
+        const uint64_t root_single_ns = profile.root_search_single_ns.load(std::memory_order_relaxed);
+        const uint64_t root_multi_ns = profile.root_search_multipv_ns.load(std::memory_order_relaxed);
         const uint64_t extra_ns = profile.extra_multipv_ns.load(std::memory_order_relaxed);
         const uint64_t output_ns = profile.output_ns.load(std::memory_order_relaxed);
         const uint64_t flush_ns = profile.flush_ns.load(std::memory_order_relaxed);
@@ -290,6 +306,16 @@ def patch_generator(path: Path) -> None:
         emit("eval_probe", profile.eval_probe_calls.load(), eval_probe_ns);
         emit("qsearch", profile.qsearch_calls.load(), qsearch_ns);
         emit("root_search", profile.root_search_calls.load(), root_ns);
+        auto emit_detail = [](const char* name, uint64_t calls, uint64_t ns) {
+            const double ms = double(ns) / 1.0e6;
+            const double avg_us = calls ? double(ns) / double(calls) / 1.0e3 : 0.0;
+            std::cout << "[stage0-profile] " << name
+                      << " calls=" << calls
+                      << " total_ms=" << ms
+                      << " avg_us=" << avg_us << "\\n";
+        };
+        emit_detail("root_search_single_detail", profile.root_search_single_calls.load(), root_single_ns);
+        emit_detail("root_search_integrated_multipv_detail", profile.root_search_multipv_calls.load(), root_multi_ns);
         emit("extra_multipv", profile.extra_multipv_calls.load(), extra_ns);
         emit("sfen_output", profile.output_calls.load(), output_ns);
         std::cout << "[stage0-profile] sfen_flush wall_ms=" << double(flush_ns) / 1.0e6 << "\\n";
@@ -302,6 +328,8 @@ def patch_generator(path: Path) -> None:
                   << " rejected_pct=" << rejected_pct << "%\\n";
         std::cout << "[stage0-profile] multipv_reused_calls="
                   << profile.multipv_reused_calls.load() << "\\n";
+        std::cout << "[stage0-profile] random_move_trigger_calls="
+                  << profile.random_move_trigger_calls.load() << "\\n";
     }
 
     void TrainingDataGenerator::report""",

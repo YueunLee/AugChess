@@ -42,7 +42,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
     def test_six_generations_and_fixed_lambda(self):
-        self.assertIn("readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=2", self.source)
+        self.assertIn("readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=3", self.source)
         self.assertIn("for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++))", self.source)
         self.assertIn('LAMBDA="$TRAIN_LAMBDA"', self.source)
         self.assertIn('LAMBDA="${LAMBDA:-0.5}"', self.trainer)
@@ -62,7 +62,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
 
     def test_validation_layouts_are_fixed_and_train_layouts_change_per_generation(self):
         self.assertIn('VALIDATION_BOOK="$VALIDATION_LAYOUT_DIR/validation.epd"', self.source)
-        self.assertIn('$tag-train-layouts', self.source)
+        self.assertIn('"$tag-train-layouts"', self.source)
+        self.assertIn('seed=', self.source)
         self.assertIn('layout="$LAYOUT_BASE/gen$g"', self.source)
         self.assertIn("validation layout set is fixed for this run", self.source)
 
@@ -105,10 +106,45 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("patch_stage0_dependencies.py", self.setup)
         self.assertIn("reuse_root_multipv", self.patcher)
         self.assertIn("multipv_reused_calls", self.patcher)
+        self.assertIn("root_search_integrated_multipv_detail", self.patcher)
+        self.assertIn("root_search_single_detail", self.patcher)
         self.assertIn("[stage0-profile]", self.patcher)
         self.assertIn("eval_diff_filter", self.patcher)
         self.assertIn("sfen_flush wall_ms", self.patcher)
         self.assertIn("NNUE_VALIDATE_EVERY_N_EPOCHS", self.patcher)
+
+    def test_generator_resource_and_random_multipv_settings_are_recorded(self):
+        self.assertIn('GENERATOR_THREADS="${GENERATOR_THREADS:-20}"', self.source)
+        self.assertIn('GENERATOR_HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.source)
+        self.assertIn('DEPTH="${DEPTH:-6}" BATCH_SIZE="${BATCH_SIZE:-2048}"', self.source)
+        self.assertIn('DEPTH="${DEPTH:-6}"', self.data_generator)
+        self.assertIn('THREADS="${THREADS:-${GENERATOR_THREADS:-20}}"', self.data_generator)
+        self.assertIn('HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.data_generator)
+        self.assertIn('RANDOM_MULTIPV_COUNT="${RANDOM_MULTIPV_COUNT:-4}"', self.data_generator)
+        self.assertIn('RANDOM_MULTIPV_DEPTH="${RANDOM_MULTIPV_DEPTH:-$DEPTH}"', self.data_generator)
+        self.assertIn('setoption name Hash value $HASH_MB', self.data_generator)
+        self.assertIn('random_multi_pv_depth $RANDOM_MULTIPV_DEPTH', self.data_generator)
+        self.assertIn('hash_mb=$HASH_MB', self.data_generator)
+        self.assertIn('random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH', self.data_generator)
+        self.assertIn('random_move_count=$RANDOM_MOVE_COUNT', self.data_generator)
+        self.assertIn('random_multi_pv=$RANDOM_MULTIPV_COUNT', self.data_generator)
+        self.assertNotIn("random_move_count=8\nrandom_multi_pv=4", self.data_generator)
+        self.assertIn('"generator_hash_mb":int(gen_hash)', self.source)
+        self.assertIn('"random_multipv_depth":int(multipv_depth)', self.source)
+        self.assertIn('EXPERIMENT_SEED_TAG="${STAGE0_EXPERIMENT_SEED_TAG:-$RUN_ID}"', self.source)
+        self.assertIn('"experiment_seed_tag":experiment_seed_tag', self.source)
+
+    def test_benchmark_only_artifacts_are_removed(self):
+        obsolete = (
+            ROOT / "scripts/benchmark_stage0_generator.sh",
+            ROOT / "scripts/benchmark_stage0_final.sh",
+            ROOT / "scripts/benchmark_stage0_fixed_depth.py",
+            ROOT / "scripts/analyze_stage0_training_bin.py",
+            ROOT / "tests/nnue/test_stage0_bin_analyzer.py",
+        )
+        for path in obsolete:
+            with self.subTest(path=path.name):
+                self.assertFalse(path.exists())
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)

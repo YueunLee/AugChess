@@ -6,8 +6,13 @@ TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
 STAGE0_DATA_DIR="${STAGE0_DATA_DIR:-training_data/stage0}"
 TRAIN_BOOK="${TRAIN_BOOK:-}"
 VALIDATION_BOOK="${VALIDATION_BOOK:-}"
-THREADS="${THREADS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8)}"
-DEPTH="${DEPTH:-8}"
+THREADS="${THREADS:-${GENERATOR_THREADS:-20}}"
+DEPTH="${DEPTH:-6}"
+HASH_MB="${GENERATOR_HASH_MB:-1024}"
+RANDOM_MULTIPV_DEPTH="${RANDOM_MULTIPV_DEPTH:-$DEPTH}"
+RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
+RANDOM_MULTIPV_COUNT="${RANDOM_MULTIPV_COUNT:-4}"
+RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
 TRAIN_COUNT="${TRAIN_COUNT:-2000000}"
 VAL_COUNT="${VAL_COUNT:-200000}"
 DATASET_SEED_TAG="${DATASET_SEED_TAG:-stage0-$(date +%Y%m%d-%H%M%S)}"
@@ -33,9 +38,12 @@ CONFIG="variants/augmentchess_stage0_nnue.ini"
 [[ "$TRAIN_BOOK" != /* && "$VALIDATION_BOOK" != /* ]] || {
   echo "TRAIN_BOOK and VALIDATION_BOOK must be repository-relative." >&2; exit 2;
 }
-for count in "$TRAIN_COUNT" "$VAL_COUNT" "$THREADS" "$DEPTH"; do
+for count in "$TRAIN_COUNT" "$VAL_COUNT" "$THREADS" "$DEPTH" "$HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF"; do
   [[ "$count" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $count" >&2; exit 2; }
 done
+[[ "$RANDOM_MULTIPV_DEPTH" -le "$DEPTH" ]] || {
+  echo "RANDOM_MULTIPV_DEPTH must be <= DEPTH; got $RANDOM_MULTIPV_DEPTH > $DEPTH." >&2; exit 2;
+}
 for flag in "$KEEP_DRAWS" "$ADJUDICATE_DRAWS_BY_SCORE" "$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL" "$FILTER_CAPTURES"; do
   [[ "$flag" == 0 || "$flag" == 1 ]] || { echo "Generator boolean options must be 0 or 1." >&2; exit 2; }
 done
@@ -73,16 +81,17 @@ fi
 
 generate_one() {
   local label="$1" count="$2" seed="$3" book="$4" output="$5"
-  echo "[stage0-data] $label count=$count depth=$DEPTH seed=$seed"
+  echo "[stage0-data] $label count=$count depth=$DEPTH random_multipv_depth=$RANDOM_MULTIPV_DEPTH random_multipv=$RANDOM_MULTIPV_COUNT threads=$THREADS hash_mb=$HASH_MB seed=$seed"
   {
     echo "load $CONFIG"
     echo "setoption name UCI_Variant value augmentchess-stage0"
     echo "setoption name Threads value $THREADS"
+    echo "setoption name Hash value $HASH_MB"
     if [[ "$SEARCH_USE_NNUE" == true ]]; then echo "setoption name EvalFile value $SEARCH_EVAL_FILE"; fi
     echo "setoption name Use NNUE value $SEARCH_USE_NNUE"
     echo "setoption name PruneAtShallowDepth value false"
     echo "isready"
-    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count 8 random_multi_pv 4 random_multi_pv_diff 100 write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws $KEEP_DRAWS adjudicate_draws_by_score $ADJUDICATE_DRAWS_BY_SCORE adjudicate_draws_by_insufficient_material $ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL filter_captures $FILTER_CAPTURES seed $seed output_file_name $output"
+    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $RANDOM_MULTIPV_COUNT random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $RANDOM_MULTIPV_DEPTH write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws $KEEP_DRAWS adjudicate_draws_by_score $ADJUDICATE_DRAWS_BY_SCORE adjudicate_draws_by_insufficient_material $ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL filter_captures $FILTER_CAPTURES seed $seed output_file_name $output"
     echo "quit"
   } | "$TOOLS_BIN" 2>&1 | tee "$ROOT/$STAGE0_DATA_DIR/generate_$label.log"
 
@@ -118,6 +127,11 @@ train_count=$(($(stat -c %s "$ROOT/$STAGE0_DATA_DIR/train.bin") / 72))
 validation_count=$(($(stat -c %s "$ROOT/$STAGE0_DATA_DIR/validation.bin") / 72))
 depth=$DEPTH
 threads=$THREADS
+hash_mb=$HASH_MB
+random_move_count=$RANDOM_MOVE_COUNT
+random_multi_pv=$RANDOM_MULTIPV_COUNT
+random_multi_pv_diff=$RANDOM_MULTIPV_DIFF
+random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH
 train_book=$TRAIN_BOOK
 train_book_sha256=$TRAIN_BOOK_SHA256
 validation_book=$VALIDATION_BOOK
@@ -131,7 +145,5 @@ write_min_ply=5
 write_max_ply=$WRITE_MAX_PLY
 random_move_min_ply=1
 random_move_max_ply=32
-random_move_count=8
-random_multi_pv=4
 EOF
 echo "[stage0-data] generated and recorded $STAGE0_DATA_DIR"
