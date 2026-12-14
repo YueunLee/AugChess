@@ -123,7 +123,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH', self.data_generator)
         self.assertIn('random_move_count=$RANDOM_MOVE_COUNT', self.data_generator)
         self.assertIn('random_multi_pv=$RANDOM_MULTIPV_COUNT', self.data_generator)
-        self.assertNotIn("random_move_count=8\\nrandom_multi_pv=4", self.data_generator)
+        self.assertNotIn("random_move_count=8\nrandom_multi_pv=4", self.data_generator)
         self.assertIn('"generator_hash_mb":int(gen_hash)', self.source)
         self.assertIn('"random_multipv_depth":int(multipv_depth)', self.source)
 
@@ -134,6 +134,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('MULTIPV_DEPTH_LIST="8,6,4,3"', self.benchmark)
         self.assertIn('[stage0-profile]', self.benchmark)
         self.assertIn('positions_per_second', self.benchmark)
+        self.assertIn('max_rss_kb', self.benchmark)
+        self.assertIn('%M %P', self.benchmark)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
