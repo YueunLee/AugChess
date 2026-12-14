@@ -138,7 +138,7 @@ print(f"{count/elapsed:.2f}" if elapsed > 0 else "0")
 PYRATE
 )"
   digest="$(sha256sum "$output.bin" | awk '{print $1}')"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
     "$label" "$NUMA_MODE" "$threads" "$hash_mb" "$DEPTH" "$multipv_depth" "$multipv_count" \
     "$COUNT" "$elapsed" "$max_rss_kb" "$cpu_percent" "$rate" "$trial_seed" "$digest" >> "$RUN_DIR/results.tsv"
   echo "[benchmark] completed $label elapsed=${elapsed}s positions_per_second=$rate"
