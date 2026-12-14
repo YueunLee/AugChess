@@ -110,7 +110,7 @@ python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test --tools-dir "$TOOLS
 echo "[6/9] Build the 24-type / 48-piece / 1024-bit Stage 1 data generator"
 make -C "$TOOLS_DIR/src" clean
 make -C "$TOOLS_DIR/src" -j"$JOBS" ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" \
-  largeboards=yes largedata=yes build
+  nnue=yes largeboards=yes largedata=yes build
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 [[ -x "$TOOLS_BIN" ]] || { echo "Stage 1 generator binary missing: $TOOLS_BIN" >&2; exit 1; }
 "$TOOLS_BIN" check "$VARIANT_CONFIG"
