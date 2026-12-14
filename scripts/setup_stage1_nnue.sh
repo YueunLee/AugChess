@@ -182,9 +182,9 @@ ENGINE_BIN="$ENGINE_BUILD_ROOT/engine/src/stockfish"
 [[ -x "$ENGINE_BIN" ]] || { echo "Stage 1 inference engine missing: $ENGINE_BIN" >&2; exit 1; }
 
 python3 "$ROOT/scripts/check_piece_type_enum.py" "$TOOLS_DIR/src/types.h" "$ENGINE_BUILD_ROOT/engine/src/types.h"
-AUGCHESS_ENGINE_BIN="$TOOLS_BIN" AUGCHESS_STAGE1_CONFIG="$VARIANT_CONFIG" \
+AUGCHESS_ENGINE="$TOOLS_BIN" AUGCHESS_STAGE1_CONFIG="$VARIANT_CONFIG" \
   python3 -m unittest discover -s "$ROOT/tests/augmentchess" -p 'test_stage1_engine.py' -v
-AUGCHESS_ENGINE_BIN="$ENGINE_BIN" AUGCHESS_STAGE1_CONFIG="$VARIANT_CONFIG" \
+AUGCHESS_ENGINE="$ENGINE_BIN" AUGCHESS_STAGE1_CONFIG="$VARIANT_CONFIG" \
   python3 -m unittest discover -s "$ROOT/tests/augmentchess" -p 'test_stage1_engine.py' -v
 python3 "$ROOT/tests/augmentchess/test_stage0_geometry.py" \
   --engine "$ENGINE_BIN" --compare-engine "$TOOLS_BIN" --config "$STAGE0_CONFIG"
