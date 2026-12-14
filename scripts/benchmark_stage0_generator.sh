@@ -62,6 +62,9 @@ mkdir -p "$RUN_DIR"
   lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE 2>&1 || true
   numactl --hardware 2>&1 || true
   echo
+  echo "=== process CPU affinity ==="
+  grep -E '^(Cpus_allowed|Mems_allowed)' /proc/self/status 2>&1 || true
+  echo
   echo "=== cgroup v1 CPU ==="
   for f in /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_period_us /sys/fs/cgroup/cpu,cpuacct/cpu.stat /sys/fs/cgroup/cpuset/cpuset.cpus; do
     echo "--- $f"
@@ -70,6 +73,12 @@ mkdir -p "$RUN_DIR"
   echo
   echo "=== cgroup v1 memory ==="
   for f in /sys/fs/cgroup/memory/memory.limit_in_bytes /sys/fs/cgroup/memory/memory.usage_in_bytes; do
+    echo "--- $f"
+    cat "$f" 2>&1 || true
+  done
+  echo
+  echo "=== cgroup v2 CPU and memory ==="
+  for f in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpuset.cpus.effective /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.current; do
     echo "--- $f"
     cat "$f" 2>&1 || true
   done
