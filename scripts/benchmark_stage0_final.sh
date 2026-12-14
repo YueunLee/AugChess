@@ -65,6 +65,7 @@ elif [[ "$BOOK" =~ ^training_data/stage0/layout_books/([^/]+)/ ]]; then
 fi
 
 NNUE_EVALUATOR_GENERATION="user-specified"
+NNUE_EVALUATOR_MATCH="user-specified"
 if [[ -z "$NNUE_FILE" && -n "$BOOK_RUN_ID" ]]; then
   if [[ -n "$BOOK_GENERATION" && "$BOOK_GENERATION" -ge 1 ]]; then
     TARGET_EVAL_GENERATION=$((BOOK_GENERATION - 1))
@@ -76,6 +77,11 @@ if [[ -z "$NNUE_FILE" && -n "$BOOK_RUN_ID" ]]; then
     if [[ -s "$ROOT/$candidate_net" ]]; then
       NNUE_FILE="$candidate_net"
       NNUE_EVALUATOR_GENERATION="Gen$candidate_generation"
+      if [[ "$candidate_generation" -eq "$TARGET_EVAL_GENERATION" ]]; then
+        NNUE_EVALUATOR_MATCH="matched_parent_generation"
+      else
+        NNUE_EVALUATOR_MATCH="same_run_earlier_generation_fallback"
+      fi
       break
     fi
   done
@@ -89,6 +95,7 @@ if [[ -z "$NNUE_FILE" ]]; then
     -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
   if [[ -n "$candidate_net" ]]; then
     NNUE_FILE="${candidate_net#$ROOT/}"
+    NNUE_EVALUATOR_MATCH="latest_global_fallback"
     if [[ "$NNUE_FILE" =~ /gen([0-4])-data/ ]]; then
       NNUE_EVALUATOR_GENERATION="Gen${BASH_REMATCH[1]}"
     fi
@@ -97,6 +104,7 @@ fi
 if [[ -z "$NNUE_FILE" && -s "$ROOT/training_data/stage0/augmentchess-stage0.nnue" ]]; then
   NNUE_FILE="training_data/stage0/augmentchess-stage0.nnue"
   NNUE_EVALUATOR_GENERATION="canonical"
+  NNUE_EVALUATOR_MATCH="canonical_fallback"
   echo "[final-benchmark] WARNING: no generation-matched parent network found; using the canonical Stage 0 NNUE."
 fi
 if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
@@ -111,6 +119,7 @@ if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
 echo "[final-benchmark] train_book=$BOOK"
 echo "[final-benchmark] nnue_evaluator=$NNUE_FILE"
 echo "[final-benchmark] nnue_evaluator_generation=$NNUE_EVALUATOR_GENERATION"
+echo "[final-benchmark] nnue_evaluator_match=$NNUE_EVALUATOR_MATCH"
 bash scripts/verify_stage0_nnue_file.sh "$NNUE_FILE" "$OUT_DIR/nnue_preflight.log"
 NNUE_SHA="$(sha256sum "$ROOT/$NNUE_FILE" | awk '{print $1}')"
 
@@ -228,6 +237,7 @@ run_id=$RUN_ID
 train_book=$BOOK
 nnue_evaluator=$NNUE_FILE
 nnue_evaluator_generation=$NNUE_EVALUATOR_GENERATION
+nnue_evaluator_match=$NNUE_EVALUATOR_MATCH
 nnue_evaluator_sha256=$NNUE_SHA
 multipv_quality_source=$SOURCE_MULTIPV_DIR
 positions_per_generator_trial=$COUNT
