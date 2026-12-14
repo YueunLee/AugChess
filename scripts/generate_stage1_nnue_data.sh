@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools-stage1/src/stockfish}"
+STAGE1_DATA_DIR="${STAGE1_DATA_DIR:-training_data/stage1}"
+TRAIN_BOOK="${TRAIN_BOOK:-}"
+VALIDATION_BOOK="${VALIDATION_BOOK:-}"
+THREADS="${THREADS:-${GENERATOR_THREADS:-20}}"
+DEPTH="${DEPTH:-6}"
+HASH_MB="${GENERATOR_HASH_MB:-1024}"
+RANDOM_MULTIPV_DEPTH="${RANDOM_MULTIPV_DEPTH:-$DEPTH}"
+RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
+RANDOM_MULTIPV_COUNT="${RANDOM_MULTIPV_COUNT:-4}"
+RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
+TRAIN_COUNT="${TRAIN_COUNT:-2000000}"
+VAL_COUNT="${VAL_COUNT:-200000}"
+DATASET_SEED_TAG="${DATASET_SEED_TAG:-stage1-$(date +%Y%m%d-%H%M%S)}"
+SEARCH_USE_NNUE="${SEARCH_USE_NNUE:-false}"
+SEARCH_EVAL_FILE="${SEARCH_EVAL_FILE:-$STAGE1_DATA_DIR/augmentchess-stage1.nnue}"
+WRITE_MAX_PLY="${WRITE_MAX_PLY:-400}"
+EVAL_LIMIT="${EVAL_LIMIT:-10000}"
+KEEP_DRAWS="${KEEP_DRAWS:-1}"
+ADJUDICATE_DRAWS_BY_SCORE="${ADJUDICATE_DRAWS_BY_SCORE:-0}"
+ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL="${ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL:-0}"
+FILTER_CAPTURES="${FILTER_CAPTURES:-0}"
+LAYOUT_SPLIT_MODE="${LAYOUT_SPLIT_MODE:-disjoint}"
+CONFIG="variants/augmentchess_stage1_nnue.ini"
+
+[[ "$STAGE1_DATA_DIR" != /* && "$STAGE1_DATA_DIR" != *[[:space:]]* ]] || {
+  echo "STAGE1_DATA_DIR must be repository-relative without whitespace." >&2; exit 2;
+}
+[[ -n "$TRAIN_BOOK" && -n "$VALIDATION_BOOK" ]] || {
+  echo "Set TRAIN_BOOK and VALIDATION_BOOK to engine-validated Stage 1 layout books." >&2
+  echo "Generate them with scripts/generate_stage1_layout_books.py." >&2
+  exit 2
+}
+[[ "$TRAIN_BOOK" != /* && "$VALIDATION_BOOK" != /* ]] || {
+  echo "TRAIN_BOOK and VALIDATION_BOOK must be repository-relative." >&2; exit 2;
+}
+for count in "$TRAIN_COUNT" "$VAL_COUNT" "$THREADS" "$DEPTH" "$HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF"; do
+  [[ "$count" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $count" >&2; exit 2; }
+done
+[[ "$RANDOM_MULTIPV_DEPTH" -le "$DEPTH" ]] || {
+  echo "RANDOM_MULTIPV_DEPTH must be <= DEPTH; got $RANDOM_MULTIPV_DEPTH > $DEPTH." >&2; exit 2;
+}
+for flag in "$KEEP_DRAWS" "$ADJUDICATE_DRAWS_BY_SCORE" "$ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL" "$FILTER_CAPTURES"; do
+  [[ "$flag" == 0 || "$flag" == 1 ]] || { echo "Generator boolean options must be 0 or 1." >&2; exit 2; }
+done
+case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
+[[ -x "$TOOLS_BIN" ]] || { echo "Run scripts/setup_stage1_nnue.sh first." >&2; exit 1; }
+[[ -f "$ROOT/$TRAIN_BOOK" && -f "$ROOT/$VALIDATION_BOOK" ]] || {
+  echo "Missing book: train=$TRAIN_BOOK validation=$VALIDATION_BOOK" >&2; exit 1;
+}
+case "$LAYOUT_SPLIT_MODE" in
+  disjoint)
+    python3 "$ROOT/scripts/check_epd_split.py" "$ROOT/$TRAIN_BOOK" "$ROOT/$VALIDATION_BOOK"
+    ;;
+  same_book_independent_games)
+    [[ "$TRAIN_BOOK" == "$VALIDATION_BOOK" ]] || {
+      echo "same_book_independent_games requires identical book paths." >&2; exit 2;
+    }
+    ;;
+  *) echo "Unknown LAYOUT_SPLIT_MODE=$LAYOUT_SPLIT_MODE" >&2; exit 2 ;;
+esac
+
+mkdir -p "$ROOT/$STAGE1_DATA_DIR"
+TRAIN_BOOK_SHA256="$(sha256sum "$ROOT/$TRAIN_BOOK" | awk '{print $1}')"
+VALIDATION_BOOK_SHA256="$(sha256sum "$ROOT/$VALIDATION_BOOK" | awk '{print $1}')"
+cd "$ROOT"
+
+SEARCH_EVAL_SHA256=none
+if [[ "$SEARCH_USE_NNUE" == true ]]; then
+  [[ "$SEARCH_EVAL_FILE" != /* && "$SEARCH_EVAL_FILE" != *[[:space:]]* ]] || {
+    echo "SEARCH_EVAL_FILE must be repository-relative without whitespace." >&2; exit 2;
+  }
+  [[ -s "$ROOT/$SEARCH_EVAL_FILE" ]] || { echo "Missing network: $SEARCH_EVAL_FILE" >&2; exit 1; }
+  bash "$ROOT/scripts/verify_stage1_nnue_file.sh" "$SEARCH_EVAL_FILE" "$ROOT/$STAGE1_DATA_DIR/nnue_preflight.log"
+  SEARCH_EVAL_SHA256="$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')"
+fi
+
+generate_one() {
+  local label="$1" count="$2" seed="$3" book="$4" output="$5"
+  echo "[stage1-data] $label count=$count depth=$DEPTH random_multipv_depth=$RANDOM_MULTIPV_DEPTH random_multipv=$RANDOM_MULTIPV_COUNT threads=$THREADS hash_mb=$HASH_MB seed=$seed"
+  {
+    echo "load $CONFIG"
+    echo "setoption name UCI_Variant value augmentchess-stage1"
+    echo "setoption name Threads value $THREADS"
+    echo "setoption name Hash value $HASH_MB"
+    if [[ "$SEARCH_USE_NNUE" == true ]]; then echo "setoption name EvalFile value $SEARCH_EVAL_FILE"; fi
+    echo "setoption name Use NNUE value $SEARCH_USE_NNUE"
+    echo "setoption name PruneAtShallowDepth value false"
+    echo "isready"
+    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $count book $book random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $RANDOM_MULTIPV_COUNT random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $RANDOM_MULTIPV_DEPTH write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws $KEEP_DRAWS adjudicate_draws_by_score $ADJUDICATE_DRAWS_BY_SCORE adjudicate_draws_by_insufficient_material $ADJUDICATE_DRAWS_BY_INSUFFICIENT_MATERIAL filter_captures $FILTER_CAPTURES seed $seed output_file_name $output"
+    echo "quit"
+  } | "$TOOLS_BIN" 2>&1 | tee "$ROOT/$STAGE1_DATA_DIR/generate_$label.log"
+
+  [[ -s "$ROOT/$output.bin" ]] || { echo "Missing generated file: $ROOT/$output.bin" >&2; exit 1; }
+  local actual_bytes
+  actual_bytes="$(stat -c %s "$ROOT/$output.bin")"
+  [[ "$actual_bytes" -eq "$((count * 136))" ]] || {
+    echo "$label.bin size mismatch: $actual_bytes bytes, requested $count records." >&2; exit 1;
+  }
+  if [[ "$SEARCH_USE_NNUE" == true ]]; then
+    grep -q "NNUE evaluation using" "$ROOT/$STAGE1_DATA_DIR/generate_$label.log" || {
+      echo "NNUE requested but activation was not confirmed in generator log." >&2; exit 1;
+    }
+  fi
+}
+
+generate_one train "$TRAIN_COUNT" "$DATASET_SEED_TAG-train" "$TRAIN_BOOK" "$STAGE1_DATA_DIR/train"
+generate_one validation "$VAL_COUNT" "$DATASET_SEED_TAG-validation" "$VALIDATION_BOOK" "$STAGE1_DATA_DIR/validation"
+if [[ "$SEARCH_USE_NNUE" == true ]]; then
+  [[ "$(sha256sum "$ROOT/$SEARCH_EVAL_FILE" | awk '{print $1}')" == "$SEARCH_EVAL_SHA256" ]] || {
+    echo "Search network changed during data generation." >&2; exit 1;
+  }
+fi
+sha256sum "$ROOT/$STAGE1_DATA_DIR/train.bin" "$ROOT/$STAGE1_DATA_DIR/validation.bin" > "$ROOT/$STAGE1_DATA_DIR/dataset.sha256"
+cat > "$ROOT/$STAGE1_DATA_DIR/manifest.txt" <<EOF
+variant=augmentchess-stage1
+piece_types=24
+max_pieces=48
+board=8x8
+data_size_bits=1024
+packed_record_bytes=136
+train_count=$(($(stat -c %s "$ROOT/$STAGE1_DATA_DIR/train.bin") / 136))
+validation_count=$(($(stat -c %s "$ROOT/$STAGE1_DATA_DIR/validation.bin") / 136))
+depth=$DEPTH
+threads=$THREADS
+hash_mb=$HASH_MB
+random_move_count=$RANDOM_MOVE_COUNT
+random_multi_pv=$RANDOM_MULTIPV_COUNT
+random_multi_pv_diff=$RANDOM_MULTIPV_DIFF
+random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH
+train_book=$TRAIN_BOOK
+train_book_sha256=$TRAIN_BOOK_SHA256
+validation_book=$VALIDATION_BOOK
+validation_book_sha256=$VALIDATION_BOOK_SHA256
+layout_split_mode=$LAYOUT_SPLIT_MODE
+dataset_seed_tag=$DATASET_SEED_TAG
+search_use_nnue=$SEARCH_USE_NNUE
+search_eval_file=$SEARCH_EVAL_FILE
+search_eval_sha256=$SEARCH_EVAL_SHA256
+write_min_ply=5
+write_max_ply=$WRITE_MAX_PLY
+random_move_min_ply=1
+random_move_max_ply=32
+EOF
+echo "[stage1-data] generated and recorded $STAGE1_DATA_DIR"
