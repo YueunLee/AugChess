@@ -196,7 +196,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("go depth", fixed)
         self.assertIn("bestmove_agreement_pct", fixed)
         self.assertIn("score_mae_depth8_vs_depth6_cp", fixed)
-        self.assertIn("NNUE evaluation was requested", fixed)
+        self.assertIn("NNUE was requested but engine did not confirm NNUE activation", fixed)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
