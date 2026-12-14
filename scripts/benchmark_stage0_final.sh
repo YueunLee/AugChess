@@ -52,28 +52,54 @@ if [[ "$BOOK" == "$ROOT/"* ]]; then BOOK="${BOOK#"$ROOT/"}"; fi
   echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2;
 }
 
-# Prefer the Gen0 evaluator from the same iterative run as the selected book.
+# Match the selected book's generation to the network used to generate it:
+# GenN data is searched with the Gen(N-1) network. For a Gen0 book, use the
+# first available Stage 0 NNUE from the same run as a representative evaluator.
 BOOK_RUN_ID=""
-if [[ "$BOOK" =~ ^training_data/stage0/layout_books/([^/]+)/ ]]; then
+BOOK_GENERATION=""
+if [[ "$BOOK" =~ ^training_data/stage0/layout_books/([^/]+)/gen([0-9]+)/train[.]epd$ ]]; then
+  BOOK_RUN_ID="${BASH_REMATCH[1]}"
+  BOOK_GENERATION="${BASH_REMATCH[2]}"
+elif [[ "$BOOK" =~ ^training_data/stage0/layout_books/([^/]+)/ ]]; then
   BOOK_RUN_ID="${BASH_REMATCH[1]}"
 fi
-if [[ -z "$NNUE_FILE" && -n "$BOOK_RUN_ID" && \
-      -s "$ROOT/training_data/stage0/iterative/$BOOK_RUN_ID/gen0-data/augmentchess-stage0.nnue" ]]; then
-  NNUE_FILE="training_data/stage0/iterative/$BOOK_RUN_ID/gen0-data/augmentchess-stage0.nnue"
+
+NNUE_EVALUATOR_GENERATION="user-specified"
+if [[ -z "$NNUE_FILE" && -n "$BOOK_RUN_ID" ]]; then
+  if [[ -n "$BOOK_GENERATION" && "$BOOK_GENERATION" -ge 1 ]]; then
+    TARGET_EVAL_GENERATION=$((BOOK_GENERATION - 1))
+  else
+    TARGET_EVAL_GENERATION=0
+  fi
+  for ((candidate_generation=TARGET_EVAL_GENERATION; candidate_generation>=0; candidate_generation--)); do
+    candidate_net="training_data/stage0/iterative/$BOOK_RUN_ID/gen$candidate_generation-data/augmentchess-stage0.nnue"
+    if [[ -s "$ROOT/$candidate_net" ]]; then
+      NNUE_FILE="$candidate_net"
+      NNUE_EVALUATOR_GENERATION="Gen$candidate_generation"
+      break
+    fi
+  done
 fi
 
-# If that run-specific network is unavailable, use the latest Gen0 network.
-# The canonical Stage 0 network is a final fallback; path and hash are recorded.
+# If the matched run has no suitable parent network, use the latest available
+# generator parent network globally, then the canonical network as a last resort.
 if [[ -z "$NNUE_FILE" ]]; then
-  NNUE_FILE="$(find "$ROOT/training_data/stage0/iterative" -type f \
-    -path '*/gen0-data/augmentchess-stage0.nnue' \
-    -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+  candidate_net="$(find "$ROOT/training_data/stage0/iterative" -type f \
+    -path '*/gen[0-4]-data/augmentchess-stage0.nnue' \
+    -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+  if [[ -n "$candidate_net" ]]; then
+    NNUE_FILE="${candidate_net#$ROOT/}"
+    if [[ "$NNUE_FILE" =~ /gen([0-4])-data/ ]]; then
+      NNUE_EVALUATOR_GENERATION="Gen${BASH_REMATCH[1]}"
+    fi
+  fi
 fi
-if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
 if [[ -z "$NNUE_FILE" && -s "$ROOT/training_data/stage0/augmentchess-stage0.nnue" ]]; then
   NNUE_FILE="training_data/stage0/augmentchess-stage0.nnue"
-  echo "[final-benchmark] WARNING: no Gen0-specific network found; using the canonical Stage 0 NNUE as the representative NNUE evaluator."
+  NNUE_EVALUATOR_GENERATION="canonical"
+  echo "[final-benchmark] WARNING: no generation-matched parent network found; using the canonical Stage 0 NNUE."
 fi
+if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
 [[ -n "$NNUE_FILE" && -s "$ROOT/$NNUE_FILE" ]] || {
   echo "No Stage 0 NNUE network was found. Set STAGE0_FINAL_BENCH_EVAL_NET to a repository-relative trained .nnue file." >&2
   exit 2
