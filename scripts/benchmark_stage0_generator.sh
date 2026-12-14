@@ -74,7 +74,7 @@ mkdir -p "$RUN_DIR"
   free -h 2>&1 || true
 } > "$RUN_DIR/resource_info.txt"
 
-printf 'label\tthreads\thash_mb\tteacher_depth\trandom_multipv_depth\trandom_multipv_count\tpositions\telapsed_seconds\tpositions_per_second\tsha256\n' > "$RUN_DIR/results.tsv"
+printf 'label\tthreads\thash_mb\tteacher_depth\trandom_multipv_depth\trandom_multipv_count\tpositions\telapsed_seconds\tmax_rss_kb\tcpu_percent\tpositions_per_second\tsha256\n' > "$RUN_DIR/results.tsv"
 
 run_trial() {
   local label="$1" threads="$2" hash_mb="$3" multipv_depth="$4" multipv_count="$5"
@@ -97,10 +97,10 @@ run_trial() {
     echo "isready"
     echo "generate_training_data set_recommended_uci_options depth $DEPTH count $COUNT book $TRAIN_BOOK random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $multipv_count random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $multipv_depth write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws 1 adjudicate_draws_by_score 0 adjudicate_draws_by_insufficient_material 0 filter_captures 0 seed $SEED output_file_name $output"
     echo "quit"
-  } | /usr/bin/time -f '%e' -o "$elapsed_file" "$TOOLS_BIN" 2>&1 | tee "$log"
+  } | /usr/bin/time -f '%e %M %P' -o "$elapsed_file" "$TOOLS_BIN" 2>&1 | tee "$log"
 
   [[ -s "$output.bin" ]] || { echo "Generator did not create $output.bin" >&2; exit 1; }
-  local actual_bytes expected_bytes elapsed rate digest
+  local actual_bytes expected_bytes elapsed max_rss_kb cpu_percent rate digest
   actual_bytes="$(stat -c %s "$output.bin")"
   expected_bytes="$((COUNT * 72))"
   [[ "$actual_bytes" -eq "$expected_bytes" ]] || {
@@ -108,7 +108,7 @@ run_trial() {
   }
   grep -q '^\[stage0-profile\]' "$log" || { echo "Missing [stage0-profile] output for $label." >&2; exit 1; }
   grep -q 'multipv_reused_calls=' "$log" || { echo "Missing MultiPV reuse counter for $label." >&2; exit 1; }
-  elapsed="$(cat "$elapsed_file")"
+  read -r elapsed max_rss_kb cpu_percent < "$elapsed_file"
   rate="$(python3 - "$COUNT" "$elapsed" <<'PYRATE'
 import sys
 count=float(sys.argv[1]); elapsed=float(sys.argv[2])
@@ -116,9 +116,9 @@ print(f"{count/elapsed:.2f}" if elapsed > 0 else "0")
 PYRATE
 )"
   digest="$(sha256sum "$output.bin" | awk '{print $1}')"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
     "$label" "$threads" "$hash_mb" "$DEPTH" "$multipv_depth" "$multipv_count" \
-    "$COUNT" "$elapsed" "$rate" "$digest" >> "$RUN_DIR/results.tsv"
+    "$COUNT" "$elapsed" "$max_rss_kb" "$cpu_percent" "$rate" "$digest" >> "$RUN_DIR/results.tsv"
   echo "[benchmark] completed $label elapsed=${elapsed}s positions_per_second=$rate"
 }
 
