@@ -73,15 +73,26 @@ class UciEngine:
         self.send("isready")
         self._read_until("readyok", self.startup_lines)
         if use_nnue and not any("NNUE evaluation using" in line for line in self.startup_lines):
-            # Some builds print the activation line only after the first position/eval.
+            # The NNUE activation message is emitted by an actual search on this build.
+            # "eval" is not a reliable probe: it may not trigger NNUE initialization.
             self.send("position startpos")
-            self.send("eval")
-            extra: list[str] = []
-            self._read_available(extra, timeout=min(timeout, 5.0))
-            self.startup_lines.extend(extra)
-            if not any("NNUE evaluation using" in line for line in self.startup_lines):
+            self.send("go depth 2")
+            try:
+                while True:
+                    line = self._read_line(timeout)
+                    self.startup_lines.append(line)
+                    if line.startswith("bestmove "):
+                        break
+            except Exception:
                 self.close()
-                raise RuntimeError("NNUE was requested but engine did not confirm NNUE activation")
+                raise
+            if not any("NNUE evaluation using" in line for line in self.startup_lines):
+                diagnostic = "\n".join(self.startup_lines[-40:])
+                self.close()
+                raise RuntimeError(
+                    "NNUE was requested but engine did not confirm NNUE activation. "
+                    "Last engine output:\n" + diagnostic
+                )
 
     def send(self, command: str) -> None:
         assert self.process.stdin is not None
@@ -117,23 +128,6 @@ class UciEngine:
                 return
             if self.process.poll() is not None:
                 raise RuntimeError(f"Engine exited while waiting for {token}: {sink[-10:]}")
-
-    def _read_available(self, sink: list[str], timeout: float) -> None:
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            newline = self.pending.find(b"\\n")
-            if newline >= 0:
-                raw = bytes(self.pending[:newline])
-                del self.pending[:newline + 1]
-                sink.append(raw.decode("utf-8", errors="replace").strip())
-                continue
-            ready, _, _ = select.select([self.fd], [], [], 0)
-            if not ready:
-                return
-            try:
-                sink.append(self._read_line(max(0.01, deadline - time.monotonic())))
-            except TimeoutError:
-                return
 
     def search(self, fen: str, depth: int) -> dict:
         self.send("ucinewgame")
