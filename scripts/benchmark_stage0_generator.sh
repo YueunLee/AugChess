@@ -4,18 +4,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-MODE="${1:-resources}"
+MODE="${1:-smoke}"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
 TRAIN_BOOK="${BENCH_BOOK:-${TRAIN_BOOK:-}}"
 DEPTH="${BENCH_DEPTH:-8}"
-COUNT="${BENCH_COUNT:-50000}"
+COUNT="${BENCH_COUNT:-10000}"
 THREAD_LIST="${BENCH_THREADS:-8,20,40}"
-HASH_LIST="${BENCH_HASH_MB_LIST:-16,1024,2048}"
-MULTIPV_DEPTH_LIST="${BENCH_RANDOM_MULTIPV_DEPTHS:-8,6,4,3}"
-MULTIPV_COUNT_LIST="${BENCH_RANDOM_MULTIPV_COUNTS:-4,2}"
+BASE_HASH_MB="${BENCH_HASH_MB:-1024}"
+COMPARE_HASH_MB="${BENCH_COMPARE_HASH_MB:-16}"
 RESOURCE_MULTIPV_DEPTH="${BENCH_RESOURCE_MULTIPV_DEPTH:-$DEPTH}"
-SELECTED_THREADS="${BENCH_THREADS_SELECTED:-20}"
-SELECTED_HASH_MB="${BENCH_HASH_MB_SELECTED:-1024}"
+SELECTED_THREADS="${BENCH_SELECTED_THREADS:-20}"
 RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
 RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
 SEARCH_USE_NNUE="${SEARCH_USE_NNUE:-false}"
@@ -27,7 +25,7 @@ SEED="${BENCH_SEED:-stage0-generator-benchmark-v1}"
 WRITE_MAX_PLY="${WRITE_MAX_PLY:-400}"
 EVAL_LIMIT="${EVAL_LIMIT:-10000}"
 
-for value in "$DEPTH" "$COUNT" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_DIFF" "$SELECTED_THREADS" "$SELECTED_HASH_MB" "$RESOURCE_MULTIPV_DEPTH"; do
+for value in "$DEPTH" "$COUNT" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_DIFF" "$SELECTED_THREADS" "$BASE_HASH_MB" "$COMPARE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
 done
 [[ "$COUNT" -ge 10000 ]] || { echo "Use BENCH_COUNT >= 10000 for a meaningful smoke benchmark." >&2; exit 2; }
@@ -36,7 +34,7 @@ done
 [[ -n "$TRAIN_BOOK" && -f "$ROOT/$TRAIN_BOOK" ]] || { echo "Set BENCH_BOOK or TRAIN_BOOK to an existing EPD book." >&2; exit 2; }
 [[ "$TRAIN_BOOK" != /* && "$TRAIN_BOOK" != *[[:space:]]* ]] || { echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2; }
 [[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid BENCH_RUN_ID." >&2; exit 2; }
-case "$MODE" in resources|multipv|all) ;; *) echo "Usage: $0 [resources|multipv|all]" >&2; exit 2 ;; esac
+case "$MODE" in smoke|resources) ;; *) echo "Usage: $0 [smoke|resources]" >&2; exit 2 ;; esac
 case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
 case "$NUMA_MODE" in default) ;; interleave) command -v numactl >/dev/null 2>&1 || { echo "BENCH_NUMA_MODE=interleave requires numactl." >&2; exit 2; } ;; *) echo "BENCH_NUMA_MODE must be default or interleave." >&2; exit 2 ;; esac
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
@@ -137,35 +135,26 @@ PYRATE
   echo "[benchmark] completed $label elapsed=${elapsed}s positions_per_second=$rate"
 }
 
-run_resources() {
-  local threads hash
-  for threads in $(printf '%s' "$THREAD_LIST" | tr ',' ' '); do
-    for hash in $(printf '%s' "$HASH_LIST" | tr ',' ' '); do
-      [[ "$threads" =~ ^[1-9][0-9]*$ && "$hash" =~ ^[1-9][0-9]*$ ]] || {
-        echo "BENCH_THREADS and BENCH_HASH_MB_LIST must be comma-separated positive integers." >&2; exit 2;
-      }
-      run_trial "resources_t${threads}_h${hash}" "$threads" "$hash" "$RESOURCE_MULTIPV_DEPTH" 4
-    done
-  done
+run_smoke() {
+  run_trial "smoke_t${SELECTED_THREADS}_h${BASE_HASH_MB}" "$SELECTED_THREADS" "$BASE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH" 4
 }
 
-run_multipv() {
-  local d n
-  for d in $(printf '%s' "$MULTIPV_DEPTH_LIST" | tr ',' ' '); do
-    for n in $(printf '%s' "$MULTIPV_COUNT_LIST" | tr ',' ' '); do
-      [[ "$d" =~ ^[1-9][0-9]*$ && "$n" =~ ^[1-9][0-9]*$ ]] || {
-        echo "BENCH_RANDOM_MULTIPV_DEPTHS and BENCH_RANDOM_MULTIPV_COUNTS must be comma-separated positive integers." >&2; exit 2;
-      }
-      [[ "$d" -le "$DEPTH" ]] || { echo "Random MultiPV depth $d exceeds teacher depth $DEPTH." >&2; exit 2; }
-      run_trial "multipv_t${SELECTED_THREADS}_h${SELECTED_HASH_MB}_d${d}_n${n}" "$SELECTED_THREADS" "$SELECTED_HASH_MB" "$d" "$n"
-    done
+run_resources() {
+  local threads
+  for threads in $(printf '%s' "$THREAD_LIST" | tr ',' ' '); do
+    [[ "$threads" =~ ^[1-9][0-9]*$ ]] || {
+      echo "BENCH_THREADS must be comma-separated positive integers." >&2; exit 2;
+    }
+    run_trial "resources_t${threads}_h${BASE_HASH_MB}" "$threads" "$BASE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH" 4
   done
+  if [[ "$COMPARE_HASH_MB" != "$BASE_HASH_MB" ]]; then
+    run_trial "hash_compare_t${SELECTED_THREADS}_h${COMPARE_HASH_MB}" "$SELECTED_THREADS" "$COMPARE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH" 4
+  fi
 }
 
 case "$MODE" in
+  smoke) run_smoke ;;
   resources) run_resources ;;
-  multipv) run_multipv ;;
-  all) run_resources; run_multipv ;;
 esac
 
 echo "[benchmark] results: $RUN_DIR/results.tsv"
