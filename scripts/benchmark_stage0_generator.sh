@@ -16,18 +16,22 @@ RESOURCE_MULTIPV_DEPTH="${BENCH_RESOURCE_MULTIPV_DEPTH:-$DEPTH}"
 SELECTED_THREADS="${BENCH_SELECTED_THREADS:-20}"
 MULTIPV_DEPTH="${BENCH_MULTIPV_DEPTH:-$DEPTH}"
 MULTIPV_REPEATS="${BENCH_MULTIPV_REPEATS:-3}"
+DEPTH_LOW="${BENCH_DEPTH_LOW:-6}"
+DEPTH_HIGH="${BENCH_DEPTH_HIGH:-8}"
+DEPTH_REPEATS="${BENCH_DEPTH_REPEATS:-3}"
 RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
 RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
 SEARCH_USE_NNUE="${SEARCH_USE_NNUE:-false}"
 SEARCH_EVAL_FILE="${SEARCH_EVAL_FILE:-training_data/stage0/augmentchess-stage0.nnue}"
 NUMA_MODE="${BENCH_NUMA_MODE:-default}"
 RUN_ID="${BENCH_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
-RUN_DIR="training_data/stage0/benchmarks/$RUN_ID"
+OUTPUT_BASE="${BENCH_OUTPUT_BASE:-training_data/stage0/benchmarks}"
+RUN_DIR="$OUTPUT_BASE/$RUN_ID"
 SEED="${BENCH_SEED:-stage0-generator-benchmark-v1}"
 WRITE_MAX_PLY="${WRITE_MAX_PLY:-400}"
 EVAL_LIMIT="${EVAL_LIMIT:-10000}"
 
-for value in "$DEPTH" "$COUNT" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_DIFF" "$SELECTED_THREADS" "$BASE_HASH_MB" "$COMPARE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH" "$MULTIPV_DEPTH" "$MULTIPV_REPEATS"; do
+for value in "$DEPTH" "$COUNT" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_DIFF" "$SELECTED_THREADS" "$BASE_HASH_MB" "$COMPARE_HASH_MB" "$RESOURCE_MULTIPV_DEPTH" "$MULTIPV_DEPTH" "$MULTIPV_REPEATS" "$DEPTH_LOW" "$DEPTH_HIGH" "$DEPTH_REPEATS"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
 done
 [[ "$COUNT" -ge 10000 ]] || { echo "Use BENCH_COUNT >= 10000 for a meaningful smoke benchmark." >&2; exit 2; }
@@ -36,11 +40,15 @@ done
   echo "BENCH_MULTIPV_DEPTH must equal BENCH_DEPTH so the root MultiPV search is reused; separate searches would invalidate this comparison." >&2
   exit 2
 }
+[[ "$DEPTH_LOW" -lt "$DEPTH_HIGH" && "$DEPTH_HIGH" -eq "$DEPTH" ]] || {
+  echo "Depth benchmark requires BENCH_DEPTH_HIGH=BENCH_DEPTH and BENCH_DEPTH_LOW<DEPTH_HIGH." >&2
+  exit 2
+}
 [[ -x "$TOOLS_BIN" ]] || { echo "Missing generator binary: $TOOLS_BIN" >&2; exit 1; }
 [[ -n "$TRAIN_BOOK" && -f "$ROOT/$TRAIN_BOOK" ]] || { echo "Set BENCH_BOOK or TRAIN_BOOK to an existing EPD book." >&2; exit 2; }
 [[ "$TRAIN_BOOK" != /* && "$TRAIN_BOOK" != *[[:space:]]* ]] || { echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2; }
 [[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid BENCH_RUN_ID." >&2; exit 2; }
-case "$MODE" in smoke|resources|multipv) ;; *) echo "Usage: $0 [smoke|resources|multipv]" >&2; exit 2 ;; esac
+case "$MODE" in smoke|resources|multipv|depth) ;; *) echo "Usage: $0 [smoke|resources|multipv|depth]" >&2; exit 2 ;; esac
 case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
 case "$NUMA_MODE" in default) ;; interleave) command -v numactl >/dev/null 2>&1 || { echo "BENCH_NUMA_MODE=interleave requires numactl." >&2; exit 2; } ;; *) echo "BENCH_NUMA_MODE must be default or interleave." >&2; exit 2 ;; esac
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
@@ -58,6 +66,9 @@ mkdir -p "$RUN_DIR"
   echo "count=$COUNT"
   echo "multipv_depth=$MULTIPV_DEPTH"
   echo "multipv_repeats=$MULTIPV_REPEATS"
+  echo "depth_low=$DEPTH_LOW"
+  echo "depth_high=$DEPTH_HIGH"
+  echo "depth_repeats=$DEPTH_REPEATS"
   echo "seed=$SEED"
   echo "search_use_nnue=$SEARCH_USE_NNUE"
   echo "numa_mode=$NUMA_MODE"
@@ -97,7 +108,7 @@ printf 'label\\tnuma_mode\\tthreads\\thash_mb\\tteacher_depth\\trandom_multipv_d
 
 run_trial() {
   local label="$1" threads="$2" hash_mb="$3" multipv_depth="$4" multipv_count="$5"
-  local trial_seed="${6:-$SEED}"
+  local trial_seed="${6:-$SEED}" trial_depth="${7:-$DEPTH}"
   local trial_dir="$RUN_DIR/$label"
   local output="$trial_dir/positions"
   local log="$trial_dir/generator.log"
@@ -105,9 +116,12 @@ run_trial() {
   mkdir -p "$trial_dir"
   local -a engine_command
   if [[ "$NUMA_MODE" == interleave ]]; then engine_command=(numactl --interleave=all "$TOOLS_BIN"); else engine_command=("$TOOLS_BIN"); fi
-  [[ "$multipv_depth" -le "$DEPTH" ]] || { echo "Invalid MultiPV depth $multipv_depth > $DEPTH" >&2; exit 2; }
+  [[ "$multipv_depth" -eq "$trial_depth" ]] || {
+    echo "Teacher depth and Random MultiPV depth must match in this benchmark (got $trial_depth vs $multipv_depth)." >&2
+    exit 2
+  }
 
-  echo "[benchmark] $label threads=$threads hash_mb=$hash_mb teacher_depth=$DEPTH random_multipv_depth=$multipv_depth multipv_count=$multipv_count count=$COUNT seed=$trial_seed"
+  echo "[benchmark] $label threads=$threads hash_mb=$hash_mb teacher_depth=$trial_depth random_multipv_depth=$multipv_depth multipv_count=$multipv_count count=$COUNT seed=$trial_seed"
   {
     echo "load variants/augmentchess_stage0_nnue.ini"
     echo "setoption name UCI_Variant value augmentchess-stage0"
@@ -117,7 +131,7 @@ run_trial() {
     echo "setoption name Use NNUE value $SEARCH_USE_NNUE"
     echo "setoption name PruneAtShallowDepth value false"
     echo "isready"
-    echo "generate_training_data set_recommended_uci_options depth $DEPTH count $COUNT book $TRAIN_BOOK random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $multipv_count random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $multipv_depth write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws 1 adjudicate_draws_by_score 0 adjudicate_draws_by_insufficient_material 0 filter_captures 0 seed $trial_seed output_file_name $output"
+    echo "generate_training_data set_recommended_uci_options depth $trial_depth count $COUNT book $TRAIN_BOOK random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $multipv_count random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $multipv_depth write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws 1 adjudicate_draws_by_score 0 adjudicate_draws_by_insufficient_material 0 filter_captures 0 seed $trial_seed output_file_name $output"
     echo "quit"
   } | /usr/bin/time -f '%e %M %P' -o "$elapsed_file" "${engine_command[@]}" 2>&1 | tee "$log"
 
@@ -139,7 +153,7 @@ PYRATE
 )"
   digest="$(sha256sum "$output.bin" | awk '{print $1}')"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-    "$label" "$NUMA_MODE" "$threads" "$hash_mb" "$DEPTH" "$multipv_depth" "$multipv_count" \
+    "$label" "$NUMA_MODE" "$threads" "$hash_mb" "$trial_depth" "$multipv_depth" "$multipv_count" \
     "$COUNT" "$elapsed" "$max_rss_kb" "$cpu_percent" "$rate" "$trial_seed" "$digest" >> "$RUN_DIR/results.tsv"
   echo "[benchmark] completed $label elapsed=${elapsed}s positions_per_second=$rate"
 }
@@ -165,6 +179,22 @@ run_multipv() {
   done
 }
 
+run_depth() {
+  local rep trial_depth trial_seed
+  local -a depth_order
+  for ((rep=1; rep<=DEPTH_REPEATS; rep++)); do
+    if (( rep % 2 == 1 )); then
+      depth_order=("$DEPTH_HIGH" "$DEPTH_LOW")
+    else
+      depth_order=("$DEPTH_LOW" "$DEPTH_HIGH")
+    fi
+    trial_seed="${SEED}-depthpair${rep}"
+    for trial_depth in "${depth_order[@]}"; do
+      run_trial "depth_pair${rep}_d${trial_depth}" "$SELECTED_THREADS" "$BASE_HASH_MB" "$trial_depth" 4 "$trial_seed" "$trial_depth"
+    done
+  done
+}
+
 run_resources() {
   local threads
   for threads in $(printf '%s' "$THREAD_LIST" | tr ',' ' '); do
@@ -182,6 +212,7 @@ case "$MODE" in
   smoke) run_smoke ;;
   resources) run_resources ;;
   multipv) run_multipv ;;
+  depth) run_depth ;;
 esac
 
 echo "[benchmark] results: $RUN_DIR/results.tsv"
