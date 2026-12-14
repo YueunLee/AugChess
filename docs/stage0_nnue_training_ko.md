@@ -166,7 +166,36 @@ BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh resources
 
 필요하면 `BENCH_THREADS`, `BENCH_HASH_MB`, `BENCH_COMPARE_HASH_MB`, `BENCH_SELECTED_THREADS`로 실험값을 바꾼다. 예를 들어 20 worker / 1GB Hash만 확인하려면 smoke 명령만 실행하면 된다. 첫 실행부터 2GB Hash를 할당하지 않는다.
 
-`results.tsv`에는 positions/sec, wall time, peak RSS, CPU utilization이 저장된다. `resource_info.txt`에는 CPU affinity, cgroup v1/v2 CPU quota/cpuset 및 memory limit이 기록된다. 필요할 때만 `BENCH_NUMA_MODE=interleave`로 별도 비교한다. Random MultiPV depth/count sweep은 첫 resource benchmark에서 병목이 확인된 뒤 별도 결정한다.
+`results.tsv`에는 positions/sec, wall time, peak RSS, CPU utilization, trial seed가 저장된다. `resource_info.txt`에는 CPU affinity, cgroup v1/v2 CPU quota/cpuset 및 memory limit이 기록된다. 필요할 때만 `BENCH_NUMA_MODE=interleave`로 별도 비교한다.
+
+#### Random MultiPV 후보 수 4 대 2 비교
+
+현재 resource benchmark 결과를 바탕으로 다음 실험은 Random MultiPV 후보 수만 4와 2로 바꾼다. 아래 값은 모두 고정한다.
+
+| 설정 | 값 |
+|---|---:|
+| Teacher depth | 8 |
+| Random MultiPV depth | 8 (teacher depth와 동일) |
+| Threads | 20 |
+| Hash | 1,024 MB |
+| Random move count | 8 |
+| MultiPV score window | 100 cp |
+| Positions per trial | 20,000 |
+| Paired repetitions | 3 |
+
+MultiPV depth를 teacher depth와 같게 유지하는 이유는 별도 MultiPV search를 추가하지 않고 teacher Root search에 통합된 MultiPV를 재사용하기 위해서다. 이 조건이 깨지면 후보 수 차이 외에 추가 탐색 비용까지 달라져 비교가 공정하지 않다.
+
+다음 명령은 후보 수 4와 2를 각각 세 번 측정한다. 전체 6회, 총 120,000 positions이며 Gen0–Gen5 학습은 하지 않는다. 실행 순서는 4→2, 2→4, 4→2로 교차시켜 순서 효과를 줄인다. 각 pair 내에서는 동일 seed를 사용하고, pair가 바뀔 때 seed를 바꾼다.
+
+~~~bash
+# BENCH_BOOK은 위에서 지정한 실제 Stage0 Train EPD book을 그대로 사용한다.
+BENCH_COUNT=20000 BENCH_MULTIPV_REPEATS=3 \\
+  bash scripts/benchmark_stage0_generator.sh multipv
+~~~
+
+결과는 동일한 benchmark run directory의 `results.tsv`와 `multipv_pair*_n*/generator.log`에 저장된다. `results.tsv`의 `random_multipv_count`와 `seed`로 pair를 맞춰 비교한다. 각 로그에서는 `root_search_integrated_multipv_detail`의 시간과 호출 수, `multipv_reused_calls`를 확인한다.
+
+후보 수를 2로 줄이면 검색 비용이 줄 수 있지만, 무작위 수 선택이 top-4에서 top-2로 제한되어 학습 데이터의 trajectory와 분포도 달라진다. 따라서 처리량만으로 기본값을 2로 바꾸지 않는다. 처리량 개선과 함께 각 pair의 편차 및 MultiPV 호출당 비용을 확인한 뒤, 별도 학습·held-out validation이 필요한 변경인지 판단한다.
 
 Gen1–Gen5에 가까운 evaluator 비용을 측정하려면 Gen0 NNUE 파일을 사용해 다음처럼 실행한다. 파일 경로는 실제 생성된 Gen0 네트워크로 바꾼다.
 
