@@ -20,6 +20,7 @@ RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
 RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
 SEARCH_USE_NNUE="${SEARCH_USE_NNUE:-false}"
 SEARCH_EVAL_FILE="${SEARCH_EVAL_FILE:-training_data/stage0/augmentchess-stage0.nnue}"
+NUMA_MODE="${BENCH_NUMA_MODE:-default}"
 RUN_ID="${BENCH_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
 RUN_DIR="training_data/stage0/benchmarks/$RUN_ID"
 SEED="${BENCH_SEED:-stage0-generator-benchmark-v1}"
@@ -37,6 +38,7 @@ done
 [[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid BENCH_RUN_ID." >&2; exit 2; }
 case "$MODE" in resources|multipv|all) ;; *) echo "Usage: $0 [resources|multipv|all]" >&2; exit 2 ;; esac
 case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
+case "$NUMA_MODE" in default) ;; interleave) command -v numactl >/dev/null 2>&1 || { echo "BENCH_NUMA_MODE=interleave requires numactl." >&2; exit 2; } ;; *) echo "BENCH_NUMA_MODE must be default or interleave." >&2; exit 2 ;; esac
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
   [[ -s "$ROOT/$SEARCH_EVAL_FILE" ]] || { echo "Missing NNUE file: $SEARCH_EVAL_FILE" >&2; exit 1; }
   mkdir -p "$RUN_DIR"
@@ -52,11 +54,13 @@ mkdir -p "$RUN_DIR"
   echo "count=$COUNT"
   echo "seed=$SEED"
   echo "search_use_nnue=$SEARCH_USE_NNUE"
+  echo "numa_mode=$NUMA_MODE"
   echo "timestamp_utc=$(date -u +%FT%TZ)"
   echo
   echo "=== CPU ==="
   nproc 2>&1 || true
   lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE 2>&1 || true
+  numactl --hardware 2>&1 || true
   echo
   echo "=== cgroup v1 CPU ==="
   for f in /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_period_us /sys/fs/cgroup/cpu,cpuacct/cpu.stat /sys/fs/cgroup/cpuset/cpuset.cpus; do
@@ -74,7 +78,7 @@ mkdir -p "$RUN_DIR"
   free -h 2>&1 || true
 } > "$RUN_DIR/resource_info.txt"
 
-printf 'label\tthreads\thash_mb\tteacher_depth\trandom_multipv_depth\trandom_multipv_count\tpositions\telapsed_seconds\tmax_rss_kb\tcpu_percent\tpositions_per_second\tsha256\n' > "$RUN_DIR/results.tsv"
+printf 'label\tnuma_mode\tthreads\thash_mb\tteacher_depth\trandom_multipv_depth\trandom_multipv_count\tpositions\telapsed_seconds\tmax_rss_kb\tcpu_percent\tpositions_per_second\tsha256\n' > "$RUN_DIR/results.tsv"
 
 run_trial() {
   local label="$1" threads="$2" hash_mb="$3" multipv_depth="$4" multipv_count="$5"
@@ -83,6 +87,8 @@ run_trial() {
   local log="$trial_dir/generator.log"
   local elapsed_file="$trial_dir/elapsed_seconds.txt"
   mkdir -p "$trial_dir"
+  local -a engine_command
+  if [[ "$NUMA_MODE" == interleave ]]; then engine_command=(numactl --interleave=all "$TOOLS_BIN"); else engine_command=("$TOOLS_BIN"); fi
   [[ "$multipv_depth" -le "$DEPTH" ]] || { echo "Invalid MultiPV depth $multipv_depth > $DEPTH" >&2; exit 2; }
 
   echo "[benchmark] $label threads=$threads hash_mb=$hash_mb teacher_depth=$DEPTH random_multipv_depth=$multipv_depth multipv_count=$multipv_count count=$COUNT"
@@ -97,7 +103,7 @@ run_trial() {
     echo "isready"
     echo "generate_training_data set_recommended_uci_options depth $DEPTH count $COUNT book $TRAIN_BOOK random_move_min_ply 1 random_move_max_ply 32 random_move_count $RANDOM_MOVE_COUNT random_multi_pv $multipv_count random_multi_pv_diff $RANDOM_MULTIPV_DIFF random_multi_pv_depth $multipv_depth write_min_ply 5 write_max_ply $WRITE_MAX_PLY eval_limit $EVAL_LIMIT keep_draws 1 adjudicate_draws_by_score 0 adjudicate_draws_by_insufficient_material 0 filter_captures 0 seed $SEED output_file_name $output"
     echo "quit"
-  } | /usr/bin/time -f '%e %M %P' -o "$elapsed_file" "$TOOLS_BIN" 2>&1 | tee "$log"
+  } | /usr/bin/time -f '%e %M %P' -o "$elapsed_file" "${engine_command[@]}" 2>&1 | tee "$log"
 
   [[ -s "$output.bin" ]] || { echo "Generator did not create $output.bin" >&2; exit 1; }
   local actual_bytes expected_bytes elapsed max_rss_kb cpu_percent rate digest
@@ -116,8 +122,8 @@ print(f"{count/elapsed:.2f}" if elapsed > 0 else "0")
 PYRATE
 )"
   digest="$(sha256sum "$output.bin" | awk '{print $1}')"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-    "$label" "$threads" "$hash_mb" "$DEPTH" "$multipv_depth" "$multipv_count" \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$label" "$NUMA_MODE" "$threads" "$hash_mb" "$DEPTH" "$multipv_depth" "$multipv_count" \
     "$COUNT" "$elapsed" "$max_rss_kb" "$cpu_percent" "$rate" "$digest" >> "$RUN_DIR/results.tsv"
   echo "[benchmark] completed $label elapsed=${elapsed}s positions_per_second=$rate"
 }
