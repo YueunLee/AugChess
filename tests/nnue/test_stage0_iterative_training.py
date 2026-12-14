@@ -13,18 +13,12 @@ DATA_GENERATOR = ROOT / "scripts/generate_stage0_nnue_data.sh"
 SELECTOR = ROOT / "scripts/select_stage0_best_checkpoint.py"
 EVALUATOR = ROOT / "scripts/evaluate_stage0_nnue_targets.py"
 SETUP = ROOT / "scripts/setup_stage0_nnue.sh"
-BENCHMARK = ROOT / "scripts/benchmark_stage0_generator.sh"
-FINAL_BENCHMARK = ROOT / "scripts/benchmark_stage0_final.sh"
-BIN_ANALYZER = ROOT / "scripts/analyze_stage0_training_bin.py"
-FIXED_DEPTH_BENCHMARK = ROOT / "scripts/benchmark_stage0_fixed_depth.py"
 PATCHER = ROOT / "tools/patch_stage0_dependencies.py"
 PYTHON_SCRIPTS = (
     ROOT / "scripts/generate_stage0_layout_books.py",
     ROOT / "scripts/check_epd_split.py",
     ROOT / "scripts/evaluate_stage0_nnue_targets.py",
     ROOT / "scripts/select_stage0_best_checkpoint.py",
-    BIN_ANALYZER,
-    FIXED_DEPTH_BENCHMARK,
     PATCHER,
 )
 
@@ -39,11 +33,10 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         cls.selector = SELECTOR.read_text(encoding="utf-8")
         cls.evaluator = EVALUATOR.read_text(encoding="utf-8")
         cls.setup = SETUP.read_text(encoding="utf-8")
-        cls.benchmark = BENCHMARK.read_text(encoding="utf-8")
         cls.patcher = PATCHER.read_text(encoding="utf-8")
 
     def test_shell_and_python_syntax(self):
-        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR, BENCHMARK, FINAL_BENCHMARK):
+        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR):
             subprocess.run(["bash", "-n", str(path)], check=True)
         for path in PYTHON_SCRIPTS:
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -123,6 +116,12 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
     def test_generator_resource_and_random_multipv_settings_are_recorded(self):
         self.assertIn('GENERATOR_THREADS="${GENERATOR_THREADS:-20}"', self.source)
         self.assertIn('GENERATOR_HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.source)
+        self.assertIn('DEPTH="${DEPTH:-6}" BATCH_SIZE="${BATCH_SIZE:-2048}"', self.source)
+        self.assertIn('DEPTH="${DEPTH:-6}"', self.data_generator)
+        self.assertIn('THREADS="${THREADS:-${GENERATOR_THREADS:-20}}" ', self.data_generator)
+        self.assertIn('HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.data_generator)
+        self.assertIn('RANDOM_MULTIPV_COUNT="${RANDOM_MULTIPV_COUNT:-4}"', self.data_generator)
+        self.assertIn('RANDOM_MULTIPV_DEPTH="${RANDOM_MULTIPV_DEPTH:-$DEPTH}"', self.data_generator)
         self.assertIn('setoption name Hash value $HASH_MB', self.data_generator)
         self.assertIn('random_multi_pv_depth $RANDOM_MULTIPV_DEPTH', self.data_generator)
         self.assertIn('hash_mb=$HASH_MB', self.data_generator)
@@ -135,97 +134,17 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('EXPERIMENT_SEED_TAG="${STAGE0_EXPERIMENT_SEED_TAG:-$RUN_ID}"', self.source)
         self.assertIn('"experiment_seed_tag":experiment_seed_tag', self.source)
 
-    def test_generator_benchmark_is_standalone_and_minimal(self):
-        self.assertIn('MODE="${1:-smoke}"', self.benchmark)
-        self.assertIn('case "$MODE" in smoke|resources|multipv|depth)', self.benchmark)
-        self.assertIn('COUNT="${BENCH_COUNT:-10000}"', self.benchmark)
-        self.assertIn('THREAD_LIST="${BENCH_THREADS:-8,20,40}"', self.benchmark)
-        self.assertIn('BASE_HASH_MB="${BENCH_HASH_MB:-1024}"', self.benchmark)
-        self.assertIn('COMPARE_HASH_MB="${BENCH_COMPARE_HASH_MB:-16}"', self.benchmark)
-        self.assertIn('MULTIPV_DEPTH="${BENCH_MULTIPV_DEPTH:-$DEPTH}"', self.benchmark)
-        self.assertIn('MULTIPV_REPEATS="${BENCH_MULTIPV_REPEATS:-3}"', self.benchmark)
-        self.assertIn('[[ "$MULTIPV_DEPTH" -eq "$DEPTH" ]]', self.benchmark)
-        self.assertIn('candidate_order=(4 2)', self.benchmark)
-        self.assertIn('candidate_order=(2 4)', self.benchmark)
-        self.assertIn('trial_seed="${SEED}-pair${rep}"', self.benchmark)
-        self.assertIn('multipv_pair${rep}_n${multipv_count}', self.benchmark)
-        self.assertIn('random_multi_pv $multipv_count', self.benchmark)
-        self.assertIn('DEPTH_HIGH="${BENCH_DEPTH_HIGH:-$DEPTH}"', self.benchmark)
-        self.assertIn('trial_depth="${7:-$DEPTH}"', self.benchmark)
-        self.assertIn('depth_pair${rep}_d${trial_depth}', self.benchmark)
-        self.assertIn('run_trial "depth_pair${rep}_d${trial_depth}"', self.benchmark)
-        self.assertIn('"$trial_seed" "$digest"', self.benchmark)
-        result_format = next(line for line in self.benchmark.splitlines() if "printf '%s" in line)
-        self.assertEqual(result_format.count("%s"), 14)
-        header_format = next(line for line in self.benchmark.splitlines() if "printf 'label" in line)
-        self.assertEqual(header_format.count(r"\t"), 13)
-        self.assertEqual(header_format.count(r"\\t"), 0)
-        self.assertIn(r"\n'", header_format)
-        self.assertIn('run_trial "smoke_t${SELECTED_THREADS}_h${BASE_HASH_MB}"', self.benchmark)
-        self.assertIn('run_trial "hash_compare_t${SELECTED_THREADS}_h${COMPARE_HASH_MB}"', self.benchmark)
-        self.assertIn('generate_training_data', self.benchmark)
-        self.assertIn('NNUE evaluation using', self.benchmark)
-        self.assertNotIn('run_stage0_iterative_training.sh', self.benchmark)
-        self.assertNotIn('train_stage0_nnue.sh', self.benchmark)
-        self.assertIn('[stage0-profile]', self.benchmark)
-        self.assertIn('positions_per_second', self.benchmark)
-        self.assertIn('max_rss_kb', self.benchmark)
-        self.assertIn('/sys/fs/cgroup/cpu.max', self.benchmark)
-        self.assertIn('/sys/fs/cgroup/memory.max', self.benchmark)
-        self.assertIn('BENCH_NUMA_MODE', self.benchmark)
-        self.assertIn('numactl --interleave=all', self.benchmark)
-        self.assertIn('%M %P', self.benchmark)
-
-    def test_one_shot_final_benchmark_only_runs_generation_measurements(self):
-        self.assertIn("benchmark_stage0_generator.sh resources", FINAL_BENCHMARK.read_text(encoding="utf-8"))
-        final_source = FINAL_BENCHMARK.read_text(encoding="utf-8")
-        self.assertIn("benchmark_stage0_generator.sh depth", final_source)
-        self.assertIn("benchmark_stage0_fixed_depth.py", final_source)
-        self.assertIn("analyze_stage0_training_bin.py", final_source)
-        self.assertIn("SEARCH_USE_NNUE=true", final_source)
-        self.assertIn("SEARCH_USE_NNUE=false", final_source)
-        self.assertIn('candidate_net="training_data/stage0/iterative/$BOOK_RUN_ID/gen$candidate_generation-data/augmentchess-stage0.nnue"', final_source)
-        self.assertIn("TARGET_EVAL_GENERATION=0", final_source)
-        self.assertIn('BOOK_RUN_ID="${BASH_REMATCH[1]}"', final_source)
-        self.assertIn('TARGET_EVAL_GENERATION=$((BOOK_GENERATION - 1))', final_source)
-        self.assertIn('NNUE_EVALUATOR_GENERATION', final_source)
-        self.assertIn('NNUE_EVALUATOR_MATCH="matched_parent_generation"', final_source)
-        self.assertIn('NNUE_EVALUATOR_MATCH="latest_global_fallback"', final_source)
-        self.assertIn('BOOK="${BOOK#"$ROOT/"}"', final_source)
-        self.assertIn('NNUE_FILE="${NNUE_FILE#"$ROOT/"}"', final_source)
-        self.assertIn('FIXED_POSITIONS="${STAGE0_FINAL_FIXED_POSITIONS:-64}"', final_source)
-        self.assertIn("nnue_training_runs=0", final_source)
-        self.assertIn("nnue_evaluator_generation=$NNUE_EVALUATOR_GENERATION", final_source)
-        self.assertIn("gen0_to_gen5_training_runs=0", final_source)
-        self.assertNotIn("run_stage0_iterative_training.sh", final_source)
-        self.assertNotIn("train_stage0_nnue.sh", final_source)
-
-    def test_packed_bin_analyzer_and_fixed_depth_benchmark_contract(self):
-        self.assertIn("RECORD_BYTES = 72", self.patcher + BIN_ANALYZER.read_text(encoding="utf-8"))
-        analyzer = BIN_ANALYZER.read_text(encoding="utf-8")
-        self.assertIn("multipv_pair{pair}_n{count}", analyzer)
-        self.assertIn("piece_count_total_variation", analyzer)
-        self.assertIn("piece_type_presence_pct", analyzer)
-        self.assertIn("result_total_variation_pp", analyzer)
-        self.assertIn("common_position_bestmove_agreement_pct", analyzer)
-        self.assertIn("common_position_score_mae_cp", analyzer)
-        self.assertIn("common_position_result_agreement_pct", analyzer)
-        fixed = FIXED_DEPTH_BENCHMARK.read_text(encoding="utf-8")
-        self.assertIn("go depth", fixed)
-        self.assertIn("setoption name EnableTranspositionTable value true", fixed)
-        self.assertIn("setoption name UCI_AnalyseMode value false", fixed)
-        self.assertIn("setoption name UCI_LimitStrength value false", fixed)
-        self.assertIn("bestmove_agreement_pct", fixed)
-        self.assertIn("score_mae_depth8_vs_depth6_cp", fixed)
-        self.assertIn("MULTIPV_RE", fixed)
-        self.assertIn("if multipv_rank != 1:", fixed)
-        self.assertIn("for multipv in (1, 4):", fixed)
-        self.assertIn('setoption name MultiPV value {multipv}', fixed)
-        self.assertIn("NNUE was requested but engine did not confirm NNUE activation", fixed)
-        self.assertIn('self.send("go depth 2")', fixed)
-        self.assertIn('if line.startswith("bestmove "):', fixed)
-        self.assertIn('Last engine output:', fixed)
-        self.assertNotIn('self.send("eval")', fixed)
+    def test_benchmark_only_artifacts_are_removed(self):
+        obsolete = (
+            ROOT / "scripts/benchmark_stage0_generator.sh",
+            ROOT / "scripts/benchmark_stage0_final.sh",
+            ROOT / "scripts/benchmark_stage0_fixed_depth.py",
+            ROOT / "scripts/analyze_stage0_training_bin.py",
+            ROOT / "tests/nnue/test_stage0_bin_analyzer.py",
+        )
+        for path in obsolete:
+            with self.subTest(path=path.name):
+                self.assertFalse(path.exists())
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
