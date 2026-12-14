@@ -200,7 +200,7 @@ hash_baseline_mb=$HASH_MB
 resource_nnue_trials=3
 depth_classical_trials=$((2 * REPEATS))
 depth_nnue_trials=$((2 * REPEATS))
-generator_training_runs=0
+nnue_training_runs=0
 gen0_to_gen5_training_runs=0
 EOF_MANIFEST
 
