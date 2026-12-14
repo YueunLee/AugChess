@@ -195,6 +195,23 @@ BENCH_COUNT=20000 BENCH_MULTIPV_REPEATS=3 \
 
 결과는 동일한 benchmark run directory의 `results.tsv`와 `multipv_pair*_n*/generator.log`에 저장된다. `results.tsv`의 `random_multipv_count`와 `seed`로 pair를 맞춰 비교한다. 각 로그에서는 `root_search_integrated_multipv_detail`의 시간과 호출 수, `multipv_reused_calls`를 확인한다.
 
+##### 2026-12-14 측정 결과
+
+실제 3회 paired benchmark(각 20,000 positions, classical evaluator) 결과는 다음과 같다.
+
+| Pair | MultiPV 4 (positions/s) | MultiPV 2 (positions/s) | MultiPV 2 개선 |
+|---|---:|---:|---:|
+| 1 | 444.05 | 521.78 | +17.50% |
+| 2 | 438.12 | 531.63 | +21.34% |
+| 3 | 444.84 | 550.21 | +23.69% |
+| 평균 | 442.34 | 534.54 | +20.84% |
+
+평균 wall time은 MultiPV 4에서 45.22초, MultiPV 2에서 37.43초였다. 통합 MultiPV Root search의 호출당 평균 worker time은 228.52 ms에서 112.59 ms로 약 50.73% 감소했다. 반면 일반 Root search의 호출당 시간은 거의 동일했고, 별도 MultiPV search는 양쪽 모두 0회였다. 따라서 처리량 향상은 integrated MultiPV search 비용 감소와 일치한다.
+
+각 pair 내에서 MultiPV 4/2의 PRNG seed는 동일했고, 생성된 72-byte record 파일의 크기는 모두 정확히 20,000 × 72 bytes였다. 최대 RSS는 약 2.68 GB로 두 후보 설정 간 사실상 같았다.
+
+이 실험은 generator 처리량만 비교한다. 후보 수를 4에서 2로 낮추면 random move 선택지가 줄어들어 trajectory 및 position 분포가 달라진다. 따라서 이 측정만으로 production 기본값을 2로 변경하지 않는다. 현재 기본값은 4로 유지하고, 후보 수 2를 채택하려면 별도의 position/move diversity 및 held-out validation 비교가 필요하다.
+
 후보 수를 2로 줄이면 검색 비용이 줄 수 있지만, 무작위 수 선택이 top-4에서 top-2로 제한되어 학습 데이터의 trajectory와 분포도 달라진다. 따라서 처리량만으로 기본값을 2로 바꾸지 않는다. 처리량 개선과 함께 각 pair의 편차 및 MultiPV 호출당 비용을 확인한 뒤, 별도 학습·held-out validation이 필요한 변경인지 판단한다.
 
 Gen1–Gen5에 가까운 evaluator 비용을 측정하려면 Gen0 NNUE 파일을 사용해 다음처럼 실행한다. 파일 경로는 실제 생성된 Gen0 네트워크로 바꾼다.
