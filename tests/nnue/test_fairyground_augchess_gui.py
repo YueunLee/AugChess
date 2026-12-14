@@ -64,6 +64,20 @@ class FairygroundAugChessTests(unittest.TestCase):
             "w_grasshopper.webp", "b_grasshopper.webp", "w_lobster.webp", "b_lobster.webp",
             "w_man.svg", "b_man.svg"
         })
+        combined = {}
+        for archive_name in self.catalog["artwork_archives"]:
+            with zipfile.ZipFile(ROOT / archive_name) as archive:
+                for name in archive.namelist():
+                    if name.endswith("/"):
+                        continue
+                    self.assertNotIn(name, combined, f"Duplicate archive member: {name}")
+                    combined[name] = archive.read(name)
+        installed = {}
+        for filename in required:
+            source = filename if filename in combined else "assets/pieces/" + filename
+            self.assertIn(source, combined, f"Missing exact source artwork: {filename}")
+            installed[filename] = combined[source]
+        self.assertEqual(set(installed), required)
 
     def test_piece_theme_preserves_merida_and_adds_exact_custom_images(self):
         variant = self.catalog["variants"][0]
@@ -115,6 +129,8 @@ class FairygroundAugChessTests(unittest.TestCase):
             self.assertIn("augmentchess_engine_presets.json", patched)
             self.assertIn('selectVariant("augmentchess-stage0")', patched)
             self.assertIn("fairyground-variant-system-ready", patched)
+            self.assertIn("loadSavedAugChessVariants", patched)
+            self.assertIn("await loadSavedAugChessVariants()", patched)
             self.assertIn("fairyground-ffish-ready", main.read_text(encoding="utf-8"))
             self.patch.patch_source(index, main, self.catalog)
 
