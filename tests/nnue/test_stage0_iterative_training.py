@@ -180,6 +180,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("SEARCH_USE_NNUE=true", final_source)
         self.assertIn("SEARCH_USE_NNUE=false", final_source)
         self.assertIn("gen0-data/augmentchess-stage0.nnue", final_source)
+        self.assertIn('BOOK="${BOOK#"$ROOT/"}"', final_source)
+        self.assertIn('NNUE_FILE="${NNUE_FILE#"$ROOT/"}"', final_source)
         self.assertIn("nnue_training_runs=0", final_source)
         self.assertIn("gen0_to_gen5_training_runs=0", final_source)
         self.assertNotIn("run_stage0_iterative_training.sh", final_source)
