@@ -209,7 +209,7 @@ for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
   bash scripts/verify_stage0_nnue_file.sh "$PARENT_NET" "$RUN_REL/gen$g-parent-preflight.log"
  fi
 
- seed="$(python3 - "$EXPERIMENT_SEED_TAG-gen$g-train-layouts" <<'PYSEED'
+ seed="$(python3 - "$tag-train-layouts" <<'PYSEED'
 import hashlib,sys
 print(int.from_bytes(hashlib.sha256(sys.argv[1].encode()).digest()[:8],"big"))
 PYSEED
