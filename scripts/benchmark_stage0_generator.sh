@@ -144,6 +144,12 @@ run_trial() {
   [[ "$actual_bytes" -eq "$expected_bytes" ]] || {
     echo "Wrong output size for $label: $actual_bytes != $expected_bytes" >&2; exit 1;
   }
+  if [[ "$SEARCH_USE_NNUE" == true ]]; then
+    grep -q 'NNUE evaluation using' "$log" || {
+      echo "NNUE was requested but activation was not confirmed in generator log for $label." >&2
+      exit 1
+    }
+  fi
   grep -q '^\[stage0-profile\]' "$log" || { echo "Missing [stage0-profile] output for $label." >&2; exit 1; }
   grep -q 'multipv_reused_calls=' "$log" || { echo "Missing MultiPV reuse counter for $label." >&2; exit 1; }
   read -r elapsed max_rss_kb cpu_percent < "$elapsed_file"
