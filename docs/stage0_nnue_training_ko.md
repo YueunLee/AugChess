@@ -234,7 +234,7 @@ python3 -m unittest discover -s tests/nnue -p 'test_stage0_*.py' -v
 bash scripts/benchmark_stage0_final.sh
 ~~~
 
-스크립트는 Train EPD book과 그 book의 generation에서 실제 사용되는 부모 세대 NNUE를 자동으로 찾는다. 예를 들어 `gen5/train.epd`를 선택하면 같은 run의 `gen4-data/augmentchess-stage0.nnue`를 우선 사용한다. 대응 네트워크가 없으면 같은 run의 가장 가까운 이전 네트워크, 전체에서 가장 최신인 부모 네트워크, canonical network 순서로 fallback하며 실제 선택한 세대와 SHA-256을 기록한다. 자동 탐색이 불가능하면 다음처럼 네트워크 경로만 명시한다.
+스크립트는 Train EPD book과 그 book의 generation에서 실제 사용되는 부모 세대 NNUE를 자동으로 찾는다. 예를 들어 `gen5/train.epd`를 선택하면 같은 run의 `gen4-data/augmentchess-stage0.nnue`를 우선 사용한다. 대응 네트워크가 없으면 같은 run의 가장 가까운 이전 네트워크, 전체에서 가장 최신인 부모 네트워크, canonical network 순서로 fallback하며 실제 선택한 세대·선택 방식(`nnue_evaluator_match`)·SHA-256을 기록한다. 자동 탐색이 불가능하면 다음처럼 네트워크 경로만 명시한다.
 
 ~~~bash
 STAGE0_FINAL_BENCH_EVAL_NET=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \
