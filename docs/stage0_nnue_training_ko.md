@@ -221,10 +221,13 @@ Gen0은 이전 세대 NNUE가 없으므로 Classical evaluator를 사용하고, 
 ~~~bash
 # 최신 최적화 branch 반영
 git fetch origin stage0-generator-optimization-20261214
-git switch stage0-generator-optimization-20261214
+git switch stage0-generator-optimization-20261214 2>/dev/null \
+  || git switch -c stage0-generator-optimization-20261214 --track origin/stage0-generator-optimization-20261214
 git pull --ff-only origin stage0-generator-optimization-20261214
 
 # 23개 Stage 0 테스트가 모두 통과하는지 확인
+git rev-parse HEAD
+# 위 출력이 최종 benchmark branch HEAD와 일치하는지 확인한 뒤 진행한다.
 python3 -m unittest discover -s tests/nnue -p 'test_stage0_*.py' -v
 
 # 남은 최종 benchmark를 한 번에 실행
