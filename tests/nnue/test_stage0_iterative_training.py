@@ -14,12 +14,17 @@ SELECTOR = ROOT / "scripts/select_stage0_best_checkpoint.py"
 EVALUATOR = ROOT / "scripts/evaluate_stage0_nnue_targets.py"
 SETUP = ROOT / "scripts/setup_stage0_nnue.sh"
 BENCHMARK = ROOT / "scripts/benchmark_stage0_generator.sh"
+FINAL_BENCHMARK = ROOT / "scripts/benchmark_stage0_final.sh"
+BIN_ANALYZER = ROOT / "scripts/analyze_stage0_training_bin.py"
+FIXED_DEPTH_BENCHMARK = ROOT / "scripts/benchmark_stage0_fixed_depth.py"
 PATCHER = ROOT / "tools/patch_stage0_dependencies.py"
 PYTHON_SCRIPTS = (
     ROOT / "scripts/generate_stage0_layout_books.py",
     ROOT / "scripts/check_epd_split.py",
     ROOT / "scripts/evaluate_stage0_nnue_targets.py",
     ROOT / "scripts/select_stage0_best_checkpoint.py",
+    BIN_ANALYZER,
+    FIXED_DEPTH_BENCHMARK,
     PATCHER,
 )
 
@@ -38,7 +43,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         cls.patcher = PATCHER.read_text(encoding="utf-8")
 
     def test_shell_and_python_syntax(self):
-        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR, BENCHMARK):
+        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR, BENCHMARK, FINAL_BENCHMARK):
             subprocess.run(["bash", "-n", str(path)], check=True)
         for path in PYTHON_SCRIPTS:
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -132,7 +137,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
 
     def test_generator_benchmark_is_standalone_and_minimal(self):
         self.assertIn('MODE="${1:-smoke}"', self.benchmark)
-        self.assertIn('case "$MODE" in smoke|resources|multipv)', self.benchmark)
+        self.assertIn('case "$MODE" in smoke|resources|multipv|depth)', self.benchmark)
         self.assertIn('COUNT="${BENCH_COUNT:-10000}"', self.benchmark)
         self.assertIn('THREAD_LIST="${BENCH_THREADS:-8,20,40}"', self.benchmark)
         self.assertIn('BASE_HASH_MB="${BENCH_HASH_MB:-1024}"', self.benchmark)
@@ -145,6 +150,10 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('trial_seed="${SEED}-pair${rep}"', self.benchmark)
         self.assertIn('multipv_pair${rep}_n${multipv_count}', self.benchmark)
         self.assertIn('random_multi_pv $multipv_count', self.benchmark)
+        self.assertIn('DEPTH_HIGH="${BENCH_DEPTH_HIGH:-$DEPTH}"', self.benchmark)
+        self.assertIn('trial_depth="${7:-$DEPTH}"', self.benchmark)
+        self.assertIn('depth_pair${rep}_d${trial_depth}', self.benchmark)
+        self.assertIn('run_trial "depth_pair${rep}_d${trial_depth}"', self.benchmark)
         self.assertIn('"$trial_seed" "$digest"', self.benchmark)
         result_format = next(line for line in self.benchmark.splitlines() if "printf '%s" in line)
         self.assertEqual(result_format.count("%s"), 14)
@@ -161,6 +170,33 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('BENCH_NUMA_MODE', self.benchmark)
         self.assertIn('numactl --interleave=all', self.benchmark)
         self.assertIn('%M %P', self.benchmark)
+
+    def test_one_shot_final_benchmark_only_runs_generation_measurements(self):
+        self.assertIn("benchmark_stage0_generator.sh resources", FINAL_BENCHMARK.read_text(encoding="utf-8"))
+        final_source = FINAL_BENCHMARK.read_text(encoding="utf-8")
+        self.assertIn("benchmark_stage0_generator.sh depth", final_source)
+        self.assertIn("benchmark_stage0_fixed_depth.py", final_source)
+        self.assertIn("analyze_stage0_training_bin.py", final_source)
+        self.assertIn("SEARCH_USE_NNUE=true", final_source)
+        self.assertIn("SEARCH_USE_NNUE=false", final_source)
+        self.assertIn("gen0-data/augmentchess-stage0.nnue", final_source)
+        self.assertIn("generator_training_runs=0", final_source)
+        self.assertIn("gen0_to_gen5_training_runs=0", final_source)
+        self.assertNotIn("run_stage0_iterative_training.sh", final_source)
+        self.assertNotIn("train_stage0_nnue.sh", final_source)
+
+    def test_packed_bin_analyzer_and_fixed_depth_benchmark_contract(self):
+        self.assertIn("RECORD_BYTES = 72", self.patcher + BIN_ANALYZER.read_text(encoding="utf-8"))
+        analyzer = BIN_ANALYZER.read_text(encoding="utf-8")
+        self.assertIn("multipv_pair{pair}_n{count}", analyzer)
+        self.assertIn("piece_count_total_variation", analyzer)
+        self.assertIn("piece_type_presence_pct", analyzer)
+        self.assertIn("result_total_variation_pp", analyzer)
+        fixed = FIXED_DEPTH_BENCHMARK.read_text(encoding="utf-8")
+        self.assertIn("go depth", fixed)
+        self.assertIn("bestmove_agreement_pct", fixed)
+        self.assertIn("score_mae_depth8_vs_depth6_cp", fixed)
+        self.assertIn("NNUE evaluation was requested", fixed)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
