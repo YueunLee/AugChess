@@ -52,8 +52,18 @@ if [[ "$BOOK" == "$ROOT/"* ]]; then BOOK="${BOOK#"$ROOT/"}"; fi
   echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2;
 }
 
-# Prefer an actual Gen0 trained network (the evaluator used by Gen1). The
-# canonical Stage 0 network is a fallback, and its path/hash are recorded.
+# Prefer the Gen0 evaluator from the same iterative run as the selected book.
+BOOK_RUN_ID=""
+if [[ "$BOOK" =~ ^training_data/stage0/layout_books/([^/]+)/ ]]; then
+  BOOK_RUN_ID="${BASH_REMATCH[1]}"
+fi
+if [[ -z "$NNUE_FILE" && -n "$BOOK_RUN_ID" && \
+      -s "$ROOT/training_data/stage0/iterative/$BOOK_RUN_ID/gen0-data/augmentchess-stage0.nnue" ]]; then
+  NNUE_FILE="training_data/stage0/iterative/$BOOK_RUN_ID/gen0-data/augmentchess-stage0.nnue"
+fi
+
+# If that run-specific network is unavailable, use the latest Gen0 network.
+# The canonical Stage 0 network is a final fallback; path and hash are recorded.
 if [[ -z "$NNUE_FILE" ]]; then
   NNUE_FILE="$(find "$ROOT/training_data/stage0/iterative" -type f \
     -path '*/gen0-data/augmentchess-stage0.nnue' \
