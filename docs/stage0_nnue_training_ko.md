@@ -212,15 +212,59 @@ BENCH_COUNT=20000 BENCH_MULTIPV_REPEATS=3 \
 
 이 실험은 generator 처리량만 비교한다. 후보 수를 4에서 2로 낮추면 random move 선택지가 줄어들어 trajectory 및 position 분포가 달라진다. 따라서 이 측정만으로 production 기본값을 2로 변경하지 않는다. 현재 기본값은 4로 유지하고, 후보 수 2를 채택하려면 별도의 position/move diversity 및 held-out validation 비교가 필요하다.
 
-후보 수를 2로 줄이면 검색 비용이 줄 수 있지만, 무작위 수 선택이 top-4에서 top-2로 제한되어 학습 데이터의 trajectory와 분포도 달라진다. 따라서 처리량만으로 기본값을 2로 바꾸지 않는다. 처리량 개선과 함께 각 pair의 편차 및 MultiPV 호출당 비용을 확인한 뒤, 별도 학습·held-out validation이 필요한 변경인지 판단한다.
+#### 최종 통합 benchmark: 한 번의 실행으로 남은 항목 측정
 
-Gen1–Gen5에 가까운 evaluator 비용을 측정하려면 Gen0 NNUE 파일을 사용해 다음처럼 실행한다. 파일 경로는 실제 생성된 Gen0 네트워크로 바꾼다.
+Gen0은 이전 세대 NNUE가 없으므로 Classical evaluator를 사용하고, Gen1은 Gen0 NNUE, Gen2는 Gen1 NNUE처럼 각 세대가 직전 세대의 네트워크를 사용한다. 따라서 Gen0 NNUE 한 개로 MultiPV 4/2를 다시 비교하는 실험은 하지 않는다.
+
+나머지 최종 측정은 아래 단일 명령으로 수행한다.
 
 ~~~bash
-SEARCH_USE_NNUE=true \
-SEARCH_EVAL_FILE=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \
-BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
+# 최신 최적화 branch 반영
+git fetch origin stage0-generator-optimization-20261214
+git switch stage0-generator-optimization-20261214
+git pull --ff-only origin stage0-generator-optimization-20261214
+
+# 21개 Stage 0 테스트가 모두 통과하는지 확인
+python3 -m unittest discover -s tests/nnue -p 'test_stage0_*.py' -v
+
+# 남은 최종 benchmark를 한 번에 실행
+bash scripts/benchmark_stage0_final.sh
 ~~~
+
+스크립트는 Train EPD book과 Gen0 네트워크를 자동으로 찾는다. 자동 탐색이 불가능하면 다음처럼 네트워크 경로만 명시한다.
+
+~~~bash
+STAGE0_FINAL_BENCH_EVAL_NET=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \
+bash scripts/benchmark_stage0_final.sh
+~~~
+
+실험 내용은 다음과 같다.
+
+| 단계 | evaluator | 비교 | 반복 |
+|---|---|---|---:|
+| Worker/Hash | Gen0 NNUE (Gen1-like) | 20/1GB 기준, 40/1GB, 20/16MB | 3회 |
+| Teacher depth 처리량 | Classical (Gen0) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
+| Teacher depth 처리량 | Gen0 NNUE (Gen1-like) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
+| Fixed-SFEN teacher fidelity | Classical 및 Gen0 NNUE | 동일한 128개 포지션을 depth 8과 6으로 각각 탐색 | 512 searches |
+| MultiPV 데이터 품질 | 기존 MultiPV 4/2 산출물 | 중복률, 기물 수/타입, score, W/D/L 분포 | 기존 6개 파일 재사용 |
+
+Generator 처리량 비교는 20,000 positions/trial 기준 총 15회(300,000 positions)다. MultiPV 4/2 데이터가 기존 benchmark 경로에 없을 때만 데이터 품질 분석용 6회(추가 120,000 positions)를 먼저 생성한다.
+
+Teacher depth 비교에서는 Random MultiPV depth를 해당 teacher depth와 동일하게 설정한다. 따라서 depth 8에서는 MultiPV 8, depth 6에서는 MultiPV 6이 Root search에 통합되며, 별도 MultiPV search가 추가되지 않는다. Depth 8/6의 generator 처리량은 Classical(Gen0)와 Gen0 NNUE(Gen1-like)를 따로 비교한다. Fixed-SFEN fidelity는 동일한 보드 상태에서 두 depth의 score MAE/RMSE, correlation, best-move agreement를 계산한다.
+
+Worker/Hash 실험은 Gen0 네트워크를 대표 NNUE evaluator로 사용한다. Gen2 이후에는 부모 네트워크가 바뀌므로 이 결과를 모든 세대에 대한 정확한 개별 측정으로 해석하지 않는다. 다만 네트워크 아키텍처와 엔진의 검색 설정은 동일하므로 최종 worker/hash 기본값을 선택하는 대표 측정으로 사용한다.
+
+최종 실행은 데이터 생성 및 탐색 benchmark만 수행한다. Gen0–Gen5 NNUE 학습, checkpoint 생성, validation 학습 또는 세대 전달은 하지 않는다.
+
+모든 결과는 `training_data/stage0/final_benchmarks/<run_id>/` 아래에 모인다.
+
+- `data_quality/data_quality.json`: MultiPV 4/2의 기존 데이터 품질 비교
+- `fixed_depth/fixed_depth_summary.json`: 동일 FEN의 depth 6/8 teacher fidelity
+- `generator/nnue-resources/results.tsv`: NNUE evaluator worker/hash 비교
+- `generator/depth-classical/results.tsv`: Gen0 Classical depth 비교
+- `generator/depth-nnue/results.tsv`: Gen1-like NNUE depth 비교
+- `final_benchmark.log`, `run_manifest.txt`: 실행 로그 및 선택한 evaluator/book의 hash 정보
+
 
 Pinned variant-nnue-tools의 MultiPV 1 Root search는 비최선 루트 후보 대부분에 대해 `RootMove::score`를 `-VALUE_INFINITE`로 둔다. 따라서 이를 상위 후보 점수로 바로 재활용하는 방식은 올바르지 않으며 적용하지 않는다. 후보 집합을 정확히 얻으려면 별도의 MultiPV search가 필요하다.
 
