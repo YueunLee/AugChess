@@ -95,8 +95,8 @@ actual_patch_sha="$(sha256sum "$PATCH_FILE" | awk '{print $1}')"
 echo "[4/9] Apply the EXACT Stage 1 movement/search patch to the NNUE generator"
 # This is essential: a generator using placeholder Betza moves would produce
 # labels from a different game than the Stage 1 inference/runtime engine.
-if git -C "$TOOLS_DIR" apply --check "$PATCH_FILE"; then
-  git -C "$TOOLS_DIR" apply "$PATCH_FILE"
+if git -C "$TOOLS_DIR" apply --check --ignore-whitespace "$PATCH_FILE"; then
+  git -C "$TOOLS_DIR" apply --ignore-whitespace "$PATCH_FILE"
 else
   echo "The pinned NNUE generator does not accept the Stage 1 engine patch." >&2
   echo "Refusing to generate training data with non-identical movement rules." >&2
