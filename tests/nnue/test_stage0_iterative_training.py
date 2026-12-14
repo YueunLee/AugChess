@@ -118,7 +118,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('GENERATOR_HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.source)
         self.assertIn('DEPTH="${DEPTH:-6}" BATCH_SIZE="${BATCH_SIZE:-2048}"', self.source)
         self.assertIn('DEPTH="${DEPTH:-6}"', self.data_generator)
-        self.assertIn('THREADS="${THREADS:-${GENERATOR_THREADS:-20}}" ', self.data_generator)
+        self.assertIn('THREADS="${THREADS:-${GENERATOR_THREADS:-20}}"', self.data_generator)
         self.assertIn('HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.data_generator)
         self.assertIn('RANDOM_MULTIPV_COUNT="${RANDOM_MULTIPV_COUNT:-4}"', self.data_generator)
         self.assertIn('RANDOM_MULTIPV_DEPTH="${RANDOM_MULTIPV_DEPTH:-$DEPTH}"', self.data_generator)
