@@ -152,7 +152,7 @@ BENCH_COUNT=50000 BENCH_THREADS_SELECTED=20 BENCH_HASH_MB_SELECTED=1024 \
 # 결과는 training_data/stage0/benchmarks/<run_id>/results.tsv 및 trial별 log에 저장한다.
 ~~~
 
-Benchmark는 동일한 EPD book과 seed를 사용하지만, worker 스케줄링과 thread 수가 달라지면 생성되는 game trajectory가 완전히 같지는 않다. 따라서 이 실험의 우선 목적은 처리량 비교다. `results.tsv`에는 positions/sec, wall time, peak RSS(`max_rss_kb`), GNU time CPU utilization(`cpu_percent`)도 저장한다. `resource_info.txt`에는 cgroup v1 CPU quota/cpuset 및 memory limit 값이 포함된다. Random MultiPV 깊이/count 및 teacher depth 변경은 별도 Train/Validation 데이터로 학습한 뒤 held-out validation metric을 비교하고 확정한다.
+Benchmark는 동일한 EPD book과 seed를 사용하지만, worker 스케줄링과 thread 수가 달라지면 생성되는 game trajectory가 완전히 같지는 않다. 따라서 이 실험의 우선 목적은 처리량 비교다. `results.tsv`에는 positions/sec, wall time, peak RSS(`max_rss_kb`), GNU time CPU utilization(`cpu_percent`)도 저장한다. `resource_info.txt`에는 cgroup v1 CPU quota/cpuset 및 memory limit 값이 포함된다. NUMA topology도 기록하며, 2개 NUMA node 환경에서 메모리 interleave를 비교하려면 `BENCH_NUMA_MODE=interleave`로 같은 sweep을 다시 실행한다. 이는 benchmark 전용이며, 측정 전에는 학습 파이프라인의 메모리 정책을 변경하지 않는다. Random MultiPV 깊이/count 및 teacher depth 변경은 별도 Train/Validation 데이터로 학습한 뒤 held-out validation metric을 비교하고 확정한다.
 
 Pinned variant-nnue-tools의 MultiPV 1 Root search는 비최선 루트 후보 대부분에 대해 `RootMove::score`를 `-VALUE_INFINITE`로 둔다. 따라서 이를 상위 후보 점수로 바로 재활용하는 방식은 올바르지 않으며 적용하지 않는다. 후보 집합을 정확히 얻으려면 별도의 MultiPV search가 필요하다.
 

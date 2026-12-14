@@ -137,6 +137,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('[stage0-profile]', self.benchmark)
         self.assertIn('positions_per_second', self.benchmark)
         self.assertIn('max_rss_kb', self.benchmark)
+        self.assertIn('BENCH_NUMA_MODE', self.benchmark)
+        self.assertIn('numactl --interleave=all', self.benchmark)
         self.assertIn('%M %P', self.benchmark)
 
     def test_legacy_entrypoint(self):
