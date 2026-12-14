@@ -23,7 +23,7 @@ NET="$DATA_DIR/augmentchess-stage1.nnue"
 }
 
 echo "[stage1-train] Applying Stage 1 dependency patches (including FP32 matmul precision)..."
-python3 "$ROOT/tools/patch_stage1_dependencies.py" \
+python3 "$ROOT/tools/patch_stage0_dependencies.py" \
   --tools-dir "$TOOLS_DIR" \
   --trainer-dir "$TRAINER_DIR"
 
