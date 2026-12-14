@@ -248,12 +248,12 @@ bash scripts/benchmark_stage0_final.sh
 | Worker/Hash | Gen0 NNUE (Gen1-like) | 20/1GB 기준, 40/1GB, 20/16MB | 3회 |
 | Teacher depth 처리량 | Classical (Gen0) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
 | Teacher depth 처리량 | Gen0 NNUE (Gen1-like) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
-| Fixed-SFEN teacher fidelity | Classical 및 Gen0 NNUE | 동일한 128개 포지션을 depth 8과 6으로 각각 탐색 | 512 searches |
+| Fixed-SFEN teacher fidelity | Classical 및 Gen0 NNUE | 64개 FEN × MultiPV 1/4 × depth 8/6 | 512 searches |
 | MultiPV 데이터 품질 | 기존 MultiPV 4/2 산출물 | 중복률, 기물 수/타입, score, W/D/L 분포, 공통 position의 bestmove/score/result 일치율 | 기존 6개 파일 재사용 |
 
 Generator 처리량 비교는 20,000 positions/trial 기준 총 15회(300,000 positions)다. MultiPV 4/2 데이터가 기존 benchmark 경로에 없을 때만 데이터 품질 분석용 6회(추가 120,000 positions)를 먼저 생성한다.
 
-Teacher depth 비교에서는 Random MultiPV depth를 해당 teacher depth와 동일하게 설정한다. 따라서 depth 8에서는 MultiPV 8, depth 6에서는 MultiPV 6이 Root search에 통합되며, 별도 MultiPV search가 추가되지 않는다. Depth 8/6의 generator 처리량은 Classical(Gen0)와 Gen0 NNUE(Gen1-like)를 따로 비교한다. Fixed-SFEN fidelity는 동일한 보드 상태에서 두 depth의 score MAE/RMSE, correlation, best-move agreement를 계산한다.
+Teacher depth 비교에서는 Random MultiPV depth를 해당 teacher depth와 동일하게 설정한다. 따라서 depth 8에서는 MultiPV 8, depth 6에서는 MultiPV 6이 Root search에 통합되며, 별도 MultiPV search가 추가되지 않는다. Depth 8/6의 generator 처리량은 Classical(Gen0)와 Gen0 NNUE(Gen1-like)를 따로 비교한다. Fixed-SFEN fidelity는 동일한 64개 보드 상태 각각에 대해 MultiPV 1과 4를 따로 설정하고, 두 depth의 score MAE/RMSE, correlation, best-move agreement를 계산한다. 두 MultiPV 모드 및 두 evaluator를 합쳐 총 512회 검색한다.
 
 Worker/Hash 실험은 Gen0 네트워크를 대표 NNUE evaluator로 사용한다. Gen2 이후에는 부모 네트워크가 바뀌므로 이 결과를 모든 세대에 대한 정확한 개별 측정으로 해석하지 않는다. 다만 네트워크 아키텍처와 엔진의 검색 설정은 동일하므로 최종 worker/hash 기본값을 선택하는 대표 측정으로 사용한다.
 
