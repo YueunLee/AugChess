@@ -146,9 +146,9 @@ Generator 설정은 다음 환경변수로 제어한다.
 기본 실행은 10,000개 포지션을 한 번 생성하는 smoke benchmark다.
 
 ~~~bash
-BENCH_BOOK=training_data/stage0/layout_books/<run_id>/gen5/train.epd \\
-BENCH_COUNT=10000 \\
-bash scripts/benchmark_stage0_generator.sh
+BENCH_BOOK="$(find training_data/stage0/layout_books -type f -path '*/gen*/train.epd' | head -n 1)"
+test -n "$BENCH_BOOK" || { echo "No existing Stage0 train EPD book found." >&2; exit 1; }
+BENCH_BOOK="$BENCH_BOOK" BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
 ~~~
 
 실행 결과는 `training_data/stage0/benchmarks/<run_id>/`에 저장된다. `resource_info.txt`, `results.tsv`, trial별 `generator.log`, 생성된 packed positions 파일을 포함한다. EPD 경로는 실제 존재하는 layout book으로 바꿔야 한다. 기존 book이 없다면 먼저 기존 layout generator로 작은 Train book을 만들면 된다.
@@ -171,8 +171,8 @@ BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh resources
 Gen1–Gen5에 가까운 evaluator 비용을 측정하려면 Gen0 NNUE 파일을 사용해 다음처럼 실행한다. 파일 경로는 실제 생성된 Gen0 네트워크로 바꾼다.
 
 ~~~bash
-SEARCH_USE_NNUE=true \\
-SEARCH_EVAL_FILE=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \\
+SEARCH_USE_NNUE=true \
+SEARCH_EVAL_FILE=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \
 BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
 ~~~
 
