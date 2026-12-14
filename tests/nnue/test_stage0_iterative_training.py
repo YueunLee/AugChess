@@ -126,6 +126,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertNotIn("random_move_count=8\nrandom_multi_pv=4", self.data_generator)
         self.assertIn('"generator_hash_mb":int(gen_hash)', self.source)
         self.assertIn('"random_multipv_depth":int(multipv_depth)', self.source)
+        self.assertIn('EXPERIMENT_SEED_TAG="${STAGE0_EXPERIMENT_SEED_TAG:-$RUN_ID}"', self.source)
+        self.assertIn('"experiment_seed_tag":experiment_seed_tag', self.source)
 
     def test_generator_benchmark_matrix(self):
         self.assertIn('resources|multipv|all', self.benchmark)

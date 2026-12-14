@@ -137,6 +137,8 @@ Generator 설정은 다음 환경변수로 제어한다.
 
 새로운 설정을 반영한 run은 pipeline schema 3을 사용한다. Generator threads, Hash, teacher depth, Random MultiPV depth/count/diff가 summary 및 세대 manifest에 기록된다. 기존 schema 2 run은 schema 3 파이프라인에서 재개하지 않고 새 run ID를 사용한다.
 
+실험 간 데이터 분포를 통제하려면 서로 다른 run에 동일한 `STAGE0_EXPERIMENT_SEED_TAG`를 지정한다. 그러면 Train/Validation layout seed와 generation별 generator seed를 맞출 수 있다. 각 run의 데이터와 모델 출력 경로는 분리된다. Search depth나 worker 수가 달라지는 경우 게임 trajectory가 완전히 동일해지는 것은 아니지만, 시작 레이아웃 차이로 인한 비교 오차를 줄인다.
+
 리소스 및 검색 설정을 비교하는 benchmark는 GitHub Actions가 아니라 실제 generator가 실행될 컨테이너에서 직접 수행한다.
 
 ~~~bash
@@ -176,17 +178,26 @@ training_data/stage0/layout_books/<run_id>/gen0/ ... gen5/
 Gen5 완료 후 최종 네트워크를 training_data/stage0/augmentchess-stage0.nnue에 복사한다. 이전 pipeline schema로 시작한 run은 새로운 schema로 재개할 수 없으므로, 개선된 파이프라인에는 새 run ID를 사용한다.
 
 ~~~bash
-# 새 run: 물리 코어 기준 20 worker / 1GB Hash / 기존 teacher 및 MultiPV 깊이 유지
-GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 \\
-  bash scripts/run_stage0_training_pipeline.sh full
+# 새 기준 run: 물리 코어 20 worker / 1GB Hash / teacher 및 MultiPV depth 8
+GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 bash scripts/run_stage0_training_pipeline.sh full
 
-# Random MultiPV만 depth 4로 낮추는 별도 실험 run
-GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 RANDOM_MULTIPV_DEPTH=4 \\
-  bash scripts/run_stage0_training_pipeline.sh full
+# Teacher depth 8과 6 비교: 동일한 paired seed를 사용
+STAGE0_RUN_STAMP=depth8 STAGE0_EXPERIMENT_SEED_TAG=depth-ab DEPTH=8 bash scripts/run_stage0_training_pipeline.sh full
+STAGE0_RUN_STAMP=depth6 STAGE0_EXPERIMENT_SEED_TAG=depth-ab DEPTH=6 bash scripts/run_stage0_training_pipeline.sh full
 
-# schema 3 run 중단 후 재개 (동일한 설정을 다시 지정)
-STAGE0_ITERATIVE_RUN_ID=<run_id> GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 \\
-  bash scripts/run_stage0_training_pipeline.sh full
+# Train 5M과 2M 비교: Gen0 및 Gen1–Gen5의 epoch size도 train count와 일치시킴
+STAGE0_RUN_STAMP=data5m STAGE0_EXPERIMENT_SEED_TAG=data-ab GEN0_TRAIN_COUNT=5000000 GEN0_EPOCH_SIZE=5000000 GEN_TRAIN_COUNT=5000000 GEN_EPOCH_SIZE=5000000 bash scripts/run_stage0_training_pipeline.sh full
+STAGE0_RUN_STAMP=data2m STAGE0_EXPERIMENT_SEED_TAG=data-ab GEN0_TRAIN_COUNT=2000000 GEN0_EPOCH_SIZE=2000000 GEN_TRAIN_COUNT=2000000 GEN_EPOCH_SIZE=2000000 bash scripts/run_stage0_training_pipeline.sh full
+
+# Validation 200k vs 500k 비교는 Train 규모를 고정하고 Validation 수만 변경
+STAGE0_RUN_STAMP=val500k STAGE0_EXPERIMENT_SEED_TAG=val-ab GEN0_VAL_COUNT=500000 GEN_VAL_COUNT=500000 bash scripts/run_stage0_training_pipeline.sh full
+STAGE0_RUN_STAMP=val200k STAGE0_EXPERIMENT_SEED_TAG=val-ab GEN0_VAL_COUNT=200000 GEN_VAL_COUNT=200000 bash scripts/run_stage0_training_pipeline.sh full
+
+# Random MultiPV만 depth 4로 낮추는 별도 paired run
+STAGE0_RUN_STAMP=multipv4 STAGE0_EXPERIMENT_SEED_TAG=multipv-ab RANDOM_MULTIPV_DEPTH=4 bash scripts/run_stage0_training_pipeline.sh full
+
+# schema 3 run 재개: 원래 사용한 동일한 설정 및 experiment seed tag를 지정
+STAGE0_ITERATIVE_RUN_ID=<run_id> GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 bash scripts/run_stage0_training_pipeline.sh full
 ~~~
 
 
