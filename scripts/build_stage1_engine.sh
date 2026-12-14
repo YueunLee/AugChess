@@ -16,6 +16,7 @@ COMP="${COMP:-gcc}"
 COMPILER="${COMPILER:-}"
 OPTIMIZE="${OPTIMIZE:-yes}"
 LARGEBOARDS="${LARGEBOARDS:-yes}"
+NNUE="${NNUE:-no}"
 
 for tool in git tar base64 gzip sha256sum make python3; do
   command -v "$tool" >/dev/null 2>&1 || {
@@ -80,7 +81,7 @@ printf '[Stage 0+1] upstream=%s compiler=%s jobs=%s arch=%s optimize=%s largeboa
 make -C "$ENGINE_BUILD/src" clean
 make -C "$ENGINE_BUILD/src" -j"$JOBS" build \
   ARCH="$ARCH" COMP="$COMP" COMPILER="$COMPILER" \
-  optimize="$OPTIMIZE" debug=no nnue=no largeboards="$LARGEBOARDS" largedata=no
+  optimize="$OPTIMIZE" debug=no nnue="$NNUE" largeboards="$LARGEBOARDS" largedata=no
 
 ENGINE_BIN="$ENGINE_BUILD/src/stockfish"
 [[ -x "$ENGINE_BIN" ]] || { echo "Build did not produce $ENGINE_BIN" >&2; exit 1; }
