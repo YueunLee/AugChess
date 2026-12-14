@@ -7,19 +7,19 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-RUN_ID="\${STAGE0_FINAL_BENCH_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
+RUN_ID="${STAGE0_FINAL_BENCH_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
 OUT_DIR="training_data/stage0/final_benchmarks/$RUN_ID"
-TOOLS_BIN="\${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
-COUNT="\${STAGE0_FINAL_BENCH_COUNT:-20000}"
-DEPTH_HIGH="\${STAGE0_FINAL_BENCH_DEPTH_HIGH:-8}"
-DEPTH_LOW="\${STAGE0_FINAL_BENCH_DEPTH_LOW:-6}"
-REPEATS="\${STAGE0_FINAL_BENCH_REPEATS:-3}"
-FIXED_POSITIONS="\${STAGE0_FINAL_FIXED_POSITIONS:-128}"
-THREADS="\${STAGE0_FINAL_BENCH_THREADS:-20}"
-HASH_MB="\${STAGE0_FINAL_BENCH_HASH_MB:-1024}"
-NNUE_FILE="\${STAGE0_FINAL_BENCH_EVAL_NET:-}"
-BOOK="\${BENCH_BOOK:-}"
-SOURCE_MULTIPV_DIR="\${BENCH_SOURCE_MULTIPV_RUN_DIR:-}"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
+COUNT="${STAGE0_FINAL_BENCH_COUNT:-20000}"
+DEPTH_HIGH="${STAGE0_FINAL_BENCH_DEPTH_HIGH:-8}"
+DEPTH_LOW="${STAGE0_FINAL_BENCH_DEPTH_LOW:-6}"
+REPEATS="${STAGE0_FINAL_BENCH_REPEATS:-3}"
+FIXED_POSITIONS="${STAGE0_FINAL_FIXED_POSITIONS:-128}"
+THREADS="${STAGE0_FINAL_BENCH_THREADS:-20}"
+HASH_MB="${STAGE0_FINAL_BENCH_HASH_MB:-1024}"
+NNUE_FILE="${STAGE0_FINAL_BENCH_EVAL_NET:-}"
+BOOK="${BENCH_BOOK:-}"
+SOURCE_MULTIPV_DIR="${BENCH_SOURCE_MULTIPV_RUN_DIR:-}"
 
 for value in "$COUNT" "$DEPTH_HIGH" "$DEPTH_LOW" "$REPEATS" "$FIXED_POSITIONS" "$THREADS" "$HASH_MB"; do
   [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer, got: $value" >&2; exit 2; }
@@ -82,7 +82,7 @@ if [[ -z "$SOURCE_MULTIPV_DIR" ]]; then
     valid=true
     for pair in 1 2 3; do
       for count_variant in 2 4; do
-        [[ -s "$candidate/multipv_pair\${pair}_n\${count_variant}/positions.bin" ]] || valid=false
+        [[ -s "$candidate/multipv_pair${pair}_n${count_variant}/positions.bin" ]] || valid=false
       done
     done
     if [[ "$valid" == true ]]; then
@@ -119,8 +119,8 @@ if [[ "$SOURCE_MULTIPV_DIR" != /* ]]; then
 fi
 for pair in 1 2 3; do
   for count_variant in 2 4; do
-    [[ -s "$SOURCE_MULTIPV_DIR/multipv_pair\${pair}_n\${count_variant}/positions.bin" ]] || {
-      echo "Missing MultiPV source data: $SOURCE_MULTIPV_DIR/multipv_pair\${pair}_n\${count_variant}/positions.bin" >&2
+    [[ -s "$SOURCE_MULTIPV_DIR/multipv_pair${pair}_n${count_variant}/positions.bin" ]] || {
+      echo "Missing MultiPV source data: $SOURCE_MULTIPV_DIR/multipv_pair${pair}_n${count_variant}/positions.bin" >&2
       exit 1
     }
   done
