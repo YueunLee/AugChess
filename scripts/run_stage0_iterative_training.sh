@@ -56,6 +56,8 @@ else
  RUN_ID="${STAGE0_RUN_STAMP:-$(date -u +%Y%m%dT%H%M%SZ)-$BASHPID}"
  [[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid STAGE0_RUN_STAMP." >&2; exit 2; }
 fi
+EXPERIMENT_SEED_TAG="${STAGE0_EXPERIMENT_SEED_TAG:-$RUN_ID}"
+[[ "$EXPERIMENT_SEED_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid STAGE0_EXPERIMENT_SEED_TAG." >&2; exit 2; }
 RUN_REL="training_data/stage0/iterative_runs/$RUN_ID"
 LAYOUT_BASE="training_data/stage0/layout_books/$RUN_ID"
 DATA_BASE="training_data/stage0/iterative/$RUN_ID"
@@ -83,6 +85,7 @@ if [[ -n "$RESUME_ID" ]]; then
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["random_move_count"])' "$SUMMARY")" == "$RANDOM_MOVE_COUNT" ]] || { echo "Resume random move count differs from the original run." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["random_multipv_count"])' "$SUMMARY")" == "$RANDOM_MULTIPV_COUNT" ]] || { echo "Resume MultiPV count differs from the original run." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["random_multipv_diff"])' "$SUMMARY")" == "$RANDOM_MULTIPV_DIFF" ]] || { echo "Resume MultiPV score window differs from the original run." >&2; exit 1; }
+ [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("experiment_seed_tag",sys.argv[2]))' "$SUMMARY" "$RUN_ID")" == "$EXPERIMENT_SEED_TAG" ]] || { echo "Resume experiment seed tag differs from the original run." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["train_layout_families_per_generation"])' "$SUMMARY")" == "$TRAIN_LAYOUTS" ]] || { echo "Train layout count differs from the original run." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["validation_layout_families"])' "$SUMMARY")" == "$VALIDATION_LAYOUTS" ]] || { echo "Validation layout count differs from the original run." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["validation_layout_book"])' "$SUMMARY")" == "$VALIDATION_BOOK" ]] || { echo "Validation layout path differs from the original run." >&2; exit 1; }
@@ -132,10 +135,10 @@ dataset_ready() {
 }
 
 write_summary() {
- python3 - "$RUN_ID" "$MODE" "$COMPLETED" "$PARENT_NAME" "$PARENT_NET" "$STOP_REASON" "$RUN_REL" "$HISTORY" "$VALIDATION_BOOK" "$VALIDATION_LAYOUTS" "$TRAIN_LAYOUTS" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF" <<'PY'
+ python3 - "$RUN_ID" "$MODE" "$COMPLETED" "$PARENT_NAME" "$PARENT_NET" "$STOP_REASON" "$RUN_REL" "$HISTORY" "$VALIDATION_BOOK" "$VALIDATION_LAYOUTS" "$TRAIN_LAYOUTS" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF" "$EXPERIMENT_SEED_TAG" <<'PY'
 import csv,hashlib,json,sys
 from pathlib import Path
-rid,mode,done,name,net,reason,run_dir,hist,val_book,val_layouts,train_layouts,gen_threads,gen_hash,multipv_depth,search_depth,move_count,multipv_count,multipv_diff=sys.argv[1:]
+rid,mode,done,name,net,reason,run_dir,hist,val_book,val_layouts,train_layouts,gen_threads,gen_hash,multipv_depth,search_depth,move_count,multipv_count,multipv_diff,experiment_seed_tag=sys.argv[1:]
 with open(hist,newline="",encoding="utf-8") as f:
     rows=list(csv.DictReader(f,delimiter="\t"))
 validation_path=Path(val_book)
@@ -148,7 +151,7 @@ obj={
  "generator_threads":int(gen_threads),"generator_hash_mb":int(gen_hash),
  "search_depth":int(search_depth),"random_multipv_depth":int(multipv_depth),
  "random_move_count":int(move_count),"random_multipv_count":int(multipv_count),
- "random_multipv_diff":int(multipv_diff),
+ "random_multipv_diff":int(multipv_diff),"experiment_seed_tag":experiment_seed_tag,
  "completed_generation":int(done),"final_model_name":name if net else None,
  "final_network":net or None,
  "canonical_network":"training_data/stage0/augmentchess-stage0.nnue" if int(done)==5 else None,
@@ -177,12 +180,12 @@ echo "Stage 0 NNUE iterative training: Gen0..Gen5; lambda=0.5 for all six genera
 echo "Train layouts are regenerated per generation; a disjoint validation layout set is fixed for this run."
 echo "No separate OOD dataset. Validation is the held-out-layout evaluation."
 echo "No strength match/promotion gate; successfully trained models are passed forward."
-echo "Generator: threads=$GENERATOR_THREADS hash_mb=$GENERATOR_HASH_MB teacher_depth=$DEPTH random_multipv_depth=$RANDOM_MULTIPV_DEPTH random_move_count=$RANDOM_MOVE_COUNT multipv_count=$RANDOM_MULTIPV_COUNT multipv_diff=$RANDOM_MULTIPV_DIFF"
+echo "Generator: threads=$GENERATOR_THREADS hash_mb=$GENERATOR_HASH_MB teacher_depth=$DEPTH random_multipv_depth=$RANDOM_MULTIPV_DEPTH random_move_count=$RANDOM_MOVE_COUNT multipv_count=$RANDOM_MULTIPV_COUNT multipv_diff=$RANDOM_MULTIPV_DIFF experiment_seed_tag=$EXPERIMENT_SEED_TAG"
 bash scripts/verify_stage0_runtime.sh
 
 if [[ ! -s "$ROOT/$VALIDATION_BOOK" ]]; then
  [[ ! -e "$ROOT/$VALIDATION_LAYOUT_DIR" ]] || { echo "Incomplete validation layout folder: $VALIDATION_LAYOUT_DIR" >&2; exit 1; }
- validation_seed="$(python3 - "$RUN_ID-validation-layouts" <<'PYSEED'
+ validation_seed="$(python3 - "$EXPERIMENT_SEED_TAG-validation-layouts" <<'PYSEED'
 import hashlib,sys
 print(int.from_bytes(hashlib.sha256(sys.argv[1].encode()).digest()[:8],"big"))
 PYSEED
@@ -194,7 +197,7 @@ fi
 write_summary
 
 for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
- name="Gen$g" tag="$RUN_ID-gen$g"
+ name="Gen$g" tag="$EXPERIMENT_SEED_TAG-gen$g"
  layout="$LAYOUT_BASE/gen$g" train_data="$DATA_BASE/gen$g-data"
  from_name="$PARENT_NAME" from_net="$PARENT_NET"
  if [[ "$g" -eq 0 ]]; then
@@ -206,7 +209,7 @@ for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
   bash scripts/verify_stage0_nnue_file.sh "$PARENT_NET" "$RUN_REL/gen$g-parent-preflight.log"
  fi
 
- seed="$(python3 - "$tag-train-layouts" <<'PYSEED'
+ seed="$(python3 - "$EXPERIMENT_SEED_TAG-gen$g-train-layouts" <<'PYSEED'
 import hashlib,sys
 print(int.from_bytes(hashlib.sha256(sys.argv[1].encode()).digest()[:8],"big"))
 PYSEED
@@ -270,6 +273,7 @@ random_multipv_depth=$RANDOM_MULTIPV_DEPTH
 random_move_count=$RANDOM_MOVE_COUNT
 random_multipv_count=$RANDOM_MULTIPV_COUNT
 random_multipv_diff=$RANDOM_MULTIPV_DIFF
+experiment_seed_tag=$EXPERIMENT_SEED_TAG
 EOF_GEN
  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$g" "$name" "$candidate" "$(sha "$candidate")" \
   "$from_name" "$from_net" "$parent_sha" "$train_data" "$train_book" "$VALIDATION_BOOK" "$validation_layout_sha" "$TRAIN_LAMBDA" >> "$HISTORY"
@@ -290,6 +294,7 @@ generator_threads=$GENERATOR_THREADS
 generator_hash_mb=$GENERATOR_HASH_MB
 search_depth=$DEPTH
 random_multipv_depth=$RANDOM_MULTIPV_DEPTH
+experiment_seed_tag=$EXPERIMENT_SEED_TAG
 target_generation=Gen5
 completed_generation=Gen$COMPLETED
 lambda=$TRAIN_LAMBDA
