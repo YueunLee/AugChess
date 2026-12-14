@@ -146,12 +146,12 @@ Generator 설정은 다음 환경변수로 제어한다.
 기본 실행은 10,000개 포지션을 한 번 생성하는 smoke benchmark다.
 
 ~~~bash
-BENCH_BOOK="$(find training_data/stage0/layout_books -type f -path '*/gen*/train.epd' | head -n 1)"
+export BENCH_BOOK="$(find training_data/stage0/layout_books -type f -path '*/gen*/train.epd' | head -n 1)"
 test -n "$BENCH_BOOK" || { echo "No existing Stage0 train EPD book found." >&2; exit 1; }
 BENCH_BOOK="$BENCH_BOOK" BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
 ~~~
 
-실행 결과는 `training_data/stage0/benchmarks/<run_id>/`에 저장된다. `resource_info.txt`, `results.tsv`, trial별 `generator.log`, 생성된 packed positions 파일을 포함한다. EPD 경로는 실제 존재하는 layout book으로 바꿔야 한다. 기존 book이 없다면 먼저 기존 layout generator로 작은 Train book을 만들면 된다.
+위 명령은 `layout_books` 아래에서 기존 Train EPD book을 하나 찾아 `BENCH_BOOK`으로 export한다. 원하는 book을 명시하려면 `export BENCH_BOOK=<실제 EPD 경로>`로 바꾸면 된다. 실행 결과는 `training_data/stage0/benchmarks/<run_id>/`에 저장되며, `resource_info.txt`, `results.tsv`, trial별 `generator.log`, 생성된 packed positions 파일을 포함한다.
 
 Smoke가 정상 완료된 뒤에만 짧은 resource 비교를 실행한다. 기본값은 총 4회, 각 10,000개 포지션이다.
 
