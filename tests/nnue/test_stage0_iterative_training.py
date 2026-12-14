@@ -160,6 +160,7 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('run_trial "smoke_t${SELECTED_THREADS}_h${BASE_HASH_MB}"', self.benchmark)
         self.assertIn('run_trial "hash_compare_t${SELECTED_THREADS}_h${COMPARE_HASH_MB}"', self.benchmark)
         self.assertIn('generate_training_data', self.benchmark)
+        self.assertIn('NNUE evaluation using', self.benchmark)
         self.assertNotIn('run_stage0_iterative_training.sh', self.benchmark)
         self.assertNotIn('train_stage0_nnue.sh', self.benchmark)
         self.assertIn('[stage0-profile]', self.benchmark)
