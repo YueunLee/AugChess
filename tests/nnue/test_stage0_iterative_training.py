@@ -184,6 +184,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('BOOK_RUN_ID="${BASH_REMATCH[1]}"', final_source)
         self.assertIn('TARGET_EVAL_GENERATION=$((BOOK_GENERATION - 1))', final_source)
         self.assertIn('NNUE_EVALUATOR_GENERATION', final_source)
+        self.assertIn('NNUE_EVALUATOR_MATCH="matched_parent_generation"', final_source)
+        self.assertIn('NNUE_EVALUATOR_MATCH="latest_global_fallback"', final_source)
         self.assertIn('BOOK="${BOOK#"$ROOT/"}"', final_source)
         self.assertIn('NNUE_FILE="${NNUE_FILE#"$ROOT/"}"', final_source)
         self.assertIn('FIXED_POSITIONS="${STAGE0_FINAL_FIXED_POSITIONS:-64}"', final_source)
