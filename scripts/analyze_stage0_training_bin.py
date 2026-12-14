@@ -140,7 +140,7 @@ def to_fen(position: dict) -> str:
     return f"{'/'.join(ranks)} {active} {castling} {ep} {position['rule50']} {position['fullmove']}"
 
 
-def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) -> dict:
+def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) -> tuple[dict, dict]:
     byte_count = path.stat().st_size
     if byte_count % RECORD_BYTES:
         raise ValueError(f"{path}: {byte_count} bytes is not divisible by {RECORD_BYTES}")
@@ -151,7 +151,7 @@ def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) 
     result_counts = collections.Counter()
     scores: list[int] = []
     game_plies: list[int] = []
-    best_moves = collections.Counter()
+    position_best_moves = {}
     unique_positions = set()
     position_count = 0
 
@@ -168,7 +168,14 @@ def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) 
             type_presence.update(local_counts.keys())
             type_instances.update(local_counts)
             scores.append(position["score"])
-            best_moves[position["best_move"]] += 1
+            position_best_moves.setdefault(
+                position["key"],
+                {
+                    "score": position["score"],
+                    "best_move": position["best_move"],
+                    "result": position["result"],
+                },
+            )
             result_counts[position["result"]] += 1
             game_plies.append(position["game_ply"])
 
@@ -179,7 +186,7 @@ def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) 
     quantile = lambda probability: sorted_scores[
         int(round(probability * (len(sorted_scores) - 1)))
     ]
-    return {
+    summary = {
         "file": str(path),
         "positions": position_count,
         "unique_positions": len(unique_positions),
@@ -194,7 +201,9 @@ def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) 
             PIECE_NAMES[index]: type_instances[index] / position_count
             for index in range(len(PIECE_NAMES))
         },
-        "unique_teacher_first_moves": len(best_moves),
+        "unique_position_bestmove_pairs": len({
+            (key, value["best_move"]) for key, value in position_best_moves.items()
+        }),
         "score_mean_cp": statistics.fmean(scores),
         "score_std_cp": statistics.pstdev(scores),
         "score_q05_cp": quantile(0.05),
@@ -208,6 +217,7 @@ def summarize_file(path: Path, fen_candidates: list[tuple], rng: random.Random) 
         },
         "mean_game_ply": statistics.fmean(game_plies),
     }
+    return summary, position_best_moves
 
 
 def main() -> int:
@@ -223,6 +233,7 @@ def main() -> int:
     rng = random.Random(20261214)
     fen_candidates: list[tuple] = []
     trials = {}
+    position_maps = {}
 
     for pair in range(1, 4):
         for count in (4, 2):
@@ -230,12 +241,29 @@ def main() -> int:
             binary = args.run_dir / name / "positions.bin"
             if not binary.is_file():
                 raise FileNotFoundError(binary)
-            trials[name] = summarize_file(binary, fen_candidates, rng)
+            summary, position_map = summarize_file(binary, fen_candidates, rng)
+            trials[name] = summary
+            position_maps[name] = position_map
 
     paired = []
     for pair in range(1, 4):
         four = trials[f"multipv_pair{pair}_n4"]
         two = trials[f"multipv_pair{pair}_n2"]
+        four_positions = position_maps[f"multipv_pair{pair}_n4"]
+        two_positions = position_maps[f"multipv_pair{pair}_n2"]
+        common_keys = set(four_positions) & set(two_positions)
+        bestmove_agreements = [
+            four_positions[key]["best_move"] == two_positions[key]["best_move"]
+            for key in common_keys
+        ]
+        score_abs_deltas = [
+            abs(four_positions[key]["score"] - two_positions[key]["score"])
+            for key in common_keys
+        ]
+        result_agreements = [
+            four_positions[key]["result"] == two_positions[key]["result"]
+            for key in common_keys
+        ]
         four_presence = four["piece_type_presence_pct"]
         two_presence = two["piece_type_presence_pct"]
         four_result = four["result_pct"]
@@ -265,6 +293,18 @@ def main() -> int:
             "piece_count_total_variation": piece_count_tv,
             "result_total_variation_pp": result_tv_pp,
             "type_presence_mae_pp": type_presence_mae_pp,
+            "common_unique_positions": len(common_keys),
+            "common_position_bestmove_agreement_pct": (
+                100.0 * statistics.fmean(bestmove_agreements)
+                if bestmove_agreements else None
+            ),
+            "common_position_score_mae_cp": (
+                statistics.fmean(score_abs_deltas) if score_abs_deltas else None
+            ),
+            "common_position_result_agreement_pct": (
+                100.0 * statistics.fmean(result_agreements)
+                if result_agreements else None
+            ),
             "score_mean_delta_n2_minus_n4": (
                 two["score_mean_cp"] - four["score_mean_cp"]
             ),
