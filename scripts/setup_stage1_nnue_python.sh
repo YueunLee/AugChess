@@ -36,6 +36,15 @@ if [[ ! -x "$ENV_DIR/bin/python" ]]; then
   mkdir -p "$(dirname "$ENV_DIR")"
   "$PYTHON" -m venv "$ENV_DIR"
 fi
+if [[ "$ENV_DIR" != "$TRAINER_DIR/env" ]]; then
+  if [[ ! -e "$TRAINER_DIR/env" ]]; then
+    ln -s "$ENV_DIR" "$TRAINER_DIR/env"
+  elif [[ "$(readlink -f "$TRAINER_DIR/env")" != "$(readlink -f "$ENV_DIR")" ]]; then
+    echo "A different Stage 1 trainer env already exists at $TRAINER_DIR/env." >&2
+    echo "Set STAGE1_NNUE_ENV_DIR=$TRAINER_DIR/env or remove the stale env link." >&2
+    exit 1
+  fi
+fi
 # shellcheck disable=SC1091
 source "$ENV_DIR/bin/activate"
 
