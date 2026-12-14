@@ -408,7 +408,7 @@ def evaluate_dataset(
         )
 
     # The pinned C++ DataLoader uses clamp((pieceCount - 1) * 8 / max_pieces, 0, 7).
-    # With Stage 1's max_pieces=32, buckets cover 2-4, 5-8, ..., 29-32 pieces.
+    # With Stage 1's max_pieces=48, buckets cover 1-6, 7-12, ..., 43-48 pieces.
     bucket_piece_ranges = ("1-6", "7-12", "13-18", "19-24", "25-30", "31-36", "37-42", "43-48")
     for bucket in range(8):
         mask = bucket_all == bucket
@@ -552,6 +552,10 @@ def main() -> int:
         raise RuntimeError(
             f"Trainer variant has {variant.PIECE_TYPES} piece types; "
             f"expected {len(STAGE1_PIECE_NAMES)} for Stage 1"
+        )
+    if variant.PIECES != 48:
+        raise RuntimeError(
+            f"Stage 1 trainer must support 48 pieces, got {variant.PIECES}"
         )
     if variant.POCKETS:
         raise RuntimeError("Per-type board-piece decoding currently assumes the Stage 1 no-pocket variant")
