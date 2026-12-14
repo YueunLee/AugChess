@@ -13,6 +13,7 @@ DATA_GENERATOR = ROOT / "scripts/generate_stage0_nnue_data.sh"
 SELECTOR = ROOT / "scripts/select_stage0_best_checkpoint.py"
 EVALUATOR = ROOT / "scripts/evaluate_stage0_nnue_targets.py"
 SETUP = ROOT / "scripts/setup_stage0_nnue.sh"
+BENCHMARK = ROOT / "scripts/benchmark_stage0_generator.sh"
 PATCHER = ROOT / "tools/patch_stage0_dependencies.py"
 PYTHON_SCRIPTS = (
     ROOT / "scripts/generate_stage0_layout_books.py",
@@ -33,16 +34,17 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         cls.selector = SELECTOR.read_text(encoding="utf-8")
         cls.evaluator = EVALUATOR.read_text(encoding="utf-8")
         cls.setup = SETUP.read_text(encoding="utf-8")
+        cls.benchmark = BENCHMARK.read_text(encoding="utf-8")
         cls.patcher = PATCHER.read_text(encoding="utf-8")
 
     def test_shell_and_python_syntax(self):
-        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR):
+        for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR, BENCHMARK):
             subprocess.run(["bash", "-n", str(path)], check=True)
         for path in PYTHON_SCRIPTS:
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
     def test_six_generations_and_fixed_lambda(self):
-        self.assertIn("readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=2", self.source)
+        self.assertIn("readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=3", self.source)
         self.assertIn("for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++))", self.source)
         self.assertIn('LAMBDA="$TRAIN_LAMBDA"', self.source)
         self.assertIn('LAMBDA="${LAMBDA:-0.5}"', self.trainer)
@@ -105,10 +107,30 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("patch_stage0_dependencies.py", self.setup)
         self.assertIn("reuse_root_multipv", self.patcher)
         self.assertIn("multipv_reused_calls", self.patcher)
+        self.assertIn("root_search_integrated_multipv_detail", self.patcher)
+        self.assertIn("root_search_single_detail", self.patcher)
         self.assertIn("[stage0-profile]", self.patcher)
         self.assertIn("eval_diff_filter", self.patcher)
         self.assertIn("sfen_flush wall_ms", self.patcher)
         self.assertIn("NNUE_VALIDATE_EVERY_N_EPOCHS", self.patcher)
+
+    def test_generator_resource_and_random_multipv_settings_are_recorded(self):
+        self.assertIn('GENERATOR_THREADS="${GENERATOR_THREADS:-20}"', self.source)
+        self.assertIn('GENERATOR_HASH_MB="${GENERATOR_HASH_MB:-1024}"', self.source)
+        self.assertIn('setoption name Hash value $HASH_MB', self.data_generator)
+        self.assertIn('random_multi_pv_depth $RANDOM_MULTIPV_DEPTH', self.data_generator)
+        self.assertIn('hash_mb=$HASH_MB', self.data_generator)
+        self.assertIn('random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH', self.data_generator)
+        self.assertIn('"generator_hash_mb":int(gen_hash)', self.source)
+        self.assertIn('"random_multipv_depth":int(multipv_depth)', self.source)
+
+    def test_generator_benchmark_matrix(self):
+        self.assertIn('resources|multipv|all', self.benchmark)
+        self.assertIn('BENCH_THREADS="${BENCH_THREADS:-8,20,40}"', self.benchmark)
+        self.assertIn('BENCH_HASH_MB_LIST="${BENCH_HASH_MB_LIST:-16,1024,2048}"', self.benchmark)
+        self.assertIn('BENCH_RANDOM_MULTIPV_DEPTHS="${BENCH_RANDOM_MULTIPV_DEPTHS:-8,6,4,3}"', self.benchmark)
+        self.assertIn('[stage0-profile]', self.benchmark)
+        self.assertIn('positions_per_second', self.benchmark)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)

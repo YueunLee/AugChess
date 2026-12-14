@@ -101,9 +101,11 @@ EPD book은 generator 시작 시 한 번 메모리에 읽어 섞고, 게임 시�
 | Train positions | 2,000,000 | 5,000,000 |
 | Validation positions | 200,000 | 500,000 |
 | Search depth | 8 (smoke는 4) | 8 (smoke는 4) |
-| Generator threads | 8 | 8 |
+| Generator threads | 20 기본값, 40 비교 | 20 기본값, 40 비교 |
+| Generator Hash | 1GB 기본값 | 1GB 기본값 |
 | Random move count | 최대 8 | 최대 8 |
-| Random MultiPV | 4 | 4 |
+| Random MultiPV count | 4 | 4 |
+| Random MultiPV depth | teacher depth와 동일한 기본값; 별도 sweep 가능 | teacher depth와 동일한 기본값; 별도 sweep 가능 |
 | MultiPV 후보 허용 차이 | 100 cp | 100 cp |
 
 Train은 해당 세대에서 새로 생성한 Train book으로 생성한다. Validation은 고정된 별도 Validation book으로 생성한다. 데이터 생성 seed는 세대별로 분리하며, 각 포지션에는 탐색 점수와 게임 종료 결과가 저장된다.
@@ -122,9 +124,39 @@ OOD 데이터셋은 별도로 생성하지 않는다. 기존 OOD 역할을 Valid
 
 ### 데이터 생성 profiling 및 최적화
 
+Generator 설정은 다음 환경변수로 제어한다.
+
+| 환경변수 | 기본값 | 설명 |
+|---|---:|---|
+| `GENERATOR_THREADS` | 20 | worker 수. 사용자 환경은 물리 코어 20개 / SMT 논리 CPU 40개이므로 20과 40을 비교한다. |
+| `GENERATOR_HASH_MB` | 1024 | Fairy-Stockfish transposition table 크기(MB). 1024와 2048을 benchmark한다. |
+| `RANDOM_MULTIPV_DEPTH` | `DEPTH` | 무작위 수 후보를 검색하는 깊이. Teacher depth보다 낮게 설정할 수 있다. |
+| `RANDOM_MULTIPV_COUNT` | 4 | 무작위 후보 수 |
+| `RANDOM_MULTIPV_DIFF` | 100 | 최선 후보와 허용할 점수 차이(cp) |
+| `RANDOM_MOVE_COUNT` | 8 | 게임에서 무작위 후보 선택을 적용할 ply 수 |
+
+새로운 설정을 반영한 run은 pipeline schema 3을 사용한다. Generator threads, Hash, teacher depth, Random MultiPV depth/count/diff가 summary 및 세대 manifest에 기록된다. 기존 schema 2 run은 schema 3 파이프라인에서 재개하지 않고 새 run ID를 사용한다.
+
+리소스 및 검색 설정을 비교하는 benchmark는 GitHub Actions가 아니라 실제 generator가 실행될 컨테이너에서 직접 수행한다.
+
+~~~bash
+# CPU/Hash matrix: 기본 8/20/40 threads × 16MB/1GB/2GB Hash.
+BENCH_COUNT=50000 bash scripts/benchmark_stage0_generator.sh resources
+
+# 가장 적합한 CPU/Hash 설정을 고른 뒤 Random MultiPV depth/count sweep.
+BENCH_COUNT=50000 BENCH_THREADS_SELECTED=20 BENCH_HASH_MB_SELECTED=1024 \
+  bash scripts/benchmark_stage0_generator.sh multipv
+
+# 결과는 training_data/stage0/benchmarks/<run_id>/results.tsv 및 trial별 log에 저장한다.
+~~~
+
+Benchmark는 동일한 EPD book과 seed를 사용하지만, worker 스케줄링과 thread 수가 달라지면 생성되는 game trajectory가 완전히 같지는 않다. 따라서 이 실험의 우선 목적은 처리량 비교다. Random MultiPV 깊이/count 및 teacher depth 변경은 별도 Train/Validation 데이터로 학습한 뒤 held-out validation metric을 비교하고 확정한다.
+
+Pinned variant-nnue-tools의 MultiPV 1 Root search는 비최선 루트 후보 대부분에 대해 `RootMove::score`를 `-VALUE_INFINITE`로 둔다. 따라서 이를 상위 후보 점수로 바로 재활용하는 방식은 올바르지 않으며 적용하지 않는다. 후보 집합을 정확히 얻으려면 별도의 MultiPV search가 필요하다.
+
 Pinned variant-nnue-tools에 Stage 0 patch를 적용한다. Stage 0 설정에서 무작위 수를 선택하는 ply의 random_multi_pv_depth와 target search depth가 같으면, root search를 MultiPV 4로 한 번 수행하고 그 rootMoves를 target score와 random move 선택에 함께 사용한다. 기존 구현처럼 같은 포지션에서 MultiPV 1 탐색 후 MultiPV 4 탐색을 중복 수행하지 않는다. 이때 해당 ply의 탐색 타깃은 기존 MultiPV 1 결과가 아니라 MultiPV 4 탐색의 최선 PV 점수가 된다. 탐색 비용을 줄이는 대신 이들 포지션의 teacher score가 기존 생성 방식과 조금 달라질 수 있는 의도적인 변경이다.
 
-Generator는 eval probe, qsearch, root search, fallback MultiPV 및 SFEN 출력에 소요된 aggregate worker-thread time과 호출 횟수를 [stage0-profile] 로그로 출력한다. Worker 여러 개의 시간을 합산하므로 이 시간 합계는 실제 wall-clock 시간보다 클 수 있다. 파일 flush 시간은 별도의 wall-clock 값으로 출력한다. 또한 중복·체크·NNUE 미지원 포지션을 제외한 뒤 eval/qsearch 차이 필터까지 도달한 포지션 수와, 그중 eval_diff_limit에서 거부된 포지션 수를 기록한다. 이를 통해 eval_diff_limit=64000 필터가 실질적으로 데이터를 얼마나 제거하는지 확인할 수 있다. 측정 범위 밖의 게임 제어 비용도 있으므로 비율은 전체 wall time의 완전한 분해가 아니라 계측된 구간 사이의 상대 비중이다.
+Generator는 eval probe, qsearch, root search, fallback MultiPV 및 SFEN 출력에 소요된 aggregate worker-thread time과 호출 횟수를 [stage0-profile] 로그로 출력한다. Root search 시간은 일반 MultiPV 1 검색과 Root search에 통합된 MultiPV 검색의 하위 집계도 별도로 출력한다. Worker 여러 개의 시간을 합산하므로 이 시간 합계는 실제 wall-clock 시간보다 클 수 있다. 파일 flush 시간은 별도의 wall-clock 값으로 출력한다. 또한 중복·체크·NNUE 미지원 포지션을 제외한 뒤 eval/qsearch 차이 필터까지 도달한 포지션 수와, 그중 eval_diff_limit에서 거부된 포지션 수를 기록한다. 이를 통해 eval_diff_limit=64000 필터가 실질적으로 데이터를 얼마나 제거하는지 확인할 수 있다. 측정 범위 밖의 게임 제어 비용도 있으므로 비율은 전체 wall time의 완전한 분해가 아니라 계측된 구간 사이의 상대 비중이다.
 
 무작위 수를 선택하는 ply에서는 MultiPV 4 탐색의 최선 PV 점수를 데이터 타깃으로 사용한다. 따라서 이 포지션의 teacher score는 기존 MultiPV 1 탐색 점수와 조금 달라질 수 있다. 이는 동일 포지션의 MultiPV 1 + MultiPV 4 중복 탐색을 없애기 위한 의도적인 trade-off다. 실제 전체 성능 향상률은 사용자 환경에서 새 generator를 실행해 기존 처리량과 비교해야 한다.
 
@@ -144,11 +176,17 @@ training_data/stage0/layout_books/<run_id>/gen0/ ... gen5/
 Gen5 완료 후 최종 네트워크를 training_data/stage0/augmentchess-stage0.nnue에 복사한다. 이전 pipeline schema로 시작한 run은 새로운 schema로 재개할 수 없으므로, 개선된 파이프라인에는 새 run ID를 사용한다.
 
 ~~~bash
-# 새로운 run
-STAGE0_RUN_STAMP=stage0_disjoint_v2 bash scripts/run_stage0_training_pipeline.sh full
+# 새 run: 물리 코어 기준 20 worker / 1GB Hash / 기존 teacher 및 MultiPV 깊이 유지
+GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 \\
+  bash scripts/run_stage0_training_pipeline.sh full
 
-# schema 2 run 중단 후 재개
-STAGE0_ITERATIVE_RUN_ID=<run_id> bash scripts/run_stage0_training_pipeline.sh full
+# Random MultiPV만 depth 4로 낮추는 별도 실험 run
+GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 RANDOM_MULTIPV_DEPTH=4 \\
+  bash scripts/run_stage0_training_pipeline.sh full
+
+# schema 3 run 중단 후 재개 (동일한 설정을 다시 지정)
+STAGE0_ITERATIVE_RUN_ID=<run_id> GENERATOR_THREADS=20 GENERATOR_HASH_MB=1024 \\
+  bash scripts/run_stage0_training_pipeline.sh full
 ~~~
 
 
