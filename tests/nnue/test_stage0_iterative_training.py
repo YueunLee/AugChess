@@ -205,6 +205,10 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("setoption name UCI_LimitStrength value false", fixed)
         self.assertIn("bestmove_agreement_pct", fixed)
         self.assertIn("score_mae_depth8_vs_depth6_cp", fixed)
+        self.assertIn("MULTIPV_RE", fixed)
+        self.assertIn("if multipv_rank != 1:", fixed)
+        self.assertIn("for multipv in (1, 4):", fixed)
+        self.assertIn('setoption name MultiPV value {multipv}', fixed)
         self.assertIn("NNUE was requested but engine did not confirm NNUE activation", fixed)
 
     def test_legacy_entrypoint(self):
