@@ -129,7 +129,7 @@ Generator 설정은 다음 환경변수로 제어한다.
 | 환경변수 | 기본값 | 설명 |
 |---|---:|---|
 | `GENERATOR_THREADS` | 20 | worker 수. 사용자 환경은 물리 코어 20개 / SMT 논리 CPU 40개이므로 20과 40을 비교한다. |
-| `GENERATOR_HASH_MB` | 1024 | Fairy-Stockfish transposition table 크기(MB). 1024와 2048을 benchmark한다. |
+| `GENERATOR_HASH_MB` | 1024 | Fairy-Stockfish transposition table 크기(MB). |
 | `RANDOM_MULTIPV_DEPTH` | `DEPTH` | 무작위 수 후보를 검색하는 깊이. Teacher depth보다 낮게 설정할 수 있다. |
 | `RANDOM_MULTIPV_COUNT` | 4 | 무작위 후보 수 |
 | `RANDOM_MULTIPV_DIFF` | 100 | 최선 후보와 허용할 점수 차이(cp) |
@@ -139,20 +139,42 @@ Generator 설정은 다음 환경변수로 제어한다.
 
 실험 간 데이터 분포를 통제하려면 서로 다른 run에 동일한 `STAGE0_EXPERIMENT_SEED_TAG`를 지정한다. 그러면 Train/Validation layout seed와 generation별 generator seed를 맞출 수 있다. 각 run의 데이터와 모델 출력 경로는 분리된다. Search depth나 worker 수가 달라지는 경우 게임 trajectory가 완전히 동일해지는 것은 아니지만, 시작 레이아웃 차이로 인한 비교 오차를 줄인다.
 
-리소스 및 검색 설정을 비교하는 benchmark는 GitHub Actions가 아니라 실제 generator가 실행될 컨테이너에서 직접 수행한다.
+#### Generator benchmark
+
+**이 benchmark는 Gen0–Gen5 학습 파이프라인을 실행하지 않는다.** 독립적으로 `generate_training_data` 명령만 실행하며, NNUE 학습·validation 학습·세대 전달은 수행하지 않는다.
+
+기본 실행은 10,000개 포지션을 한 번 생성하는 smoke benchmark다.
 
 ~~~bash
-# CPU/Hash matrix: 기본 8/20/40 threads × 16MB/1GB/2GB Hash.
-BENCH_COUNT=50000 bash scripts/benchmark_stage0_generator.sh resources
-
-# 가장 적합한 CPU/Hash 설정을 고른 뒤 Random MultiPV depth/count sweep.
-BENCH_COUNT=50000 BENCH_THREADS_SELECTED=20 BENCH_HASH_MB_SELECTED=1024 \
-  bash scripts/benchmark_stage0_generator.sh multipv
-
-# 결과는 training_data/stage0/benchmarks/<run_id>/results.tsv 및 trial별 log에 저장한다.
+BENCH_BOOK=training_data/stage0/layout_books/<run_id>/gen5/train.epd \\
+BENCH_COUNT=10000 \\
+bash scripts/benchmark_stage0_generator.sh
 ~~~
 
-Benchmark는 동일한 EPD book과 seed를 사용하지만, worker 스케줄링과 thread 수가 달라지면 생성되는 game trajectory가 완전히 같지는 않다. 따라서 이 실험의 우선 목적은 처리량 비교다. `results.tsv`에는 positions/sec, wall time, peak RSS(`max_rss_kb`), GNU time CPU utilization(`cpu_percent`)도 저장한다. `resource_info.txt`에는 process CPU affinity, cgroup v1/v2 CPU quota/cpuset 및 memory limit 값이 포함된다. NUMA topology도 기록하며, 2개 NUMA node 환경에서 메모리 interleave를 비교하려면 `BENCH_NUMA_MODE=interleave`로 같은 sweep을 다시 실행한다. 이는 benchmark 전용이며, 측정 전에는 학습 파이프라인의 메모리 정책을 변경하지 않는다. Random MultiPV 깊이/count 및 teacher depth 변경은 별도 Train/Validation 데이터로 학습한 뒤 held-out validation metric을 비교하고 확정한다.
+실행 결과는 `training_data/stage0/benchmarks/<run_id>/`에 저장된다. `resource_info.txt`, `results.tsv`, trial별 `generator.log`, 생성된 packed positions 파일을 포함한다. EPD 경로는 실제 존재하는 layout book으로 바꿔야 한다. 기존 book이 없다면 먼저 기존 layout generator로 작은 Train book을 만들면 된다.
+
+Smoke가 정상 완료된 뒤에만 짧은 resource 비교를 실행한다. 기본값은 총 4회, 각 10,000개 포지션이다.
+
+~~~bash
+# 20 worker / 1GB Hash 기준 smoke
+BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
+
+# worker 8/20/40을 각각 1GB Hash로 비교하고,
+# 20 worker에서 16MB Hash와도 한 번 비교
+BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh resources
+~~~
+
+필요하면 `BENCH_THREADS`, `BENCH_HASH_MB`, `BENCH_COMPARE_HASH_MB`, `BENCH_SELECTED_THREADS`로 실험값을 바꾼다. 예를 들어 20 worker / 1GB Hash만 확인하려면 smoke 명령만 실행하면 된다. 첫 실행부터 2GB Hash를 할당하지 않는다.
+
+`results.tsv`에는 positions/sec, wall time, peak RSS, CPU utilization이 저장된다. `resource_info.txt`에는 CPU affinity, cgroup v1/v2 CPU quota/cpuset 및 memory limit이 기록된다. 필요할 때만 `BENCH_NUMA_MODE=interleave`로 별도 비교한다. Random MultiPV depth/count sweep은 첫 resource benchmark에서 병목이 확인된 뒤 별도 결정한다.
+
+Gen1–Gen5에 가까운 evaluator 비용을 측정하려면 Gen0 NNUE 파일을 사용해 다음처럼 실행한다. 파일 경로는 실제 생성된 Gen0 네트워크로 바꾼다.
+
+~~~bash
+SEARCH_USE_NNUE=true \\
+SEARCH_EVAL_FILE=training_data/stage0/iterative/<run_id>/gen0-data/augmentchess-stage0.nnue \\
+BENCH_COUNT=10000 bash scripts/benchmark_stage0_generator.sh smoke
+~~~
 
 Pinned variant-nnue-tools의 MultiPV 1 Root search는 비최선 루트 후보 대부분에 대해 `RootMove::score`를 `-VALUE_INFINITE`로 둔다. 따라서 이를 상위 후보 점수로 바로 재활용하는 방식은 올바르지 않으며 적용하지 않는다. 후보 집합을 정확히 얻으려면 별도의 MultiPV search가 필요하다.
 
