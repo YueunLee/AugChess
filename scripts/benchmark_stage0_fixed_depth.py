@@ -70,7 +70,6 @@ class UciEngine:
                 raise ValueError("NNUE evaluation requested without an EvalFile")
             self.send(f"setoption name EvalFile value {eval_file}")
         self.send(f"setoption name Use NNUE value {'true' if use_nnue else 'false'}")
-        self.send("setoption name MultiPV value 1")
         self.send("isready")
         self._read_until("readyok", self.startup_lines)
         if use_nnue and not any("NNUE evaluation using" in line for line in self.startup_lines):
@@ -267,7 +266,7 @@ def main() -> int:
                 multipv=multipv,
             )
             (output_dir / f"{evaluator}_multipv{multipv}_engine_startup.log").write_text(
-                "\\n".join(engine.startup_lines) + "\\n", encoding="utf-8"
+                "\n".join(engine.startup_lines) + "\n", encoding="utf-8"
             )
             try:
                 pairs = []
