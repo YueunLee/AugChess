@@ -106,7 +106,7 @@ mkdir -p "$RUN_DIR"
   free -h 2>&1 || true
 } > "$RUN_DIR/resource_info.txt"
 
-printf 'label\\tnuma_mode\\tthreads\\thash_mb\\tteacher_depth\\trandom_multipv_depth\\trandom_multipv_count\\tpositions\\telapsed_seconds\\tmax_rss_kb\\tcpu_percent\\tpositions_per_second\\tseed\\tsha256\\n' > "$RUN_DIR/results.tsv"
+printf 'label\tnuma_mode\tthreads\thash_mb\tteacher_depth\trandom_multipv_depth\trandom_multipv_count\tpositions\telapsed_seconds\tmax_rss_kb\tcpu_percent\tpositions_per_second\tseed\tsha256\n' > "$RUN_DIR/results.tsv"
 
 run_trial() {
   local label="$1" threads="$2" hash_mb="$3" multipv_depth="$4" multipv_count="$5"
