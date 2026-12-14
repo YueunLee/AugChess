@@ -154,6 +154,13 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", self.patcher)
         self.assertIn("trainer FP32 matmul precision patch already applied", self.patcher)
 
+    def test_training_entrypoint_applies_dependency_patches_automatically(self):
+        patch_call = 'python3 "$ROOT/tools/patch_stage0_dependencies.py"'
+        self.assertIn(patch_call, self.trainer)
+        self.assertIn('--tools-dir "$TOOLS_DIR"', self.trainer)
+        self.assertIn('--trainer-dir "$TRAINER_DIR"', self.trainer)
+        self.assertLess(self.trainer.index(patch_call), self.trainer.index("validate_stage0_nnue_data.py"))
+
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
 

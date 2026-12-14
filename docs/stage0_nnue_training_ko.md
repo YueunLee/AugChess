@@ -46,7 +46,7 @@ bash scripts/setup_stage0_nnue.sh
 NNUE_TRAINER_DIR=build/variant-nnue-pytorch bash scripts/setup_stage0_nnue_python.sh
 ```
 
-Setup은 Stage 0 기물 roster/layout, packed-SFEN codec, generator schema, PieceType enum ordering, 두 엔진의 variant parsing 및 주요 기물 perft를 확인한다.
+Setup은 Stage 0 기물 roster/layout, packed-SFEN codec, generator schema, PieceType enum ordering, 두 엔진의 variant parsing 및 주요 기물 perft를 확인한다. 또한 각 세대의 학습 스크립트가 실행될 때 dependency patch를 자동으로 다시 적용하므로, 일반적인 학습 실행 전에 `patch_stage0_dependencies.py`를 별도로 호출할 필요는 없다.
 
 ## 학습 실행
 
