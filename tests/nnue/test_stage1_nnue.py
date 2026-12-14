@@ -59,7 +59,7 @@ class Stage1NnueContractTests(unittest.TestCase):
 
     def test_stage1_variant_has_all_24_identities_for_both_colors(self):
         source = VARIANT.read_text(encoding="utf-8")
-        match = re.search(r"(?m)^startFen\\s*=\\s*(.+)$", source)
+        match = re.search(r"(?m)^startFen\s*=\s*(.+)$", source)
         self.assertIsNotNone(match)
         placement = match.group(1).split()[0]
         ranks = placement.split("/")
@@ -78,8 +78,8 @@ class Stage1NnueContractTests(unittest.TestCase):
         source = VARIANT.read_text(encoding="utf-8")
         for key in ("pawnTypes", "promotionPawnTypes", "enPassantTypes", "nMoveRuleTypes"):
             line = next(line for line in source.splitlines() if line.strip().startswith(key + " ="))
-            self.assertRegex(line, r"\\bp\\b")
-            self.assertRegex(line, r"\\bd\\b")
+            self.assertRegex(line, r"\bp\b")
+            self.assertRegex(line, r"\bd\b")
         self.assertIn("promotionPieceTypes = q r b n", source)
 
     def test_variable_width_type_code_is_six_bits_for_24_types(self):
