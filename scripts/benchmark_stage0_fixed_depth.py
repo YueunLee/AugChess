@@ -54,7 +54,13 @@ class UciEngine:
         self.send(f"setoption name UCI_Variant value {variant_name}")
         self.send(f"setoption name Threads value {threads}")
         self.send(f"setoption name Hash value {hash_mb}")
+        # Match the generator's set_recommended_uci_options configuration.
+        self.send("setoption name Skill Level value 20")
+        self.send("setoption name UCI_Chess960 value false")
+        self.send("setoption name UCI_AnalyseMode value false")
+        self.send("setoption name UCI_LimitStrength value false")
         self.send("setoption name PruneAtShallowDepth value false")
+        self.send("setoption name EnableTranspositionTable value true")
         if use_nnue:
             if not eval_file:
                 raise ValueError("NNUE evaluation requested without an EvalFile")
