@@ -171,9 +171,36 @@ def patch_source(index_path: Path, main_path: Path, catalog: dict) -> None:
                     console.info("AugChess engine presets registered. Open Engine Management and choose Load Engine List.");
                   }} catch (error) {{ console.warn("Could not register AugChess engine presets:", error); }}
                 }};
+                const loadSavedAugChessVariants = async () => {{
+                  if (myVariants().length === 0) return;
+                  await new Promise((resolve, reject) => {{
+                    const listener = (line) => {{
+                      if (line !== "uciok") return;
+                      window.clearTimeout(timer);
+                      stockfish.removeMessageListener(listener);
+                      ini_engine_quiet = false;
+                      resolve();
+                    }};
+                    const timer = window.setTimeout(() => {{
+                      stockfish.removeMessageListener(listener);
+                      ini_engine_quiet = false;
+                      reject(new Error("Timed out loading previously saved Fairyground variants."));
+                    }}, 30000);
+                    ini_engine_quiet = true;
+                    stockfish.addMessageListener(listener);
+                    try {{
+                      loadMyVariantsIntoEngine();
+                    }} catch (error) {{
+                      window.clearTimeout(timer);
+                      stockfish.removeMessageListener(listener);
+                      ini_engine_quiet = false;
+                      reject(error);
+                    }}
+                  }});
+                }};
                 whenBundleReady(async () => {{
                   try {{
-                    loadMyVariantsIntoEngine();
+                    await loadSavedAugChessVariants();
                     await Promise.all([waitForAugChessFfish(),waitForAugChessVariantSystem()]);
                     for (const item of augChessVariantConfigs) {{
                       const response = await fetch("./" + item.file, {{ cache: "no-store" }});
