@@ -43,6 +43,7 @@ if [[ -z "$BOOK" ]]; then
   BOOK="$(find "$ROOT/training_data/stage0/layout_books" -type f -path '*/gen*/train.epd' \
     -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
 fi
+if [[ "$BOOK" == "$ROOT/"* ]]; then BOOK="${BOOK#"$ROOT/"}"; fi
 [[ -n "$BOOK" && -s "$ROOT/$BOOK" ]] || {
   echo "No existing Stage 0 Train EPD book was found. Set BENCH_BOOK to a repository-relative .epd file." >&2
   exit 2
@@ -58,6 +59,7 @@ if [[ -z "$NNUE_FILE" ]]; then
     -path '*/gen0-data/augmentchess-stage0.nnue' \
     -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
 fi
+if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
 if [[ -z "$NNUE_FILE" && -s "$ROOT/training_data/stage0/augmentchess-stage0.nnue" ]]; then
   NNUE_FILE="training_data/stage0/augmentchess-stage0.nnue"
   echo "[final-benchmark] WARNING: no Gen0-specific network found; using the canonical Stage 0 NNUE as the representative NNUE evaluator."
