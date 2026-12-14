@@ -17,7 +17,7 @@ SELECTED_THREADS="${BENCH_SELECTED_THREADS:-20}"
 MULTIPV_DEPTH="${BENCH_MULTIPV_DEPTH:-$DEPTH}"
 MULTIPV_REPEATS="${BENCH_MULTIPV_REPEATS:-3}"
 DEPTH_LOW="${BENCH_DEPTH_LOW:-6}"
-DEPTH_HIGH="${BENCH_DEPTH_HIGH:-8}"
+DEPTH_HIGH="${BENCH_DEPTH_HIGH:-$DEPTH}"
 DEPTH_REPEATS="${BENCH_DEPTH_REPEATS:-3}"
 RANDOM_MOVE_COUNT="${RANDOM_MOVE_COUNT:-8}"
 RANDOM_MULTIPV_DIFF="${RANDOM_MULTIPV_DIFF:-100}"
@@ -40,15 +40,17 @@ done
   echo "BENCH_MULTIPV_DEPTH must equal BENCH_DEPTH so the root MultiPV search is reused; separate searches would invalidate this comparison." >&2
   exit 2
 }
-[[ "$DEPTH_LOW" -lt "$DEPTH_HIGH" && "$DEPTH_HIGH" -eq "$DEPTH" ]] || {
-  echo "Depth benchmark requires BENCH_DEPTH_HIGH=BENCH_DEPTH and BENCH_DEPTH_LOW<DEPTH_HIGH." >&2
-  exit 2
-}
 [[ -x "$TOOLS_BIN" ]] || { echo "Missing generator binary: $TOOLS_BIN" >&2; exit 1; }
 [[ -n "$TRAIN_BOOK" && -f "$ROOT/$TRAIN_BOOK" ]] || { echo "Set BENCH_BOOK or TRAIN_BOOK to an existing EPD book." >&2; exit 2; }
 [[ "$TRAIN_BOOK" != /* && "$TRAIN_BOOK" != *[[:space:]]* ]] || { echo "BENCH_BOOK must be repository-relative and contain no whitespace." >&2; exit 2; }
 [[ "$RUN_ID" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid BENCH_RUN_ID." >&2; exit 2; }
 case "$MODE" in smoke|resources|multipv|depth) ;; *) echo "Usage: $0 [smoke|resources|multipv|depth]" >&2; exit 2 ;; esac
+if [[ "$MODE" == depth ]]; then
+  [[ "$DEPTH_LOW" -lt "$DEPTH_HIGH" && "$DEPTH_HIGH" -eq "$DEPTH" ]] || {
+    echo "Depth benchmark requires BENCH_DEPTH_HIGH=BENCH_DEPTH and BENCH_DEPTH_LOW<DEPTH_HIGH." >&2
+    exit 2
+  }
+fi
 case "$SEARCH_USE_NNUE" in true|false) ;; *) echo "SEARCH_USE_NNUE must be true or false." >&2; exit 2 ;; esac
 case "$NUMA_MODE" in default) ;; interleave) command -v numactl >/dev/null 2>&1 || { echo "BENCH_NUMA_MODE=interleave requires numactl." >&2; exit 2; } ;; *) echo "BENCH_NUMA_MODE must be default or interleave." >&2; exit 2 ;; esac
 if [[ "$SEARCH_USE_NNUE" == true ]]; then
