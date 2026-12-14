@@ -86,7 +86,7 @@ fi
 if [[ -z "$NNUE_FILE" ]]; then
   candidate_net="$(find "$ROOT/training_data/stage0/iterative" -type f \
     -path '*/gen[0-4]-data/augmentchess-stage0.nnue' \
-    -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+    -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
   if [[ -n "$candidate_net" ]]; then
     NNUE_FILE="${candidate_net#$ROOT/}"
     if [[ "$NNUE_FILE" =~ /gen([0-4])-data/ ]]; then
@@ -110,6 +110,7 @@ if [[ "$NNUE_FILE" == "$ROOT/"* ]]; then NNUE_FILE="${NNUE_FILE#"$ROOT/"}"; fi
 
 echo "[final-benchmark] train_book=$BOOK"
 echo "[final-benchmark] nnue_evaluator=$NNUE_FILE"
+echo "[final-benchmark] nnue_evaluator_generation=$NNUE_EVALUATOR_GENERATION"
 bash scripts/verify_stage0_nnue_file.sh "$NNUE_FILE" "$OUT_DIR/nnue_preflight.log"
 NNUE_SHA="$(sha256sum "$ROOT/$NNUE_FILE" | awk '{print $1}')"
 
@@ -226,6 +227,7 @@ cat > "$ROOT/$OUT_DIR/run_manifest.txt" <<EOF_MANIFEST
 run_id=$RUN_ID
 train_book=$BOOK
 nnue_evaluator=$NNUE_FILE
+nnue_evaluator_generation=$NNUE_EVALUATOR_GENERATION
 nnue_evaluator_sha256=$NNUE_SHA
 multipv_quality_source=$SOURCE_MULTIPV_DIR
 positions_per_generator_trial=$COUNT
