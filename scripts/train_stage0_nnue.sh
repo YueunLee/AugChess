@@ -30,6 +30,12 @@ case "$MODE" in
     ;;
   *) echo "Usage: $0 [smoke|full]" >&2; exit 2 ;;
 esac
+MATMUL_PRECISION="${NNUE_FLOAT32_MATMUL_PRECISION:-high}"
+case "$MATMUL_PRECISION" in
+  highest|high|medium) ;;
+  *) echo "NNUE_FLOAT32_MATMUL_PRECISION must be highest, high, or medium." >&2; exit 2 ;;
+esac
+export NNUE_FLOAT32_MATMUL_PRECISION="$MATMUL_PRECISION"
 LAMBDA="${LAMBDA:-0.5}"
 if ! awk -v value="$LAMBDA" 'BEGIN { if (value !~ /^[0-9]+([.][0-9]+)?$/ || value+0 != 0.5) exit 1 }'; then
   echo "Stage 0 NNUE training fixes LAMBDA=0.5; refusing this run." >&2; exit 2;
@@ -85,6 +91,7 @@ validation_during_training=$([[ "$VALIDATE_EVERY_N_EPOCHS" -gt 0 ]] && echo true
 checkpoint_selection=last_epoch
 final_validation_after_training=true
 torch_threads=$THREADS
+float32_matmul_precision=$MATMUL_PRECISION
 random_fen_skipping=$RANDOM_SKIP
 resume_from_net=$RESUME_FROM_NET
 resume_from_net_sha256=$RESUME_SHA256
@@ -103,7 +110,7 @@ if torch.cuda.is_available():
     print(f"gpu_count={torch.cuda.device_count()}")
 PY
 
-echo "[stage0-train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epochs=$EPOCHS run=$RUN_DIR"
+echo "[stage0-train] mode=$MODE lambda=$LAMBDA matmul_precision=$MATMUL_PRECISION batch=$BATCH_SIZE epochs=$EPOCHS run=$RUN_DIR"
 (
   cd "$TRAINER_DIR"
   TRAIN_ARGS=(train.py "$DATA_DIR/train.bin" "$DATA_DIR/validation.bin"
@@ -116,7 +123,7 @@ echo "[stage0-train] mode=$MODE lambda=$LAMBDA batch=$BATCH_SIZE epochs=$EPOCHS 
     "$PYTHON" serialize.py --features=HalfKAv2 "$RESUME_FROM_NET" "$RUN_DIR/resume_from_net.pt"
     TRAIN_ARGS+=(--resume-from-model "$RUN_DIR/resume_from_net.pt")
   fi
-  NNUE_VALIDATE_EVERY_N_EPOCHS="$VALIDATE_EVERY_N_EPOCHS" "$PYTHON" "${TRAIN_ARGS[@]}"
+  NNUE_VALIDATE_EVERY_N_EPOCHS="$VALIDATE_EVERY_N_EPOCHS" NNUE_FLOAT32_MATMUL_PRECISION="$MATMUL_PRECISION" "$PYTHON" "${TRAIN_ARGS[@]}"
 ) 2>&1 | tee "$RUN_DIR/train.log"
 
 CKPT="$("$PYTHON" "$ROOT/scripts/select_stage0_best_checkpoint.py" "$RUN_DIR")"

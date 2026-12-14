@@ -146,6 +146,14 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 self.assertFalse(path.exists())
 
+    def test_tensor_core_matmul_precision_defaults_to_high_and_is_recorded(self):
+        self.assertIn('MATMUL_PRECISION="${NNUE_FLOAT32_MATMUL_PRECISION:-high}"', self.trainer)
+        self.assertIn('float32_matmul_precision=$MATMUL_PRECISION', self.trainer)
+        self.assertIn('NNUE_FLOAT32_MATMUL_PRECISION="$MATMUL_PRECISION"', self.trainer)
+        self.assertIn('os.environ.get("NNUE_FLOAT32_MATMUL_PRECISION", "high")', self.patcher)
+        self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", self.patcher)
+        self.assertIn("trainer FP32 matmul precision patch already applied", self.patcher)
+
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
 

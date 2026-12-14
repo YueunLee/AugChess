@@ -61,9 +61,10 @@ Stage 0 iterative training은 Gen0부터 Gen5까지 총 6세대를 순차 학습
 | Random MultiPV search depth | **6** (teacher depth와 동일) |
 | Random move count | 8 |
 | MultiPV score window | 100 cp |
+| PyTorch FP32 matmul precision | **high** (Tensor Core 지원 GPU) |
 | Training lambda | **0.5 고정** |
 
-`full` 모드의 기본값이 위 설정을 사용한다. 환경변수로 명시적으로 덮어쓰지 않는 한 별도 인자 없이 실행하면 된다. Random MultiPV depth를 teacher depth와 같게 유지하여 같은 Root search의 MultiPV 결과를 재사용한다.
+`full` 모드의 기본값이 위 설정을 사용한다. 환경변수로 명시적으로 덮어쓰지 않는 한 별도 인자 없이 실행하면 된다. Random MultiPV depth를 teacher depth와 같게 유지하여 같은 Root search의 MultiPV 결과를 재사용한다. NNUE 학습은 기본적으로 `torch.set_float32_matmul_precision("high")`를 사용해 지원되는 GPU에서 FP32 행렬곱의 Tensor Core 경로를 활용할 수 있게 한다.
 
 먼저 smoke로 설치와 전체 흐름을 점검한 다음 full 학습을 실행한다.
 

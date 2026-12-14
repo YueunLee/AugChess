@@ -341,14 +341,13 @@ def patch_generator(path: Path) -> None:
 
 def patch_trainer(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
-    marker = "NNUE_VALIDATE_EVERY_N_EPOCHS"
-    if marker in source:
-        print("[stage0-patch] trainer already patched")
-        return
-    source = replace_once(
-        source,
-        "  trainer = pl.Trainer.from_argparse_args(args, callbacks=[checkpoint_callback], logger=tb_logger)",
-        """  validation_interval = int(os.environ.get("NNUE_VALIDATE_EVERY_N_EPOCHS", "1"))
+
+    validation_marker = "NNUE_VALIDATE_EVERY_N_EPOCHS"
+    if validation_marker not in source:
+        source = replace_once(
+            source,
+            "  trainer = pl.Trainer.from_argparse_args(args, callbacks=[checkpoint_callback], logger=tb_logger)",
+            """  validation_interval = int(os.environ.get("NNUE_VALIDATE_EVERY_N_EPOCHS", "1"))
   if validation_interval < 0:
     raise ValueError("NNUE_VALIDATE_EVERY_N_EPOCHS must be nonnegative")
   trainer_options = {}
@@ -364,18 +363,42 @@ def patch_trainer(path: Path) -> None:
     logger=tb_logger,
     **trainer_options
   )""",
-        "trainer validation interval",
-    )
-    source = replace_once(
-        source,
-        "  trainer.fit(nnue, train, val)",
-        """  trainer.fit(nnue, train, val)
+            "trainer validation interval",
+        )
+        source = replace_once(
+            source,
+            "  trainer.fit(nnue, train, val)",
+            """  trainer.fit(nnue, train, val)
   # Always persist the actual final-epoch weights, even when validation is disabled.
   trainer.save_checkpoint(os.path.join(logdir, "final_epoch.ckpt"))""",
-        "final-epoch checkpoint save",
+            "final-epoch checkpoint save",
+        )
+        print("[stage0-patch] patched trainer: final-only validation control + final checkpoint save")
+    else:
+        print("[stage0-patch] trainer validation patch already applied")
+
+    precision_marker = "NNUE_FLOAT32_MATMUL_PRECISION"
+    if precision_marker not in source:
+        source = replace_once(
+            source,
+            "  args = parser.parse_args()\n",
+            """  args = parser.parse_args()
+
+  matmul_precision = os.environ.get("NNUE_FLOAT32_MATMUL_PRECISION", "high")
+  if matmul_precision not in ("highest", "high", "medium"):
+    raise ValueError(
+      "NNUE_FLOAT32_MATMUL_PRECISION must be one of: highest, high, medium"
     )
+  torch.set_float32_matmul_precision(matmul_precision)
+  print("Float32 matmul precision: {}".format(matmul_precision), flush=True)
+""",
+            "FP32 matmul precision",
+        )
+        print("[stage0-patch] patched trainer: FP32 matmul precision")
+    else:
+        print("[stage0-patch] trainer FP32 matmul precision patch already applied")
+
     path.write_text(source, encoding="utf-8")
-    print("[stage0-patch] patched trainer: final-only validation control + final checkpoint save")
 
 
 def main() -> int:
