@@ -218,6 +218,10 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("for multipv in (1, 4):", fixed)
         self.assertIn('setoption name MultiPV value {multipv}', fixed)
         self.assertIn("NNUE was requested but engine did not confirm NNUE activation", fixed)
+        self.assertIn('self.send("go depth 2")', fixed)
+        self.assertIn('if line.startswith("bestmove "):', fixed)
+        self.assertIn('Last engine output:', fixed)
+        self.assertNotIn('self.send("eval")', fixed)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)
