@@ -121,6 +121,9 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('random_multi_pv_depth $RANDOM_MULTIPV_DEPTH', self.data_generator)
         self.assertIn('hash_mb=$HASH_MB', self.data_generator)
         self.assertIn('random_multi_pv_depth=$RANDOM_MULTIPV_DEPTH', self.data_generator)
+        self.assertIn('random_move_count=$RANDOM_MOVE_COUNT', self.data_generator)
+        self.assertIn('random_multi_pv=$RANDOM_MULTIPV_COUNT', self.data_generator)
+        self.assertNotIn("random_move_count=8\\nrandom_multi_pv=4", self.data_generator)
         self.assertIn('"generator_hash_mb":int(gen_hash)', self.source)
         self.assertIn('"random_multipv_depth":int(multipv_depth)', self.source)
 

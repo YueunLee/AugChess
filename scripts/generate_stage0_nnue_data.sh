@@ -145,7 +145,5 @@ write_min_ply=5
 write_max_ply=$WRITE_MAX_PLY
 random_move_min_ply=1
 random_move_max_ply=32
-random_move_count=8
-random_multi_pv=4
 EOF
 echo "[stage0-data] generated and recorded $STAGE0_DATA_DIR"
