@@ -224,7 +224,7 @@ git fetch origin stage0-generator-optimization-20261214
 git switch stage0-generator-optimization-20261214
 git pull --ff-only origin stage0-generator-optimization-20261214
 
-# 21개 Stage 0 테스트가 모두 통과하는지 확인
+# 23개 Stage 0 테스트가 모두 통과하는지 확인
 python3 -m unittest discover -s tests/nnue -p 'test_stage0_*.py' -v
 
 # 남은 최종 benchmark를 한 번에 실행
@@ -246,7 +246,7 @@ bash scripts/benchmark_stage0_final.sh
 | Teacher depth 처리량 | Classical (Gen0) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
 | Teacher depth 처리량 | Gen0 NNUE (Gen1-like) | depth 8 대 6, MultiPV depth도 동일 | 각 3 pair |
 | Fixed-SFEN teacher fidelity | Classical 및 Gen0 NNUE | 동일한 128개 포지션을 depth 8과 6으로 각각 탐색 | 512 searches |
-| MultiPV 데이터 품질 | 기존 MultiPV 4/2 산출물 | 중복률, 기물 수/타입, score, W/D/L 분포 | 기존 6개 파일 재사용 |
+| MultiPV 데이터 품질 | 기존 MultiPV 4/2 산출물 | 중복률, 기물 수/타입, score, W/D/L 분포, 공통 position의 bestmove/score/result 일치율 | 기존 6개 파일 재사용 |
 
 Generator 처리량 비교는 20,000 positions/trial 기준 총 15회(300,000 positions)다. MultiPV 4/2 데이터가 기존 benchmark 경로에 없을 때만 데이터 품질 분석용 6회(추가 120,000 positions)를 먼저 생성한다.
 
