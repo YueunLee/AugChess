@@ -18,6 +18,7 @@ SCORE_RE = re.compile(r"\bscore\s+(cp|mate)\s+(-?\d+)")
 DEPTH_RE = re.compile(r"\bdepth\s+(\d+)")
 NODES_RE = re.compile(r"\bnodes\s+(\d+)")
 TIME_RE = re.compile(r"\btime\s+(\d+)")
+MULTIPV_RE = re.compile(r"\bmultipv\s+(\d+)")
 
 
 class UciEngine:
@@ -32,8 +33,10 @@ class UciEngine:
         threads: int,
         hash_mb: int,
         timeout: float,
+        multipv: int,
     ):
         self.timeout = timeout
+        self.multipv = multipv
         self.process = subprocess.Popen(
             [str(executable)],
             cwd=str(cwd),
@@ -61,6 +64,7 @@ class UciEngine:
         self.send("setoption name UCI_LimitStrength value false")
         self.send("setoption name PruneAtShallowDepth value false")
         self.send("setoption name EnableTranspositionTable value true")
+        self.send(f"setoption name MultiPV value {multipv}")
         if use_nnue:
             if not eval_file:
                 raise ValueError("NNUE evaluation requested without an EvalFile")
@@ -144,6 +148,10 @@ class UciEngine:
             if line.startswith("info "):
                 depth_match = DEPTH_RE.search(line)
                 score_match = SCORE_RE.search(line)
+                multipv_match = MULTIPV_RE.search(line)
+                multipv_rank = int(multipv_match.group(1)) if multipv_match else 1
+                if multipv_rank != 1:
+                    continue
                 if depth_match and score_match and int(depth_match.group(1)) <= depth:
                     info_depth = int(depth_match.group(1))
                     score_kind, raw_score = score_match.groups()
@@ -212,7 +220,7 @@ def main() -> int:
     parser.add_argument("--positions", type=Path, required=True)
     parser.add_argument("--nnue-file", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--limit", type=int, default=128)
+    parser.add_argument("--limit", type=int, default=64)
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--hash-mb", type=int, default=1024)
     parser.add_argument("--timeout", type=float, default=900.0)
@@ -245,74 +253,79 @@ def main() -> int:
     rows = []
     for evaluator in ("classical", "nnue"):
         use_nnue = evaluator == "nnue"
-        engine = UciEngine(
-            executable=engine_path,
-            cwd=root,
-            variant_config=args.variant_config,
-            variant_name=args.variant,
-            use_nnue=use_nnue,
-            eval_file=str(nnue_path) if use_nnue else None,
-            threads=args.threads,
-            hash_mb=args.hash_mb,
-            timeout=args.timeout,
-        )
-        (output_dir / f"{evaluator}_engine_startup.log").write_text(
-            "\n".join(engine.startup_lines) + "\n", encoding="utf-8"
-        )
-        try:
-            pairs = []
-            for index, fen in enumerate(fens):
-                # Alternate search order across positions to reduce systematic order effects.
-                order = (8, 6) if index % 2 == 0 else (6, 8)
-                results = {}
-                for depth in order:
-                    results[depth] = engine.search(fen, depth)
-                score8 = results[8]["score_cp_equivalent"]
-                score6 = results[6]["score_cp_equivalent"]
-                abs_delta = abs(score8 - score6)
-                agree = results[8]["bestmove"] == results[6]["bestmove"]
-                pair = {
-                    "index": index,
-                    "fen": fen,
-                    "depth6": results[6],
-                    "depth8": results[8],
-                    "abs_score_delta_cp": abs_delta,
-                    "bestmove_agreement": agree,
-                }
-                pairs.append(pair)
-                rows.append({
+        for multipv in (1, 4):
+            engine = UciEngine(
+                executable=engine_path,
+                cwd=root,
+                variant_config=args.variant_config,
+                variant_name=args.variant,
+                use_nnue=use_nnue,
+                eval_file=str(nnue_path) if use_nnue else None,
+                threads=args.threads,
+                hash_mb=args.hash_mb,
+                timeout=args.timeout,
+                multipv=multipv,
+            )
+            (output_dir / f"{evaluator}_multipv{multipv}_engine_startup.log").write_text(
+                "\\n".join(engine.startup_lines) + "\\n", encoding="utf-8"
+            )
+            try:
+                pairs = []
+                for index, fen in enumerate(fens):
+                    # Alternate depth order per position to reduce systematic order effects.
+                    order = (8, 6) if index % 2 == 0 else (6, 8)
+                    results = {}
+                    for depth in order:
+                        results[depth] = engine.search(fen, depth)
+                    score8 = results[8]["score_cp_equivalent"]
+                    score6 = results[6]["score_cp_equivalent"]
+                    abs_delta = abs(score8 - score6)
+                    agree = results[8]["bestmove"] == results[6]["bestmove"]
+                    pair = {
+                        "index": index,
+                        "fen": fen,
+                        "depth6": results[6],
+                        "depth8": results[8],
+                        "abs_score_delta_cp": abs_delta,
+                        "bestmove_agreement": agree,
+                    }
+                    pairs.append(pair)
+                    rows.append({
+                        "evaluator": evaluator,
+                        "multipv_count": multipv,
+                        "position_index": index,
+                        "depth6_score_cp_equivalent": score6,
+                        "depth8_score_cp_equivalent": score8,
+                        "abs_score_delta_cp": abs_delta,
+                        "depth6_bestmove": results[6]["bestmove"],
+                        "depth8_bestmove": results[8]["bestmove"],
+                        "bestmove_agreement": int(agree),
+                        "depth6_nodes": results[6]["nodes"],
+                        "depth8_nodes": results[8]["nodes"],
+                        "depth6_wall_seconds": results[6]["wall_seconds"],
+                        "depth8_wall_seconds": results[8]["wall_seconds"],
+                    })
+                deltas = [item["abs_score_delta_cp"] for item in pairs]
+                score6s = [item["depth6"]["score_cp_equivalent"] for item in pairs]
+                score8s = [item["depth8"]["score_cp_equivalent"] for item in pairs]
+                nodes6 = [item["depth6"]["nodes"] for item in pairs if item["depth6"]["nodes"] is not None]
+                nodes8 = [item["depth8"]["nodes"] for item in pairs if item["depth8"]["nodes"] is not None]
+                evaluations[f"{evaluator}_multipv{multipv}"] = {
                     "evaluator": evaluator,
-                    "position_index": index,
-                    "depth6_score_cp_equivalent": score6,
-                    "depth8_score_cp_equivalent": score8,
-                    "abs_score_delta_cp": abs_delta,
-                    "depth6_bestmove": results[6]["bestmove"],
-                    "depth8_bestmove": results[8]["bestmove"],
-                    "bestmove_agreement": int(agree),
-                    "depth6_nodes": results[6]["nodes"],
-                    "depth8_nodes": results[8]["nodes"],
-                    "depth6_wall_seconds": results[6]["wall_seconds"],
-                    "depth8_wall_seconds": results[8]["wall_seconds"],
-                })
-            deltas = [item["abs_score_delta_cp"] for item in pairs]
-            score6s = [item["depth6"]["score_cp_equivalent"] for item in pairs]
-            score8s = [item["depth8"]["score_cp_equivalent"] for item in pairs]
-            nodes6 = [item["depth6"]["nodes"] for item in pairs if item["depth6"]["nodes"] is not None]
-            nodes8 = [item["depth8"]["nodes"] for item in pairs if item["depth8"]["nodes"] is not None]
-            evaluations[evaluator] = {
-                "positions": len(pairs),
-                "score_mae_depth8_vs_depth6_cp": statistics.fmean(deltas),
-                "score_rmse_depth8_vs_depth6_cp": math.sqrt(statistics.fmean(x * x for x in deltas)),
-                "score_p95_abs_delta_cp": sorted(deltas)[int(0.95 * (len(deltas) - 1))],
-                "score_correlation_depth6_vs_depth8": correlation(score6s, score8s),
-                "bestmove_agreement_pct": 100.0 * sum(item["bestmove_agreement"] for item in pairs) / len(pairs),
-                "median_nodes_depth6": statistics.median(nodes6) if nodes6 else None,
-                "median_nodes_depth8": statistics.median(nodes8) if nodes8 else None,
-                "total_search_wall_seconds_depth6": sum(item["depth6"]["wall_seconds"] for item in pairs),
-                "total_search_wall_seconds_depth8": sum(item["depth8"]["wall_seconds"] for item in pairs),
-            }
-        finally:
-            engine.close()
+                    "multipv_count": multipv,
+                    "positions": len(pairs),
+                    "score_mae_depth8_vs_depth6_cp": statistics.fmean(deltas),
+                    "score_rmse_depth8_vs_depth6_cp": math.sqrt(statistics.fmean(x * x for x in deltas)),
+                    "score_p95_abs_delta_cp": sorted(deltas)[int(0.95 * (len(deltas) - 1))],
+                    "score_correlation_depth6_vs_depth8": correlation(score6s, score8s),
+                    "bestmove_agreement_pct": 100.0 * sum(item["bestmove_agreement"] for item in pairs) / len(pairs),
+                    "median_nodes_depth6": statistics.median(nodes6) if nodes6 else None,
+                    "median_nodes_depth8": statistics.median(nodes8) if nodes8 else None,
+                    "total_search_wall_seconds_depth6": sum(item["depth6"]["wall_seconds"] for item in pairs),
+                    "total_search_wall_seconds_depth8": sum(item["depth8"]["wall_seconds"] for item in pairs),
+                }
+            finally:
+                engine.close()
 
     csv_path = output_dir / "fixed_depth_scores.tsv"
     with csv_path.open("w", newline="", encoding="utf-8") as stream:
