@@ -186,6 +186,8 @@ class Stage1NnueContractTests(unittest.TestCase):
         self.assertIn("STAGE0_NNUE_SOURCE", pipeline)
         self.assertIn('SEARCH_USE_NNUE="$teacher_use_nnue"', pipeline)
         self.assertIn('"gen0_teacher":"classical"', pipeline)
+        self.assertIn("gen0_teacher=Classical", pipeline)
+        self.assertIn("gen0_initialization=Stage0-transferred-NNUE", pipeline)
 
 
 if __name__ == "__main__":
