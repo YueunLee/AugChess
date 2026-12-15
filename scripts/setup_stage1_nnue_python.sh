@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TRAINER_DIR="${STAGE1_NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-${STAGE1_NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}}"
 PYTHON="${PYTHON:-python3}"
 REQUIREMENTS="${NNUE_REQUIREMENTS:-requirements.txt}"
 STAGE0_ENV="$ROOT/build/variant-nnue-pytorch/env"
