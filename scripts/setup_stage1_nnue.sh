@@ -19,7 +19,7 @@ ENGINE_SUBMODULE="${FAIRY_STOCKFISH_DIR:-$ROOT/engine}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_stage1_nnue.ini"
 STAGE0_CONFIG="$ROOT/variants/augmentchess_stage0_nnue.ini"
 PATCH_B64="$ROOT/patches/stage0_stage1_fairy_stockfish.patch.gz.b64"
-PATCH_FILE="$ROOT/build/stage1_nue_fairy_stockfish.patch"
+PATCH_FILE="$ROOT/build/stage1_nnue_fairy_stockfish.patch"
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 ARCH="${ARCH:-x86-64}"
 COMP="${COMP:-gcc}"
@@ -97,6 +97,8 @@ echo "[4/9] Apply the EXACT Stage 1 movement/search patch to the NNUE generator"
 # labels from a different game than the Stage 1 inference/runtime engine.
 if git -C "$TOOLS_DIR" apply --check --ignore-whitespace "$PATCH_FILE"; then
   git -C "$TOOLS_DIR" apply --ignore-whitespace "$PATCH_FILE"
+elif git -C "$TOOLS_DIR" apply --check --3way --ignore-whitespace "$PATCH_FILE"; then
+  git -C "$TOOLS_DIR" apply --3way --ignore-whitespace "$PATCH_FILE"
 else
   echo "The pinned NNUE generator does not accept the Stage 1 engine patch." >&2
   echo "Refusing to generate training data with non-identical movement rules." >&2
