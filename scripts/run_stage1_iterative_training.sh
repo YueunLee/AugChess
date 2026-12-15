@@ -77,6 +77,7 @@ STAGE1_INITIAL_NETWORK_REL="${STAGE1_INITIAL_NETWORK_REL:-training_data/stage1/i
 STAGE1_INITIAL_NETWORK="$ROOT/$STAGE1_INITIAL_NETWORK_REL"
 mkdir -p "$(dirname "$STAGE1_INITIAL_NETWORK")"
 
+STAGE0_SOURCE_SHA256="$(sha256sum "$STAGE0_NNUE_SOURCE" | awk '{print $1}')"
 echo "Transfer Stage 0 NNUE into the Stage 1 24-type feature schema."
 "$PYTHON" "$ROOT/scripts/transfer_stage0_nnue_to_stage1.py" \
  --source "$STAGE0_NNUE_SOURCE" --output "$STAGE1_INITIAL_NETWORK" \
@@ -85,7 +86,9 @@ echo "Transfer Stage 0 NNUE into the Stage 1 24-type feature schema."
  --stage1-config "$ROOT/variants/augmentchess_stage1_nnue.ini"
 bash scripts/verify_stage1_nnue_file.sh "$STAGE1_INITIAL_NETWORK_REL" \
  "$ROOT/build/stage1_stage0_transfer_preflight.log"
-STAGE0_SOURCE_SHA256="$(sha256sum "$STAGE0_NNUE_SOURCE" | awk '{print $1}')"
+[[ "$(sha256sum "$STAGE0_NNUE_SOURCE" | awk '{print $1}')" == "$STAGE0_SOURCE_SHA256" ]] || {
+ echo "Stage 0 source network changed while the Stage 1 transfer was running." >&2; exit 1;
+}
 STAGE1_INITIAL_NETWORK_SHA256="$(sha256sum "$STAGE1_INITIAL_NETWORK" | awk '{print $1}')"
 
 if [[ -n "$RESUME_ID" ]]; then
