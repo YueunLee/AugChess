@@ -174,20 +174,19 @@ class Stage1NnueContractTests(unittest.TestCase):
                 source_plane = 2 * source_index[analogue] + color_offset
                 self.assertEqual(mapping[target_plane], source_plane)
 
-    def test_stage1_gen0_uses_classical_teacher_and_stage0_warm_start(self):
+    def test_stage1_gen0_uses_stage0_gen5_as_teacher_and_initialization(self):
         pipeline = (ROOT / "scripts" / "run_stage1_iterative_training.sh").read_text(
             encoding="utf-8"
         )
         self.assertIn("transfer_stage0_nnue_to_stage1.py", pipeline)
-        self.assertIn("teacher_use_nnue=false", pipeline)
-        self.assertIn("teacher_eval_file=none", pipeline)
+        self.assertIn('teacher_use_nnue=true teacher_eval_file="$from_net"', pipeline)
         self.assertIn('RESUME_FROM_NET="$from_net"', pipeline)
-        self.assertIn('PARENT_NAME=Stage0', pipeline)
+        self.assertIn('PARENT_NAME=Stage0-Gen5', pipeline)
         self.assertIn("STAGE0_NNUE_SOURCE", pipeline)
         self.assertIn('SEARCH_USE_NNUE="$teacher_use_nnue"', pipeline)
-        self.assertIn('"gen0_teacher":"classical"', pipeline)
-        self.assertIn("gen0_teacher=Classical", pipeline)
-        self.assertIn("gen0_initialization=Stage0-transferred-NNUE", pipeline)
+        self.assertIn('"gen0_teacher":"stage0-gen5-transfer"', pipeline)
+        self.assertIn('"gen0_initialization":"stage0-gen5-transfer"', pipeline)
+        self.assertIn("gen0_teacher=Stage0-Gen5-transferred-NNUE", pipeline)
 
 
 if __name__ == "__main__":
