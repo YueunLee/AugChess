@@ -174,9 +174,9 @@ def validate_layout_piece_contract(placement: str) -> None:
                 f"{color} must have 18-24 total pieces, found {total[color]}"
             )
         non_pawn_non_king = total[color] - pawn_total - values["k"]
-        if not 4 <= non_pawn_non_king <= 13:
+        if not 9 <= non_pawn_non_king <= 21:
             raise ValueError(
-                f"{color} must have 4-13 non-king, non-pawn pieces"
+                f"{color} must have 9-21 non-king, non-pawn pieces"
             )
 
 def layout_fens(placement: str) -> list[str]:
