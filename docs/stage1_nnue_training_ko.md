@@ -76,7 +76,7 @@ Stage 0은 16개 타입(15개 non-king + King), Stage 1은 24개 타입(23개 no
 
 따라서 기존 15개 비-King 타입은 정확히 보존되고, 신규 8개 타입은 가장 가까운 기존 기물의 learned feature weight와 PSQT weight로 초기화된다. Factorization 전용 추가 행은 0으로 두며, Stage 1 trainer가 학습하면서 조정한다. 전이 후 Stage 1 schema로 NNUE를 다시 읽고 serialization round-trip이 byte-identical인지 확인한다.
 
-확장 결과는 기본적으로 `training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue`에 생성한다. 이 network는 **Gen0 trainer의 초기 가중치로만 사용한다.** Gen0 데이터 생성은 Stage 0의 Gen0와 동일하게 Classical evaluator를 사용한다. 즉, Stage 0에서 학습된 표현을 Stage 1 학습의 출발점으로 가져오되, Gen0 teacher target은 Stage 1 position에서 Classical search로 새로 생성한다. transfer와 Stage 1 inference preflight가 실패하면 학습을 시작하지 않는다.
+확장 결과는 기본적으로 `training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue`에 생성한다. 이 network는 **Stage 1 Gen0의 teacher이자 trainer 초기 가중치로 모두 사용한다.** 즉 Stage 0 Gen5를 Stage 1 24-type schema로 확장한 동일한 network가 Stage 1 Gen0의 데이터 생성 평가기와 학습 초기 모델 역할을 맡는다. Stage 0 Gen0와 달리 Stage 1 Gen0에는 이미 직전 세대(Stage 0 Gen5)가 존재하므로 Classical evaluator와 scratch initialization을 사용할 이유가 없다. transfer와 Stage 1 inference preflight가 실패하면 학습을 시작하지 않는다.
 
 ## 4. Smoke 학습
 
@@ -110,7 +110,7 @@ bash scripts/run_stage1_training_pipeline.sh full
 
 세대별 진행은 다음과 같다.
 
-1. **Gen0:** Stage 0과 동일하게 Classical evaluator로 데이터를 생성한다. 다만 trainer 초기 가중치는 Stage 0 최종 NNUE를 24-type Stage 1 schema로 확장한 network에서 시작한다.
+1. **Gen0:** Stage 0 Gen5 NNUE를 Stage 1 24-type schema로 확장한 network를 데이터 생성 teacher와 trainer 초기 가중치 양쪽에 사용한다.
 2. **Gen1:** Gen0 network를 초기 가중치로 불러오고, 데이터 생성 시에도 Gen0 network를 evaluator로 사용한다.
 3. **Gen2–Gen5:** 동일한 방식으로 직전 세대 network를 초기 가중치와 data-generation evaluator로 사용한다.
 4. 매 세대마다 새 Train layout family에서 데이터를 만들고, run 내내 고정된 Validation layout family에서 target-fit 지표를 측정한다.
@@ -126,7 +126,7 @@ bash scripts/run_stage1_training_pipeline.sh full
 STAGE1_ITERATIVE_RUN_ID=<run_id> bash scripts/run_stage1_training_pipeline.sh full
 ```
 
-Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Hash, random MultiPV 설정, layout family 수를 동일하게 유지해야 한다. Resume script는 Validation book과 Stage 0 source network, 확장된 Gen0 initialization의 SHA-256을 검사한다.
+Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Hash, random MultiPV 설정, layout family 수를 동일하게 유지해야 한다. Gen0 teacher와 initialization은 모두 Stage 0 Gen5에서 변환된 동일 network이며, source와 transferred network의 SHA-256도 검사한다. Resume script는 Validation book과 Stage 0 source network, 확장된 Gen0 initialization의 SHA-256을 검사한다.
 
 최종 canonical network:
 
@@ -140,4 +140,4 @@ Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Ha
 
 `training_data/stage1/iterative_runs/<run_id>/`
 
-Stage 1 network는 24-type schema로 학습된다. 원본 `training_data/stage0/augmentchess-stage0.nnue`와 Stage 1 최종 network는 서로 대체해서 사용할 수 없다. Stage 0 network는 Gen0 초기화를 위한 source로만 사용한다.
+Stage 1 network는 24-type schema로 학습된다. 원본 `training_data/stage0/augmentchess-stage0.nnue`와 Stage 1 최종 network는 서로 대체해서 사용할 수 없다. Stage 0 Gen5 network는 Stage 1 Gen0 teacher와 초기 가중치 양쪽의 source로 사용한다.
