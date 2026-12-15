@@ -256,8 +256,11 @@ def evaluate_dataset(
             # Stage 1 has no pockets. The count decoded from real piece features
             # must therefore reproduce the DataLoader's PSQT bucket exactly.
             decoded_piece_count = type_counts.sum(dim=1).long()
+            # HalfKAv2 real features omit BOTH kings. The DataLoader's
+            # pieceCount() includes them, so restore the two implicit kings
+            # before applying its exact clamp((pieceCount - 1) * 8 / max) rule.
             expected_bucket = torch.clamp(
-                ((decoded_piece_count - 1) * 8) // max_pieces, min=0, max=7
+                ((decoded_piece_count + 1) * 8) // max_pieces, min=0, max=7
             )
             actual_bucket = psqt.flatten().long()
             if not torch.equal(expected_bucket, actual_bucket):
