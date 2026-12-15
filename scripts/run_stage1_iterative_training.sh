@@ -10,7 +10,7 @@ readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=3
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}/src/stockfish}"
-ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/build/fairy-stockfish-stage0-stage1-nnue/engine/src/stockfish}"
+ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-${STAGE1_NNUE_ENGINE_BUILD_DIR:-$ROOT/build/fairy-stockfish-stage0-stage1-nnue}/engine/src/stockfish}"
 GENERATOR_THREADS="${GENERATOR_THREADS:-20}" GENERATOR_HASH_MB="${GENERATOR_HASH_MB:-1024}" TORCH_THREADS="${TORCH_THREADS:-8}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-1024}"
 case "$MODE" in
