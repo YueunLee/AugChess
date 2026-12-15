@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLS_DIR="${STAGE1_NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}"
+TOOLS_DIR="${NNUE_TOOLS_DIR:-${STAGE1_NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}}"
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 ENGINE_ROOT="${STAGE1_NNUE_ENGINE_BUILD_DIR:-$ROOT/build/fairy-stockfish-stage0-stage1-nnue}/engine"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ENGINE_ROOT/src/stockfish}"
