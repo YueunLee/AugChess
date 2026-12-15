@@ -96,7 +96,7 @@ def custom_piece_symbols(config_path: Path) -> dict[int, str]:
 
     result: dict[int, str] = {}
     for line in config_path.read_text(encoding="utf-8").splitlines():
-        match = re.match(r"\\s*customPiece(\\d+)\\s*=\\s*([a-z])\\s*:", line)
+        match = re.match(r"\s*customPiece(\d+)\s*=\s*([a-z])\s*:", line)
         if match:
             result[int(match.group(1))] = match.group(2)
     return result
