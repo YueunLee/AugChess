@@ -22,7 +22,7 @@ Stage 1 variant는 일반 체스 6종, Stage 0 비정규 기물 10종, Stage 1 �
 | Feature set | `HalfKAv2^` |
 | Lambda | **0.5 고정** |
 
-Stage 1 layout generator는 양 진영마다 일반 Pawn과 Berolina Pawn을 최소 한 개씩 배치하고, 나머지 Stage 0/1 기물을 무작위로 배치한다. 생성한 layout은 generator와 inference engine 양쪽의 UCI/perft 검증을 통과해야 한다. Train layout families는 세대별로 새로 생성하고, Validation layout families는 한 run 동안 고정하며 Train과 겹치지 않게 한다.
+Stage 1 layout generator는 양 진영마다 18–24개 기물을 배치해 48-piece schema의 상위 PSQT bucket까지 학습 데이터가 도달하도록 한다. 각 진영에는 일반 Pawn과 Berolina Pawn을 최소 한 개씩 포함하고, 나머지 Stage 0/1 기물을 무작위로 배치한다. 생성한 layout은 generator와 inference engine 양쪽의 UCI/perft 검증을 통과해야 한다. Train layout families는 세대별로 새로 생성하고, Validation layout families는 한 run 동안 고정하며 Train과 겹치지 않게 한다.
 
 ## 2. 최초 설정
 
