@@ -31,7 +31,7 @@ NEW_PIECE_INITIALIZERS = {
     "i": "n",  # Unicorn <- Knight
     "j": "r",  # Herald <- Rook
     "o": "b",  # Cardinal <- Bishop
-    "s": "q",  # Prime Minister <- Queen (a non-royal piece with two King steps)
+    "s": "u",  # Prime Minister <- Man/Commoner (one King-step action)
     "v": "r",  # Hook <- Rook
 }
 BOARD_SQUARES = 64
@@ -386,7 +386,7 @@ def transfer_network(
             "Unicorn": "Knight",
             "Herald": "Rook",
             "Cardinal": "Bishop",
-            "Prime Minister": "Queen",
+            "Prime Minister": "Man (Commoner)",
             "Hook": "Rook",
         },
         "factorizer_only_rows": "zero",
