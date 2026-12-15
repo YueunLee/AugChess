@@ -12,7 +12,7 @@ import torch
 
 STAGE1_PIECE_NAMES = (
     "Pawn", "Knight", "Bishop", "Rook", "Queen",
-    "Alfil", "Archbishop", "Chancellor", "Amazon", "Commoner",
+    "Alfil", "Archbishop", "Chancellor", "Amazon", "Man",
     "Fanatic", "Alibaba", "Camel", "Grasshopper", "Lobster",
     "Berolina Pawn", "Monsignor", "Cannon", "Unicorn", "Herald",
     "Cardinal", "Prime Minister", "Hook", "King",
