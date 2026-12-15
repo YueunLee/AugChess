@@ -182,7 +182,7 @@ echo "Train layouts are regenerated per generation; a disjoint validation layout
 echo "No separate OOD dataset. Validation is the held-out-layout evaluation."
 echo "No strength match/promotion gate; successfully trained models are passed forward."
 echo "Generator: threads=$GENERATOR_THREADS hash_mb=$GENERATOR_HASH_MB teacher_depth=$DEPTH random_multipv_depth=$RANDOM_MULTIPV_DEPTH random_move_count=$RANDOM_MOVE_COUNT multipv_count=$RANDOM_MULTIPV_COUNT multipv_diff=$RANDOM_MULTIPV_DIFF experiment_seed_tag=$EXPERIMENT_SEED_TAG"
-bash scripts/verify_stage1_runtime.sh
+bash scripts/verify_stage1_nnue_runtime.sh
 
 if [[ ! -s "$ROOT/$VALIDATION_BOOK" ]]; then
  [[ ! -e "$ROOT/$VALIDATION_LAYOUT_DIR" ]] || { echo "Incomplete validation layout folder: $VALIDATION_LAYOUT_DIR" >&2; exit 1; }
@@ -316,4 +316,4 @@ strength_based_promotion=false
 EOF_FINAL
 sha256sum "$ROOT/$RUN_REL/pipeline_manifest.txt" "$ROOT/$FINAL" > "$ROOT/$RUN_REL/artifacts.sha256"
 bash scripts/verify_stage1_nnue_file.sh "$FINAL" "$RUN_REL/final_preflight.log"
-echo "STAGE 0 Gen0..Gen5 training complete: $FINAL"
+echo "STAGE 1 Gen0..Gen5 training complete: $FINAL"
