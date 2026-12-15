@@ -91,6 +91,17 @@ def build_plane_mapping() -> dict[int, int]:
     return mapping
 
 
+def builtin_piece_symbols(config_path: Path) -> dict[str, str]:
+    import re
+
+    result: dict[str, str] = {}
+    for line in config_path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*([A-Za-z]+)\s*=\s*([a-z])\s*$", line)
+        if match:
+            result[match.group(1)] = match.group(2)
+    return result
+
+
 def custom_piece_symbols(config_path: Path) -> dict[int, str]:
     import re
 
@@ -119,6 +130,28 @@ def validate_config_contract(stage0_config: Path, stage1_config: Path) -> None:
             f"missing={sorted(expected_stage1 - actual_stage1)}, "
             f"extra={sorted(actual_stage1 - expected_stage1)}"
         )
+
+    expected_builtin = {
+        "pawn": "p",
+        "knight": "n",
+        "bishop": "b",
+        "rook": "r",
+        "queen": "q",
+        "king": "k",
+        "alfil": "a",
+        "archbishop": "h",
+        "chancellor": "c",
+        "amazon": "z",
+        "commoner": "u",
+    }
+    for config_path in (stage0_config, stage1_config):
+        actual_builtin = builtin_piece_symbols(config_path)
+        for name, symbol in expected_builtin.items():
+            if actual_builtin.get(name) != symbol:
+                raise ValueError(
+                    f"{config_path}: {name} must map to {symbol!r}; "
+                    f"got {actual_builtin.get(name)!r}"
+                )
 
     stage0_custom = custom_piece_symbols(stage0_config)
     stage1_custom = custom_piece_symbols(stage1_config)
