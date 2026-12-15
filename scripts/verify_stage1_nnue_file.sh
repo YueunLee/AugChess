@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NETWORK_REL="${1:-training_data/stage1/augmentchess-stage1.nnue}"
-TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools-stage1/src/stockfish}"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}/src/stockfish}"
 LOG_FILE="${2:-$ROOT/build/stage1_nnue_preflight.log}"
 WAIT_SECONDS="${PREFLIGHT_WAIT_SECONDS:-2}"
 
