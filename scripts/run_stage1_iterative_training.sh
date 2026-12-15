@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Stage 1 disjoint-layout NNUE self-training: Gen0 (scratch) through Gen5.
+# Stage 1 disjoint-layout NNUE self-training: Stage 0 transfer warm-start, then Gen0 through Gen5.
 # Every generation uses lambda=0.5. Train layouts change by generation;
 # validation layouts are fixed within a run and never overlap train layouts.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 MODE="${1:-full}"
-readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=3
+readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=4
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}/src/stockfish}"
@@ -66,6 +66,28 @@ VALIDATION_BOOK="$VALIDATION_LAYOUT_DIR/validation.epd"
 HISTORY="$ROOT/$RUN_REL/history.tsv"
 SUMMARY="$ROOT/$RUN_REL/summary.json"
 
+STAGE0_NNUE_SOURCE="\${STAGE0_NNUE_SOURCE:-$ROOT/training_data/stage0/augmentchess-stage0.nnue}"
+if [[ "$STAGE0_NNUE_SOURCE" != /* ]]; then
+ STAGE0_NNUE_SOURCE="$ROOT/$STAGE0_NNUE_SOURCE"
+fi
+STAGE1_INITIAL_NETWORK_REL="\${STAGE1_INITIAL_NETWORK_REL:-training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue}"
+[[ "$STAGE1_INITIAL_NETWORK_REL" != /* && "$STAGE1_INITIAL_NETWORK_REL" != *[[:space:]]* ]] || {
+ echo "STAGE1_INITIAL_NETWORK_REL must be repository-relative without whitespace." >&2; exit 2;
+}
+STAGE1_INITIAL_NETWORK="$ROOT/$STAGE1_INITIAL_NETWORK_REL"
+mkdir -p "$(dirname "$STAGE1_INITIAL_NETWORK")"
+
+echo "Transfer Stage 0 NNUE into the Stage 1 24-type feature schema."
+"$PYTHON" "$ROOT/scripts/transfer_stage0_nnue_to_stage1.py" \
+ --source "$STAGE0_NNUE_SOURCE" --output "$STAGE1_INITIAL_NETWORK" \
+ --trainer-dir "$TRAINER_DIR" \
+ --stage0-config "$ROOT/variants/augmentchess_stage0_nnue.ini" \
+ --stage1-config "$ROOT/variants/augmentchess_stage1_nnue.ini"
+bash scripts/verify_stage1_nnue_file.sh "$STAGE1_INITIAL_NETWORK_REL" \
+ "$RUN_REL/stage0-transfer-preflight.log"
+STAGE0_SOURCE_SHA256="$(sha256sum "$STAGE0_NNUE_SOURCE" | awk '{print $1}')"
+STAGE1_INITIAL_NETWORK_SHA256="$(sha256sum "$STAGE1_INITIAL_NETWORK" | awk '{print $1}')"
+
 if [[ -n "$RESUME_ID" ]]; then
  [[ -s "$HISTORY" && -s "$SUMMARY" ]] || { echo "Cannot resume: missing history/summary in $RUN_REL." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("pipeline_schema",0))' "$SUMMARY")" == "$PIPELINE_SCHEMA" ]] || {
@@ -74,6 +96,15 @@ if [[ -n "$RESUME_ID" ]]; then
  COMPLETED="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["completed_generation"])' "$SUMMARY")"
  PARENT_NAME="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("final_model_name") or "none")' "$SUMMARY")"
  PARENT_NET="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("final_network") or "")' "$SUMMARY")"
+  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("stage0_source_sha256") or "")' "$SUMMARY")" == "$STAGE0_SOURCE_SHA256" ]] || {
+   echo "Stage 0 source network SHA-256 differs from the original run." >&2; exit 1;
+  }
+  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("stage1_initial_network_sha256") or "")' "$SUMMARY")" == "$STAGE1_INITIAL_NETWORK_SHA256" ]] || {
+   echo "Transferred Stage 1 initialization SHA-256 differs from the original run." >&2; exit 1;
+  }
+  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("stage1_initial_network") or "")' "$SUMMARY")" == "$STAGE1_INITIAL_NETWORK_REL" ]] || {
+   echo "Transferred Stage 1 initialization path differs from the original run." >&2; exit 1;
+  }
  [[ "$COMPLETED" =~ ^-1$|^[0-5]$ ]] || { echo "Bad completed_generation: $COMPLETED" >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["target_generation"])' "$SUMMARY")" == 5 ]] || { echo "Resume target is not Gen5." >&2; exit 1; }
  [[ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["lambda"])' "$SUMMARY")" == 0.5 ]] || { echo "Resume lambda is not 0.5." >&2; exit 1; }
@@ -92,7 +123,8 @@ if [[ -n "$RESUME_ID" ]]; then
  if [[ "$COMPLETED" -ge 0 ]]; then
   [[ -s "$ROOT/$PARENT_NET" ]] || { echo "Missing resume network: $PARENT_NET" >&2; exit 1; }
  else
-  PARENT_NAME=none PARENT_NET=""
+  PARENT_NAME=Stage0 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
+  [[ -s "$ROOT/$PARENT_NET" ]] || { echo "Missing transferred Stage 0 initialization: $PARENT_NET" >&2; exit 1; }
  fi
  grep -q '^generation[[:space:]]' "$HISTORY" || { echo "Invalid history header." >&2; exit 1; }
  [[ -s "$ROOT/$VALIDATION_BOOK" ]] || { echo "Missing fixed validation layout book: $VALIDATION_BOOK" >&2; exit 1; }
@@ -105,7 +137,7 @@ else
  [[ ! -e "$ROOT/$RUN_REL" ]] || { echo "Run exists; use STAGE1_ITERATIVE_RUN_ID=$RUN_ID to resume." >&2; exit 1; }
  mkdir -p "$ROOT/$RUN_REL"
  printf 'generation\tmodel\tnetwork\tsha256\tparent_model\tparent_network\tparent_sha256\tdata_dir\ttrain_layout_book\tvalidation_layout_book\tvalidation_layout_sha256\tlambda\n' > "$HISTORY"
- COMPLETED=-1 PARENT_NAME=none PARENT_NET=""
+ COMPLETED=-1 PARENT_NAME=Stage0 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
 fi
 
 exec > >(tee -a "$ROOT/$RUN_REL/iterative_loop.log") 2>&1
@@ -135,10 +167,10 @@ dataset_ready() {
 }
 
 write_summary() {
- python3 - "$RUN_ID" "$MODE" "$COMPLETED" "$PARENT_NAME" "$PARENT_NET" "$STOP_REASON" "$RUN_REL" "$HISTORY" "$VALIDATION_BOOK" "$VALIDATION_LAYOUTS" "$TRAIN_LAYOUTS" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF" "$EXPERIMENT_SEED_TAG" <<'PY'
+ python3 - "$RUN_ID" "$MODE" "$COMPLETED" "$PARENT_NAME" "$PARENT_NET" "$STOP_REASON" "$RUN_REL" "$HISTORY" "$VALIDATION_BOOK" "$VALIDATION_LAYOUTS" "$TRAIN_LAYOUTS" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF" "$EXPERIMENT_SEED_TAG" "$STAGE0_NNUE_SOURCE" "$STAGE0_SOURCE_SHA256" "$STAGE1_INITIAL_NETWORK_REL" "$STAGE1_INITIAL_NETWORK_SHA256" <<'PY'
 import csv,hashlib,json,sys
 from pathlib import Path
-rid,mode,done,name,net,reason,run_dir,hist,val_book,val_layouts,train_layouts,gen_threads,gen_hash,multipv_depth,search_depth,move_count,multipv_count,multipv_diff,experiment_seed_tag=sys.argv[1:]
+rid,mode,done,name,net,reason,run_dir,hist,val_book,val_layouts,train_layouts,gen_threads,gen_hash,multipv_depth,search_depth,move_count,multipv_count,multipv_diff,experiment_seed_tag,stage0_source,stage0_source_sha,initial_network,initial_network_sha=sys.argv[1:]
 with open(hist,newline="",encoding="utf-8") as f:
     rows=list(csv.DictReader(f,delimiter="\t"))
 validation_path=Path(val_book)
@@ -149,6 +181,9 @@ validation_sha256=(
 obj={
  "pipeline_schema":3,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
  "piece_types":24,"max_pieces":48,"data_size_bits":1024,"packed_record_bytes":136,
+ "gen0_initialization":"stage0-transfer","stage0_source_network":stage0_source,
+ "stage0_source_sha256":stage0_source_sha,"stage1_initial_network":initial_network,
+ "stage1_initial_network_sha256":initial_network_sha,
  "generator_threads":int(gen_threads),"generator_hash_mb":int(gen_hash),
  "search_depth":int(search_depth),"random_multipv_depth":int(multipv_depth),
  "random_move_count":int(move_count),"random_multipv_count":int(multipv_count),
@@ -177,7 +212,8 @@ on_exit() {
 }
 trap on_exit EXIT
 
-echo "Stage 1 NNUE iterative training: Gen0..Gen5; lambda=0.5 for all six generations."
+echo "Stage 1 NNUE iterative training: Stage 0-transferred warm start -> Gen0..Gen5; lambda=0.5."
+echo "Gen0 teacher and initial weights both use the Stage 0-trained network expanded to 24 types."
 echo "Train layouts are regenerated per generation; a disjoint validation layout set is fixed for this run."
 echo "No separate OOD dataset. Validation is the held-out-layout evaluation."
 echo "No strength match/promotion gate; successfully trained models are passed forward."
@@ -203,12 +239,13 @@ for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
  from_name="$PARENT_NAME" from_net="$PARENT_NET"
  if [[ "$g" -eq 0 ]]; then
   ntrain="$GEN0_TRAIN_COUNT" nval="$GEN0_VAL_COUNT" epoch_size="$GEN0_EPOCH_SIZE"
-  use_nnue=false eval_file=none parent_sha=none
  else
   ntrain="$GEN_TRAIN_COUNT" nval="$GEN_VAL_COUNT" epoch_size="$GEN_EPOCH_SIZE"
-  use_nnue=true parent_sha="$(sha "$PARENT_NET")" eval_file="$PARENT_NET"
-  bash scripts/verify_stage1_nnue_file.sh "$PARENT_NET" "$RUN_REL/gen$g-parent-preflight.log"
  fi
+ # Gen0 is teacher-forced by the transferred Stage 0 NNUE, expanded to the
+ # Stage 1 24-type layout. The same network initializes the Gen0 trainer.
+ use_nnue=true eval_file="$from_net" parent_sha="$(sha "$from_net")"
+ bash scripts/verify_stage1_nnue_file.sh "$from_net" "$RUN_REL/gen$g-parent-preflight.log"
 
  seed="$(python3 - "$tag-train-layouts" <<'PYSEED'
 import hashlib,sys
@@ -300,6 +337,7 @@ generator_hash_mb=$GENERATOR_HASH_MB
 search_depth=$DEPTH
 random_multipv_depth=$RANDOM_MULTIPV_DEPTH
 experiment_seed_tag=$EXPERIMENT_SEED_TAG
+gen0_teacher=Stage0-transferred-NNUE
 target_generation=Gen5
 completed_generation=Gen$COMPLETED
 lambda=$TRAIN_LAMBDA
