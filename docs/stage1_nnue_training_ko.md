@@ -1,6 +1,6 @@
 # Stage 1 NNUE 학습 파이프라인
 
-이 문서는 **Stage 0의 16-type 네트워크와 분리된 Stage 0+1 통합 24-type NNUE**를 생성하고 학습하는 절차를 설명한다. Stage 0 network를 Stage 1 variant에 로드하거나 Stage 1 데이터로 Stage 0 trainer schema를 재사용하지 않는다.
+이 문서는 **Stage 0의 16-type 네트워크에서 가중치를 전달받아 시작하는 Stage 0+1 통합 24-type NNUE**의 생성·학습 절차를 설명한다. Stage 0 `.nnue`를 Stage 1 엔진에 직접 로드하지 않는다. 먼저 feature plane을 24-type schema로 확장한 새 Stage 1 network를 만들며, 데이터와 trainer schema도 Stage 1 전용으로 유지한다.
 
 ## 1. 학습 대상과 데이터 schema
 
@@ -46,7 +46,39 @@ bash scripts/setup_stage1_nnue_python.sh
 - Inference engine: `build/fairy-stockfish-stage0-stage1-nnue/engine/src/stockfish`
 - Variant config: `variants/augmentchess_stage1_nnue.ini`
 
-## 3. Smoke 학습
+## 3. Gen0 초기화: Stage 0 NNUE weight transfer
+
+전체 학습 파이프라인은 시작할 때 기본적으로 다음 Stage 0 최종 network를 사용한다.
+
+`training_data/stage0/augmentchess-stage0.nnue`
+
+별도 경로에 저장했다면 다음과 같이 지정한다.
+
+```bash
+STAGE0_NNUE_SOURCE=/absolute/path/to/augmentchess-stage0.nnue \
+  bash scripts/run_stage1_training_pipeline.sh smoke
+```
+
+Stage 0은 16개 타입(15개 non-king + King), Stage 1은 24개 타입(23개 non-king + King)이므로 파일을 그대로 재사용할 수 없다. `transfer_stage0_nnue_to_stage1.py`가 다음과 같이 feature-transformer를 확장한다.
+
+| Stage 1 기물 | 초기화에 사용하는 Stage 0 plane |
+|---|---|
+| 기존 Stage 0 15개 non-king 기물 | 동일 기물·동일 색상의 weight를 그대로 복사 |
+| King | Stage 0 King plane을 확장된 schema의 마지막 King plane으로 이동 |
+| Berolina Pawn | Pawn |
+| Monsignor | Bishop |
+| Cannon | Rook |
+| Unicorn | Knight |
+| Herald | Rook |
+| Cardinal | Bishop |
+| Prime Minister | Queen |
+| Hook | Rook |
+
+따라서 기존 15개 비-King 타입은 정확히 보존되고, 신규 8개 타입은 가장 가까운 기존 기물의 learned feature weight와 PSQT weight로 초기화된다. Factorization 전용 추가 행은 0으로 두며, Stage 1 trainer가 학습하면서 조정한다. 전이 후 Stage 1 schema로 NNUE를 다시 읽고 serialization round-trip이 byte-identical인지 확인한다.
+
+확장 결과는 기본적으로 `training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue`에 생성한다. 이 network가 **Gen0의 초기 학습 가중치이자 Gen0 데이터 생성의 NNUE teacher**다. 따라서 Gen0도 classic eval을 사용하지 않는다. transfer와 Stage 1 inference preflight가 실패하면 학습을 시작하지 않는다.
+
+## 4. Smoke 학습
 
 전체 6세대 학습에 앞서 실행한다.
 
@@ -56,7 +88,7 @@ bash scripts/run_stage1_training_pipeline.sh smoke
 
 Smoke mode는 각 generation의 학습 레코드 수와 epoch size를 줄여 generator, 136-byte record, C++ DataLoader, training, serialization round-trip, NNUE inference까지 연결되는지 확인한다. Smoke mode는 본 학습용 모델을 만드는 설정이 아니다.
 
-## 4. Gen0–Gen5 전체 학습
+## 5. Gen0–Gen5 전체 학습
 
 ```bash
 bash scripts/run_stage1_training_pipeline.sh full
@@ -78,7 +110,7 @@ bash scripts/run_stage1_training_pipeline.sh full
 
 세대별 진행은 다음과 같다.
 
-1. **Gen0:** NNUE 없이 Stage 1 engine으로 teacher target을 만든 뒤 scratch model을 학습한다.
+1. **Gen0:** Stage 0 NNUE를 24-type Stage 1 schema로 확장한 network를 teacher로 사용하고, 같은 가중치에서 Stage 1 Gen0를 학습한다.
 2. **Gen1:** Gen0 network를 초기 가중치로 불러오고, 데이터 생성 시에도 Gen0 network를 evaluator로 사용한다.
 3. **Gen2–Gen5:** 동일한 방식으로 직전 세대 network를 초기 가중치와 data-generation evaluator로 사용한다.
 4. 매 세대마다 새 Train layout family에서 데이터를 만들고, run 내내 고정된 Validation layout family에서 target-fit 지표를 측정한다.
@@ -86,7 +118,7 @@ bash scripts/run_stage1_training_pipeline.sh full
 
 별도 OOD 데이터셋을 추가로 만드는 대신 held-out Validation layouts를 사용한다. Strength match/Elo를 통한 promotion이나 early stopping은 수행하지 않는다. 정상적으로 끝난 세대의 network를 다음 세대로 전달한다.
 
-## 5. Resume와 산출물
+## 6. Resume와 산출물
 
 실행 중단 후에는 해당 run의 ID를 지정해 재개한다.
 
@@ -94,7 +126,7 @@ bash scripts/run_stage1_training_pipeline.sh full
 STAGE1_ITERATIVE_RUN_ID=<run_id> bash scripts/run_stage1_training_pipeline.sh full
 ```
 
-Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Hash, random MultiPV 설정, layout family 수를 동일하게 유지해야 한다. Resume script는 Validation book의 SHA-256과 기존 dataset manifest를 검사한다.
+Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Hash, random MultiPV 설정, layout family 수를 동일하게 유지해야 한다. Resume script는 Validation book과 Stage 0 source network, 확장된 Gen0 initialization의 SHA-256을 검사한다.
 
 최종 canonical network:
 
@@ -108,4 +140,4 @@ Resume할 때는 기존 run의 mode, lambda, teacher depth, generator threads/Ha
 
 `training_data/stage1/iterative_runs/<run_id>/`
 
-Stage 1 network는 24-type schema로 학습된다. `training_data/stage0/augmentchess-stage0.nnue`와 서로 대체해서 사용하면 안 된다.
+Stage 1 network는 24-type schema로 학습된다. 원본 `training_data/stage0/augmentchess-stage0.nnue`와 Stage 1 최종 network는 서로 대체해서 사용할 수 없다. Stage 0 network는 Gen0 초기화를 위한 source로만 사용한다.
