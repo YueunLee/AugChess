@@ -71,7 +71,7 @@ Stage 0은 16개 타입(15개 non-king + King), Stage 1은 24개 타입(23개 no
 | Unicorn | Knight |
 | Herald | Rook |
 | Cardinal | Bishop |
-| Prime Minister | Queen |
+| Prime Minister | Man (Commoner) |
 | Hook | Rook |
 
 따라서 기존 15개 비-King 타입은 정확히 보존되고, 신규 8개 타입은 가장 가까운 기존 기물의 learned feature weight와 PSQT weight로 초기화된다. Factorization 전용 추가 행은 0으로 두며, Stage 1 trainer가 학습하면서 조정한다. 전이 후 Stage 1 schema로 NNUE를 다시 읽고 serialization round-trip이 byte-identical인지 확인한다.
