@@ -153,6 +153,7 @@ class Stage1NnueContractTests(unittest.TestCase):
     def test_stage1_transfer_maps_shared_and_new_piece_planes(self):
         mapping = self.transfer.build_plane_mapping()
         self.assertEqual(set(mapping), set(range(47)))
+        self.assertEqual(self.transfer.NEW_PIECE_INITIALIZERS["s"], "u")  # Prime Minister <- Man
         # All 15 shared non-king types retain both color planes.
         for plane in range(30):
             self.assertEqual(mapping[plane], plane)
