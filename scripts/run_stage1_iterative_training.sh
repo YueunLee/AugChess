@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 MODE="${1:-full}"
-readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=5
+readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=6
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}/src/stockfish}"
@@ -126,7 +126,7 @@ if [[ -n "$RESUME_ID" ]]; then
  if [[ "$COMPLETED" -ge 0 ]]; then
   [[ -s "$ROOT/$PARENT_NET" ]] || { echo "Missing resume network: $PARENT_NET" >&2; exit 1; }
  else
-  PARENT_NAME=Stage0 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
+  PARENT_NAME=Stage0-Gen5 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
   [[ -s "$ROOT/$PARENT_NET" ]] || { echo "Missing transferred Stage 0 initialization: $PARENT_NET" >&2; exit 1; }
  fi
  grep -q '^generation[[:space:]]' "$HISTORY" || { echo "Invalid history header." >&2; exit 1; }
@@ -140,7 +140,7 @@ else
  [[ ! -e "$ROOT/$RUN_REL" ]] || { echo "Run exists; use STAGE1_ITERATIVE_RUN_ID=$RUN_ID to resume." >&2; exit 1; }
  mkdir -p "$ROOT/$RUN_REL"
  printf 'generation\tmodel\tnetwork\tsha256\tparent_model\tparent_network\tparent_sha256\tdata_dir\ttrain_layout_book\tvalidation_layout_book\tvalidation_layout_sha256\tlambda\n' > "$HISTORY"
- COMPLETED=-1 PARENT_NAME=Stage0 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
+ COMPLETED=-1 PARENT_NAME=Stage0-Gen5 PARENT_NET="$STAGE1_INITIAL_NETWORK_REL"
 fi
 
 exec > >(tee -a "$ROOT/$RUN_REL/iterative_loop.log") 2>&1
@@ -182,9 +182,9 @@ validation_sha256=(
     if validation_path.is_file() else None
 )
 obj={
- "pipeline_schema":5,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
+ "pipeline_schema":6,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
  "piece_types":24,"max_pieces":48,"data_size_bits":1024,"packed_record_bytes":136,
- "gen0_teacher":"classical","gen0_initialization":"stage0-transfer","stage0_network_used_as_gen0_teacher":False,
+ "gen0_teacher":"stage0-gen5-transfer","gen0_initialization":"stage0-gen5-transfer","stage0_network_used_as_gen0_teacher":True,
  "stage0_source_network":stage0_source,
  "stage0_source_sha256":stage0_source_sha,"stage1_initial_network":initial_network,
  "stage1_initial_network_sha256":initial_network_sha,
@@ -216,8 +216,8 @@ on_exit() {
 }
 trap on_exit EXIT
 
-echo "Stage 1 NNUE iterative training: Stage 0-transferred Gen0 initialization; Classical Gen0 teacher; then Gen1..Gen5; lambda=0.5."
-echo "Gen0 teacher=Classical; initialization=Stage 0-trained network expanded to 24 types."
+echo "Stage 1 NNUE iterative training: Stage 0 Gen5 transfer is both Gen0 teacher and initialization; then Gen1..Gen5; lambda=0.5."
+echo "Gen0 teacher=Stage0-Gen5 transferred NNUE; initialization=the same Stage 1-compatible network."
 echo "Train layouts are regenerated per generation; a disjoint validation layout set is fixed for this run."
 echo "No separate OOD dataset. Validation is the held-out-layout evaluation."
 echo "No strength match/promotion gate; successfully trained models are passed forward."
@@ -243,15 +243,15 @@ for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
  from_name="$PARENT_NAME" from_net="$PARENT_NET"
  if [[ "$g" -eq 0 ]]; then
   ntrain="$GEN0_TRAIN_COUNT" nval="$GEN0_VAL_COUNT" epoch_size="$GEN0_EPOCH_SIZE"
-  # Match Stage 0 Gen0: use Classical search to generate teacher targets.
-  teacher_use_nnue=false teacher_eval_file=none teacher_sha=none
+  # Stage 0 Gen5 is the predecessor of Stage 1 Gen0; use its transferred NNUE as teacher.
+  teacher_use_nnue=true teacher_eval_file="$from_net" teacher_sha="$(sha "$from_net")"
  else
   ntrain="$GEN_TRAIN_COUNT" nval="$GEN_VAL_COUNT" epoch_size="$GEN_EPOCH_SIZE"
   # From Gen1 onward, the preceding Stage 1 NNUE is both teacher and initializer.
   teacher_use_nnue=true teacher_eval_file="$from_net" teacher_sha="$(sha "$from_net")"
  fi
- # The transferred Stage 0 network initializes the Stage 1 Gen0 trainer only.
- # It is not used to generate Gen0's teacher targets.
+ # Stage 0 Gen5 has been transferred into the Stage 1 feature schema. The resulting
+ # Stage 1-compatible network is used as both the Gen0 teacher and initialization.
  parent_sha="$(sha "$from_net")"
  bash scripts/verify_stage1_nnue_file.sh "$from_net" "$RUN_REL/gen$g-initialization-preflight.log"
 
@@ -345,8 +345,12 @@ generator_hash_mb=$GENERATOR_HASH_MB
 search_depth=$DEPTH
 random_multipv_depth=$RANDOM_MULTIPV_DEPTH
 experiment_seed_tag=$EXPERIMENT_SEED_TAG
-gen0_teacher=Classical
-gen0_initialization=Stage0-transferred-NNUE
+gen0_teacher=Stage0-Gen5-transferred-NNUE
+gen0_initialization=Stage0-Gen5-transferred-NNUE
+stage0_source_network=$STAGE0_NNUE_SOURCE
+stage0_source_sha256=$STAGE0_SOURCE_SHA256
+stage1_initial_network=$STAGE1_INITIAL_NETWORK_REL
+stage1_initial_network_sha256=$STAGE1_INITIAL_NETWORK_SHA256
 stage0_source_network=$STAGE0_NNUE_SOURCE
 stage0_source_sha256=$STAGE0_SOURCE_SHA256
 stage1_initial_network=$STAGE1_INITIAL_NETWORK_REL
