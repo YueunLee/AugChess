@@ -169,9 +169,9 @@ def validate_layout_piece_contract(placement: str) -> None:
             raise ValueError(f"{color} must have between 2 and 8 pawn-family pieces")
         if any(values[piece] == 0 for piece in PAWN_TYPES):
             raise ValueError(f"{color} must contain both ordinary and Berolina pawns")
-        if not 12 <= total[color] <= 16:
+        if not 18 <= total[color] <= 24:
             raise ValueError(
-                f"{color} must have 12-16 total pieces, found {total[color]}"
+                f"{color} must have 18-24 total pieces, found {total[color]}"
             )
         non_pawn_non_king = total[color] - pawn_total - values["k"]
         if not 4 <= non_pawn_non_king <= 13:
