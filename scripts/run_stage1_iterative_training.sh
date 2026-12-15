@@ -66,11 +66,11 @@ VALIDATION_BOOK="$VALIDATION_LAYOUT_DIR/validation.epd"
 HISTORY="$ROOT/$RUN_REL/history.tsv"
 SUMMARY="$ROOT/$RUN_REL/summary.json"
 
-STAGE0_NNUE_SOURCE="\${STAGE0_NNUE_SOURCE:-$ROOT/training_data/stage0/augmentchess-stage0.nnue}"
+STAGE0_NNUE_SOURCE="${STAGE0_NNUE_SOURCE:-$ROOT/training_data/stage0/augmentchess-stage0.nnue}"
 if [[ "$STAGE0_NNUE_SOURCE" != /* ]]; then
  STAGE0_NNUE_SOURCE="$ROOT/$STAGE0_NNUE_SOURCE"
 fi
-STAGE1_INITIAL_NETWORK_REL="\${STAGE1_INITIAL_NETWORK_REL:-training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue}"
+STAGE1_INITIAL_NETWORK_REL="${STAGE1_INITIAL_NETWORK_REL:-training_data/stage1/initialization/augmentchess-stage1-from-stage0.nnue}"
 [[ "$STAGE1_INITIAL_NETWORK_REL" != /* && "$STAGE1_INITIAL_NETWORK_REL" != *[[:space:]]* ]] || {
  echo "STAGE1_INITIAL_NETWORK_REL must be repository-relative without whitespace." >&2; exit 2;
 }
@@ -84,7 +84,7 @@ echo "Transfer Stage 0 NNUE into the Stage 1 24-type feature schema."
  --stage0-config "$ROOT/variants/augmentchess_stage0_nnue.ini" \
  --stage1-config "$ROOT/variants/augmentchess_stage1_nnue.ini"
 bash scripts/verify_stage1_nnue_file.sh "$STAGE1_INITIAL_NETWORK_REL" \
- "$RUN_REL/stage0-transfer-preflight.log"
+ "$ROOT/build/stage1_stage0_transfer_preflight.log"
 STAGE0_SOURCE_SHA256="$(sha256sum "$STAGE0_NNUE_SOURCE" | awk '{print $1}')"
 STAGE1_INITIAL_NETWORK_SHA256="$(sha256sum "$STAGE1_INITIAL_NETWORK" | awk '{print $1}')"
 
@@ -179,7 +179,7 @@ validation_sha256=(
     if validation_path.is_file() else None
 )
 obj={
- "pipeline_schema":3,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
+ "pipeline_schema":4,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
  "piece_types":24,"max_pieces":48,"data_size_bits":1024,"packed_record_bytes":136,
  "gen0_initialization":"stage0-transfer","stage0_source_network":stage0_source,
  "stage0_source_sha256":stage0_source_sha,"stage1_initial_network":initial_network,
