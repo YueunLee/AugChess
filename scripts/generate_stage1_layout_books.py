@@ -77,7 +77,7 @@ def canonical_layout(placement: str) -> str:
 def make_candidate_layout(rng: random.Random) -> str:
     """Create a varied legal-candidate layout with repeated piece types.
 
-    Each side has one king, 2-8 pawns, and 12-16 total pieces.
+    Each side has one king, 2-8 pawn-family pieces, and 18-24 total pieces.
     Non-king, non-pawn types are sampled with replacement. Pieces occupy
     the side's four home ranks rather than a fixed 8/6/2 rank template.
     """
@@ -89,7 +89,7 @@ def make_candidate_layout(rng: random.Random) -> str:
         back_rank = 7 if white else 0
         pawn_rank = 6 if white else 1
         king = "K" if white else "k"
-        total_count = rng.randint(12, 16)
+        total_count = rng.randint(18, 24)
         pawn_count = rng.randint(2, min(8, total_count - 5))
         other_count = total_count - 1 - pawn_count
 
@@ -455,7 +455,7 @@ def main() -> int:
         "epd_lines_per_layout": 4,
         "piece_contract": (
             "one King per side; 2-8 pawn-family pieces including at least one ordinary "
-            "and one Berolina Pawn; 12-16 total pieces per side; Stage 0+1 non-king/"
+            "and one Berolina Pawn; 18-24 total pieces per side; Stage 0+1 non-king/"
             "non-pawn types sampled with replacement; 8x8 board"
         ),
         "piece_roster": sorted(ALL_TYPES),
