@@ -91,6 +91,17 @@ def build_plane_mapping() -> dict[int, int]:
     return mapping
 
 
+def custom_piece_symbols(config_path: Path) -> dict[int, str]:
+    import re
+
+    result: dict[int, str] = {}
+    for line in config_path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\\s*customPiece(\\d+)\\s*=\\s*([a-z])\\s*:", line)
+        if match:
+            result[int(match.group(1))] = match.group(2)
+    return result
+
+
 def validate_config_contract(stage0_config: Path, stage1_config: Path) -> None:
     expected_stage0 = set(STAGE0_NONKING_SYMBOLS) | {"k"}
     expected_stage1 = set(STAGE1_NONKING_SYMBOLS) | {"k"}
@@ -107,6 +118,23 @@ def validate_config_contract(stage0_config: Path, stage1_config: Path) -> None:
             f"Stage 1 startFen symbols do not match the transfer contract: "
             f"missing={sorted(expected_stage1 - actual_stage1)}, "
             f"extra={sorted(actual_stage1 - expected_stage1)}"
+        )
+
+    stage0_custom = custom_piece_symbols(stage0_config)
+    stage1_custom = custom_piece_symbols(stage1_config)
+    expected_stage0_custom = {1: "y", 2: "x", 3: "m", 4: "g", 5: "l"}
+    expected_stage1_custom = expected_stage0_custom | {
+        6: "d", 7: "e", 8: "f", 9: "i", 10: "j", 11: "o", 12: "s", 13: "v"
+    }
+    if stage0_custom != expected_stage0_custom:
+        raise ValueError(
+            f"Stage 0 customPiece numbering changed: {stage0_custom}; "
+            f"expected {expected_stage0_custom}"
+        )
+    if stage1_custom != expected_stage1_custom:
+        raise ValueError(
+            f"Stage 1 customPiece numbering changed: {stage1_custom}; "
+            f"expected {expected_stage1_custom}"
         )
 
 
