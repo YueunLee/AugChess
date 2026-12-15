@@ -35,12 +35,27 @@ build/fairy-stockfish-stage0-stage1/engine/src/stockfish
 
 The build runs the Stage 1 UCI/perft/search regression tests and the original Stage 0 geometry tests. See [`docs/stage1_engine_ko.md`](docs/stage1_engine_ko.md) for exact movement semantics, state fields, and build options.
 
+## Stage 1 — NNUE training
+
+The Stage 1 NNUE pipeline uses a separate **24-type / 48-piece** trainer schema, a variable-width packed-SFEN codec, 1024-bit packed positions, and 136-byte training records. The generator and inference engine both receive the same Stage 0+1 C++ movement/search patch; setup aborts if that patch cannot be applied or the PieceType enum does not match.
+
+After Stage 1 engine setup, build the data generator and trainer, prepare PyTorch/CUDA, smoke-test, then run Gen0–Gen5. Lambda is fixed at 0.5 for all generations:
+
+```bash
+bash scripts/setup_stage1_nnue.sh
+bash scripts/setup_stage1_nnue_python.sh
+bash scripts/run_stage1_training_pipeline.sh smoke
+bash scripts/run_stage1_training_pipeline.sh full
+```
+
+The full pipeline regenerates Train layout families per generation, fixes a disjoint Validation layout book for the run, initializes each generation from the preceding network, and uses that network as the next generation's data-generation evaluator. The final network is written to `training_data/stage1/augmentchess-stage1.nnue`. Stage 0 and Stage 1 networks/configurations/data directories are separate. See [`docs/stage1_nnue_training_ko.md`](docs/stage1_nnue_training_ko.md) for setup, data schema, defaults, resume instructions, and output paths.
+
 ## Stage 2–4
 
 Stage 2–4 remain later implementation phases. Their piece rosters and behavior are not silently folded into Stage 1, and this Stage 0+1 patch does not claim their abilities are implemented. Stateful card effects, event/Chance transitions, special action APIs, multi-cell bodies, HP, and additional royal/terminal policies must be added in their designated later stage.
 
 ## Scope and training compatibility
 
-The Stage 1 engine variant is a movement/rules implementation milestone, not a trained 24-piece NNUE model. The existing Stage 0 network and 16-type trainer schema must not be loaded as if they were Stage 1-compatible. A separate Stage 1 NNUE feature/type schema, data generator validation, and training run are required before claiming a Stage 1 network is ready.
+The Stage 1 engine implementation and Stage 1 NNUE training pipeline are now present. A trained 24-type network is **not** checked into the repository: it is produced locally by the pipeline above. The existing Stage 0 network and 16-type trainer schema must not be loaded as if they were Stage 1-compatible.
 
 No GitHub Actions build is required. Builds and tests run locally using the user's compiler and CPU environment.
