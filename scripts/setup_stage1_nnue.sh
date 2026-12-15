@@ -151,7 +151,7 @@ text=Path(sys.argv[1]).read_text()
 expected={"PIECE_TYPES":24,"PIECE_COUNT":48,"DATA_SIZE":1024,"KING_SQUARES":64}
 values={}
 for name in expected:
-    match=re.search(rf"^#define {name} (\\d+)$",text,re.M)
+    match=re.search(rf"^#define {name} (\d+)$",text,re.M)
     if not match: raise SystemExit(f"missing {name} in variant.h")
     values[name]=int(match.group(1))
 for name,value in expected.items():
