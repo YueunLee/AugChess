@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage 1 NNUE self-training: Stage 0 transfer initializes Gen0; Gen0 teacher remains Classical.
+# Stage 1 NNUE self-training: transferred Stage 0 Gen5 is both Gen0 teacher and initializer.
 # Every generation uses lambda=0.5. Train layouts change by generation;
 # validation layouts are fixed within a run and never overlap train layouts.
 set -euo pipefail
