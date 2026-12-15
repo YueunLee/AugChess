@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VARIANT = ROOT / "variants" / "augmentchess_stage1_nnue.ini"
 LAYOUT_SCRIPT = ROOT / "scripts" / "generate_stage1_layout_books.py"
+TRANSFER_SCRIPT = ROOT / "scripts" / "transfer_stage0_nnue_to_stage1.py"
+STAGE0_VARIANT = ROOT / "variants" / "augmentchess_stage0_nnue.ini"
 
 STAGE1_TYPES = set("rnbqkchzuyaxmglefijosvpd")
 STAGE1_TYPES_WITHOUT_KING = STAGE1_TYPES - {"k"}
@@ -56,6 +58,12 @@ class Stage1NnueContractTests(unittest.TestCase):
             raise RuntimeError("cannot import Stage 1 layout generator")
         cls.layouts = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.layouts)
+
+        transfer_spec = importlib.util.spec_from_file_location("stage1_transfer", TRANSFER_SCRIPT)
+        if transfer_spec is None or transfer_spec.loader is None:
+            raise RuntimeError("cannot import Stage 0-to-Stage 1 NNUE transfer contract")
+        cls.transfer = importlib.util.module_from_spec(transfer_spec)
+        transfer_spec.loader.exec_module(cls.transfer)
 
     def test_stage1_variant_has_all_24_identities_for_both_colors(self):
         source = VARIANT.read_text(encoding="utf-8")
@@ -133,11 +141,46 @@ class Stage1NnueContractTests(unittest.TestCase):
                 self.assertLessEqual(totals[color], 24)
         self.assertEqual(seen, STAGE1_TYPES)
 
-    def test_no_stage0_network_path_is_reused(self):
-        source = VARIANT.read_text(encoding="utf-8")
-        self.assertIn("[augmentchess-stage1:chess]", source)
-        self.assertNotIn("augmentchess-stage0", source)
-        self.assertNotIn("augmentchess-stage0.nnue", source)
+    def test_stage0_piece_order_is_preserved_and_stage1_types_are_appended(self):
+        self.assertEqual(
+            self.transfer.STAGE1_NONKING_SYMBOLS[:15],
+            self.transfer.STAGE0_NONKING_SYMBOLS,
+        )
+        self.assertEqual(len(self.transfer.STAGE0_NONKING_SYMBOLS), 15)
+        self.assertEqual(len(self.transfer.STAGE1_NONKING_SYMBOLS), 23)
+        self.transfer.validate_config_contract(STAGE0_VARIANT, VARIANT)
+
+    def test_stage1_transfer_maps_shared_and_new_piece_planes(self):
+        mapping = self.transfer.build_plane_mapping()
+        self.assertEqual(set(mapping), set(range(47)))
+        # All 15 shared non-king types retain both color planes.
+        for plane in range(30):
+            self.assertEqual(mapping[plane], plane)
+        # The old King plane moves behind the eight new identities.
+        self.assertEqual(mapping[46], 30)
+
+        source_index = {
+            symbol: index
+            for index, symbol in enumerate(self.transfer.STAGE0_NONKING_SYMBOLS)
+        }
+        target_index = {
+            symbol: index
+            for index, symbol in enumerate(self.transfer.STAGE1_NONKING_SYMBOLS)
+        }
+        for symbol, analogue in self.transfer.NEW_PIECE_INITIALIZERS.items():
+            for color_offset in (0, 1):
+                target_plane = 2 * target_index[symbol] + color_offset
+                source_plane = 2 * source_index[analogue] + color_offset
+                self.assertEqual(mapping[target_plane], source_plane)
+
+    def test_stage1_gen0_uses_the_transferred_stage0_network(self):
+        pipeline = (ROOT / "scripts" / "run_stage1_iterative_training.sh").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("transfer_stage0_nnue_to_stage1.py", pipeline)
+        self.assertIn("use_nnue=true", pipeline)
+        self.assertIn('PARENT_NAME=Stage0', pipeline)
+        self.assertIn("STAGE0_NNUE_SOURCE", pipeline)
 
 
 if __name__ == "__main__":
