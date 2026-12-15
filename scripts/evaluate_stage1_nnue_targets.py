@@ -395,6 +395,11 @@ def evaluate_dataset(
     # Per-type presence metrics are conditional diagnostics, not causal
     # piece-value estimates: different types co-occur in the same positions.
     for type_id, piece_name in enumerate(STAGE1_PIECE_NAMES):
+        # Both Kings are represented through the king-square feature bucket,
+        # not as sparse HalfKAv2 piece planes.
+        if piece_name == "King":
+            print("    piece_type=King: represented by the king-square bucket; no sparse type plane")
+            continue
         present_count = int(type_presence_count[type_id].item())
         if not present_count:
             print(f"    piece_type={piece_name}: absent from all {count} positions")
