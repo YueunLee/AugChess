@@ -174,14 +174,18 @@ class Stage1NnueContractTests(unittest.TestCase):
                 source_plane = 2 * source_index[analogue] + color_offset
                 self.assertEqual(mapping[target_plane], source_plane)
 
-    def test_stage1_gen0_uses_the_transferred_stage0_network(self):
+    def test_stage1_gen0_uses_classical_teacher_and_stage0_warm_start(self):
         pipeline = (ROOT / "scripts" / "run_stage1_iterative_training.sh").read_text(
             encoding="utf-8"
         )
         self.assertIn("transfer_stage0_nnue_to_stage1.py", pipeline)
-        self.assertIn("use_nnue=true", pipeline)
+        self.assertIn("teacher_use_nnue=false", pipeline)
+        self.assertIn("teacher_eval_file=none", pipeline)
+        self.assertIn('RESUME_FROM_NET="$from_net"', pipeline)
         self.assertIn('PARENT_NAME=Stage0', pipeline)
         self.assertIn("STAGE0_NNUE_SOURCE", pipeline)
+        self.assertIn('SEARCH_USE_NNUE="$teacher_use_nnue"', pipeline)
+        self.assertIn('"gen0_teacher":"classical"', pipeline)
 
 
 if __name__ == "__main__":
