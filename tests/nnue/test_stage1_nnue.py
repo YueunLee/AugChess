@@ -129,8 +129,8 @@ class Stage1NnueContractTests(unittest.TestCase):
                 self.assertGreaterEqual(counts["d"], 1)
                 self.assertGreaterEqual(counts["p"] + counts["d"], 2)
                 self.assertLessEqual(counts["p"] + counts["d"], 8)
-                self.assertGreaterEqual(totals[color], 12)
-                self.assertLessEqual(totals[color], 16)
+                self.assertGreaterEqual(totals[color], 18)
+                self.assertLessEqual(totals[color], 24)
         self.assertEqual(seen, STAGE1_TYPES)
 
     def test_no_stage0_network_path_is_reused(self):
