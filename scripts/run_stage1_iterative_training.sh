@@ -184,7 +184,7 @@ validation_sha256=(
 obj={
  "pipeline_schema":5,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
  "piece_types":24,"max_pieces":48,"data_size_bits":1024,"packed_record_bytes":136,
- "gen0_teacher":"classical","gen0_initialization":"stage0-transfer","gen0_stage0_weights_used_as_teacher":False,
+ "gen0_teacher":"classical","gen0_initialization":"stage0-transfer","stage0_network_used_as_gen0_teacher":False,
  "stage0_source_network":stage0_source,
  "stage0_source_sha256":stage0_source_sha,"stage1_initial_network":initial_network,
  "stage1_initial_network_sha256":initial_network_sha,
@@ -345,7 +345,12 @@ generator_hash_mb=$GENERATOR_HASH_MB
 search_depth=$DEPTH
 random_multipv_depth=$RANDOM_MULTIPV_DEPTH
 experiment_seed_tag=$EXPERIMENT_SEED_TAG
-gen0_teacher=Stage0-transferred-NNUE
+gen0_teacher=Classical
+gen0_initialization=Stage0-transferred-NNUE
+stage0_source_network=$STAGE0_NNUE_SOURCE
+stage0_source_sha256=$STAGE0_SOURCE_SHA256
+stage1_initial_network=$STAGE1_INITIAL_NETWORK_REL
+stage1_initial_network_sha256=$STAGE1_INITIAL_NETWORK_SHA256
 target_generation=Gen5
 completed_generation=Gen$COMPLETED
 lambda=$TRAIN_LAMBDA
