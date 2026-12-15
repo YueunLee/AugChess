@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Stage 1 disjoint-layout NNUE self-training: Stage 0 transfer warm-start, then Gen0 through Gen5.
+# Stage 1 NNUE self-training: Stage 0 transfer initializes Gen0; Gen0 teacher remains Classical.
 # Every generation uses lambda=0.5. Train layouts change by generation;
 # validation layouts are fixed within a run and never overlap train layouts.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 MODE="${1:-full}"
-readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=4
+readonly TARGET_GENERATION=5 TRAIN_LAMBDA=0.5 PIPELINE_SCHEMA=5
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch-stage1}"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 TOOLS_BIN="${NNUE_TOOLS_BIN:-${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools-stage1}/src/stockfish}"
@@ -182,9 +182,10 @@ validation_sha256=(
     if validation_path.is_file() else None
 )
 obj={
- "pipeline_schema":4,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
+ "pipeline_schema":5,"run_id":rid,"mode":mode,"target_generation":5,"lambda":0.5,
  "piece_types":24,"max_pieces":48,"data_size_bits":1024,"packed_record_bytes":136,
- "gen0_initialization":"stage0-transfer","stage0_source_network":stage0_source,
+ "gen0_teacher":"classical","gen0_initialization":"stage0-transfer","gen0_stage0_weights_used_as_teacher":False,
+ "stage0_source_network":stage0_source,
  "stage0_source_sha256":stage0_source_sha,"stage1_initial_network":initial_network,
  "stage1_initial_network_sha256":initial_network_sha,
  "generator_threads":int(gen_threads),"generator_hash_mb":int(gen_hash),
@@ -215,8 +216,8 @@ on_exit() {
 }
 trap on_exit EXIT
 
-echo "Stage 1 NNUE iterative training: Stage 0-transferred warm start -> Gen0..Gen5; lambda=0.5."
-echo "Gen0 teacher and initial weights both use the Stage 0-trained network expanded to 24 types."
+echo "Stage 1 NNUE iterative training: Stage 0-transferred Gen0 initialization; Classical Gen0 teacher; then Gen1..Gen5; lambda=0.5."
+echo "Gen0 teacher=Classical; initialization=Stage 0-trained network expanded to 24 types."
 echo "Train layouts are regenerated per generation; a disjoint validation layout set is fixed for this run."
 echo "No separate OOD dataset. Validation is the held-out-layout evaluation."
 echo "No strength match/promotion gate; successfully trained models are passed forward."
@@ -242,13 +243,17 @@ for ((g=COMPLETED+1; g<=TARGET_GENERATION; g++)); do
  from_name="$PARENT_NAME" from_net="$PARENT_NET"
  if [[ "$g" -eq 0 ]]; then
   ntrain="$GEN0_TRAIN_COUNT" nval="$GEN0_VAL_COUNT" epoch_size="$GEN0_EPOCH_SIZE"
+  # Match Stage 0 Gen0: use Classical search to generate teacher targets.
+  teacher_use_nnue=false teacher_eval_file=none teacher_sha=none
  else
   ntrain="$GEN_TRAIN_COUNT" nval="$GEN_VAL_COUNT" epoch_size="$GEN_EPOCH_SIZE"
+  # From Gen1 onward, the preceding Stage 1 NNUE is both teacher and initializer.
+  teacher_use_nnue=true teacher_eval_file="$from_net" teacher_sha="$(sha "$from_net")"
  fi
- # Gen0 is teacher-forced by the transferred Stage 0 NNUE, expanded to the
- # Stage 1 24-type layout. The same network initializes the Gen0 trainer.
- use_nnue=true eval_file="$from_net" parent_sha="$(sha "$from_net")"
- bash scripts/verify_stage1_nnue_file.sh "$from_net" "$RUN_REL/gen$g-parent-preflight.log"
+ # The transferred Stage 0 network initializes the Stage 1 Gen0 trainer only.
+ # It is not used to generate Gen0's teacher targets.
+ parent_sha="$(sha "$from_net")"
+ bash scripts/verify_stage1_nnue_file.sh "$from_net" "$RUN_REL/gen$g-initialization-preflight.log"
 
  seed="$(python3 - "$tag-train-layouts" <<'PYSEED'
 import hashlib,sys
@@ -265,12 +270,12 @@ PYSEED
  train_book="$layout/train.epd"
  train_layout_sha="$(sha "$train_book")"
  validation_layout_sha="$(sha "$VALIDATION_BOOK")"
- if ! dataset_ready "$train_data" "$ntrain" "$nval" "$tag" "$use_nnue" "$eval_file" "$parent_sha" "$train_layout_sha" "$validation_layout_sha" "$DEPTH" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF"; then
+ if ! dataset_ready "$train_data" "$ntrain" "$nval" "$tag" "$teacher_use_nnue" "$teacher_eval_file" "$teacher_sha" "$train_layout_sha" "$validation_layout_sha" "$DEPTH" "$GENERATOR_THREADS" "$GENERATOR_HASH_MB" "$RANDOM_MULTIPV_DEPTH" "$RANDOM_MOVE_COUNT" "$RANDOM_MULTIPV_COUNT" "$RANDOM_MULTIPV_DIFF"; then
   STAGE1_DATA_DIR="$train_data" TRAIN_BOOK="$train_book" VALIDATION_BOOK="$VALIDATION_BOOK" LAYOUT_SPLIT_MODE=disjoint \
   TRAIN_COUNT="$ntrain" VAL_COUNT="$nval" DEPTH="$DEPTH" THREADS="$GENERATOR_THREADS" GENERATOR_THREADS="$GENERATOR_THREADS" \
   GENERATOR_HASH_MB="$GENERATOR_HASH_MB" RANDOM_MULTIPV_DEPTH="$RANDOM_MULTIPV_DEPTH" \
   RANDOM_MOVE_COUNT="$RANDOM_MOVE_COUNT" RANDOM_MULTIPV_COUNT="$RANDOM_MULTIPV_COUNT" RANDOM_MULTIPV_DIFF="$RANDOM_MULTIPV_DIFF" \
-  DATASET_SEED_TAG="$tag" SEARCH_USE_NNUE="$use_nnue" SEARCH_EVAL_FILE="$eval_file" bash scripts/generate_stage1_nnue_data.sh
+  DATASET_SEED_TAG="$tag" SEARCH_USE_NNUE="$teacher_use_nnue" SEARCH_EVAL_FILE="$teacher_eval_file" bash scripts/generate_stage1_nnue_data.sh
  fi
 
  candidate="$train_data/augmentchess-stage1.nnue"
@@ -293,9 +298,9 @@ lambda=$TRAIN_LAMBDA
 parent_model=$from_name
 parent_network=$from_net
 parent_network_sha256=$parent_sha
-search_use_nnue=$use_nnue
-search_eval_file=$eval_file
-search_eval_sha256=$parent_sha
+search_use_nnue=$teacher_use_nnue
+search_eval_file=$teacher_eval_file
+search_eval_sha256=$teacher_sha
 train_data=$train_data
 train_layout_book=$train_book
 train_layout_sha256=$train_layout_sha
