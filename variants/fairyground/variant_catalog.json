@@ -12,66 +12,16 @@
       "public_config": "augmentchess_stage0_nnue.ini",
       "piece_theme": "augmentchessstage0",
       "pieces": [
-        {
-          "fen": "a",
-          "name": "Alfil",
-          "asset": "alfil",
-          "extension": "svg"
-        },
-        {
-          "fen": "x",
-          "name": "Alibaba",
-          "asset": "alibaba",
-          "extension": "svg"
-        },
-        {
-          "fen": "z",
-          "name": "Amazon",
-          "asset": "amazon",
-          "extension": "svg"
-        },
-        {
-          "fen": "h",
-          "name": "Archbishop",
-          "asset": "archbishop",
-          "extension": "svg"
-        },
-        {
-          "fen": "m",
-          "name": "Camel",
-          "asset": "camel",
-          "extension": "svg"
-        },
-        {
-          "fen": "c",
-          "name": "Chancellor",
-          "asset": "chancellor",
-          "extension": "svg"
-        },
-        {
-          "fen": "y",
-          "name": "Fanatic",
-          "asset": "fanatic",
-          "extension": "svg"
-        },
-        {
-          "fen": "g",
-          "name": "Grasshopper",
-          "asset": "grasshopper",
-          "extension": "webp"
-        },
-        {
-          "fen": "l",
-          "name": "Lobster",
-          "asset": "lobster",
-          "extension": "webp"
-        },
-        {
-          "fen": "u",
-          "name": "Man",
-          "asset": "man",
-          "extension": "svg"
-        }
+        {"fen": "a", "name": "Alfil", "asset": "alfil", "extension": "svg"},
+        {"fen": "x", "name": "Alibaba", "asset": "alibaba", "extension": "svg"},
+        {"fen": "z", "name": "Amazon", "asset": "amazon", "extension": "svg"},
+        {"fen": "h", "name": "Archbishop", "asset": "archbishop", "extension": "svg"},
+        {"fen": "m", "name": "Camel", "asset": "camel", "extension": "svg"},
+        {"fen": "c", "name": "Chancellor", "asset": "chancellor", "extension": "svg"},
+        {"fen": "y", "name": "Fanatic", "asset": "fanatic", "extension": "svg"},
+        {"fen": "g", "name": "Grasshopper", "asset": "grasshopper", "extension": "webp"},
+        {"fen": "l", "name": "Lobster", "asset": "lobster", "extension": "webp"},
+        {"fen": "u", "name": "Man", "asset": "man", "extension": "svg"}
       ],
       "engine": {
         "id": "AugChess Stage 0 Gen5",
@@ -84,7 +34,7 @@
     }
   ],
   "artwork_archives": [
-    "assets/augmentchess_m1_piece_assets.zip",
+    "assets/augmentchess_shared_piece_assets.zip",
     "assets/augmentchess_stage0_fanatic_piece_assets.zip"
   ]
 }

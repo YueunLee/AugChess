@@ -53,7 +53,7 @@ class FairygroundAugChessTests(unittest.TestCase):
         variant = self.catalog["variants"][0]
         required = set(self.patch.required_piece_asset_filenames(variant))
         self.assertEqual(len(required), 20)
-        self.assertIn("assets/augmentchess_m1_piece_assets.zip", self.catalog["artwork_archives"])
+        self.assertIn("assets/augmentchess_shared_piece_assets.zip", self.catalog["artwork_archives"])
         self.assertIn("assets/augmentchess_stage0_fanatic_piece_assets.zip", self.catalog["artwork_archives"])
         with zipfile.ZipFile(FANATIC_ZIP) as archive:
             self.assertEqual(set(archive.namelist()), {"w_fanatic.svg", "b_fanatic.svg"})
@@ -151,7 +151,7 @@ class FairygroundAugChessTests(unittest.TestCase):
             config = repo / variant["config"]
             config.parent.mkdir(parents=True)
             config.write_text("[augmentchess-stage0:chess]" + NL, encoding="utf-8")
-            common = repo / "assets/augmentchess_m1_piece_assets.zip"
+            common = repo / "assets/augmentchess_shared_piece_assets.zip"
             extra = repo / "assets/augmentchess_stage0_fanatic_piece_assets.zip"
             common.parent.mkdir(parents=True)
             common_names = set(self.patch.required_piece_asset_filenames(variant)) - {"w_fanatic.svg", "b_fanatic.svg"}

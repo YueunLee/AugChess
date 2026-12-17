@@ -5,8 +5,14 @@ engine/src/stockfish
 engine/src/stockfish.exe
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Local NNUE toolchains, generated datasets, checkpoints and network files
 build/
 training_data/
 *.nnue
+*.ckpt
+*.bin
+*.log
+lightning_logs/
+wandb/

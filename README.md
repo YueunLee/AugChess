@@ -1,104 +1,716 @@
-# Augment Chess V19 × Fairy-Stockfish
+# AugChess — 구현 기준 명세
 
-Fairy-Stockfish fork for V19's 75 variant-piece identities. This checkpoint contains G0–G4 and three **partial G5 action slices**: G5a Grappler pull, G5b Log direction/rolling, and G5c Merchant purchase. It is not the complete G5 Action API or a full V19 port.
+> **문서 목적**: AugChess의 기물·효과 규칙, 구현 범위, 엔진 설계 요구사항, 검증 기준 및 NNUE 학습 전환 절차를 코드 개발의 공통 기준으로 고정한다.
+>
+> **규칙의 기준**: 이 문서에 정리된 사용자 제공 규칙과 보충 설명이 의미론적 기준(source of truth)이다. 기존 Fairy-Stockfish 또는 AugChess 코드에 같은 이름의 기물·효과가 있더라도, 이 문서와 일치한다고 확인되기 전에는 기존 동작을 정답으로 간주하지 않는다.
 
-## Implemented
+이 문서는 **구현 목표와 규칙의 기준**이다. 문서에 기물이 정의되어 있다는 사실이 해당 기물의 코드 구현·테스트·학습이 완료되었다는 뜻은 아니다. 현재 저장소의 활성 경로에는 Stage 0 NNUE 학습 파이프라인과 Stage 0 Gen5 Fairyground 연동이 포함되어 있다. Stage 1–4는 이 명세에 따른 후속 구현 범위이며, 각 단계의 완료 여부는 코드와 테스트를 별도로 확인한다. Stage 5는 현재 범위에서 제외한다.
 
-- G0: 75 independent identities, 7-bit PieceType, 2×64-bit PieceSet, named FEN tokens.
-- G1: baseline Betza profiles for all 75 pieces.
-- G2: selected state-dependent movement and memory rules.
-- G3: selected path-based movement and attack detection.
-- G4: Thief history and forced same-piece continuation.
-- G5a: Grappler pull as a distinct UCI action, reversible target relocation, bound lifecycle, FEN/hash, check evasion.
-- G5b: Log direction selection as a stationary `l` action, turn countdown, automatic one-square rolling/capture, FEN/hash, reversible event journal and perft/search integration.
-- G5c: Merchant purchase as a stationary `m` action, V19 encyclopedia cost table, per-Merchant gold, owner-turn income, in-place color conversion, royal purchase terminal, FEN/hash and reversible make/undo/search integration.
+---
 
-## Known limits
+## 1. 기본 원칙
 
-This is not complete V19 parity. Log King-capture terminal handling, high-ground/collapsed terrain, multi-cell/HP targets, exact identity-sorted simultaneous Log processing and capture-triggered Log events remain unimplemented. Merchant card effects (including Three Card Buffs, armistice, quantum/submerged, shield/frozen/colossus-core interactions), Colossus purchase and conversion, metadata-only `crownRoyal`/`editorRoyal` attributes, and Merchant-remake periodic income are not implemented. Missionary always uses the current default three-gold exception in this slice. Dragon swap, Wizard spells, full Missionary conversion, Chance/events and the general Action API remain unimplemented.
+### 1.1 규칙 우선순위
 
-## Build
+구현과 테스트에서 다음 우선순위를 적용한다.
 
-Linux/WSL2, GCC or Clang, GNU Make, Python 3, `git`, `gzip`, `xz`, and `sha256sum` are required.
+1. 이 문서의 최신 규칙 및 명시적인 보충 설명
+2. 이 문서에서 미정으로 표시한 항목에 대해 이후 확정되는 규칙
+3. Fairy-Stockfish의 자료구조·검색·빌드 구조 등 구현 참고 사항
 
-```bash
-git clone https://github.com/YueunLee/AugChess.git
-cd AugChess
-bash bootstrap.sh
-```
+기존 코드의 동작을 새 규칙에 맞춰 해석하지 않는다. 기존 코드는 자료구조, 엔진 구조, 빌드 환경 등을 파악하는 용도로만 참고한다. 기존 구현이 현재 명세와 충돌하거나 규칙 일부를 누락한다면 재사용하지 말고 명세에 맞게 수정한다.
 
-The GitHub-clone bootstrap initializes the pinned Fairy-Stockfish submodule, restores the checksum-verified G0–G4 base payload, applies G5a, G5b and G5c patches in order, builds, and runs four regression suites. A full-source ZIP carries a checksum-verified combined G0–G5c payload and an already-patched source snapshot. Both routes use the same G5c build runner and tests.
+### 1.2 구현 대상
 
-To run the engine: `bash tools/run_engine.sh`. The executable is `engine/src/stockfish`.
+현재 구현 대상은 **변형 기물 67종**이다. 여기에 표준 체스 기물 6종을 더하면 전체 기물 타입은 **73종**이다.
 
-## Tests and limits
+| 구분 | 수량 | 비고 |
+|---|---:|---|
+| Stage 0 | 10 | 정적 Betza 및 기존 이동 조합 |
+| Stage 1 | 8 | 특수 이동·경로 생성 |
+| Stage 2 | 18 | 상태·Aura·조건부 이동 및 공격 |
+| Stage 3 | 15 | 특수 Action·복수 기물 변경·추가 행동 |
+| Stage 4 | 16 | 턴 이벤트·확률·자원·숨겨진 상태 |
+| Stage 5 | 0 | 대형 기물 구현은 현재 범위에서 제외 |
+| **변형 기물 합계** | **67** | |
+| 표준 체스 기물 | 6 | Pawn, Knight, Bishop, Rook, Queen, King |
+| **전체 타입** | **73** | 표준 King 포함 |
 
-Latest GCC 14.2.0 Release results: G0–G4 **48 PASS**, G5a **10 PASS**, G5b **10 PASS**, G5c **15 PASS**. G5a, G5b and G5c focused suites also pass in Debug builds. These are scoped regressions, not full V19 parity, playing-strength evidence or optimized-performance measurements. Named-piece evaluation uses classical evaluation; no NNUE was trained.
+### 1.3 제외 범위
 
-See `docs/implementation_status_ko.md`, `docs/g5_grappler_slice_ko.md`, `docs/g5_log_slice_ko.md`, `docs/g5_merchant_slice_ko.md` and `docs/build_validation_ko.md` for exact scope and limitations. Fairy-Stockfish is GPL-3.0; preserve `engine/Copying.txt` and comply with the license.
+다음 항목은 현재 구현 대상이 아니다.
 
-## Staged movement-only AI / NNUE work
+- Bat, Monster, Crown, Beacon, Dark Wizard
+- Wizard(마법사), Giant(거신병), Omega Chesstron(오메가체스트론)
+- Big Rook(빅룩), Big Bishop(빅숍)
+- Core: 제외된 Giant의 구성 요소이므로 현재 독립 구현 대상이 아니다.
 
-The first learning scope is intentionally smaller than all 75 V19 pieces: M1 12, M2 2, M3 7, with the other 54 excluded until their abilities/state systems are implemented. Don Quixote and Campfire are excluded from M1 because of their turn-start random move and protection aura; Checker promotes to Checker King on the final rank. See docs/movement_only_piece_groups_ko.md.
+Monster, Big Rook, Big Bishop 등은 점수표에만 등장하더라도 현재 roster에 포함하지 않는다. 규칙 설명이 없는 점수 항목을 구현 대상으로 추정하지 않는다.
 
-The NNUE training-data type-code extension script targets pinned upstream revisions of variant-nnue-tools and variant-nnue-pytorch. It has Python codec/group regression tests and exact-match source guards, but has not yet been applied to a local upstream checkout, compiled, or used to train a network. See docs/nnue_piece_type_extension_ko.md and tools/extend_nnue_piece_types.py. The GPU training setup, current readiness blockers, and the implementation path for non-M1/M2/M3 abilities are documented in docs/nnue_training_readiness_and_special_pieces_ko.md.
+Eagle과 Alibaba는 별개의 기물이 아니다. 기존 Eagle identity를 **Alibaba**로 이름 변경한다.
 
-## Orthodox chess NNUE baseline
+### 1.4 용어와 턴 계산
 
-Before continuing M1 training, establish a standard-chess control experiment using Fairy-Stockfish's unmodified six-piece-type schema and search-score training objective:
+- **턴(turn, half-turn)**: 한 플레이어가 한 번 행동하는 단위.
+- **수(full move)**: 한쪽 플레이어의 턴과 상대 플레이어의 턴을 묶은 단위. 따라서 3수는 총 6개의 half-turn이다.
+- **이동(Move)**: 일반적인 기물 이동. 이동 외의 게임 상태 변경을 포함하는 모든 행위를 포괄하는 상위 개념은 **Action**으로 부른다.
+- **포획(capture)**: 상대 기물을 제거하는 행위. 전향, 밀기, 당기기, 강제 제거와 구분한다.
+- **공격(attacked)**: 해당 기물이 상대 기물의 공격 대상으로 선정되는 관계. 실제 포획 가능 여부와 분리해 판단한다.
+- **경로(path)**: 출발점과 도착점 사이에서 기물이 통과하는 칸들의 순서열. 경로상 점유, 통과 가능 여부, 경로상 포획 여부를 목적지 판정과 별도로 취급한다.
 
-~~~bash
-git pull --ff-only origin main
-bash scripts/setup_orthodox_nnue.sh
-bash scripts/run_orthodox_nnue_baseline.sh
+### 1.5 구현 불변 조건
+
+모든 규칙은 다음 조건을 만족해야 한다.
+
+1. 합법 Action 생성, Action 적용, Action 취소(make/undo)가 서로 일관되어야 한다.
+2. 보드 배치뿐 아니라 기물별 지속 상태, 효과, 자원, 이벤트 카운터가 hash 및 직렬화 상태에 반영되어야 한다.
+3. 확률적 효과는 내부 RNG 호출로 숨기지 않는다. 명시적인 chance outcome과 확률 분포로 표현한다.
+4. 공격 가능 여부, 포획 가능 여부, 이동 가능 여부, 경로 통과 가능 여부를 하나의 Boolean 판정으로 합치지 않는다.
+5. NNUE가 평가에 필요한 게임 상태를 관찰할 수 있어야 한다. 입력에서 구분할 수 없는 서로 다른 상태를 같은 feature로 취급하지 않는다.
+6. 기존 코드·기존 학습 모델·기존 테스트 통과 여부만으로 새 규칙의 정확성을 주장하지 않는다.
+
+---
+
+## 2. 공통 효과 명세
+
+공통 효과는 개별 기물의 이동 규칙과 별도로 정의한다. 각 효과의 부여·해제 주체와 지속 시간은 해당 기물 또는 Action 규칙에 따른다.
+
+| 효과 | 의미 | 구현상 핵심 |
+|---|---|---|
+| **잠복(Stealth)** | 잠복 상태의 기물은 상대의 공격 대상으로 선정되지 않는다. 주변 8칸에 적 기물이 하나라도 들어오면 즉시 잠복을 잃는다. | can_be_attacked와 인접 적 검사를 분리한다. 인접 적 진입 즉시 해제 이벤트가 필요하다. |
+| **수배(Wanted)** | 해당 기물의 소유자 턴이 끝날 때 잠복 상태가 아니면 체포되어 제거된다. | 소유자 턴 종료 이벤트에서 평가한다. 잠복 상실과 체포 시점은 구분한다. |
+| **광명(Radiance)** | 광명이 적용된 칸은, 이번 이동을 어두운 칸에서 시작한 적 기물이 도착하거나 통과할 수 없다. | 도착 칸 검사만으로 처리하지 말고 이동 경로 전체를 검사한다. 이동 시작 칸의 명암 조건을 이동 단위로 고정한다. |
+| **보호(Protection)** | 상대 기물의 공격 대상이 되지 않는다. | 공격 대상 판정에서 제외한다. 보호받는 기물의 자체 이동·포획 능력은 별도 규칙으로 결정한다. |
+| **배리어(Barrier effect)** | 효과를 받은 기물은 상대의 공격 대상이 되지 않으며, 그 기물 자신도 다른 기물을 포획할 수 없다. | 보호 효과에 더해 수혜 기물의 포획을 금지한다. 보호와 동일한 상태로 합치지 않는다. |
+| **역습(Counterattack)** | 역습 상태의 기물이 포획되려 하면, 공격 기물의 원래 위치로 이동하면서 공격 기물을 포획한다. 역습이 발동한 턴에는 해당 기물을 움직일 수 없다. | 공격자의 출발 위치와 양 기물의 변경을 Action journal에 기록한다. 역습 후 이동 제한을 상태로 관리한다. |
+| **속박(Bound)** | 속박된 기물은 움직일 수 없다. 다른 아군 기물이 움직이면 속박이 해제된다. | 이동 금지 상태와 해제 트리거를 분리한다. 그래플러는 자기 자신과 끌려온 적 기물 모두에 속박을 부여한다. |
+
+### 2.1 보호와 배리어의 차이
+
+두 효과는 동일하지 않다.
+
+- **보호**: 해당 기물이 상대의 공격 대상이 되지 않는다.
+- **배리어**: 해당 기물이 상대의 공격 대상이 되지 않는 동시에, 해당 기물 자신도 다른 기물을 포획할 수 없다.
+
+따라서 can_be_attacked(piece)와 can_capture(piece, target)은 독립적으로 판정해야 한다.
+
+### 2.2 잠복과 수배의 상호작용
+
+도적은 처음부터 잠복과 수배 상태다. 주변 8칸에 적 기물이 진입하면 잠복이 즉시 해제된다. 이후 도적 소유자의 턴이 끝날 때까지 잠복을 회복하지 못했다면 수배 규칙에 따라 제거된다. 이 제거 시점은 잠복이 해제되는 즉시가 아니라 소유자 턴 종료 시점이다.
+
+---
+
+## 3. 구현 단계 및 기물 roster
+
+단계는 필요한 엔진 기능의 규모에 따른 분류다. 후속 단계는 앞 단계에서 마련한 기반을 사용한다. Stage 0의 “C++ 규칙 로직 거의 없음”은 새로운 custom movement/effect 로직을 거의 작성하지 않는다는 뜻이며, 기물 identity, Variant 설정, FEN, GUI, NNUE 데이터 작업이 불필요하다는 뜻은 아니다.
+
+| 단계 | 기능 범위 | C++ 수정 규모 | 기물 수 |
+|---|---|---|---:|
+| Stage 0 | 정적 Betza 및 기존 이동 조합 | 거의 없음 | 10 |
+| Stage 1 | 특수 이동·경로·공격 생성 | 낮음~중간 | 8 |
+| Stage 2 | per-piece state, Aura, 조건부 이동·포획 | 중간~높음 | 18 |
+| Stage 3 | 특수 Action, 복수 기물 변경, 연속 행동 | 높음 | 15 |
+| Stage 4 | Event scheduler, Chance, 자원, 턴 제어, 비공개 상태 | 매우 높음 | 16 |
+| Stage 5 | 다중 칸 점유, 대형 기물, 연결 구조 | 구조적 변경 | 0 |
+
+### 3.1 Stage 0 — 정적 행마 (10종)
+
+기존 Betza 및 Fairy-Stockfish의 내장 이동 기하를 이용하는 단계다. 기본 이동·포획 기하가 명세와 일치하는지 perft와 개별 합법 수 테스트로 확인한다.
+
+| 기물 | 규칙 | 구현 관점 |
+|---|---|---|
+| **광신도** | 전진 방향으로 최대 2칸 이동한다. 대각선 이동은 불가능하며, 바로 앞 기물을 포획할 수 있다. | 전진 직선 1~2칸. 일반적인 점프가 아니라 경로 점유를 고려하는 제한 직선 이동. quiet/capture 규칙을 명세대로 분리한다. |
+| **알필** | 대각선으로 두 칸 떨어진 위치로 도약한다. | Alfil. |
+| **알리바바** | 8방향에서 두 칸 떨어진 위치로 도약한다. | Alfil + Dabbaba 이동 기하. 기존 Eagle은 이 identity로 개명한다. |
+| **낙타** | 세 칸 직진한 뒤 한 칸 옆으로 꺾어 이동한다. 기물을 뛰어넘을 수 있다. | Camel leaper. |
+| **만** | 킹처럼 한 칸 이동한다. | Commoner. 킹과 같은 이동 기하일 뿐, 그 자체로 Royal/King 취급하지 않는다. |
+| **그래스호퍼** | 직선 또는 대각선 방향으로 기물 하나를 뛰어넘고, 그 바로 다음 칸에만 착지한다. | Grasshopper. 뛰어넘는 기물과 착지 칸을 함께 검사한다. |
+| **아치비숍** | 나이트와 비숍의 이동을 모두 사용한다. | Archbishop = Knight + Bishop. |
+| **챈슬러** | 나이트와 룩의 이동을 모두 사용한다. | Chancellor = Knight + Rook. |
+| **아마존** | 퀸과 나이트의 이동을 모두 사용한다. | Amazon = Queen + Knight. |
+| **랍스터** | 자신의 바로 앞과 앞쪽 대각선 두 칸, 총 세 방향으로 한 칸 이동한다. 옆이나 뒤로는 이동할 수 없다. | 진영 방향에 따라 방향이 바뀌는 전진 제한 이동. |
+
+### 3.2 Stage 1 — 특수 이동 생성 (8종)
+
+기물 인스턴스별 지속 상태 없이도, 특수 목적지·경로·포획 생성 로직을 추가하면 구현할 수 있는 단계다. 경로가 규칙의 일부인 기물은 출발점과 도착점만으로 이동을 판정하지 않는다.
+
+| 기물 | 규칙 | 구현 관점 |
+|---|---|---|
+| **베롤리나 폰** | 폰의 전진과 대각선 행마가 서로 뒤바뀐 기물이다. 폰으로 취급한다. 첫 이동에서는 베롤리나 폰의 전진 대각선 방향으로 1칸 이동하거나, 같은 대각선 방향으로 연속 2칸 이동할 수 있다. 앙파상 상황에 놓인 베롤리나 폰은 그 상황에서 이동할 수 없다. | 일반 Pawn과 별도의 quiet/capture 기하가 필요하다. 첫 이동은 전진 대각선 방향 1칸 또는 같은 대각선 방향으로 연속 2칸 이동이다. 2칸 이동은 해당 대각선 경로를 따르며 도약으로 취급하지 않는다. 앙파상 포획을 생성하지 않는다. 앙파상 대상이 되는 상황에서는 해당 베롤리나 폰의 모든 이동을 금지한다. Pawn identity와 promotion을 유지한다. |
+| **몬시뇰** | 비숍처럼 대각선으로 최대 3칸 이동한다. 이동 경로에 다른 기물이 있어도 무시하고 이동할 수 있다. 경로상 기물은 포획하지 않는다. | 최대 거리 3의 대각선 이동. 중간 점유는 무시하고, 실제 도착 칸의 기물에 대해서만 일반 포획 규칙을 적용한다. |
+| **포** | 직선 방향으로 정확히 하나의 기물을 뛰어넘어 이동하거나 포획한다. 포끼리는 뛰어넘을 수 없고 포획할 수도 없다. | Screen의 존재뿐 아니라 Screen의 PieceType을 검사한다. 포는 Screen 또는 capture target이 될 수 없는 예외를 모두 반영한다. |
+| **유니콘** | 모든 빈 칸으로 이동할 수 있다. 기물 포획은 나이트 행마 위치에서만 가능하다. | quiet destination과 capture destination을 분리한다. 퀸 행마로 포획을 생성하면 안 된다. |
+| **전령** | 가로·세로로 최대 3칸 이동하며 모든 기물을 뛰어넘는다. 기물을 포획하지 않는다. 상대 킹 주변 8칸에 도착하면 즉시 승리한다. | 점유를 무시하는 직교 이동과 포획 금지를 구현한다. 적 킹 인접 칸 도착은 terminal event로 처리한다. |
+| **추기경** | 비숍처럼 대각선으로 이동하다가 보드 끝에 도달하면 튕겨서 계속 진행한다. | 보드 경계 반사 경로 generator. 반사 후 이미 방문한 경로·반복 상태의 처리도 검증한다. |
+| **국무총리** | 킹 행마를 최대 두 번 이어서 수행한 위치로 한 번에 이동한다. 중간 칸이 막혀 있으면 이동할 수 없다. | 두 단계 King path를 하나의 Action으로 생성한다. 중간 칸이 비어 있어야 한다. 두 번째 단계의 목적지 포획 판정을 별도로 수행한다. |
+| **구행** | 룩처럼 이동하되 진행 중 한 번 방향을 꺾을 수 있다. 오른쪽 또는 왼쪽으로 꺾을 수 있으며, 꺾지 않고 직선으로 이동하는 것도 가능하다. | 최대 한 번의 직각 회전을 허용하는 bent-path generator. 경로의 점유와 회전 방향을 명시적으로 추적한다. |
+
+#### Stage 1 추가 검증
+
+- 베롤리나 폰: 전진·포획 기하, 첫 이동, 앙파상, 승격을 서로 독립된 테스트로 검증한다.
+- 몬시뇰: 경로상 기물은 그대로 남고 도착 칸의 기물만 포획되는지 검증한다.
+- 포: 포가 Screen인 경우, 포가 목적지인 경우, 다른 기물이 Screen인 경우를 각각 검증한다.
+- 유니콘: 모든 빈 칸 이동과 나이트 위치 포획을 분리해 검증한다.
+- 전령: 경로 통과, 포획 금지, 상대 킹 인접 도착 승리를 검증한다.
+- 추기경·구행·국무총리: 중간 경로가 합법성에 미치는 영향을 검증한다.
+
+### 3.3 Stage 2 — 상태·Aura·조건부 행마 (18종)
+
+보드 전체 상태, 주변 기물, 턴 이력 또는 개별 기물의 mode에 따라 이동·공격·포획 규칙이 달라진다. Aura는 기물 타입 자체가 아니라 현재 Position에서 계산되는 관계로 다루고, 개별 기물의 지속 상태는 PieceType이 아닌 piece instance에 저장한다.
+
+| 기물 | 규칙 | 구현 관점 |
+|---|---|---|
+| **종자** | 폰처럼 이동하고 포획한다. 처음으로 기물을 포획하면 즉시 나이트로 변한다. 승격도 가능하다. | 첫 포획 시 Knight 변환이 promotion보다 우선한다. 포획과 마지막 랭크 도달이 같은 Action에서 발생해도 먼저 Knight로 변환하며, 그 Action에서 Pawn promotion은 수행하지 않는다. 마지막 랭크에 포획 없이 도달한 경우에는 일반적인 승격을 허용한다. |
+| **기수** | 폰처럼 움직이지만 좌우 한 칸 이동과 좌우 포획도 할 수 있다. 같은 랭크의 아군 폰과 종자도 기수처럼 좌우로 이동하고 포획할 수 있다. | 기수 자신에게 좌우 이동을 추가하고, 같은 랭크 아군 Pawn/Squire에 side-move Aura를 제공한다. |
+| **근위병** | 킹처럼 이동한다. 기물을 포획할 수 없으며, 자신도 공격당하지 않는다. | 이동 가능과 포획 가능을 분리하고 can_be_attacked=false를 적용한다. |
+| **기사단장** | 대각선으로 한 칸 이동한다. 주변 8칸의 아군 폰은 원래 폰 이동 대신 나이트처럼 이동한다. | 기사단장은 Fers 이동. 인접 아군 Pawn의 기본 Pawn 이동을 Knight 이동으로 대체하는 Aura. |
+| **팔라딘** | 나이트처럼 이동하지만 포획할 수 없다. 주변 3×3 영역에 광명을 부여한다. | Knight quiet-only. 3×3 영역에 Radiance를 부여하고, 어두운 칸에서 출발한 적의 통과·도착을 차단한다. |
+| **캠프파이어** | 룩처럼 이동하지만 기물을 포획할 수 없다. 상하좌우 인접 아군 중 킹과 배리어가 아닌 기물에게 보호를 부여한다. | Rook quiet-only. 직교 인접 Aura는 King과 Barrier를 제외한다. |
+| **배리어** | 움직일 수 없다. 살아 있는 동안 아군 킹에게 배리어 효과를 부여한다. | immobile. 생존 여부에 따라 아군 King에게 Barrier effect를 부여한다. 수혜 King은 공격받지 않고 자신도 포획할 수 없다. |
+| **암살자** | 평소에는 나이트처럼 움직인다. 킹을 포획할 때는 퀸처럼도 움직일 수 있다. | 기본 Knight 이동은 일반 이동·포획에 사용한다. Queen 경로는 적 King 포획을 위한 경우에만 허용한다. |
+| **풍차** | 이동할 때마다 비숍과 룩의 행마법을 번갈아 사용한다. 처음에는 비숍 행마를 사용한다. | piece-instance별 mode. 초기 mode는 Bishop이며 이동할 때마다 Bishop/Rook을 교대한다. |
+| **치타** | 퀸처럼 이동한다. 이전 턴에 움직였다면 이번에는 이동할 수 없다. | 마지막 이동 턴을 piece-instance state로 저장한다. 턴 경계에서 제한 조건을 정확히 판정한다. |
+| **태엽인형** | 퀸처럼 이동한다. 주변 8칸에 아무 기물도 없으면 이동할 수 없다. | 이동 생성 시 주변 8칸의 점유 여부를 검사한다. |
+| **프린세스** | 대각선으로 한 칸 이동한다. 아군 퀸이 없으면 퀸처럼 이동한다. | Fers 기본. 보드에 아군 Queen이 없을 때 Queen 이동을 추가한다. |
+| **마법소녀** | 킹처럼 이동한다. 아군 기물이 잡힌 턴에는 아마존처럼 이동할 수 있다. | 턴 단위 아군 포획 이력에 따라 King 또는 Amazon 이동을 선택한다. |
+| **버서커** | 킹처럼 이동한다. 아군 기물이 9개 이하이면 룩 이동도 가능하고, 5개 이하이면 아마존처럼 이동할 수 있다. | 아군 기물 수에 따른 조건부 이동. 5개 이하 조건에서는 Amazon 이동을 추가한다. 기물 수 산정에 King 및 버서커 자신을 포함하는 기준을 테스트로 고정한다. |
+| **광대** | 퀸처럼 이동한다. 상대 킹만 포획할 수 있으며, 킹을 제외한 상대 기물에게 공격받지 않는다. 상대 킹은 광대를 포획할 수 있다. | Queen 이동, capture target은 enemy King만. can_be_attacked는 enemy King 공격을 예외로 허용한다. |
+| **교황** | 비숍처럼 이동한다. 주변 8칸의 아군 폰은 원래 폰 이동 대신 비숍처럼 이동한다. | Pope는 Bishop 이동. 인접 아군 Pawn의 Pawn 이동을 Bishop 이동으로 대체하는 Aura. |
+| **귀빈** | 킹과 알필을 합친 것처럼 이동한다. 체크를 당할 수 있으며, 포획되면 패배한다. | King + Alfil 이동 기하. 체크 대상이며, 포획을 terminal loss로 처리한다. 일반 King과 별도의 Royal/terminal 속성을 보존한다. |
+| **로얄나이트** | 나이트처럼 이동하며 킹으로 취급된다. | Knight 이동 + King과 동일한 Royal/terminal 취급. |
+
+#### Stage 2 공통 시스템
+
+**Aura 시스템**은 주변 기물의 이동·보호 규칙을 바꾼다. 최소한 다음 효과를 공통 엔진 기능으로 구현한다.
+
+- 기수: 같은 랭크의 아군 Pawn/Squire에 좌우 이동·포획 부여
+- 기사단장: 주변 8칸 아군 Pawn의 Pawn 이동을 Knight 이동으로 대체
+- 교황: 주변 8칸 아군 Pawn의 Pawn 이동을 Bishop 이동으로 대체
+- 캠프파이어: 상하좌우 인접 아군에게 Protection 부여(단, King·Barrier 제외)
+- 팔라딘: 3×3 Radiance 부여
+- 배리어: 생존 중 아군 King에게 Barrier effect 부여
+
+**이동·공격·포획 분리**는 필수다. 근위병, 광대, 암살자, 팔라딘, 캠프파이어, 배리어 등은 단순한 이동 기하만으로 규칙을 표현할 수 없다.
+
+**Per-piece state**는 Windmill mode, Cheetah last-move turn 등 기물 개체별로 달라지는 정보를 저장한다. PieceType 전체에 하나의 상태를 공유하면 안 된다.
+
+### 3.4 Stage 3 — 특수 Action·다중 행동 (15종)
+
+일반적인 from → to 이동으로는 표현할 수 없는 행위가 포함된다. 이동, 전향, 밀기, 당기기, 교환, 소환, 강제 포획, 추가 행동을 명시적인 Action 유형으로 모델링한다.
+
+| 기물 | 규칙 | 구현 관점 |
+|---|---|---|
+| **복서** | 킹처럼 이동한다. 기물을 잡는 대신 대상 기물을 진영에 관계없이 바깥쪽으로 두 칸 밀어낸다. 아군 기물을 밀어내는 경우에는 적을 잡는 선택도 가능하다. | Push Action. 밀기 방향은 복서의 출발 칸에서 대상 칸을 향하는 방향을 그대로 연장한다. 두 번째 칸까지 밀 수 없으면 한 칸만 밀고, 첫 번째 칸도 사용할 수 없으면 밀기 Action을 생성하지 않는다. 이때 점유·보드 경계는 이 2칸→1칸→불가 규칙으로 처리한다. 아군 기물을 밀 때 적을 포획하는 선택도 허용하되, 명세에 없는 별도 우선순위나 추가 포획 효과를 만들지 않는다. 모든 변경은 하나의 원자 Action으로 적용한다. 이전 질의의 ‘점유 조합’은 밀기 경로 두 칸의 빈칸·점유·경계 사례를 전부 나열하자는 뜻이었다. 별도 조합표는 필요 없고, 명시된 2칸→1칸→불가 규칙으로 처리한다. ‘적 포획 선택’은 아군을 밀 때 별도의 적 포획이 어떤 위치·조건에서 가능한지를 물었던 것이다. 현재 명세에는 그 기하 조건이 더 없으므로 허용된다는 사실만 반영하고, 별도 목표 위치나 우선순위를 새로 만들지 않는다. 실제 합법 수를 생성할 때 추가 해석이 필요해지는 상황이 나오면 사용자에게 확인한다. |
+| **선교사** | 대각선으로 한 칸 이동한다. 상대 기물을 포획하는 대신 해당 기물을 아군으로 전향시킨다. | Convert Action. 대상 위치는 유지하고 소유권만 바꾼다. 일반 capture와 구분한다. |
+| **드래곤** | 나이트처럼 이동하거나 다른 아군 기물과 위치를 바꿀 수 있다. Swap에는 거리·범위·경로 제한이 없다. | Knight Move + unrestricted friendly Swap Action. 보드 위의 다른 아군 기물을 대상으로 하며, 거리와 중간 경로의 점유는 검사하지 않는다. Swap 대상 선택과 apply/undo를 별도 처리한다. |
+| **전송탑** | 움직일 수 없다. 폰을 제외한 다른 아군 기물이 턴을 소모해 전송탑 주변 8칸 중 비어 있는 곳으로 이동할 수 있다. | immobile tower. 비폰 아군 piece가 턴을 소모하는 Teleport Action을 수행한다. 도착 칸은 탑 주변 8칸 중 빈칸이어야 한다. |
+| **방랑자** | 가로·세로 한 칸 이동한다. 이동은 턴을 소모하지 않지만 한 턴에 한 번만 가능하다. | Extra-action 처리와 side-turn별 사용 횟수 제한. |
+| **공성추** | 상하좌우로 최대 두 칸 질주한다. 이동 경로상의 모든 기물을 진영 및 능력과 무관하게 파괴한다. | Path-sweep Action. 경로상 모든 점유 기물을 제거하고 결과 위치를 적용한다. 일반 capture immunity 등 개별 방어 규칙을 무시한다는 문구를 그대로 반영한다. |
+| **슬라임** | 가로·세로 방향으로 정확히 3칸 도약한다. 이동 전 위치에 원래 슬라임과 동일한 슬라임을 소환한다. 이 이동 외의 특수 행마는 불가능하다. | 정확히 3칸 직교 leaper로 구현하며 중간 칸을 경로로 이동하지 않는다. 이동 전 위치에 같은 소유자·같은 Slime 타입의 새 기물을 생성하고 본체를 목적지로 옮기는 과정을 하나의 원자 Action으로 적용한다. 다른 이동 기하를 추가하지 않는다. |
+| **징집관** | 킹처럼 이동한다. 이동 후 원래 위치에 폰 하나를 소환한다. | Move + Spawn Action. 원래 칸의 Pawn 소환과 이동은 원자적으로 처리한다. |
+| **아이돌** | 퀸처럼 움직이지만 기물을 포획할 수 없다. 매 턴 한 번, 아이돌을 제외한 주변 8칸에 있는 기물이 이동하면 그 이동은 해당 턴의 이동 횟수로 계산하지 않아 한 번 더 이동할 수 있다. 이 추가 이동에서는 처음 이동한 기물을 다시 움직일 수 없다. | Queen quiet-only. 한 side-turn당 발동은 최대 1회다. 아이돌 주변 8칸에 있던 기물의 첫 이동을 무료 이동으로 처리하고, 같은 턴에 다른 기물로 한 번 더 이동할 수 있게 한다. 무료 이동을 수행한 기물은 해당 추가 이동의 선택 대상에서 제외한다. |
+| **체커** | 전진 대각선으로 한 칸 이동한다. 대각선으로 인접한 적 기물을 연속해서 뛰어넘어 포획할 수 있다. 포획이 가능하면 포획이 강제된다. 마지막 랭크에 도달하면 즉시 킹 체커로 변한다. | Mandatory capture, multi-jump continuation, forced continuation 및 즉시 promotion. 점프 후보가 여러 개일 때 분기 전체를 생성한다. |
+| **킹 체커** | 앞뒤 대각선으로 한 칸 이동한다. 대각선으로 인접한 적 기물을 연속해서 뛰어넘어 포획할 수 있으며, 포획할 수 있다면 반드시 포획한다. | 네 대각선 방향 multi-jump. 가능한 포획이 있으면 일반 이동을 금지한다. |
+| **그래플러** | 퀸처럼 이동한다. 한 칸 떨어진 기물은 공격·포획할 수 있다. 두 칸 이상 떨어진 적 기물을 대상으로 하면 포획하지 않고 바로 앞까지 끌어오며, 그래플러와 끌려온 기물 양쪽에 속박을 부여한다. 원거리 대상이 여러 개면 일반 포획처럼 대상을 선택할 수 있다. 끌려올 칸이 점유되어 있으면 끌어올 수 없다. | 인접 capture와 long-range Pull Action을 분리한다. 당겨온 대상은 그래플러에 인접한 해당 경로의 칸에 위치한다. 여러 원거리 대상 중 하나를 선택할 수 있다. 당겨올 목적 칸이 비어 있지 않으면 해당 Pull Action은 합법 수가 아니다. Pull이 성립하면 양쪽에 Bound를 적용한다. |
+| **허수아비** | 움직일 수 없다. 상대방은 허수아비를 잡을 수 있다면 반드시 잡아야 한다. | immobile. 상대 side의 합법 수 전체에서 Scarecrow capture 가능 여부를 검사하고, 가능하면 그 포획을 강제한다. |
+| **무덤** | 아군·적군을 불문하고 가장 최근에 포획된 기물의 기본 행마를 따라 한다. 특수 능력은 복사하지 않는다. 아직 포획된 기물 기록이 없으면 이동할 수 없다. | Last-captured piece의 base movement profile을 기록한다. 기록이 없으면 합법 이동을 생성하지 않는다. 복사 대상의 특수 능력·상태는 전달하지 않는다. |
+| **앵무새** | 가장 최근에 움직인 아군 기물의 기본 행마를 따라 한다. 특수 능력은 복사하지 않는다. 아직 움직인 아군 기물 기록이 없으면 이동할 수 없다. | Side-specific last-moved piece의 base movement profile을 기록한다. 기록이 없으면 합법 이동을 생성하지 않는다. 특수 능력·상태는 전달하지 않는다. |
+
+#### Stage 3 Action 모델 요구사항
+
+각 특수 Action은 최소한 다음 경로를 일관되게 지원해야 한다.
+
+- Action encoding 및 UCI/프로토콜 표현
+- 합법 Action 생성과 강제 수 판정
+- Action apply/undo 및 변경 journal
+- Zobrist hash 및 반복 상태 판정에 필요한 상태 반영
+- FEN 또는 확장 Position serialization
+- Move picker, transposition table, principal variation 및 search
+- 추가 행동이 있는 경우 turn owner와 turn 종료 시점 관리
+
+예를 들어 선교사의 전향은 일반 포획과 다르다.
+
+~~~text
+Move(a, b):      piece at a -> b; piece at b is removed
+Convert(a, b):   piece at b changes owner; its square remains b
 ~~~
 
-This uses isolated upstream checkouts under **build/orthodox-nnue-tools** and **build/orthodox-nnue-pytorch**, reuses the installed CUDA Python environment, and does not modify the M1 trainer schema or data. The default run first executes Fairy-Stockfish's upstream CPU end-to-end smoke test, then generates 100M train / 5M validation positions from standard chess start positions and trains from scratch with **lambda=1.0**, depth 4 and HalfKAv2^. It verifies schema, both packed datasets through the separate six-type C++ DataLoader, validation-best checkpoint selection, serialization round-trip, target-fit metrics, and NNUE loading in standard chess.
+복서, 그래플러, 드래곤, 전송탑, 징집관, 슬라임도 각 행위를 일반 Move로 위장하지 말고 명시적인 Action으로 표현한다.
 
-See [docs/nnue_orthodox_baseline_ko.md](docs/nnue_orthodox_baseline_ko.md) for details. This validates search-score fitting and engine integration; playing strength still requires a separate engine match.
+### 3.5 Stage 4 — 턴 이벤트·확률·자원·숨겨진 상태 (16종)
 
-## M1 18-type NNUE training
+플레이어의 일반 행동과 별개로 턴 시작·종료 시 자동 발생하는 효과, Chance, 타이머, 자원 및 상대에게 공개되지 않는 상태를 처리한다.
 
-The M1 learning Variant contains standard chess 6 + M1 12 piece types. Generator and inference engine load the shared `variants/augmentchess_m1_nnue.ini`; the pinned trainer schema is verified at 18 types / 36 pieces / 512 packed bits. The serialized network is specific to `augmentchess-m1`, not the full 75-piece V19 Variant.
+| 기물 | 규칙 | 구현 관점 |
+|---|---|---|
+| **통나무** | 방향을 설정하거나 바꾸거나 정지시킬 수 있다. 방향이 지정되지 않은 초기 상태에서는 움직이지 않는다. 방향 설정 후 다음 자신의 턴 종료부터 매 자신의 턴 종료 시 지정 방향으로 한 칸 자동 이동한다. 장애물·아군 기물·보드 끝을 만나면 정지 상태가 된다. 상대 기물을 만나면 포획하고 정지하지 않은 채 다음 자신의 턴 종료에도 같은 방향으로 이동한다. 방향은 8방향이다. | Direction Action과 turn-end event를 분리한다. 상태는 unset, moving(direction), stopped를 구분한다. 방향 설정 Action과 자동 이동이 같은 턴에 겹치지 않도록 다음 own turn-end부터 시작한다. 적 포획은 이동 지속, 장애물·아군·경계는 stopped 전환이다. |
+| **킬러** | 대각선으로 최대 두 칸 이동한다. 자신의 턴 종료 시 상대 킹을 잡을 수 있다면 자동으로 포획한다. | Turn-end trigger. 자동 capture는 일반 Action apply/undo 및 terminal 판정에 포함한다. |
+| **아기곰** | 소환 시점부터 7수가 지나면 곰으로 변한다. 자신의 턴이 시작할 때 킹 행마로 도착 가능한 위치 중 하나로 무작위 이동한다. 각 도착 칸은 동일 확률이다. 이동 가능한 칸이 없으면 움직이지 않는다. 직접 행마시킬 수 없고 기물을 포획할 수 없다. | Turn-start Chance node. 무작위 목적지는 균등 분포. 직접 Action 금지, capture 금지. 7수 변환 타이머는 게임 시작이나 고정 시점이 아니라 각 Baby Bear의 소환 시점부터 개별적으로 계산한다. |
+| **곰** | 퀸처럼 이동한다. 포획되면 최대 두 번까지 역습한다. 역습한 턴에는 곰을 움직일 수 없다. | Bear instance별 counterattack charge 최대 2회. 역습은 공격자의 원래 칸으로 이동해 공격자를 제거한다. 역습 발동 턴의 이동 금지를 상태로 기록한다. |
+| **회전문** | 룩처럼 이동한다. 턴 종료 시 보드 가장자리에 있지 않으면 주변 8칸의 기물 배치를 시계 방향으로 한 칸씩 회전시킨다. | Turn-end permutation event. 주변 8칸의 기물과 빈칸을 포함한 배치를 시계 방향으로 순환한다. |
+| **문어** | 킹처럼 이동한다. 아군 턴이 끝난 뒤 주변 8칸에 적 기물이 없다면 잠복한다. | Turn-end trigger로 Stealth 부여. 이후 적 기물이 주변 8칸에 진입하면 공통 규칙에 따라 즉시 잠복 해제. |
+| **제물** | 대각선으로 한 칸 이동한다. 포획되면 킹을 제외하고 상대방의 기물 점수가 가장 높은 기물 하나를 균등 확률로 무작위 제거한다. | Fers 이동. Capture reaction에서 상대방의 최고 point-score 집합을 구성하고 그중 하나를 uniform Chance로 선택한다. 최고 점수 동점 후보가 여러 개면 각 후보의 선택 확률은 동일하다. 규칙용 점수와 NNUE material value를 분리한다. |
+| **세이렌** | 킹처럼 이동한다. 세이렌과 인접한 주변 8칸에 연속해서 2수 이상 머무른 적 기물은 자동으로 아군으로 전향한다. | 각 Siren의 인접 8칸을 효과 영역으로 한다. 적 piece instance별로 해당 Siren의 효과 영역 안에 연속해서 머문 full-move 수를 기록한다. 영역을 벗어나면 해당 Siren에 대한 연속 노출 카운터를 초기화한다. 2수에 도달하면 전향시킨다. |
+| **돈 키호테** | 나이트처럼 움직인다. 자신의 턴이 시작할 때 나이트 행마로 이동 가능한 빈칸 중 하나로 무작위 이동한다. 각 빈칸은 동일 확률이며, 빈칸이 없으면 이동하지 않는다. 자신의 턴 시작 시 보드에 풍차가 있으면 모든 풍차를 가까운 순서대로 잡고 마지막 풍차를 잡은 위치로 이동한다. 돈 키호테가 여러 개면 칸 위치 사전순으로 첫 번째 돈 키호테가 풍차 처리를 담당하고 나머지는 통상적인 무작위 나이트 이동을 한다. | Turn-start event와 Chance. 풍차까지의 거리는 8×8 보드에서 나이트 이동만으로 도달하는 최소 이동 횟수로 계산한다. 동거리 풍차는 a1, a2, …, a8, b1, …, h8 순으로 처리한다. 모든 풍차를 이 순서(거리 오름차순, 동거리 사전순)로 제거하고 첫 Don Quixote는 마지막 풍차가 있던 칸에 위치하며, 이 경우 일반 무작위 이동은 하지 않는다. Don Quixote가 여러 개면 칸 위치 사전순으로 첫 번째만 풍차 처리를 수행하고, 나머지는 각자 일반적인 균등 무작위 Knight 이동을 한다. |
+| **도적** | 가로·세로로 최대 3칸까지 기물을 뛰어넘어 이동한다. 기물을 뛰어넘을 때마다 한 번 더 움직일 수 있지만, 왔던 방향으로 돌아갈 수 없다. 뛰어넘으면서 기물을 포획할 수 없다. 처음부터 잠복과 수배 상태다. | 다단계 이동 상태와 이동 방향 이력. 점프 자체로는 포획하지 않는다. 초기 Stealth/Wanted를 부여하고 공통 효과 규칙에 연결한다. |
+| **고슴도치** | 킹처럼 이동한다. 최대 두 번까지 역습한다. 역습한 턴에는 움직일 수 없다. | Hedgehog instance별 counterattack charge 최대 2회. Bear와 동일한 공통 역습 처리 기반을 재사용하되 charge/state는 개체별로 유지한다. |
+| **사신** | 킹과 알필을 합친 것처럼 이동한다. 해당 사신의 주변 8칸에서 아군 기물이 적에게 총 두 번 잡히면 승리한다. | Capture observer. 포획 카운터는 보드 전체 또는 동일 타입의 공유 카운터가 아니라 개별 Grim Reaper 인스턴스별로 기록한다. 각 사신의 인접 8칸에서 발생한 아군 포획을 해당 사신의 카운터에 반영하고, 해당 사신의 카운터가 두 번에 도달하면 그 사신 소유자가 승리한다. |
+| **언데드** | 킹처럼 이동한다. 포획되면 다음 자신의 턴 시작 시 자신의 홈 랭크에 있는 빈칸 중 하나에서 무작위로 부활한다. 각 빈칸은 동일 확률이며 빈칸이 없으면 부활하지 않는다. 부활한 턴에는 기물을 포획할 수 없다. | Pending-respawn 상태와 Turn-start Chance. 홈 랭크의 빈칸을 균등 선택. 부활한 턴의 capture prohibition을 저장한다. |
+| **브루투스** | 구행처럼 이동한다. 자신의 턴이 시작될 때 아군 킹을 포획할 수 있다면 자동으로 포획한다. | Turn-start automatic capture. 대상은 enemy King이 아니라 자신의 아군 King이다. 이 포획에 따른 패배/terminal 처리를 명시적으로 수행한다. |
+| **상인** | 킹으로 취급되며 움직일 수 없다. 소환 시 Gold 1을 보유한다. 이후 3수마다 Gold 1을 얻는다. 1수는 백과 흑이 각각 한 번씩 턴을 진행하는 full move이므로, 3수는 백 3턴과 흑 3턴, 총 6 half-turn이다. 자신의 턴을 소모해 상대 기물 점수만큼 Gold를 지불하고 그 기물을 매수해 아군으로 전향시킬 수 있다. 매수는 포획으로 판정한다. | Immobile Royal + Gold resource + Purchase Action. 각 Merchant는 소환 시 Gold 1로 시작하고, 3 full-move 주기마다 Gold 1을 지급받는다. 진행 카운터는 half-turn이 아니라 full-move 기준으로 계산한다. 구매 비용은 별도 point table을 사용한다. Purchase는 Capture event도 발생시킨다. |
+| **트릭스터** | 움직일 때마다 변형 기물을 포함한 모든 기물 중 하나를 균등 추첨해 그 기물의 행마와 고유 능력을 복제한다. 매 이동 후 복제 능력을 새로 갱신한다. 상대는 현재 복제한 능력을 직접 알 수 없다. | Ability-copy state와 hidden information. 매 Trickster 이동이 끝날 때마다 후보 집합에서 균등 추첨해 복제 능력을 갱신한다. 기본 행마와 고유 능력을 함께 복제하고, 상대의 observation/information state에는 현재 복제 내용을 노출하지 않는다. |
 
-Prepare the local CPU generator/runtime and CUDA trainer:
+#### Stage 4 확률 규칙
 
-```bash
-bash scripts/setup_m1_nnue.sh
-bash scripts/setup_m1_nnue_python.sh
-```
+확률적 이동 및 제거는 엔진 내부에서 임의로 실행한 뒤 단일 결과만 반환하는 방식으로 구현하지 않는다. Search, 학습 데이터 생성 및 재현 가능한 검증을 위해 명시적인 chance outcome으로 노출한다.
 
-For a smoke test, use the small legacy EPD fixtures:
+균등 선택이 명시된 경우 후보 집합을 $\mathcal{D}(s)$라고 하면 다음을 따른다.
 
-```bash
-TRAIN_COUNT=20000 VAL_COUNT=5000 DEPTH=4 bash scripts/generate_m1_nnue_data.sh
-bash scripts/train_m1_nnue.sh smoke
-```
+$$
+P(s\to s_i)=\frac{1}{|\mathcal{D}(s)|},\qquad s_i\in\mathcal{D}(s).
+$$
 
-For full M1 retraining, use the diverse-layout pipeline:
+현재 균등 분포가 명시된 효과는 다음과 같다.
 
-```bash
-git pull --ff-only origin main
-bash scripts/run_m1_retrain_diverse.sh
-```
+- 아기곰의 King 이동 목적지
+- 돈 키호테의 일반 Knight 이동 목적지
+- 언데드의 홈 랭크 부활 위치
+- 트릭스터의 복제 대상 선택
+- 제물의 최고 점수 기물 중 제거 대상 선택
 
-By default it generates 256 legal train/in-domain-validation layout families and 64 disjoint OOD families. Train and in-domain validation share the same layout pool but use independent game-generation seeds; OOD is evaluated only after training. Candidate layouts are validated by both generator and runtime engines. The pipeline retrains a clean classical-search bootstrap, performs NNUE-driven outcome-only fine-tuning, evaluates in-domain and OOD result prediction, and packages logs plus packed data into one diagnostic archive. It uses the user's local CPU/GPU; no GitHub Actions are used.
+규칙에 단순히 ‘무작위’라고만 적혀 있고 분포가 지정되지 않은 경우, uniform으로 자동 간주하지 않는다. 일반적으로 uniform이 자연스러워 보이더라도 결과에 영향을 주는 해석이 불확실하면 구현 전에 사용자에게 직접 확인한다. 제물의 제거 대상 선택은 사용자가 uniform으로 확정했다. 그 밖의 효과에서 분포가 명시되지 않은 경우에는 동일한 원칙에 따라 사용자에게 직접 확인한다.
 
-See [docs/nnue_m1_training_ko.md](docs/nnue_m1_training_ko.md), [docs/nnue_m1_outcome_training_ko.md](docs/nnue_m1_outcome_training_ko.md), and [docs/nnue_m1_training_lifecycle_ko.md](docs/nnue_m1_training_lifecycle_ko.md) for the full procedure and promotion criteria.
+후보가 없는 경우는 각 기물 규칙에 명시된 대로 no-op 또는 부활 실패로 처리한다. 확률 지원 집합, 확률값, 이벤트 순서는 게임 상태 및 학습 데이터에서 보존해야 한다.
 
-## Human vs M1 Gen20 through Fairyground
+#### Stage 4 이벤트 시스템
 
-Fairyground runs inside the AugChess Docker container and can be reached through the existing SSH tunnel. The setup pins Fairyground, loads the M1 variant definition into both the browser's built-in Fairy-Stockfish and the external M1 engine, and enables all M1 piece identities in the board editor. The M1-only artwork archive is versioned in this repository at `assets/augmentchess_m1_piece_assets.zip`; `git pull` fetches it automatically, so no manual ZIP copy is needed. The setup installs the twelve supplied black/white image pairs and generates one complete M1 CSS theme: it copies Fairyground's Merida rules under the M1 theme class for the six orthodox pieces, then appends the supplied artwork rules for all twelve M1 pieces. Fairyground selects this single theme for the variant; it does not attempt to combine two piece-theme classes. Eagle uses the supplied Alibaba image because its M1 movement is AD (Alfil + Dabbaba), while the UI label remains Eagle. An alternate archive can still be supplied with `FAIRYGROUND_M1_PIECE_ASSETS_ZIP`.
+다음은 엔진 구조상 분리해야 하는 이벤트 범주다.
 
-Inside the container, run:
+- TurnStart: 아기곰 이동·7수 경과 변환, 돈 키호테 이동·풍차 처리, 언데드 부활, 브루투스 자동 포획
+- TurnEnd: 통나무 자동 이동, 킬러 자동 포획, 회전문 회전, 문어 잠복, 수배 기물 체포
+- CaptureReaction: 곰·고슴도치 역습, 제물의 추가 제거, 각 사신의 개별 카운터 증가, 언데드 부활 예약
+- ResourceEvent: 상인의 full-move 카운터 및 Gold 지급, 구매
+- HiddenStateUpdate: 트릭스터가 이동할 때마다 복제 능력의 비공개 상태 갱신
 
-```bash
-git pull --ff-only origin main
-bash scripts/stop_fairyground_m1.sh
-FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_m1.sh
-FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/start_fairyground_m1.sh
-```
+이 표는 이벤트가 발생하는 경계를 분류한 것이다. 동일 경계에서 여러 이벤트가 겹치더라도 순서가 결과에 영향을 주지 않으면 엔진 내부에서 결정적인 순서를 사용할 수 있다. 반면 순서에 따라 결과가 달라질 수 있거나 규칙 해석·해결이 필요한 상황이 발생하면 임의로 우선순위를 정하지 말고 사용자에게 직접 문의한다. 코드의 우연한 호출 순서에 의존해서는 안 된다.
 
-Open `http://localhost:5015` in the browser and hard-refresh once (`Ctrl+Shift+R`). The UI now waits for both the `ffish.js` WebAssembly module and Fairyground's variant metadata, loads the M1 config into the browser-side rules library and UCI engine, verifies that `augmentchess-m1` exists in both, and selects **AugChess M1** automatically. The Setup / Board Setup editor can then place the twelve additional M1 piece identities, with names available as piece tooltips. If this initialization fails, the page shows an alert and logs the reason to the browser console instead of silently leaving standard Chess active. To play against Gen20, add the generated `build/fairyground/augmentchess-m1-gen20` wrapper as a UCI engine, set `EvalFile` to the Gen20 network, then choose **External engine** for one side in **New game**. For a custom edited position, enable **Continue from the current position** before starting.
+### 3.6 Stage 5 — 대형 기물
 
-See [docs/fairyground_m1_gui_ko.md](docs/fairyground_m1_gui_ko.md) for the complete piece mapping, engine options, and game setup steps. Fairyground's external-engine WebSocket backend has no authentication; keep both ports reachable only through the SSH tunnel and do not expose them publicly.
+**현재 구현 대상은 0종이다.** 기존 분류에서 다루었던 다음 기물은 사용자의 최신 제외 지시에 따라 구현하지 않는다.
+
+- 오메가체스트론: 제외
+- 거신병 및 Core: 제외
+- 빅룩·빅숍: 제외
+
+따라서 현재 작업에서는 multi-cell footprint, HP, Core linking 등을 구현 선행 조건으로 삼지 않는다. 향후 범위가 다시 변경될 때 별도 설계한다.
+
+---
+
+## 4. 기물 점수표
+
+### 4.1 점수의 의미
+
+아래 점수는 일반적인 NNUE material value나 Fairy-Stockfish의 pieceValueMg·pieceValueEg와 다르다. **규칙용 기물 점수**이며, 현재 명세에서는 다음 기능에 사용한다.
+
+- 제물: 포획될 때 킹을 제외한 상대편 최고 점수 기물 집합에서 하나를 균등 확률로 제거
+- 상인: 상대 기물을 매수할 때 해당 기물 점수만큼 Gold 지불
+
+코드에서는 별도 함수 또는 테이블로 관리한다.
+
+~~~cpp
+int v19_piece_points(PieceType pt);
+~~~
+
+NNUE 평가용 material value와 이 값을 혼합하지 않는다.
+
+### 4.2 확정된 점수
+
+| 점수 | 기물 |
+|---:|---|
+| 1 | 광신도, 베롤리나 폰, 알필, 종자, 체커, 폰 |
+| 2 | 근위병, 기수, 낙타, 랍스터, 복서, 선교사, 알리바바, 킹 체커, 통나무 |
+| 3 | 기사단장, 나이트, 몬시뇰, 무덤, 비숍, 킬러, 허수아비 |
+| 4 | 그래스호퍼, 만, 아기곰, 암살자, 캠프파이어, 팔라딘, 포, 풍차 |
+| 5 | 공성추, 드래곤, 룩, 문어, 방랑자, 배리어, 슬라임, 앵무새, 유니콘, 전령, 전송탑, 제물, 치타, 태엽인형, 트릭스터, 회전문 |
+| 6 | 마법소녀, 세이렌, 프린세스 |
+| 7 | 돈 키호테, 버서커, 아치비숍, 추기경 |
+| 8 | 챈슬러 |
+| 9 | 고슴도치, 광대, 교황, 국무총리, 도적, 사신, 아이돌, 언데드, 징집관, 퀸 |
+| 10 | 브루투스 |
+| 13 | 그래플러, 아마존 |
+| 15 | 구행 |
+| 17 | 곰 |
+| 20 | 귀빈, 로얄나이트, 킹 |
+
+점수표에만 있고 구현 범위에서 제외된 Monster, Big Rook, Big Bishop, Wizard, Giant, Omega Chesstron의 점수는 현재 지원 roster에 넣지 않는다.
+
+---
+
+## 5. 엔진 아키텍처 요구사항
+
+### 5.1 Position과 PieceState
+
+보드에 직접 표시되는 기물 배치와 기물 인스턴스별 상태를 구분한다. 최소한 다음 범주의 상태가 필요하다.
+
+- **보드에서 즉시 계산 가능한 상태**: 주변 기물 수, 아군 Queen 존재 여부, 아군 기물 수, Aura 수혜 여부, 이동 경로 점유
+- **기물별 지속 상태**: Windmill mode, Cheetah 마지막 이동 턴, Bear/Hedgehog 역습 횟수, Log 방향·정지 여부, Thief 이동 이력, Trickster 복제 능력
+- **턴·게임 단위 상태**: 현재 half-turn, full-move counter, 해당 턴 아군 포획 여부, Siren 노출 카운터, Grim Reaper 포획 카운터
+- **자원 및 대기 상태**: Merchant Gold, Undead pending respawn, 추가 행동 제한, 예약된 이벤트
+- **비공개 상태**: Trickster의 현재 복제 능력 등 상대에게 직접 공개하지 않는 정보
+
+PieceType 단위의 전역 변수에 개별 기물 상태를 저장하지 않는다. 동일한 PieceType을 가진 두 기물이 서로 다른 Windmill mode 또는 counter 상태를 가질 수 있다.
+
+### 5.2 판정 함수의 분리
+
+다음 개념을 분리된 규칙 함수 또는 동등한 명시적 인터페이스로 관리한다.
+
+~~~cpp
+bool can_move(const Position&, PieceId);
+bool can_capture(const Position&, PieceId, PieceId);
+bool can_be_attacked(const Position&, PieceId);
+bool can_pass_through(const Position&, PieceId, Square);
+bool can_occupy(const Position&, PieceId, Square);
+bool is_royal(const Position&, PieceId);
+~~~
+
+구현 언어와 실제 함수명은 달라도 되지만, 다음 질문에 대한 답을 하나의 is_attacked 또는 이동 기하 함수에 몰아넣지 않는다.
+
+1. 해당 기물이 그 칸으로 이동할 수 있는가?
+2. 목적지에 적 기물이 있으면 실제 포획할 수 있는가?
+3. 목적지 기물이 상대의 공격 대상으로 판정되는가?
+4. 경로상의 기물을 통과할 수 있는가?
+5. 경로상의 기물을 포획하거나 제거하는가?
+6. 해당 기물이 King/Royal terminal 역할을 갖는가?
+
+### 5.3 Move와 Action
+
+일반적인 체스 이동 외의 행위를 지원하기 위해 Action을 명시적으로 모델링한다. 최소한 다음 종류가 필요하다.
+
+- 일반 Move
+- Capture
+- Convert
+- Push
+- Pull
+- Swap
+- Teleport
+- Spawn + Move
+- Multi-capture / path sweep
+- Mandatory multi-jump continuation
+- Free/extra action
+- Purchase
+- Direction 설정·변경·정지
+- Turn-start/turn-end automatic action
+- Chance outcome 적용
+
+특수 Action은 변경된 모든 기물과 상태를 undo journal에 기록해야 한다. 예를 들어 역습은 공격자 출발 칸, 역습 기물 위치, 포획 제거, 역습 사용 횟수, 이동 금지 상태를 모두 복구할 수 있어야 한다.
+
+### 5.4 Event scheduler
+
+턴 시작·종료 이벤트를 일반 이동 생성 및 apply 과정에서 임의로 실행하지 않는다. 명시적인 event scheduler를 두고 다음을 보장한다.
+
+- 이벤트 발생 경계가 명확하다.
+- 이벤트가 추가 Action 또는 Chance를 만들 수 있다.
+- make/undo에서 이벤트 결과와 pending event 상태가 복원된다.
+- 명세에 정렬 기준이 있는 이벤트는 그 기준을 따른다.
+- 여러 이벤트가 겹쳐 순서가 결과에 영향을 주거나 해석이 필요한 경우에는 임의로 우선순위를 만들지 않고 사용자에게 직접 문의한다.
+
+돈 키호테의 풍차 처리 순서는 나이트 이동 거리 오름차순, 동거리일 때 보드 칸 사전순으로 이미 고정되어 있다. 그 외 이벤트 간 충돌은 실제 구현 중 문제가 발생하는 시점에 구체적인 상태와 결과 차이를 제시해 사용자에게 확인한다.
+
+### 5.5 Chance 및 재현성
+
+확률 효과를 단순한 RNG side effect로 구현하지 않는다. Chance node는 가능한 outcome과 각각의 확률을 노출해야 한다.
+
+- 균등 확률이라고 명시된 경우에만 uniform distribution을 적용한다.
+- 확률 지원 집합이 비어 있는 경우 기물 명세에 적힌 no-op 또는 실패 규칙을 적용한다.
+- 확률 분포와 이벤트 순서는 search 및 training-data serialization에서 보존한다.
+- 같은 상태에서 같은 chance support와 확률을 재구성할 수 있어야 한다.
+
+### 5.6 비공개 정보
+
+트릭스터의 복제 행마·능력은 게임 내부 상태에는 저장하되, 상대방의 관찰 정보에서 직접 확인할 수 없어야 한다. 따라서 완전한 내부 상태와 플레이어별 observation/information state를 구분해야 한다. 검색·학습 데이터가 사용하는 상태 표현도 이 비공개 정보의 노출 여부를 명시해야 한다.
+
+### 5.7 Hash, serialization 및 search
+
+보드 배치 외에 합법 수 또는 평가에 영향을 주는 모든 상태는 hash 및 serialization에 반영한다. 예를 들면 다음과 같다.
+
+- 효과 상태(잠복, 수배, 광명, 보호, 배리어, 역습, 속박)
+- Windmill mode, Cheetah 이동 이력 등 per-piece state
+- Gold 및 이벤트 카운터
+- Pending respawn 및 예약 이벤트
+- 추가 행동/강제 continuation 상태
+- Chance 관련 상태
+- 비공개 능력 복제 상태
+
+TT, PV, move picker 및 search가 일반 이동만 가정하지 않도록 Action 종류와 turn owner 변화를 함께 지원해야 한다.
+
+---
+
+## 6. NNUE 및 학습 데이터
+
+### 6.1 규칙 구현과 NNUE 입력은 별도 과제
+
+엔진이 규칙을 정확히 실행한다고 해서 NNUE가 그 상태를 구분할 수 있는 것은 아니다. 평가에 영향을 미치는 상태가 입력에 포함되지 않으면 서로 다른 게임 상태가 동일한 feature representation으로 충돌할 수 있다.
+
+| 구현 단계 | NNUE가 추가로 표현해야 할 정보 |
+|---|---|
+| Stage 0 | 새로운 PieceType 및 보드 배치 |
+| Stage 1 | 대체로 PieceType과 보드 배치. 특수 terminal 조건은 상태·결과 인코딩 확인 |
+| Stage 2 | 보드에서 유도되는 Aura·조건, 일부 per-piece mode 및 이동 이력 |
+| Stage 3 | 추가 행동, continuation, 강제 Action, 소환·전향·교환 등 Action 후 상태 |
+| Stage 4 | Chance 결과, timer, Gold, exposure counter, stealth/wanted, pending event, hidden ability |
+
+예를 들어 Princess의 아군 Queen 존재 여부, Berserker의 아군 기물 수, Clockwork의 주변 점유는 Position에서 계산할 수 있다. 반면 Windmill mode, Cheetah의 직전 이동 여부, Siren 노출 횟수, Grim Reaper 포획 횟수, Merchant Gold, Log 방향, Thief 경로 이력, Trickster 복제 능력은 보드 배치만으로 복원할 수 없다.
+
+이러한 상태가 평가에 영향을 준다면 packed training data, generator, trainer decoder 및 NNUE feature transformer를 함께 확장한다.
+
+### 6.2 Stage별 타입 수와 HalfKAv2 feature dimension
+
+Stage 0은 변형 기물 10종과 표준 기물 6종을 포함한다. King을 별도 plane으로 두는 현재 HalfKAv2 산식에서는 다음과 같다.
+
+$$
+(15\times 2+1)\times 64^2
+=31\times 64^2
+=126{,}976.
+$$
+
+Stage 1은 변형 기물 18종과 표준 기물 6종을 포함한다. 따라서 King을 제외한 기물 타입이 색상별 23개이고, 다음과 같다.
+
+$$
+(23\times 2+1)\times 64^2
+=47\times 64^2
+=192{,}512.
+$$
+
+Transformer 출력 차원은 두 모델 모두 520으로 유지한다. 달라지는 것은 입력 feature 차원이다.
+
+| 항목 | Stage 0 | Stage 1 |
+|---|---:|---:|
+| 변형 기물 | 10 | 18 |
+| 표준 기물 포함 전체 타입 | 16 | 24 |
+| HalfKAv2 plane 수 | 31 | 47 |
+| Feature dimension | 126,976 | 192,512 |
+| Transformer 출력 차원 | 520 | 520 |
+
+따라서 Stage 0 네트워크를 Stage 1에서 그대로 로드할 수는 없다. 다만 입력 plane을 재배치·확장하는 변환을 통해 기존 표현을 초기값으로 활용할 수 있다.
+
+### 6.3 Stage 0 Gen5 → Stage 1 초기 가중치 변환
+
+Stage 0 Gen5의 학습된 표현을 최대한 보존하면서 Stage 1의 47-plane 입력 구조를 만든다.
+
+1. 기존 Stage 0의 30개 color-piece plane을 보존한다.
+2. King plane을 Stage 1 feature layout에서 지정된 마지막 위치로 이동한다.
+3. 새로 추가된 8개 기물의 16개 color-piece plane은 유사한 기존 기물의 weight로 초기화한다.
+4. Transformer 이후 FC layer와 bias는 그대로 복사한다.
+5. 변환된 네트워크의 tensor shape, plane mapping, serialization 및 inference 결과를 자동 테스트한다.
+
+Stage 0과 Stage 1의 transformer 출력 차원은 같으므로 FC layer와 bias를 복사할 수 있다. 다만 새 plane의 유사 기물 mapping은 명시적인 매핑 테이블로 관리해야 하며, 임의의 배열 인덱스에 의존하지 않는다.
+
+### 6.4 전체 roster의 타입 한계
+
+최종 roster는 변형 기물 67종과 표준 기물 6종을 합쳐 **73개 타입**이다. King을 별도 plane으로 두는 동일한 HalfKAv2 구조를 그대로 확장한다고 가정하면 King 이외 타입 72개가 필요하고, plane 수는 다음과 같다.
+
+$$
+(72\times 2+1)=145\text{ planes},
+\qquad 145\times64^2=593{,}920.
+$$
+
+현재 packed-data 타입 인코딩이 64개 타입까지만 지원한다면 73개 전체를 하나의 Variant/모델에 담기 위해 generator와 trainer의 64→128 타입 확장이 필요하다. 단, Stage별로 64개 이하의 타입을 사용하는 별도 Variant를 학습할 때는 전체 통합 roster를 위한 확장을 별도 과제로 둘 수 있다.
+
+### 6.5 데이터 생성 원칙
+
+학습 데이터는 반드시 **해당 단계의 규칙이 실제로 구현된 AugChess 엔진**으로 생성한다. 규칙이 다른 upstream Fairy-Stockfish로 생성한 데이터는 현재 목표의 ground truth가 아니다.
+
+권장 순서는 다음과 같다.
+
+$$
+\text{Rules}
+\rightarrow \text{Legal-action verification}
+\rightarrow \text{Training data}
+\rightarrow \text{NNUE training}
+\rightarrow \text{Serialization}
+\rightarrow \text{Engine validation}.
+$$
+
+새 규칙이 추가되면 해당 규칙이 반영된 엔진으로 데이터를 다시 생성하고, 그 데이터로 모델을 학습한다. 기존 Gen20 등 과거 모델은 비교용 baseline 또는 초기 가중치로만 취급한다.
+
+---
+
+## 7. 단계별 검증 기준
+
+모든 단계에서 최소한 빌드, 합법 Action 생성, apply/undo, hash, serialization을 검사한다. 규칙별 테스트는 정상 경로뿐 아니라 경계 조건과 상호작용을 포함한다.
+
+### Stage 0
+
+- 각 기물의 quiet move와 capture move가 명세와 일치한다.
+- 기물 점유, 보드 경계, 진영 방향이 정확하다.
+- 복합 기물의 각 이동 성분이 올바르게 합쳐진다.
+- 초기 Position 및 대표 중반 Position에서 perft가 결정적이다.
+
+### Stage 1
+
+- 경로상 기물의 통과·무시·포획 여부가 정확하다.
+- Cannon screen 제한, Unicorn quiet/capture 분리, Monsignor 경로 무시를 확인한다.
+- Cardinal 반사, Hook 꺾기, Prime Minister 중간 칸, Herald terminal 조건을 검증한다.
+- Berolina Pawn은 첫 이동의 1칸 이동 및 같은 대각선 방향 2칸 이동, 앙파상 상황에서의 전체 이동 금지, 승격을 별도로 검증한다.
+
+### Stage 2
+
+- Aura의 영향 범위와 적용 대상이 정확하다.
+- Aura 기물의 이동·포획·제거 이후 수혜 기물의 합법 수가 갱신된다.
+- Protection, Barrier, Stealth 등 공격 대상 판정이 서로 혼동되지 않는다.
+- per-piece state가 같은 타입의 다른 개체와 공유되지 않는다.
+- PieceType 변환과 Royal/terminal 판정이 일관된다.
+
+### Stage 3
+
+- 특수 Action의 모든 변경이 하나의 원자적 상태 전이로 적용된다.
+- make/undo 후 보드·상태·hash가 원상 복구된다.
+- 강제 포획과 multi-jump에서 불가능한 일반 수가 제거된다.
+- extra action 및 turn owner 전환이 정확하다.
+- Push/Pull/Swap/Teleport/Spawn의 충돌·점유·경계 조건을 검증한다.
+
+### Stage 4
+
+- TurnStart/TurnEnd/CaptureReaction 이벤트 시점이 정확하다.
+- 명시적으로 균등 분포인 효과의 지원 집합과 확률 합이 정확하다.
+- 분포가 명시되지 않은 무작위 효과는 임의로 uniform 처리하지 않고 필요한 경우 사용자 확인을 거친다.
+- Chance outcome을 학습 데이터 및 search에서 재구성할 수 있다.
+- 이벤트가 여러 개 겹쳐 순서가 결과에 영향을 주는 경우 사용자 확인을 거친다.
+- 자원 및 full-move counter가 half-turn과 혼동되지 않는다.
+- 개별 사신·아기곰·상인 등의 instance별 timer/counter가 분리된다.
+- 비공개 상태가 상대 observation에 노출되지 않는다.
+
+### Stage 5
+
+현재 구현 대상이 없으므로 검증 작업도 진행하지 않는다. multi-cell 자료구조를 현 단계의 선행 조건으로 만들지 않는다.
+
+---
+
+## 8. 기존 M1 / Gen20에 대한 처리
+
+기존 M1의 12개 기물은 새 규칙을 만족한다고 전제하지 않는다. 기존 모델·설정·코드는 새 명세 기준의 검토 및 비교 대상일 뿐이다.
+
+| 기존 identity/기물 | 현재 기준의 대응 | 처리 |
+|---|---|---|
+| Chancellor | 챈슬러 | 기본 이동 기하를 새 명세로 검증 |
+| Archbishop | 아치비숍 | 기본 이동 기하를 새 명세로 검증 |
+| Eagle | 알리바바 | 동일 기물. Eagle identity를 Alibaba로 변경 |
+| Amazon | 아마존 | 기본 이동 기하를 새 명세로 검증 |
+| Camel | 낙타 | 기본 이동 기하를 새 명세로 검증 |
+| Grasshopper | 그래스호퍼 | 기본 이동 기하를 새 명세로 검증 |
+| Man | 만 | Commoner 이동. Royal이 아님 |
+| Knightmaster | 기사단장 | Fers 이동 외에 주변 Pawn의 Knight Aura 구현 필요 |
+| Alfil | 알필 | 기본 이동 기하를 새 명세로 검증 |
+| Bat | 없음 | 제외 |
+| Lobster | 랍스터 | 전진 세 방향 이동을 새 명세로 검증 |
+| Squire | 종자 | Pawn 이동 외에 첫 포획 즉시 Knight 변환 구현 필요 |
+
+특히 다음 차이를 반드시 반영한다.
+
+- Knightmaster는 Fers 이동만으로 완료되지 않는다. 주변 8칸 아군 Pawn의 이동을 Knight 이동으로 대체해야 한다.
+- Squire는 Pawn 이동만으로 완료되지 않는다. 처음 포획할 때 즉시 Knight로 변환해야 하며 승격과의 상호작용도 처리해야 한다.
+- Eagle은 roster에서 제거하고 Alibaba로 이름을 통일한다.
+- Bat은 현재 roster에서 제외한다.
+
+기존 Gen20 NNUE는 당시 구현에 대한 학습 산출물이다. 새 규칙의 정확성을 보증하지 않으며, 새 명세로 수정한 엔진의 데이터로 다시 검증·학습해야 한다.
+
+---
+
+## 9. 추가 확정 규칙 및 구현 중 질의 원칙
+
+이 절은 이전 버전에서 미확정으로 분류했던 항목에 대한 사용자의 최신 답변을 반영한다. 아래에 정리한 규칙은 구현 기준으로 확정된 사항이며, 기존 코드의 동작으로 대체하거나 완화하지 않는다.
+
+### 9.1 이번 답변으로 확정된 항목
+
+| 항목 | 확정된 구현 기준 |
+|---|---|
+| 점수 누락 | 허수아비 3점, 귀빈 20점, 로얄나이트 20점. 점수표 본문에 반영한다. |
+| 베롤리나 폰 | 첫 이동에서 전진 대각선 방향으로 1칸 또는 같은 대각선 방향으로 연속 2칸 이동 가능. 앙파상 상황에 놓인 해당 베롤리나 폰은 앙파상 포획뿐 아니라 모든 이동이 불가능하다. |
+| 종자 | 첫 포획 시 Knight 변환이 promotion보다 우선한다. 같은 Action에서 포획과 마지막 랭크 도달이 함께 일어나면 Knight로 변환하고 Pawn promotion은 하지 않는다. 포획 없이 마지막 랭크에 도달한 경우에는 승격할 수 있다. |
+| 복서 | 두 칸 밀기가 불가능하면 첫 칸까지 가능한 경우 한 칸만 밀고, 첫 칸도 불가능하면 밀 수 없다. 기존의 ‘점유 조합’ 질문은 밀기 경로의 첫째·둘째 칸에 빈칸·기물·보드 경계가 놓이는 모든 경우를 따로 나열해야 하는지에 관한 것이었으나, 위의 2칸→1칸→불가 규칙으로 충분하므로 별도 조합표를 요구하지 않는다. 아군을 밀 때 적을 포획하는 선택도 허용하되, 제공된 규칙을 넘는 별도 우선순위나 추가 효과는 만들지 않는다. |
+| 드래곤 | 아군 기물과의 Swap에 거리·범위·경로 제한이 없다. |
+| 슬라임 | 정확히 3칸 직교 도약한다. 출발 칸에 생성되는 기물은 같은 소유자와 같은 Slime 타입의 기물이다. |
+| 아이돌 | 한 side-turn당 최대 한 번 발동한다. 아이돌 주변 8칸(아이돌 자신 제외)에 있던 기물이 이동하면 그 이동은 해당 턴의 이동 횟수에 포함하지 않아 한 번 더 이동할 수 있다. 추가 이동에서는 최초 이동한 기물을 다시 선택할 수 없다. |
+| 그래플러 | 원거리 대상이 여러 개면 일반 포획처럼 대상 하나를 선택한다. 대상이 끌려올 인접 칸이 점유되어 있으면 Pull은 불가능하다. |
+| 무덤·앵무새 | 각각 복사할 최근 포획 기물 또는 최근 이동한 아군 기물 기록이 없으면 이동할 수 없다. |
+| 킬러 | 상대 킹을 포획할 수 있으면 자동 포획한다. 킹 포획으로 게임이 종료되므로 복수 대상 간 추가 선택 규칙은 두지 않는다. |
+| 돈 키호테 | 풍차까지의 거리는 보드 위에서 나이트 이동만으로 도달하는 최소 이동 횟수다. 풍차는 거리 오름차순으로 처리하고, 동거리이면 a1, a2, …, a8, b1, …, h8 순서로 처리한다. 풍차가 있으면 사전순으로 첫 번째 돈 키호테는 일반 무작위 이동을 하지 않고 모든 풍차를 처리한 뒤 마지막 풍차가 있던 칸으로 이동한다. 나머지 돈 키호테는 일반 균등 무작위 Knight 이동을 한다. |
+| 세이렌 | 효과 영역은 세이렌과 인접한 주변 8칸이다. 연속 노출 시간은 full-move(수) 단위로 관리한다. |
+| 사신 | 포획 카운터는 사신 개체별로 따로 기록한다. 각 사신의 주변 8칸에서 발생한 아군 포획만 그 사신의 카운터에 반영한다. |
+| 아기곰 | 7수 변환 타이머는 게임 시작이 아니라 각 아기곰의 소환 시점부터 계산한다. |
+| 이벤트 순서 | 이벤트 간 순서가 결과에 영향을 주거나 해결이 필요한 충돌이 실제로 발견되면, 구현자가 우선순위를 추정하지 않고 해당 상황을 제시하여 사용자에게 직접 문의한다. |
+| 트릭스터 | 후보 선택은 균등 추첨이다. 트릭스터가 이동할 때마다 복제 대상과 능력을 새로 갱신한다. 현재 복제 능력은 상대에게 공개하지 않는다. |
+| 제물 | 포획 반응으로 제거할 대상은 킹을 제외한 상대편 최고 점수 기물 집합에서 균등 확률로 하나 선택한다. 동점 최고 점수 기물이 여러 개면 각 기물의 선택 확률은 동일하다. |
+| 상인 | 소환 시 Gold 1로 시작한다. 이후 3 full-move(백 3턴과 흑 3턴, 총 6 half-turn)마다 Gold 1을 지급한다. |
+
+### 9.2 확률분포 결정 원칙
+
+1. 규칙에 균등 분포가 명시되어 있으면 uniform distribution을 사용한다.
+2. 규칙이 단순히 ‘무작위’라고만 표현하고 분포를 명시하지 않은 경우, uniform을 자동으로 가정하지 않는다.
+3. 일반적으로 uniform이 자연스러워 보이더라도 결과에 영향을 줄 수 있고 확실하지 않다면 구현 전에 사용자에게 직접 문의한다.
+4. **제물의 무작위 제거 분포는 uniform으로 확정되었다.** 후보 집합은 킹을 제외한 상대편 최고 점수 기물들이며, 후보가 여러 개면 각 기물을 동일한 확률로 선택한다.
+5. 이외에 분포가 명시되지 않은 무작위 효과가 구현 중 발견되면 uniform으로 추정하지 말고 사용자에게 직접 문의한다.
+
+### 9.3 이벤트 충돌 시 질의 절차
+
+같은 TurnStart, TurnEnd 또는 CaptureReaction에서 복수 효과가 발생하는 경우 다음 절차를 따른다.
+
+- 순서와 무관하게 결과가 같으면 구현상 결정적인 처리 순서를 사용해도 된다.
+- 순서에 따라 기물 위치·포획·전향·승리 판정·Chance support 등이 달라질 수 있으면 구현자가 임의로 우선순위를 정하지 않는다.
+- 문제가 발생한 실제 Position, 동시에 발생한 이벤트, 각 처리 순서의 결과 차이를 정리해 사용자에게 직접 문의한다.
+- 사용자의 답을 받은 뒤 해당 우선순위를 테스트와 본 문서에 반영한다.
+
+따라서 이 문서에서 아직 정하지 않은 이벤트 우선순위를 Fairy-Stockfish의 기존 호출 순서로 추론해서는 안 된다.
+
+---
+
+## 10. 권장 개발 순서
+
+1. **Stage 0 — 정적 기물 통합**: 10종을 Variant에 등록하고 이동·포획·perft를 검증한다. Stage 0 NNUE baseline을 준비한다.
+2. **Stage 1 — 특수 행마**: 8종의 이동·경로·공격·terminal 처리를 추가한다. 특히 quiet/capture 및 path semantics를 검증한다.
+3. **Stage 2 — 상태와 Aura**: 공통 PieceState 및 Aura 시스템을 먼저 안정화한 뒤 조건부 기물과 보호 효과를 추가한다.
+4. **Stage 3 — Action 시스템**: Move와 Action, apply/undo journal, 추가 행동, forced continuation을 구현한다.
+5. **Stage 4 — Event 및 Chance**: TurnStart/TurnEnd scheduler, chance node, 자원, timer, hidden state를 추가한다.
+6. **NNUE 확장 및 학습**: 각 단계 규칙이 반영된 엔진으로 데이터를 만들고, feature·decoder·trainer를 함께 확장한다.
+
+Stage 2 전에 Aura 및 상태 모델을 설계하고, Stage 3·4 전에 Move/Action/turn owner/event scheduler를 분리해야 한다. 이 구조를 늦게 변경하면 Checker, Wanderer, Idol, Log, Don Quixote, Merchant 등 다수 기물을 다시 수정해야 한다.
+
+---
+
+## 11. GitHub 인증 및 저장소 운영
+
+- GitHub 계정 ID: yueunlee
+- Personal Access Token(PAT)은 README, 소스 코드, 테스트 fixture, 로그, 커밋 메시지에 저장하지 않는다.
+- 인증이 필요한 작업은 GH_TOKEN 또는 GitHub CLI의 인증 저장소를 사용한다.
+- 토큰을 명령행 인자, 원격 URL, shell history에 직접 넣지 않는다.
+- 토큰이 채팅·로그·커밋 등에 노출된 경우 해당 토큰을 폐기하고 새 토큰을 발급한다.
+
+예시(토큰 값 자체는 셸에 안전하게 주입된 환경변수라고 가정):
+
+~~~bash
+# 이미 GH_TOKEN 환경변수가 설정되어 있는 경우
+printf '%s' "$GH_TOKEN" | gh auth login --with-token
+gh auth setup-git
+
+git remote -v
+git status --short
+~~~
+
+이 README에는 실제 PAT를 기록하지 않는다.
+
+---
+
+## 12. 구현 완료의 정의
+
+기물 또는 단계는 코드가 컴파일된다는 이유만으로 완료 처리하지 않는다. 최소한 다음 조건을 충족해야 한다.
+
+- 본 문서 규칙에 대응하는 명시적 테스트가 있다.
+- 정상·경계·예외 상황의 합법 Action이 검증되었다.
+- Action apply/undo 후 Position, PieceState, hash가 정확히 복구된다.
+- FEN/확장 serialization에서 필요한 상태가 왕복 보존된다.
+- Search와 terminal 판정이 특수 Action·자동 이벤트를 반영한다.
+- Chance가 있는 경우 outcome support와 probability distribution이 확인되었다. 단순히 무작위라고만 명시된 효과는 uniform을 임의 가정하지 않고, 분포가 불확실하면 사용자 확인을 거친다.
+- NNUE 평가에 영향을 주는 추가 상태가 feature 및 training data에 반영되었다.
+- 해당 규칙을 구현한 AugChess 엔진으로 생성한 데이터만 학습에 사용한다.
+
+**최종 원칙:** 규칙 명세 → 엔진 구현 → 독립 테스트 → 학습 데이터 생성 → NNUE 학습 → 엔진 검증의 순서를 지킨다. 구현 편의나 기존 코드의 우연한 동작을 이유로 명세를 변경하지 않는다.

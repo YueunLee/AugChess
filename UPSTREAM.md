@@ -1,16 +1,14 @@
 # Upstream provenance
 
-- Upstream: https://github.com/fairy-stockfish/Fairy-Stockfish
-- Pinned commit: `4779441312a5ddfbee5e340ce46a6b95d23cd421`
-- License: GPL-3.0 (`engine/Copying.txt`)
+- Upstream engine: https://github.com/fairy-stockfish/Fairy-Stockfish
+- Current engine submodule path: engine
+- Current pinned submodule commit: 4779441312a5ddfbee5e340ce46a6b95d23cd421
+- License: GPL-3.0 (see engine/Copying.txt when the submodule is initialized)
 
-The `engine` source is based on the pinned Fairy-Stockfish tree. Fork-specific changes are maintained as ordered patches:
+The engine is tracked as a Git submodule. The commit recorded in the parent repository is the version used by that checkout. Update it deliberately and test the resulting engine before changing the pin.
 
-1. `patches/augmentchess_v19_g0_g4.patch`
-2. `patches/augmentchess_v19_g5a_grappler.patch.gz`
-3. `patches/augmentchess_v19_g5b_log.patch.gz`
-4. `patches/augmentchess_v19_g5c_merchant.patch.gz`
+The former V19 G0–G4 and G5a/G5b/G5c patch chain is historical material. It is not the active Stage 0 implementation or the current source of truth. The old patch files, bootstrap payload, G5-specific tests and reports are retained under archive/legacy_v19/ for historical reference only.
 
-G5a, G5b and G5c are separate partial action slices. The G5c patch adds Merchant purchase, account state, turn-start gold income and terminal handling for royal purchases. It is applied only after G0–G4, G5a and G5b. The build runner recognizes pinned upstream, intermediate patch states and full-source patched snapshots.
+The current Stage 0 NNUE toolchain has its own dependency preparation logic in tools/patch_stage0_dependencies.py and tools/extend_nnue_piece_types.py. Those scripts concern the pinned NNUE data/training toolchain and must not be confused with the retired V19 engine patch chain.
 
-The GitHub checkout restores its checksum-verified G0–G4 base overlay, then applies the G5a, G5b and G5c incremental patches in order through `tools/build_and_test_g5c.sh`. A full-source release ZIP instead contains an already-patched source snapshot and one checksum-verified combined G0–G5c overlay.
+Rule semantics are defined only by the repository-root README.md. Upstream Fairy-Stockfish behavior is an implementation reference, not a substitute for the AugChess specification.
