@@ -499,7 +499,19 @@ Stage 0 Gen5의 학습된 표현을 최대한 보존하면서 Stage 1의 47-plan
 
 1. 기존 Stage 0의 30개 color-piece plane을 보존한다.
 2. King plane을 Stage 1 feature layout에서 지정된 마지막 위치로 이동한다.
-3. 새로 추가된 8개 기물의 16개 color-piece plane은 유사한 기존 기물의 weight로 초기화한다.
+3. 새로 추가된 8개 기물의 16개 color-piece plane은 다음의 명시적 대응표에 따라 초기화한다.
+
+| Stage 1 기물 | 초기화에 사용할 Stage 0 기물 |
+|---|---|
+| Berolina Pawn | Pawn |
+| Monsignor | Bishop |
+| Cardinal | Bishop |
+| Cannon | Rook |
+| Herald | Rook |
+| Hook | Rook |
+| Unicorn | Knight |
+| Prime Minister | Man (Commoner) |
+
 4. Transformer 이후 FC layer와 bias는 그대로 복사한다.
 5. 변환된 네트워크의 tensor shape, plane mapping, serialization 및 inference 결과를 자동 테스트한다.
 
