@@ -57,6 +57,8 @@ def head(repo: pathlib.Path, expected: str, label: str) -> None:
 
 
 def patch_trainer(source: str) -> str:
+    if "PIECE_TYPE_CODE_BITS" in source:
+        return source
     source = one(
         source,
         r"#ifndef HAS_KING\n#define HAS_KING \(KING_SQUARES > 1\)\n#endif\n",
