@@ -51,7 +51,7 @@ clone_pinned() {
 echo "[1/8] Validate Stage 0 roster and layout generator"
 python3 -m unittest discover -s "$ROOT/tests/nnue" -p 'test_stage0_*.py'
 echo "[2/8] Clone pinned NNUE generator and trainer"
-clone_pinned https://github.com/fairy-stockfish/variant-nnue-tools.git "$TOOLS_DIR" "$TOOLS_HEAD"
+clone_pinned https://github.com/YueunLee/variant-nnue-tools.git "$TOOLS_DIR" "$TOOLS_HEAD"
 clone_pinned https://github.com/fairy-stockfish/variant-nnue-pytorch.git "$TRAINER_DIR" "$TRAINER_HEAD"
 echo "[3/8] Apply Stage 0 generator profiling and trainer patches"
 python3 "$ROOT/tools/patch_stage0_dependencies.py" --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
