@@ -46,7 +46,7 @@ bash scripts/setup_stage0_nnue.sh
 NNUE_TRAINER_DIR=build/variant-nnue-pytorch bash scripts/setup_stage0_nnue_python.sh
 ```
 
-Setup은 Stage 0 기물 roster/layout, packed-SFEN codec, generator schema, PieceType enum ordering, 두 엔진의 variant parsing 및 주요 기물 perft를 확인한다. 생성기의 MultiPV 재사용·profiling과 packed-SFEN writer/reader·크기 계산은 `YueunLee/variant-nnue-tools` fork의 고정 커밋에 소스 통합되어 있으며 빌드 중 patch하지 않는다. 다만 현재 세 저장소(AugChess, Fairy-Stockfish, variant-nnue-tools)에 포함되지 않은 `variant-nnue-pytorch`의 DataLoader decoder와 `train.py` 설정은 setup/학습 시 별도로 patch한다.
+Setup은 Stage 0 기물 roster/layout, packed-SFEN codec, generator schema, PieceType enum ordering, 두 엔진의 variant parsing 및 주요 기물 perft를 확인한다. 생성기의 MultiPV 재사용·profiling과 packed-SFEN writer/reader·크기 계산은 `YueunLee/variant-nnue-tools` fork의 고정 커밋에 소스 통합되어 있으며 빌드 중 patch하지 않는다. Stage 0은 King을 제외한 15개 기물 유형만 packed-SFEN에 기록하므로 trainer의 기존 16-entry 고정 코드 테이블로 처리할 수 있어 DataLoader codec patch는 적용하지 않는다. 단, `variant-nnue-pytorch`의 `train.py`에는 validation cadence와 FP32 matmul precision을 제어하기 위한 runtime 설정 patch가 여전히 적용된다. Stage 1의 23개 non-King 유형을 사용하려면 trainer DataLoader에도 가변 폭 decoder를 통합해야 한다.
 
 ## 학습 실행
 

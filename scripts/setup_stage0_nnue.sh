@@ -62,7 +62,7 @@ clone_pinned https://github.com/fairy-stockfish/variant-nnue-pytorch.git "$TRAIN
 echo "[3/8] Configure Stage 0 trainer runtime controls"
 python3 "$ROOT/tools/patch_stage0_dependencies.py" --trainer-dir "$TRAINER_DIR"
 echo "[4/8] Validate fork-integrated generator codec and prepare trainer decoder"
-python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
+python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test
 
 echo "[5/8] Build CPU data generator"
 make -C "$TOOLS_DIR/src" clean
