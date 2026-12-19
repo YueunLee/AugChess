@@ -39,7 +39,13 @@ echo "[compiler] COMP=$COMP COMPILER=$COMPILER"
 
 clone_pinned() {
   local url="$1" dir="$2" expected="$3"
-  if [[ ! -d "$dir/.git" ]]; then git clone "$url" "$dir"; fi
+  if [[ ! -d "$dir/.git" ]]; then
+    git clone "$url" "$dir"
+  else
+    # Existing build clones may still point to the upstream repository.
+    # Update origin so newly pinned commits in the owned fork are fetchable.
+    git -C "$dir" remote set-url origin "$url"
+  fi
   git -C "$dir" fetch --quiet origin
   git -C "$dir" reset --hard "$expected"
   git -C "$dir" checkout --detach "$expected"
@@ -100,6 +106,7 @@ echo "[7/8] Build trainer C++ DataLoader"
 )
 
 echo "[8/8] Build pinned Fairy-Stockfish inference engine"
+git -C "$ROOT" submodule sync -- engine
 git -C "$ROOT" submodule update --init --recursive
 EXPECTED_ENGINE_REV="$(git -C "$ROOT" ls-tree HEAD engine | awk '{print $3}')"
 ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"
