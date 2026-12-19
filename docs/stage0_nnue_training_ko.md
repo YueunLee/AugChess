@@ -21,7 +21,7 @@ Alibaba는 기존 Eagle과 같은 기물이다. Bat, Monster, Crown, Beacon, Dar
 
 ## 엔진 및 NNUE 구조
 
-공유 variant 설정은 `variants/augmentchess_stage0_nnue.ini`다. 데이터 생성기와 추론 엔진은 동일한 설정 파일 및 Fairy-Stockfish submodule revision을 사용한다.
+공유 variant 설정은 `variants/augmentchess_stage0_nnue.ini`다. 데이터 생성기와 추론 엔진은 동일한 설정 파일 및 AugChess에 vendoring된 Fairy-Stockfish 소스를 사용한다.
 
 - 기물 타입 16종, 색상별 최대 16개, 양측 합계 최대 32개
 - NNUE king을 제외한 packed piece type 15종
@@ -37,7 +37,8 @@ variant의 `pieceValueMg/Eg`는 초기 teacher search용 내부 material prior�
 
 ```bash
 git pull --ff-only
-git submodule update --init --recursive
+
+# Fairy-Stockfish source is tracked directly under engine/; no submodule step is needed.
 
 # Pinned generator/trainer 및 Stage 0 inference engine 준비
 bash scripts/setup_stage0_nnue.sh

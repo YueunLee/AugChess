@@ -105,13 +105,13 @@ echo "[7/8] Build trainer C++ DataLoader"
   CXX="$COMPILER" sh compile_data_loader.bat
 )
 
-echo "[8/8] Build pinned Fairy-Stockfish inference engine"
-git -C "$ROOT" submodule sync -- engine
-git -C "$ROOT" submodule update --init --recursive
-EXPECTED_ENGINE_REV="$(git -C "$ROOT" ls-tree HEAD engine | awk '{print $3}')"
-ACTUAL_ENGINE_REV="$(git -C "$ROOT/engine" rev-parse HEAD)"
-[[ "$EXPECTED_ENGINE_REV" == "$ACTUAL_ENGINE_REV" ]] || {
-  echo "Fairy-Stockfish submodule mismatch: $ACTUAL_ENGINE_REV (expected $EXPECTED_ENGINE_REV)" >&2
+echo "[8/8] Build vendored Fairy-Stockfish inference engine"
+[[ -f "$ROOT/engine/UPSTREAM.md" && -f "$ROOT/engine/src/Makefile" && -f "$ROOT/engine/src/position.cpp" ]] || {
+  echo "Vendored Fairy-Stockfish source is incomplete under $ROOT/engine" >&2
+  exit 1
+}
+[[ ! -e "$ROOT/engine/.git" ]] || {
+  echo "Nested Git metadata found under engine/. Use the vendored source directory, not a submodule." >&2
   exit 1
 }
 make -C "$ROOT/engine/src" clean

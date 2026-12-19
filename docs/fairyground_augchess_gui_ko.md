@@ -30,7 +30,7 @@
 ~~~bash
 git switch main
 git pull --ff-only origin main
-git submodule update --init --recursive
+# Fairy-Stockfish source is vendored in engine/; no submodule initialization is needed.
 
 FAIRYGROUND_BIND_HOST=0.0.0.0 bash scripts/setup_fairyground_augchess.sh
 ~~~
