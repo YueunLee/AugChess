@@ -160,6 +160,22 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('os.environ.get("NNUE_FLOAT32_MATMUL_PRECISION", "high")', self.vendored_train)
         self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", self.vendored_train)
 
+    def test_vendored_dependency_revisions_are_recorded_consistently(self):
+        import re
+
+        for path in (
+            ROOT / "engine/UPSTREAM.md",
+            ROOT / "vendor/variant-nnue-tools/UPSTREAM.md",
+            ROOT / "vendor/variant-nnue-pytorch/UPSTREAM.md",
+        ):
+            content = path.read_text(encoding="utf-8")
+            self.assertRegex(
+                content,
+                r"(?m)^- Vendored source revision: `[0-9a-f]{40}`$",
+                msg=f"Missing canonical vendored revision metadata in {path}",
+            )
+        self.assertIn("Could not read vendored dependency revisions.", self.trainer)
+
     def test_training_entrypoint_uses_staged_vendored_dependencies_without_patching(self):
         self.assertNotIn("patch_stage0_dependencies.py", self.trainer)
         self.assertNotIn('"$TOOLS_DIR/.git"', self.trainer)
