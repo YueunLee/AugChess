@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:-full}"
-TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
-TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/vendor/variant-nnue-pytorch}"
+TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/vendor/variant-nnue-tools}"
 STAGE0_DATA_DIR="${STAGE0_DATA_DIR:-training_data/stage0}"
 PYTHON="${PYTHON:-$TRAINER_DIR/env/bin/python}"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
@@ -17,13 +17,10 @@ NET="$DATA_DIR/augmentchess-stage0.nnue"
 [[ -s "$DATA_DIR/train.bin" && -s "$DATA_DIR/validation.bin" ]] || { echo "Missing Stage 0 datasets; generate them first." >&2; exit 1; }
 [[ -x "$PYTHON" ]] || { echo "Trainer Python missing: $PYTHON" >&2; exit 1; }
 [[ -x "$ENGINE_BIN" ]] || { echo "Stage 0 inference engine missing: $ENGINE_BIN" >&2; exit 1; }
-[[ -d "$TOOLS_DIR/.git" && -d "$TRAINER_DIR/.git" ]] || {
-  echo "Pinned Stage 0 dependency repositories missing; run scripts/setup_stage0_nnue.sh first." >&2
+[[ -f "$TOOLS_DIR/UPSTREAM.md" && -f "$TRAINER_DIR/UPSTREAM.md" ]] || {
+  echo "Vendored Stage 0 dependencies are not staged; run scripts/setup_stage0_nnue.sh first." >&2
   exit 1
 }
-
-echo "[stage0-train] Applying trainer runtime controls (FP32 matmul precision and validation cadence)..."
-python3 "$ROOT/tools/patch_stage0_dependencies.py" --trainer-dir "$TRAINER_DIR"
 
 case "$MODE" in
   smoke)
@@ -67,9 +64,12 @@ fi
 )
 mkdir -p "$RUN_DIR"
 AUGCHESS_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
-ENGINE_COMMIT="$(git -C "$ROOT/engine" rev-parse HEAD)"
-TOOLS_COMMIT="$(git -C "$TOOLS_DIR" rev-parse HEAD)"
-TRAINER_COMMIT="$(git -C "$TRAINER_DIR" rev-parse HEAD)"
+ENGINE_COMMIT="$(sed -n 's/^- Vendored source revision: `\(.*\)`/\1/p' "$ROOT/engine/UPSTREAM.md")"
+TOOLS_COMMIT="$(sed -n 's/^- Vendored source revision: `\(.*\)`/\1/p' "$ROOT/vendor/variant-nnue-tools/UPSTREAM.md")"
+TRAINER_COMMIT="$(sed -n 's/^- Vendored source revision: `\(.*\)`/\1/p' "$ROOT/vendor/variant-nnue-pytorch/UPSTREAM.md")"
+[[ -n "$ENGINE_COMMIT" && -n "$TOOLS_COMMIT" && -n "$TRAINER_COMMIT" ]] || {
+  echo "Could not read vendored dependency revisions." >&2; exit 1;
+}
 TRAIN_SHA256="$(sha256sum "$DATA_DIR/train.bin" | awk '{print $1}')"
 VALIDATION_SHA256="$(sha256sum "$DATA_DIR/validation.bin" | awk '{print $1}')"
 VARIANT_SHA256="$(sha256sum "$ROOT/variants/augmentchess_stage0_nnue.ini" | awk '{print $1}')"

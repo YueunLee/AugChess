@@ -2,13 +2,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/vendor/variant-nnue-pytorch}"
 PYTHON="${PYTHON:-python3}"
 REQUIREMENTS="${NNUE_REQUIREMENTS:-requirements.txt}"
 ENV_DIR="${NNUE_ENV_DIR:-$TRAINER_DIR/env}"
 
 [[ -d "$TRAINER_DIR" ]] || {
-  echo "Trainer checkout not found. Run bash scripts/setup_stage0_nnue.sh first." >&2
+  echo "Staged vendored trainer not found. Run bash scripts/setup_stage0_nnue.sh first." >&2
   exit 1
 }
 [[ -f "$TRAINER_DIR/$REQUIREMENTS" ]] || {

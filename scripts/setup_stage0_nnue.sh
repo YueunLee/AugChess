@@ -2,10 +2,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TOOLS_HEAD="071ccdc15e046fee93b4baea1aef4525b624d221"
-TRAINER_HEAD="bd580917f4efb65fe4f4f60cfc466f6c7b4d93b6"
-TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
-TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
+TOOLS_SOURCE_DIR="$ROOT/vendor/variant-nnue-tools"
+TRAINER_SOURCE_DIR="$ROOT/vendor/variant-nnue-pytorch"
+TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/vendor/variant-nnue-tools}"
+TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/vendor/variant-nnue-pytorch}"
 VARIANT_CONFIG="$ROOT/variants/augmentchess_stage0_nnue.ini"
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 ARCH="${ARCH:-x86-64}"
@@ -30,39 +30,37 @@ fi
 }
 if "$COMPILER" --version | grep -qi clang; then COMP="clang"; else COMP="gcc"; fi
 export COMP COMPILER
-for tool in git python3 make cmake; do
+for tool in python3 make cmake; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required command: $tool" >&2; exit 1; }
 done
 mkdir -p "$ROOT/build"
 printf 'COMP=%s\nCOMPILER=%s\n' "$COMP" "$COMPILER" > "$ROOT/build/stage0-compiler.txt"
 echo "[compiler] COMP=$COMP COMPILER=$COMPILER"
 
-clone_pinned() {
-  local url="$1" dir="$2" expected="$3"
-  if [[ ! -d "$dir/.git" ]]; then
-    git clone "$url" "$dir"
-  else
-    # Existing build clones may still point to the upstream repository.
-    # Update origin so newly pinned commits in the owned fork are fetchable.
-    git -C "$dir" remote set-url origin "$url"
+stage_vendored_source() {
+  local source_dir="$1" target_dir="$2"
+  [[ -f "$source_dir/UPSTREAM.md" ]] || {
+    echo "Vendored dependency metadata missing: $source_dir/UPSTREAM.md" >&2; exit 1;
+  }
+  [[ "$(realpath "$source_dir")" != "$(realpath -m "$target_dir")" ]] || {
+    echo "Build directory must differ from vendored source: $target_dir" >&2; exit 1;
+  }
+  if [[ -e "$target_dir/.git" ]]; then
+    echo "Refusing Git checkout at build path $target_dir; move the old clone aside or set NNUE_*_DIR." >&2
+    exit 1
   fi
-  git -C "$dir" fetch --quiet origin
-  git -C "$dir" reset --hard "$expected"
-  git -C "$dir" checkout --detach "$expected"
-  local actual
-  actual="$(git -C "$dir" rev-parse HEAD)"
-  [[ "$actual" == "$expected" ]] || { echo "Pinned checkout mismatch: $dir ($actual != $expected)" >&2; exit 1; }
+  mkdir -p "$target_dir"
+  cp -a "$source_dir/." "$target_dir/"
 }
 
 echo "[1/8] Validate Stage 0 roster and layout generator"
 python3 -m unittest discover -s "$ROOT/tests/nnue" -p 'test_stage0_*.py'
-echo "[2/8] Clone pinned NNUE generator and trainer"
-clone_pinned https://github.com/YueunLee/variant-nnue-tools.git "$TOOLS_DIR" "$TOOLS_HEAD"
-clone_pinned https://github.com/fairy-stockfish/variant-nnue-pytorch.git "$TRAINER_DIR" "$TRAINER_HEAD"
-echo "[3/8] Configure Stage 0 trainer runtime controls"
-python3 "$ROOT/tools/patch_stage0_dependencies.py" --trainer-dir "$TRAINER_DIR"
-echo "[4/8] Validate fork-integrated generator codec and prepare trainer decoder"
-python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test
+echo "[2/8] Stage vendored NNUE generator and trainer into the build workspace"
+stage_vendored_source "$TOOLS_SOURCE_DIR" "$TOOLS_DIR"
+stage_vendored_source "$TRAINER_SOURCE_DIR" "$TRAINER_DIR"
+echo "[3/8] Use trainer runtime controls integrated in vendored train.py"
+echo "[4/8] Validate vendored generator/trainer packed-SFEN codec"
+python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test --trainer-dir "$TRAINER_DIR"
 
 echo "[5/8] Build CPU data generator"
 make -C "$TOOLS_DIR/src" clean

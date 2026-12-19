@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
+TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/vendor/variant-nnue-tools}"
 TOOLS_BIN="$TOOLS_DIR/src/stockfish"
 ENGINE_BIN="${AUGCHESS_ENGINE_BIN:-$ROOT/engine/src/stockfish}"
 CONFIG="$ROOT/variants/augmentchess_stage0_nnue.ini"

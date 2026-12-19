@@ -16,3 +16,14 @@ training_data/
 *.log
 lightning_logs/
 wandb/
+
+# Build outputs if a vendored dependency is built in-place
+vendor/variant-nnue-tools/src/*.o
+vendor/variant-nnue-tools/src/*.d
+vendor/variant-nnue-tools/src/.depend
+vendor/variant-nnue-tools/src/stockfish
+vendor/variant-nnue-tools/src/stockfish.exe
+vendor/variant-nnue-pytorch/build/
+vendor/variant-nnue-pytorch/env/
+vendor/variant-nnue-pytorch/libtraining_data_loader.so
+vendor/variant-nnue-pytorch/__pycache__/

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/variant-nnue-tools/src/stockfish}"
+TOOLS_BIN="${NNUE_TOOLS_BIN:-$ROOT/build/vendor/variant-nnue-tools/src/stockfish}"
 STAGE0_DATA_DIR="${STAGE0_DATA_DIR:-training_data/stage0}"
 TRAIN_BOOK="${TRAIN_BOOK:-}"
 VALIDATION_BOOK="${VALIDATION_BOOK:-}"

@@ -13,13 +13,15 @@ DATA_GENERATOR = ROOT / "scripts/generate_stage0_nnue_data.sh"
 SELECTOR = ROOT / "scripts/select_stage0_best_checkpoint.py"
 EVALUATOR = ROOT / "scripts/evaluate_stage0_nnue_targets.py"
 SETUP = ROOT / "scripts/setup_stage0_nnue.sh"
-PATCHER = ROOT / "tools/patch_stage0_dependencies.py"
+CODEC_CHECKER = ROOT / "tools/extend_nnue_piece_types.py"
+VENDORED_TRAINER = ROOT / "vendor/variant-nnue-pytorch"
+VENDORED_TOOLS = ROOT / "vendor/variant-nnue-tools"
 PYTHON_SCRIPTS = (
     ROOT / "scripts/generate_stage0_layout_books.py",
     ROOT / "scripts/check_epd_split.py",
     ROOT / "scripts/evaluate_stage0_nnue_targets.py",
     ROOT / "scripts/select_stage0_best_checkpoint.py",
-    PATCHER,
+    CODEC_CHECKER,
 )
 
 
@@ -33,7 +35,11 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         cls.selector = SELECTOR.read_text(encoding="utf-8")
         cls.evaluator = EVALUATOR.read_text(encoding="utf-8")
         cls.setup = SETUP.read_text(encoding="utf-8")
-        cls.patcher = PATCHER.read_text(encoding="utf-8")
+        cls.vendored_train = (VENDORED_TRAINER / "train.py").read_text(encoding="utf-8")
+        cls.vendored_decoder = (VENDORED_TRAINER / "lib/nnue_training_data_formats.h").read_text(encoding="utf-8")
+        cls.vendored_generator = (VENDORED_TOOLS / "src/tools/training_data_generator.cpp").read_text(encoding="utf-8")
+        cls.vendored_packer = (VENDORED_TOOLS / "src/tools/sfen_packer.cpp").read_text(encoding="utf-8")
+        cls.vendored_uci = (VENDORED_TOOLS / "src/uci.cpp").read_text(encoding="utf-8")
 
     def test_shell_and_python_syntax(self):
         for path in (SCRIPT, WRAPPER, TRAINER, SETUP, DATA_GENERATOR):
@@ -93,8 +99,8 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("--only-validation", self.source)
         self.assertIn('NNUE_VALIDATE_EVERY_N_EPOCHS="$VALIDATE_EVERY_N_EPOCHS"', self.trainer)
         self.assertIn("validation_interval_epochs=$VALIDATE_EVERY_N_EPOCHS", self.trainer)
-        self.assertIn("limit_val_batches", self.patcher)
-        self.assertIn("trainer.save_checkpoint(os.path.join(logdir, \"final_epoch.ckpt\"))", self.patcher)
+        self.assertIn("limit_val_batches", self.vendored_train)
+        self.assertIn("trainer.save_checkpoint(os.path.join(logdir, \"final_epoch.ckpt\"))", self.vendored_train)
         self.assertIn("final_validation_after_training=true", self.trainer)
         self.assertIn("final_epoch.ckpt", self.selector)
         self.assertIn("max(checkpoints", self.selector)
@@ -102,16 +108,17 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn("--only-validation", self.evaluator)
         self.assertIn("if not args.only_validation:", self.evaluator)
 
-    def test_generator_optimization_and_profiling_are_applied_during_setup(self):
-        self.assertIn("patch_stage0_dependencies.py", self.setup)
-        self.assertIn("reuse_root_multipv", self.patcher)
-        self.assertIn("multipv_reused_calls", self.patcher)
-        self.assertIn("root_search_integrated_multipv_detail", self.patcher)
-        self.assertIn("root_search_single_detail", self.patcher)
-        self.assertIn("[stage0-profile]", self.patcher)
-        self.assertIn("eval_diff_filter", self.patcher)
-        self.assertIn("sfen_flush wall_ms", self.patcher)
-        self.assertIn("NNUE_VALIDATE_EVERY_N_EPOCHS", self.patcher)
+    def test_generator_optimization_and_profiling_are_vendored(self):
+        self.assertNotIn("patch_stage0_dependencies.py", self.setup)
+        self.assertIn("reuse_root_multipv", self.vendored_generator)
+        self.assertIn("multipv_reused_calls", self.vendored_generator)
+        self.assertIn("root_search_integrated_multipv_detail", self.vendored_generator)
+        self.assertIn("root_search_single_detail", self.vendored_generator)
+        self.assertIn("[stage0-profile]", self.vendored_generator)
+        self.assertIn("eval_diff_filter", self.vendored_generator)
+        self.assertIn("sfen_flush wall_ms", self.vendored_generator)
+        self.assertIn("piece_type_code_bits", self.vendored_packer)
+        self.assertIn("pieceTypeCodeBits", self.vendored_uci)
 
     def test_generator_resource_and_random_multipv_settings_are_recorded(self):
         self.assertIn('GENERATOR_THREADS="${GENERATOR_THREADS:-20}"', self.source)
@@ -150,16 +157,21 @@ class Stage0IterativeTrainingTests(unittest.TestCase):
         self.assertIn('MATMUL_PRECISION="${NNUE_FLOAT32_MATMUL_PRECISION:-high}"', self.trainer)
         self.assertIn('float32_matmul_precision=$MATMUL_PRECISION', self.trainer)
         self.assertIn('NNUE_FLOAT32_MATMUL_PRECISION="$MATMUL_PRECISION"', self.trainer)
-        self.assertIn('os.environ.get("NNUE_FLOAT32_MATMUL_PRECISION", "high")', self.patcher)
-        self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", self.patcher)
-        self.assertIn("trainer FP32 matmul precision patch already applied", self.patcher)
+        self.assertIn('os.environ.get("NNUE_FLOAT32_MATMUL_PRECISION", "high")', self.vendored_train)
+        self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", self.vendored_train)
 
-    def test_training_entrypoint_applies_dependency_patches_automatically(self):
-        patch_call = 'python3 "$ROOT/tools/patch_stage0_dependencies.py"'
-        self.assertIn(patch_call, self.trainer)
-        self.assertIn('--tools-dir "$TOOLS_DIR"', self.trainer)
-        self.assertIn('--trainer-dir "$TRAINER_DIR"', self.trainer)
-        self.assertLess(self.trainer.index(patch_call), self.trainer.index("validate_stage0_nnue_data.py"))
+    def test_training_entrypoint_uses_staged_vendored_dependencies_without_patching(self):
+        self.assertNotIn("patch_stage0_dependencies.py", self.trainer)
+        self.assertNotIn('"$TOOLS_DIR/.git"', self.trainer)
+        self.assertNotIn('"$TRAINER_DIR/.git"', self.trainer)
+        self.assertIn("build/vendor/variant-nnue-tools", self.trainer)
+        self.assertIn("build/vendor/variant-nnue-pytorch", self.trainer)
+        self.assertNotIn("git clone", self.setup)
+        self.assertIn('vendor/variant-nnue-tools', self.setup)
+        self.assertIn('vendor/variant-nnue-pytorch', self.setup)
+        self.assertIn("ENCODED_PIECE_TYPES", self.vendored_decoder)
+        self.assertIn("PIECE_TYPE_CODE_BITS", self.vendored_decoder)
+        self.assertIn("NNUE_FLOAT32_MATMUL_PRECISION", self.vendored_train)
 
     def test_legacy_entrypoint(self):
         self.assertIn("run_stage0_iterative_training.sh", self.wrapper)

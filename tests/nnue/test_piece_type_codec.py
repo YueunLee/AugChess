@@ -65,67 +65,23 @@ class PieceTypeCodecTests(unittest.TestCase):
         self.assertIn("Checker King", data["user_confirmed_rules"]["Checker"])
 
 
-    def test_patch_targets_accept_expected_source_layout(self):
-        packer = """
-    struct HuffmanedPiece { int code; int bits; };
-    constexpr HuffmanedPiece huffman_table[] = { {0,1}, {1,5} };
+    def test_vendored_generator_uses_variable_width_codec(self):
+        tools = ROOT / "vendor" / "variant-nnue-tools" / "src"
+        packer = (tools / "tools" / "sfen_packer.cpp").read_text(encoding="utf-8")
+        uci = (tools / "uci.cpp").read_text(encoding="utf-8")
+        self.assertIn("piece_type_code_bits", packer)
+        self.assertIn("encoded_piece_type_count", packer)
+        self.assertIn("pieceTypeCodeBits", uci)
 
-    void SfenPacker::write_board_piece_to_stream(const Position& pos, Piece pc)
-    {
-        PieceType pr = PieceType(pc == NO_PIECE ? NO_PIECE_TYPE : pos.variant()->pieceIndex[type_of(pc)] + 1);
-        auto c = huffman_table[pr];
-        stream.write_n_bit(c.code, c.bits);
-        if (pc == NO_PIECE) return;
-        stream.write_one_bit(color_of(pc));
-    }
-
-    Piece SfenPacker::read_board_piece_from_stream(const Position& pos)
-    {
-        PieceType pr = NO_PIECE_TYPE;
-        int code = 0, bits = 0;
-        while (true) { code |= stream.read_one_bit() << bits; ++bits; }
-    }
-
-                if (stream.get_cursor()> 512)
-                    return 1;
-
-    int set_from_packed_sfen(
-"""
-        out = codec.patch_tools_packer(packer)
-        self.assertIn("piece_type_code_bits", out)
-        self.assertNotIn("huffman_table", out)
-        self.assertIn("stream.get_cursor() > DATA_SIZE", out)
-
-        uci = """
-    const int dataSize = (v->maxFile + 1) * (v->maxRank + 1) + v->nnueMaxPieces * 5
-                        + popcount(v->pieceTypes) * 2 * 5 + 50 > 512 ? 1024 : 512;
-"""
-        out = codec.patch_tools_uci(uci)
-        self.assertIn("pieceTypeCodeBits", out)
-
-        trainer = """
-#ifndef HAS_KING
-#define HAS_KING (KING_SQUARES > 1)
-#endif
-        struct HuffmanedPiece { int code; int bits; };
-        constexpr HuffmanedPiece huffman_table[] = { {0,1}, {1,5} };
-        // Class for compressing/decompressing sfen
-        struct SfenPacker
-        {
-            // Read one board piece from stream
-            [[nodiscard]] chess::Piece read_board_piece_from_stream()
-            {
-                int pr = 0, code = 0, bits = 0;
-                while (true) { code |= stream.read_one_bit() << bits; ++bits; }
-            }
-        };
-
-
-        [[nodiscard]] inline chess::Position pos_from_packed_sfen
-"""
-        out = codec.patch_trainer(trainer)
-        self.assertIn("PIECE_TYPE_CODE_BITS", out)
-        self.assertNotIn("huffman_table", out)
+    def test_vendored_trainer_uses_variable_width_decoder(self):
+        trainer = ROOT / "vendor" / "variant-nnue-pytorch"
+        header = (trainer / "lib" / "nnue_training_data_formats.h").read_text(encoding="utf-8")
+        train = (trainer / "train.py").read_text(encoding="utf-8")
+        self.assertIn("ENCODED_PIECE_TYPES", header)
+        self.assertIn("PIECE_TYPE_CODE_BITS", header)
+        self.assertIn("NNUE_VALIDATE_EVERY_N_EPOCHS", train)
+        self.assertIn("final_epoch.ckpt", train)
+        self.assertIn("torch.set_float32_matmul_precision(matmul_precision)", train)
 
 
 if __name__ == "__main__":
