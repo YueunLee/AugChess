@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TOOLS_HEAD="f638781c68c532180a791aa61f384721e9f00d19"
+TOOLS_HEAD="071ccdc15e046fee93b4baea1aef4525b624d221"
 TRAINER_HEAD="bd580917f4efb65fe4f4f60cfc466f6c7b4d93b6"
 TOOLS_DIR="${NNUE_TOOLS_DIR:-$ROOT/build/variant-nnue-tools}"
 TRAINER_DIR="${NNUE_TRAINER_DIR:-$ROOT/build/variant-nnue-pytorch}"
@@ -53,9 +53,9 @@ python3 -m unittest discover -s "$ROOT/tests/nnue" -p 'test_stage0_*.py'
 echo "[2/8] Clone pinned NNUE generator and trainer"
 clone_pinned https://github.com/YueunLee/variant-nnue-tools.git "$TOOLS_DIR" "$TOOLS_HEAD"
 clone_pinned https://github.com/fairy-stockfish/variant-nnue-pytorch.git "$TRAINER_DIR" "$TRAINER_HEAD"
-echo "[3/8] Apply Stage 0 generator profiling and trainer patches"
-python3 "$ROOT/tools/patch_stage0_dependencies.py" --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
-echo "[4/8] Prepare packed-SFEN codec endpoints"
+echo "[3/8] Configure Stage 0 trainer runtime controls"
+python3 "$ROOT/tools/patch_stage0_dependencies.py" --trainer-dir "$TRAINER_DIR"
+echo "[4/8] Validate fork-integrated generator codec and prepare trainer decoder"
 python3 "$ROOT/tools/extend_nnue_piece_types.py" --self-test --tools-dir "$TOOLS_DIR" --trainer-dir "$TRAINER_DIR"
 
 echo "[5/8] Build CPU data generator"

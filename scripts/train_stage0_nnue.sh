@@ -22,10 +22,8 @@ NET="$DATA_DIR/augmentchess-stage0.nnue"
   exit 1
 }
 
-echo "[stage0-train] Applying Stage 0 dependency patches (including FP32 matmul precision)..."
-python3 "$ROOT/tools/patch_stage0_dependencies.py" \
-  --tools-dir "$TOOLS_DIR" \
-  --trainer-dir "$TRAINER_DIR"
+echo "[stage0-train] Applying trainer runtime controls (FP32 matmul precision and validation cadence)..."
+python3 "$ROOT/tools/patch_stage0_dependencies.py" --trainer-dir "$TRAINER_DIR"
 
 case "$MODE" in
   smoke)
